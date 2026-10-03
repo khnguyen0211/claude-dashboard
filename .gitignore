@@ -1,0 +1,5 @@
+node_modules/
+# Registered passkey public keys (machine-specific)
+data/
+# Local account list
+accounts.json

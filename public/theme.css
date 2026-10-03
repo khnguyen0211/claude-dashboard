@@ -1,0 +1,41 @@
+/* Shared theme tokens + base controls — public (used by home page and dashboard) */
+:root {
+  --bg: #f6f5f2;
+  --surface: #ffffff;
+  --surface-2: #f0eeea;
+  --text: #1d1c1a;
+  --muted: #6b6862;
+  --border: #e2dfd8;
+  --accent: #c96442;
+  --accent-ink: #ffffff;
+  --ok: #2f7d4f;
+  --warn: #b26b00;
+  --bar: #d9a48f;
+  --radius: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1a1918;
+    --surface: #242321;
+    --surface-2: #2e2c2a;
+    --text: #ece9e3;
+    --muted: #a19d95;
+    --border: #3a3835;
+    --accent: #e07a55;
+    --accent-ink: #1a1918;
+    --ok: #5fbf85;
+    --warn: #e2a33a;
+    --bar: #a8604a;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; } /* components set display:grid/flex; the hidden attribute must still win */
+
+input { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; }
+.btn { font: inherit; cursor: pointer; border-radius: 8px; padding: 7px 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+a.btn { display: inline-block; text-decoration: none; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.05); }
+.btn:disabled { opacity: .5; cursor: progress; }

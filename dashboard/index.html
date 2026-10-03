@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Accounts</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23c96442'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Claude Accounts</h1>
+      <p class="sub">Trạng thái đăng nhập &amp; token usage theo log session cục bộ</p>
+    </div>
+    <div class="topbar-actions">
+      <label class="cwd">
+        <span>Thư mục làm việc</span>
+        <input id="cwd" type="text" placeholder="Mặc định: thư mục home" spellcheck="false">
+      </label>
+      <a class="btn" href="handbook.html" title="Claude Code vận hành thế nào + tips cá nhân">Sổ tay Claude</a>
+      <button id="refresh" class="btn">Làm mới</button>
+      <button id="lock" class="btn" title="Khóa và quay về trang chủ">Khóa</button>
+    </div>
+  </header>
+
+  <section class="list-wrap">
+    <div class="list-head">
+      <span class="muted" id="count"></span>
+      <button id="connect" class="btn primary">+ Kết nối account</button>
+    </div>
+    <div id="accounts" class="acc-list" aria-live="polite"></div>
+  </section>
+
+  <section class="list-wrap section">
+    <div class="list-head">
+      <div>
+        <h2 class="section-title">Memory dùng chung theo dự án</h2>
+        <span class="muted">Mọi account dùng chung <code>&lt;dự án&gt;/.claude/memory</code> — áp dụng cho cmd, PowerShell, VS Code…</span>
+      </div>
+      <button id="pm-add" class="btn primary">+ Bật cho dự án</button>
+    </div>
+    <div id="pm-list" class="acc-list"></div>
+  </section>
+
+  <footer class="note">
+    Token usage = tổng số token API trả về, đọc từ log Claude Code (<code>projects/**/*.jsonl</code>) <b>trên máy này</b>.
+    Không gồm claude.ai hay máy khác; Claude Code tự xoá log cũ (~30 ngày). Đây không phải hạn mức —
+    xem % hạn mức 5 giờ / tuần bằng <code>/usage</code> trong Claude Code.
+  </footer>
+
+  <dialog id="connect-dialog" class="modal" aria-labelledby="connect-title">
+    <h2 id="connect-title">Kết nối account Claude</h2>
+    <p class="meta">Tên, email, gói được lấy từ hồ sơ Claude sau khi đăng nhập. Account chỉ xuất hiện trong dashboard khi đã kết nối và bấm Lưu.</p>
+    <label class="field">Email <span class="muted">(không bắt buộc — điền sẵn ở trang đăng nhập Claude)</span>
+      <input id="connect-email" type="email" placeholder="you@example.com" autocomplete="email">
+    </label>
+    <div class="connect-login" id="connect-login-area">
+      <div class="connect-login-head">
+        <strong>Kết nối</strong>
+        <button class="btn primary" type="button" id="connect-login-btn">Đăng nhập Claude</button>
+      </div>
+      <p class="dialog-status" id="connect-status"></p>
+      <div class="slot"></div>
+      <div class="sa-info connect-profile" id="connect-profile" hidden></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="connect-cancel">Hủy</button>
+      <button class="btn primary" type="button" id="connect-save" disabled>Lưu</button>
+    </div>
+  </dialog>
+
+  <dialog id="sensitive-dialog" class="modal is-danger" aria-labelledby="sa-title">
+    <h2 id="sa-title">Xóa account</h2>
+    <p class="meta">Kiểm tra kỹ đây đúng là account bạn muốn xóa:</p>
+    <div class="sa-info" id="sa-info"></div>
+    <label class="check-row">
+      <input type="checkbox" id="sa-delete-dir">
+      <span>Xóa luôn thư mục config <code id="sa-dir-path"></code></span>
+    </label>
+    <p class="sa-warning" id="sa-delete-warning"></p>
+    <p class="dialog-status" id="sa-status"></p>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="sa-cancel">Hủy</button>
+      <button class="btn danger" type="button" id="sa-confirm">Xác thực passkey &amp; Xóa</button>
+    </div>
+  </dialog>
+
+  <dialog id="pm-dialog" class="modal" aria-labelledby="pm-title">
+    <h2 id="pm-title">Bật memory dùng chung cho dự án</h2>
+    <div class="field" id="pm-path-row">
+      <label for="pm-path">Thư mục dự án</label>
+      <div class="login-form">
+        <input id="pm-path" type="text" list="pm-suggestions" placeholder="C:\Users\...\my-project" spellcheck="false" autocomplete="off">
+        <button class="btn" type="button" id="pm-check">Kiểm tra</button>
+      </div>
+      <datalist id="pm-suggestions"></datalist>
+    </div>
+    <div class="sa-info" id="pm-preview"></div>
+    <p class="dialog-status" id="pm-status"></p>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="pm-cancel">Hủy</button>
+      <button class="btn primary" type="button" id="pm-confirm" disabled>Xác thực passkey &amp; Bật</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/vendor/simplewebauthn-browser.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

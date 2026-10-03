@@ -1,0 +1,46 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { parseUsageLine, scanUsageEntries } from '../lib/usage/session-log-usage-scanner.js';
+
+const line = (over = {}) => JSON.stringify({
+  type: 'assistant',
+  timestamp: new Date().toISOString(),
+  sessionId: 's1',
+  requestId: 'req_1',
+  message: { id: 'msg_1', model: 'claude-opus', usage: { input_tokens: 1, output_tokens: 2, cache_creation_input_tokens: 3, cache_read_input_tokens: 4 } },
+  ...over,
+});
+
+test('parses API-reported usage from an assistant log line', () => {
+  const e = parseUsageLine(line());
+  assert.equal(e.key, 'msg_1:req_1');
+  assert.deepEqual([e.input, e.output, e.cacheWrite, e.cacheRead], [1, 2, 3, 4]);
+});
+
+test('ignores non-assistant, synthetic and malformed lines', () => {
+  assert.equal(parseUsageLine(line({ type: 'user' })), null);
+  assert.equal(parseUsageLine(line({ message: { id: 'x', model: '<synthetic>', usage: {} } })), null);
+  assert.equal(parseUsageLine('{"usage": broken'), null);
+  assert.equal(parseUsageLine('{"type":"assistant"}'), null);
+});
+
+test('dedupes the repeated lines Claude Code writes per content block (incl. subagent dirs)', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'usage-scan-'));
+  try {
+    const sub = path.join(dir, 'proj', 'sess', 'subagents');
+    fs.mkdirSync(sub, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'proj', 'a.jsonl'), [line(), line(), line({ requestId: 'req_2', message: { id: 'msg_2', model: 'm', usage: { output_tokens: 5 } } })].join('\n'));
+    fs.writeFileSync(path.join(sub, 'agent.jsonl'), line({ requestId: 'req_3', message: { id: 'msg_3', model: 'm', usage: { output_tokens: 7 } } }));
+    const entries = await scanUsageEntries(dir);
+    assert.deepEqual(entries.map((e) => e.key).sort(), ['msg_1:req_1', 'msg_2:req_2', 'msg_3:req_3']);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('returns no entries for a missing projects dir', async () => {
+  assert.deepEqual(await scanUsageEntries(path.join(os.tmpdir(), 'does-not-exist-' + Date.now())), []);
+});
