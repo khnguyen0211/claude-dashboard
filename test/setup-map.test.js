@@ -50,8 +50,8 @@ const emptyScope = { skills: [], ignoredSkillDirs: [], agents: [], commands: [],
 const fixture = () => ({
   scannedAt: '2026-10-03T00:00:00Z',
   accounts: [
-    { id: 'a', isDefault: true, configDir: 'C:\\Users\\me\\.claude', stateFile: 'C:\\Users\\me\\.claude.json', email: 'a@x.com', displayName: 'A', subscriptionType: 'pro', connected: true, mcpServers: ['context7'], shared: [], copies: [], settings: null },
-    { id: 'acc-2', isDefault: false, configDir: 'C:\\Users\\me\\.claude-acc-2', stateFile: 'x', email: 'b@x.com', displayName: 'B', subscriptionType: 'pro', connected: true, mcpServers: [], shared: [{ name: 'skills', kind: 'junction' }], copies: [{ name: 'settings.json', state: 'different' }], settings: { model: 'sonnet' } },
+    { id: 'a', isActive: true, configDir: 'C:\\Users\\me\\.claude', vaultDir: 'C:\\Users\\me\\.claude-a', stateFile: 'C:\\Users\\me\\.claude.json', email: 'a@x.com', displayName: 'A', subscriptionType: 'pro', connected: true, mcpServers: ['context7'] },
+    { id: 'acc-2', isActive: false, configDir: 'C:\\Users\\me\\.claude-acc-2', vaultDir: 'C:\\Users\\me\\.claude-acc-2', stateFile: 'x', email: 'b@x.com', displayName: 'B', subscriptionType: 'pro', connected: true, mcpServers: [] },
   ],
   global: { ...emptyScope, claudeDir: 'C:\\Users\\me\\.claude', claudeMd: { path: 'g', lines: 10, headings: [] }, settings: { path: 's', keys: ['model'], hooks: [], permissions: null, model: 'opus' }, skills: [{ name: 'deploy', description: '' }], syncedSkills: [], plugins: [], hookScripts: [] },
   projects: [{
@@ -68,8 +68,10 @@ test('view: accounts -> global -> projects, collisions flagged, every leaf names
   const view = buildSetupView(map);
   const leaf = (box, key) => box.leaves.find((l) => l.key === key);
   assert.equal(leaf(view.projects[0], 'skills').tone, 'warn');
-  assert.equal(leaf(view.accounts[1], 'copies').tone, 'warn'); // copied settings drifted
-  assert.equal(view.accounts[1].link, 'junction: skills');
+  // Single-active-account: only the active account plugs into ~/.claude, the other just parks its token
+  assert.ok(leaf(view.accounts[0], 'mcp'));
+  assert.deepEqual(view.accounts[1].leaves.map((l) => l.key), ['login', 'vault']);
+  assert.match(view.accounts[0].link, /ĐANG DÙNG/);
   assert.equal(view.others.count, 1);
   const leaves = [view.global, ...view.accounts, ...view.projects].flatMap((b) => b.leaves);
   for (const l of leaves) assert.ok(l.component === null || COMPONENTS[l.component], `unknown component on ${l.ref}`);
@@ -111,7 +113,8 @@ test('details: effective project view shows which skill wins, escapes names', ()
   assert.match(d.html, /BỊ ĐÈ bởi bản global/);
   assert.match(d.html, /chưa trust/);
   assert.doesNotMatch(d.html, /<img src=x/);
-  assert.match(nodeDetails(map, 'account:acc-2:copies').html, /sonnet.*opus/s);
+  assert.match(nodeDetails(map, 'account:acc-2:vault').html, /\.claude-acc-2/);
+  assert.match(nodeDetails(map, 'account:a').html, /Đang dùng/);
   assert.equal(nodeDetails(map, null).title, 'Cách đọc sơ đồ');
 });
 

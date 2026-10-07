@@ -40,12 +40,40 @@ Dùng `node --watch` có sẵn trong Node (không cần nodemon):
 
 ### Danh sách account
 
+- **Hạn mức** từ `/usage` của Claude Code: hàng thu gọn hiện `Phiên X% · giờ reset` và `Tuần Y% · giờ reset`; chi tiết có thanh tiến độ, giờ reset + thời gian còn lại, nguyên văn `/usage`. ≥80% màu cảnh báo ⚠, ≥95% màu đỏ ⛔.
+
 - Chỉ hiện account **đã kết nối Claude** (đang hoặc từng kết nối). Không có tên tự đặt.
 - Tiêu đề: `Claude · PLAN · Tên` (vd `Claude PRO · Pham Nguyen`, Max hiện `MAX 5x`/`MAX 20x`).
-- **Đang kết nối**: Mở Claude · Tiếp tục session · Đăng xuất · Xoá.
+- **Một account cho cả máy** (xem mục *Switch account* bên dưới): đúng một account mang nhãn **● ĐANG DÙNG**, nằm đầu danh sách, hàng được tô xanh; dòng trên danh sách ghi `Đang dùng: <email>`.
+  - **Đang dùng**: Mở Claude · Tiếp tục session (resume conversation có trả lời gần nhất) · Đăng xuất. Luôn mở với `--dangerously-skip-permissions`. Không xoá được.
+  - **Sẵn sàng** (account khác, đã đăng nhập): **⇄ Dùng account này** (cả trên hàng thu gọn) · Đăng xuất · Xoá. Bấm switch: xác nhận → đóng mọi session Claude Code đang chạy → đổi token. Không cần Windows Hello.
 - **Mất kết nối** (token hết hạn / đã đăng xuất): hiện bằng snapshot hồ sơ lần cuối → Kết nối lại · Xoá.
 - **+ Kết nối account** → popup → Đăng nhập Claude → kiểm tra Tên/Email/Gói → **Lưu**. Lưu chỉ mở khi đã kết nối. Account trùng (cùng `accountUuid`) bị chặn.
+- **⚡ Bắt đầu phiên** (trước đây tên *Activate*; ngay trên hàng thu gọn, chỉ account **không** dùng và đang kết nối): gửi `Hi` bằng `claude -p` để **bắt đầu phiên usage của account ngay bây giờ**, giúp dùng luân phiên nhiều account. Rẻ và không để lại dấu vết: Haiku, không tool/MCP/skill/setting user, `--no-session-persistence` (không tạo transcript nên `claude --resume`/`claude-switch` không thấy), chạy trong thư mục temp. Ghi lại giờ activate lần cuối vào `data/session-activations.json` (hiện trong chi tiết account). **Không** suy ra giờ reset.
 - **Xoá** → popup hiện lại thông tin → tuỳ chọn xoá luôn thư mục config → **bắt buộc Windows Hello**. Challenge gắn với `delete:<accountId>`, dùng một lần. Không xoá được account mặc định.
+
+### Switch account: một account cho cả máy (`claude-switch`)
+
+Tại một thời điểm **chỉ một account đang dùng**, áp dụng cho mọi terminal (PowerShell, cmd, Git Bash), VS Code, mọi session mới, tới lần switch sau. Không còn mỗi cửa sổ một account.
+
+- **Cơ chế:** mọi session dùng chung **một** config `~/.claude` + `~/.claude.json` (không đặt `CLAUDE_CONFIG_DIR`). Switch chỉ **chuyển token**: token của account đang dùng → kho `~/.claude-<id>` của nó; token của account đích → `~/.claude`. Kèm hồ sơ (`oauthAccount`) và vài cache theo account trong `~/.claude.json`. Mỗi token chỉ nằm **một chỗ** (Claude xoay vòng refresh token, 2 bản copy sẽ làm 1 bản mất hiệu lực).
+- Lịch sử, memory, trust thư mục, MCP, settings, skills **dùng chung**, nên switch xong `claude --continue` vẫn thấy đủ conversation. Không copy conversation qua lại nữa.
+- **Account đang dùng không lưu ở đâu cả**: là account có `accountUuid` đang đăng nhập trong `~/.claude`. Dashboard và CLI luôn khớp nhau.
+- Switch **đóng mọi session Claude Code đang chạy** (giữ token cũ trong bộ nhớ và sẽ ghi đè). Không đụng app Claude Desktop và Claude in Chrome. Transcript ghi liên tục nên `claude --continue` mở lại được.
+- **Lần switch đầu** tự gộp dữ liệu cũ của các thư mục account kiểu cũ (`~/.claude-acc-N` có `projects/`, `history.jsonl`…) vào `~/.claude`, mỗi thư mục một lần (đánh dấu bằng `.merged-into-live.json`). Không xoá, không ghi đè: file khác nhau thì giữ cả hai (`*.from-<id>`).
+- Nếu `~/.claude` đang đăng nhập một account **không có** trong dashboard (vd tự `/login` trong Claude), switch từ chối để không mất token đó.
+
+```powershell
+# Thêm vào $PROFILE (notepad $PROFILE)
+. "<đường dẫn>\claude-account-dashboard\scripts\claude-switch.ps1"
+
+claude-switch                          # danh sách, * = đang dùng
+claude-switch pnknguyen                # switch cả máy + resume conversation có trả lời gần nhất của thư mục này
+claude-switch pnknguyen -New           # switch + conversation mới
+claude-switch pnknguyen -Session <id>  # switch + resume đúng conversation đó
+```
+
+Luôn mở Claude với `--dangerously-skip-permissions`. Phần lõi là `scripts/claude-switch.mjs` (Node, không phụ thuộc shell): từ cmd/Git Bash dùng `node <...>\scripts\claude-switch.mjs switch <email>` rồi gõ `claude`.
 
 ### Memory dùng chung theo dự án
 
@@ -81,10 +109,11 @@ Nguyên tắc: chỉ hiển thị số liệu **lấy trực tiếp** từ Claud
 | Tên, email, tổ chức | `.claude.json` → `oauthAccount` (Claude Code lấy từ Anthropic) | Cao. Có thể cũ đến lần Claude Code làm mới hồ sơ tiếp theo |
 | Gói (PRO/MAX…) | `.credentials.json` → `subscriptionType`, `rateLimitTier` | Cao |
 | "Đang kết nối" | Có token trong `.credentials.json` | Chỉ kiểm tra trên máy, không hỏi Anthropic token còn hiệu lực |
-| Token usage | Tổng `usage` mà API trả về, trong log `projects/**/*.jsonl` | Số đúng. **Chỉ Claude Code trên máy này**, không gồm claude.ai / máy khác. Log bị Claude Code xoá sau ~30 ngày |
+| Token usage | Tổng `usage` mà API trả về, trong log `~/.claude/projects/**/*.jsonl` | Số đúng. **Toàn máy, mọi account** (log dùng chung, Claude Code không ghi account nào gửi), nên chỉ hiện ở account đang dùng. Không gồm claude.ai / máy khác. Log bị Claude Code xoá sau ~30 ngày |
 | Số lớn ở ô usage | Input + Output + Cache write (không tính Cache read) | Tổng dùng để hiển thị, **không phải** chỉ số hạn mức của Anthropic |
+| Hạn mức phiên / tuần (% + giờ reset) | Lệnh `/usage` của Claude Code (`claude -p "/usage"`, 0 token) | Cao: số của Anthropic, gồm claude.ai + máy khác. Dashboard chỉ đổi định dạng (giờ địa phương, "còn X giờ"). Cache ~90s; **Làm mới** đọc lại ngay |
 
-**Không hiển thị** hạn mức 5 giờ / tuần: log cục bộ không thấy được usage trên claude.ai hay máy khác, nên mọi cửa sổ/giờ reset suy ra từ log đều có thể sai. Nguồn chính xác duy nhất là `/usage`, hoặc `rate_limits` mà Claude Code gửi cho [statusline](https://code.claude.com/docs/en/statusline) (cần cấu hình statusline, chưa tích hợp).
+Hạn mức **chỉ** lấy từ `/usage`, không bao giờ suy ra từ log (log không thấy usage trên claude.ai hay máy khác). `/usage` trả về chữ, được tách thành số trong `lib/usage/claude-usage-limits-parser.js`; nếu Claude Code đổi định dạng, dashboard hiện nguyên văn thay vì số sai.
 
 ## Kiến trúc
 
@@ -104,14 +133,22 @@ lib/
     auth-session-store.js         Session cookie trong RAM
   accounts/                       Quản lý account Claude Code
     account-routes.js             /api/accounts/*  (cần session)
-    account-registry.js           accounts.json: id, configDir, snapshot hồ sơ, nháp
+    account-registry.js           accounts.json: id, kho token (configDir), snapshot hồ sơ, nháp; account đang dùng = uuid đăng nhập trong ~/.claude
+    claude-live-config.js         Đường dẫn ~/.claude + ~/.claude.json (config duy nhất), đọc account đang đăng nhập, ghi JSON an toàn
+    active-account-switcher.js    Chuyển token: đang dùng → kho, đích → ~/.claude (mỗi token chỉ 1 chỗ)
+    account-switch-service.js     Switch đầy đủ cho dashboard + CLI: đóng session → gộp dữ liệu cũ → chuyển token
+    claude-config-data-merge.js   Gộp 1 lần thư mục account kiểu cũ vào ~/.claude (không mất gì)
+    claude-code-process-control.js Tìm/đóng session Claude Code đang chạy (trừ Desktop, Chrome host, chính mình)
+    latest-conversation-picker.js Conversation để resume: mới nhất CÓ câu trả lời (bỏ qua session chỉ /status…)
     account-status-reader.js      Trạng thái + hồ sơ Claude (không bao giờ trả token)
-    account-config-dir-setup.js   Tạo ~/.claude-acc-N + junction skills/hooks/...
+    account-config-dir-setup.js   Tạo kho token ~/.claude-acc-N cho account mới
     account-config-dir-cleanup.js Huỷ nháp, xoá thư mục an toàn (chỉ ~/.claude-*)
-    claude-cli-env.js             Env chạy `claude` theo account (CLAUDE_CONFIG_DIR)
+    claude-cli-env.js             Env chạy `claude` theo account (đang dùng: bỏ CLAUDE_CONFIG_DIR; khác: kho), bỏ biến CLAUDECODE kế thừa
     claude-login-session-manager.js  `claude auth login/logout` chạy nền
-    claude-terminal-launcher.js   Mở PowerShell chạy `claude` cho account
+    claude-terminal-launcher.js   Mở PowerShell chạy `claude --dangerously-skip-permissions` (account đang dùng)
     claude-onboarding-state.js    Đánh dấu onboarding xong sau `claude auth login` (tránh bị hỏi login lại)
+    claude-print-runner.js        Chạy ẩn `claude -p … --output-format json` (dùng cho Activate và /usage)
+    claude-session-activator.js   Nút Activate: `claude -p Hi` tối giản + ghi giờ activate lần cuối
   memory/                         Memory dùng chung theo dự án
     project-memory-routes.js      /api/projects/*  (cần session; bật/tắt cần passkey)
     project-memory-service.js     Trạng thái, bật/tắt, liệt kê dự án, trust từng account
@@ -126,12 +163,15 @@ lib/
     claude-project-scope-reader.js Thư mục từng chạy claude: CLAUDE.md, .claude/, .mcp.json, trust, memory
     claude-scope-dir-inspector.js Đọc 1 thư mục .claude: skills/agents/rules/settings (chỉ tên/số lượng)
   usage/
+    claude-usage-limits-reader.js `claude -p "/usage"` theo account, cache ~90s, gộp request trùng
+    claude-usage-limits-parser.js Chữ /usage → { percent, resetsAt } (thuần, có test)
     session-log-usage-scanner.js  Đọc .jsonl, lọc trùng, cache theo mtime
     usage-summary-aggregator.js   Hôm nay / 7d / 30d / theo ngày / theo model
 public/                           Trang chủ (không cần đăng nhập): home.*, theme.css
 dashboard/                        Trang quản lý (chỉ phục vụ khi có session)
   app.js                          Controller: load danh sách, nối các component
   account-list-renderer.js        Danh sách thu gọn + chi tiết
+  usage-limits-renderer.js        Hạn mức: số trên hàng thu gọn + thanh tiến độ trong chi tiết
   usage-panel-renderer.js         Phần usage
   login-panel-controller.js       Trạng thái đăng nhập web (poll, gửi code)
   connect-account-dialog.js       Popup kết nối account (nháp → Lưu/Huỷ)
@@ -154,6 +194,8 @@ dashboard/                        Trang quản lý (chỉ phục vụ khi có se
   mechanisms-widget.js            Bảng vòng đời session (lọc theo cơ chế, mở hàng xem chi tiết)
   mechanism-examples.js           "Trên máy bạn" cho từng thành phần
 handbook/                         Nội dung sổ tay (*.md, commit vào git)
+scripts/claude-switch.mjs         Lõi CLI (Node): list | emails | switch <email> | pick <dir>
+scripts/claude-switch.ps1         Lệnh PowerShell claude-switch <email>: switch cả máy + mở Claude (skip permissions)
 test/                             node:test cho logic thuần (usage, guard, renderer)
 data/ , accounts.json             Trạng thái trên máy (gitignored)
 ```
@@ -171,7 +213,7 @@ Luồng request: `request-guard` → `/api/auth/*` (public) | `/api/accounts/*`,
   - Không trả token ra API.
   - Mọi text đưa vào HTML phải qua `esc()`.
   - Lệnh shell chỉ dùng tham số cố định hoặc đã kiểm tra bằng regex.
-  - Thao tác nguy hiểm phải qua step-up passkey (`authenticationOptions('<action>:<id>')` + `verifyAuthentication`).
+  - Thao tác nguy hiểm phải qua step-up passkey (`authenticationOptions('<action>:<id>')` + `verifyAuthentication`). Ngoại lệ có chủ ý: **switch account** (việc thường ngày, chủ máy quyết định không cần Windows Hello).
 - **Dữ liệu:** chỉ hiển thị số có nguồn gốc rõ ràng (xem mục "Độ chính xác dữ liệu").
 
 ## Mở rộng
@@ -191,8 +233,7 @@ Luồng request: `request-guard` → `/api/auth/*` (public) | `/api/accounts/*`,
 - `accounts.json`: danh sách account (`id`, `configDir`, snapshot hồ sơ). Do dashboard tự quản lý. Server đọc khi khởi động, nên nếu sửa tay thì phải restart.
 - `data/passkeys.json`: public key passkey.
 - `data/shared-memory-projects.json`: các dự án đã bật memory dùng chung qua dashboard.
-- Thư mục account phụ `~/.claude-acc-N`:
-  - junction tới `skills, hooks, rules, agents, commands, plugins, output-styles` của `~/.claude`;
-  - copy `settings.json`, `CLAUDE.md`;
-  - `projects/` tách riêng.
-  - MCP server cấp user có thể phải add lại.
+- `data/session-activations.json`: giờ bấm Activate thành công lần cuối của từng account.
+- `~/.claude` + `~/.claude.json`: config **duy nhất** mọi session dùng, chứa token của account đang dùng.
+- Kho token `~/.claude-<id>` (account cũ `a` không có `configDir` → `~/.claude-a`): `.credentials.json` + `.claude.json` (hồ sơ, `hasCompletedOnboarding`) khi account **không** dùng. Dashboard chạy `/usage` và Activate bằng kho này. Thư mục account kiểu cũ (có `projects/`, junction…) được gộp vào `~/.claude` ở lần switch đầu, sau đó chỉ còn là kho.
+- `~/.claude/backups/.claude.json.before-switch`: bản `~/.claude.json` ngay trước lần switch gần nhất.

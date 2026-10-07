@@ -1,72 +1,63 @@
 # Nhiều account & cách switch
 
-## Nguyên lý: một account = một thư mục config
+## Nguyên lý: một account cho cả máy
 
-Claude Code **không có lệnh switch account**. Chỉ có `/login`, `/logout`, `/status` cho account của thư mục config hiện tại. Cách chạy nhiều account song song là biến môi trường `CLAUDE_CONFIG_DIR`:
+Claude Code **không có lệnh switch account**: chỉ có `/login`, `/logout`, `/status` cho config đang dùng. Máy này quản lý nhiều account theo kiểu **một account tại một thời điểm**:
 
-| | Account mặc định | Account phụ |
+- Mọi session (PowerShell, cmd, Git Bash, VS Code, dashboard) dùng **một** config: `~/.claude` + `~/.claude.json`. Không đặt `CLAUDE_CONFIG_DIR` ở đâu cả.
+- Account **đang dùng** = account có token trong `~/.claude/.credentials.json`.
+- Account khác cất token trong **kho** riêng `~/.claude-<id>`, chờ tới lượt.
+- **Switch** = chuyển token: token đang dùng → kho của nó, token account đích → `~/.claude`. Áp dụng ngay cho cả máy, tới lần switch sau.
+
+| | Ở đâu | Đổi khi switch? |
 |---|---|---|
-| Thư mục config | `~/.claude` (không đặt biến) | `~/.claude-acc-2` (`CLAUDE_CONFIG_DIR`) |
-| Token | `~/.claude/.credentials.json` | `~/.claude-acc-2/.credentials.json` |
-| Trạng thái (profile, trust, MCP user) | `~/.claude.json` | `~/.claude-acc-2/.claude.json` |
-| Transcript + auto memory mặc định | `~/.claude/projects/` | `~/.claude-acc-2/projects/` |
+| Token | `~/.claude/.credentials.json` (đang dùng) · `~/.claude-<id>/.credentials.json` (kho) | Có, mỗi token chỉ nằm 1 chỗ |
+| Hồ sơ account (`oauthAccount`) + cache theo account | `~/.claude.json` | Có, đi kèm token |
+| Transcript, auto memory (`projects/`), history, checkpoint | `~/.claude/` | Không, dùng chung |
+| Trust thư mục, MCP cấp user, settings dự án theo máy | `~/.claude.json` | Không, dùng chung |
+| `settings.json`, `CLAUDE.md`, skills, hooks, plugins | `~/.claude/` | Không, chỉ có một bản |
 
-"Switch" chỉ đơn giản là **mở `claude` với `CLAUDE_CONFIG_DIR` khác**. Mỗi cửa sổ terminal giữ account của nó, nên 2 account chạy song song được.
+> [!NOTE]
+> Trước 06/10/2026 máy này dùng kiểu cũ: mỗi account một thư mục config đầy đủ, mỗi cửa sổ một account (`CLAUDE_CONFIG_DIR`), lịch sử/memory/trust tách riêng và phải copy conversation qua lại. Lần switch đầu theo kiểu mới tự gộp dữ liệu của `~/.claude-acc-1` vào `~/.claude` (không xoá gì).
 
-## Switch trong terminal
+## Switch
+
+Xem [Hướng dẫn dùng claude-switch](handbook.html?p=08-huong-dan-claude-switch).
 
 ```powershell
-# PowerShell – chỉ áp dụng cho cửa sổ này
-$env:CLAUDE_CONFIG_DIR = "$HOME\.claude-acc-2"; claude
-# Quay về account mặc định
-Remove-Item Env:CLAUDE_CONFIG_DIR; claude
+/exit                                    # thoát Claude trước
+claude-switch                            # danh sách, * = đang dùng
+claude-switch pnknguyen0211@gmail.com    # cả máy sang account này + mở lại conversation của thư mục này
+claude-switch pnknguyen -New             # gõ một phần email cũng được; Tab để gợi ý
 ```
 
-```bat
-:: cmd – có dấu ngoặc kép để không dính dấu cách cuối
-set "CLAUDE_CONFIG_DIR=%USERPROFILE%\.claude-acc-2"
-claude
-:: Quay về account mặc định
-set "CLAUDE_CONFIG_DIR="
-claude
-```
+Hoặc trên dashboard: **⇄ Dùng account này**.
 
-Hoặc dùng dashboard: **Mở Claude** trên account → mở PowerShell có sẵn biến, tiêu đề cửa sổ là email account.
+- Switch **đóng mọi session Claude Code đang chạy**: chúng giữ token cũ trong bộ nhớ và sẽ ghi đè token mới.
+- Luôn mở Claude với `--dangerously-skip-permissions`.
+
+> [!WARNING]
+> Đừng đổi account bằng `/login` trong Claude: token cũ bị ghi đè mà không được cất vào kho (phải đăng nhập lại account đó). Switch sẽ từ chối nếu `~/.claude` đang đăng nhập một account không có trong dashboard.
+
+## Thêm account mới
+
+Dashboard → **+ Kết nối account** → đăng nhập. Token được ghi thẳng vào kho mới `~/.claude-acc-N`; account hiện **Sẵn sàng**, chưa dùng tới khi switch.
 
 ## Kiểm tra đang dùng account nào
 
 ```powershell
-$env:CLAUDE_CONFIG_DIR          # trống = account mặc định
-claude auth status --text       # email + gói của account theo biến hiện tại
+claude-switch                   # * = đang dùng
+claude auth status --text       # email + gói theo ~/.claude
 ```
 
 Trong Claude Code: `/status` → dòng Account/Email.
 
-## Cái gì dùng chung, cái gì riêng (setup của dashboard)
-
-| Thành phần | Account phụ | Hệ quả |
-|---|---|---|
-| `skills/`, `hooks/`, `plugins/` (và `rules/`, `agents/`, `commands/`, `output-styles/` **nếu đã có lúc tạo account**) | **Junction** trỏ về `~/.claude/...` | Sửa một nơi, cả hai thấy |
-| `settings.json`, `CLAUDE.md` | **Bản copy** lúc tạo account | **Không tự đồng bộ.** Sửa ở `~/.claude` thì phải sửa cả bên kia |
-| `.credentials.json`, `.claude.json` | Riêng | Login, hồ sơ, **trust thư mục**, MCP cấp user: riêng từng account |
-| `projects/` (transcript, auto memory mặc định) | Riêng | Usage tách được; memory mặc định **không** chia sẻ |
-| Mọi thứ trong **thư mục dự án** (`CLAUDE.md`, `.claude/…`, `.mcp.json`) | Dùng chung tự nhiên | Không phụ thuộc account |
-| Memory dự án khi bật trên dashboard | `<dự án>/.claude/memory` | Mọi account dùng chung (cần trust mỗi account một lần) |
-
-> [!WARNING]
-> Ví dụ thật trên máy này: `~/.claude/settings.json` có `"model": "opus"` còn `~/.claude-acc-2/settings.json` có `"model": "opus[1m]"`. Hai bản copy đã lệch nhau. Muốn chung thì sửa cả hai, hoặc đưa setting vào `.claude/settings.json` của dự án.
-
-> [!NOTE]
-> Thư mục `rules/`, `agents/`… tạo **sau** khi account phụ đã setup sẽ **không** tự có junction. Cần tạo junction thủ công:
-> `New-Item -ItemType Junction -Path "$HOME\.claude-acc-2\agents" -Target "$HOME\.claude\agents"`
-
 ## Các lỗi hay gặp
 
-- **Account phụ hỏi "Select login method" dù đã login**: `.claude.json` của account thiếu `hasCompletedOnboarding`. Dashboard tự sửa khi khởi động.
-- **Memory "biến mất" khi đổi account**: auto memory mặc định nằm trong `projects/` riêng. Bật *Memory dùng chung theo dự án* trên dashboard.
-- **MCP server có ở account này mà không có ở account kia**: MCP cấp user/local lưu trong `.claude.json` riêng. Add lại cho account kia, hoặc dùng `.mcp.json` trong dự án.
-- **Hook/`autoMemoryDirectory` của dự án không chạy ở account mới**: account đó chưa trust thư mục. Mở `claude` ở đó và chọn trust.
+- **Cửa sổ cũ vẫn dùng account khác**: cửa sổ đó còn biến `CLAUDE_CONFIG_DIR` của kiểu cũ (`claude-switch` không tham số sẽ cảnh báo). Chạy `claude-switch <email>` trong cửa sổ đó, hoặc mở cửa sổ mới.
+- **Account hiện "Mất kết nối"**: token trong kho hết hạn hoặc đã đăng xuất. Bấm **Kết nối lại** trên dashboard.
+- **Hook/`autoMemoryDirectory` của dự án không chạy**: thư mục chưa trust. Mở `claude` ở đó và chọn trust (trust giờ dùng chung cho mọi account).
 
 ## Hạn mức (rate limit)
 
-Mỗi account có hạn mức 5 giờ / tuần riêng, tính trên **mọi nơi dùng account đó** (claude.ai, Claude Code, máy khác). Xem chính xác bằng `/usage` trong Claude Code. Dashboard chỉ đếm token từ log trên máy này, **không** phải hạn mức.
+Mỗi account có hạn mức 5 giờ / tuần riêng, tính trên **mọi nơi dùng account đó** (claude.ai, Claude Code, máy khác). Xem bằng `/usage` trong Claude Code, hoặc trên dashboard (chạy `claude -p "/usage"` cho từng account, không tốn token; account không dùng thì chạy bằng kho của nó). Phần *Token usage* trên dashboard đếm token từ log của **cả máy** (mọi account dùng chung log), **không** phải hạn mức của một account.

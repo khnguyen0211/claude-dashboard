@@ -12,7 +12,7 @@ function infoRows(a, usage) {
     ['Email', a.email],
     ['Gói', planLabel(a)],
     ['Tổ chức', a.organizationName],
-    ['Thư mục config', a.configDir],
+    ['Kho token', a.vaultDir],
     ['Trạng thái', a.connected ? 'Đang kết nối' : 'Mất kết nối'],
     ['Usage 30 ngày', usage ? `${fmtTokens(usage.windows.last30d.excludingCacheRead)} tokens · ${usage.windows.last30d.sessions} session` : null],
   ].filter(([, v]) => v);
@@ -31,7 +31,7 @@ export function createDeleteAccountDialog({ api, toast, onDone }) {
 
   function updateDeleteWarning() {
     $('sa-delete-warning').textContent = $('sa-delete-dir').checked
-      ? 'Sẽ đăng xuất và XÓA VĨNH VIỄN thư mục config: thông tin đăng nhập, lịch sử session, memory của account này. Không thể hoàn tác.'
+      ? 'Sẽ đăng xuất và XÓA VĨNH VIỄN kho token của account này (lịch sử cũ trong đó đã được gộp vào ~/.claude khi switch). Không thể hoàn tác.'
       : 'Chỉ gỡ khỏi dashboard. Thư mục config và thông tin đăng nhập vẫn còn trên máy.';
   }
 
@@ -39,7 +39,7 @@ export function createDeleteAccountDialog({ api, toast, onDone }) {
     account = a;
     $('sa-info').innerHTML = infoRows(a, usage);
     $('sa-delete-dir').checked = false;
-    $('sa-dir-path').textContent = a.configDir;
+    $('sa-dir-path').textContent = a.vaultDir;
     updateDeleteWarning();
     setStatus('Thao tác này cần xác thực Windows Hello (PIN).');
     dialog.showModal();
@@ -55,7 +55,7 @@ export function createDeleteAccountDialog({ api, toast, onDone }) {
       await api(`/api/accounts/${account.id}/delete`, { deleteDir, assertion });
       const id = account.id;
       dialog.close();
-      toast(deleteDir ? 'Đã xóa account và thư mục config' : 'Đã gỡ account khỏi dashboard');
+      toast(deleteDir ? 'Đã xóa account và kho token' : 'Đã gỡ account khỏi dashboard');
       onDone(id);
     } catch (err) {
       setStatus(passkeyErrorMessage(err), 'error');

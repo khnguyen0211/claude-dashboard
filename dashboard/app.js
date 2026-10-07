@@ -2,7 +2,8 @@
 // action buttons, "connect account" popup and passkey-protected delete.
 import { renderUsage } from './usage-panel-renderer.js';
 import { createLoginController } from './login-panel-controller.js';
-import { renderAccountItem, summaryUsageHtml } from './account-list-renderer.js';
+import { renderAccountItem, activationLabel } from './account-list-renderer.js';
+import { summaryLimitsHtml, limitsPanelHtml } from './usage-limits-renderer.js';
 import { createConnectAccountDialog } from './connect-account-dialog.js';
 import { createDeleteAccountDialog } from './delete-account-dialog.js';
 import { esc } from './html-escape.js';
@@ -66,7 +67,6 @@ async function loadUsage(a) {
   try {
     const u = await api(`/api/accounts/${a.id}/usage`);
     usageById.set(a.id, u);
-    document.getElementById(`sum-${a.id}`).innerHTML = summaryUsageHtml(u);
     document.getElementById(`usage-${a.id}`).innerHTML = renderUsage(u);
   } catch (err) {
     const el = document.getElementById(`usage-${a.id}`);
@@ -74,16 +74,46 @@ async function loadUsage(a) {
   }
 }
 
-async function load() {
+// Real limits from Claude Code's /usage (server caches ~90s; fresh = bypass, e.g. the Refresh button)
+async function loadLimits(a, fresh) {
+  if (!a.connected) return;
+  let data;
+  try {
+    data = await api(`/api/accounts/${a.id}/limits${fresh ? '?fresh=1' : ''}`);
+  } catch (err) {
+    data = { fetchedAt: new Date().toISOString(), error: err.message, limits: [] };
+  }
+  const sum = document.getElementById(`lim-sum-${a.id}`);
+  const panel = document.getElementById(`limits-${a.id}`);
+  if (sum) sum.innerHTML = summaryLimitsHtml(data);
+  if (panel) panel.innerHTML = limitsPanelHtml(data);
+}
+
+/** Header line: which account the whole machine is using right now. */
+function renderActiveSummary(accounts) {
+  const $count = document.getElementById('count');
+  const active = accounts.find((a) => a.isActive);
+  const total = `${accounts.length} account đã kết nối`;
+  if (active) {
+    $count.innerHTML = `Đang dùng: <b class="active-email">${esc(active.email || active.id)}</b> · ${total}`;
+  } else if (accounts.length && !accounts.some((a) => 'isActive' in a)) {
+    $count.innerHTML = `<span class="warn-text">⚠ Server dashboard đang chạy code cũ: restart (Ctrl+C rồi npm start) để thấy account đang dùng.</span>`;
+  } else {
+    $count.innerHTML = accounts.length ? `<span class="warn-text">⚠ Chưa có account nào đang dùng (~/.claude chưa đăng nhập)</span> · ${total}` : total;
+  }
+}
+
+async function load({ fresh = false } = {}) {
   try {
     const accounts = await api('/api/accounts');
     accountsById.clear();
     accounts.forEach((a) => accountsById.set(a.id, a));
-    document.getElementById('count').textContent = `${accounts.length} account đã kết nối`;
+    renderActiveSummary(accounts);
     $list.innerHTML = accounts.length
       ? accounts.map((a) => renderAccountItem(a, { open: openIds.has(a.id), loginPanelHtml: login.panelHtml(a.id) })).join('')
       : '<p class="empty list-empty">Chưa có account nào. Bấm “Kết nối account”.</p>';
-    await Promise.all(accounts.map(loadUsage));
+    // Token usage from logs is machine-wide (~/.claude), shown under the active account only
+    await Promise.all([...accounts.filter((a) => a.isActive).map(loadUsage), ...accounts.map((a) => loadLimits(a, fresh))]);
   } catch (err) {
     $list.innerHTML = `<p class="empty list-empty">Không kết nối được server: ${esc(err.message)}</p>`;
   }
@@ -105,6 +135,21 @@ const autoLoad = () => {
 async function runAction(act, id) {
   if (login.handles(act)) return login.handle(act, id);
   if (act === 'delete') return deleteDialog.openDelete(accountsById.get(id), usageById.get(id));
+  if (act === 'activate') {
+    const a = accountsById.get(id);
+    toast(`Đang gửi "Hi" bằng ${a?.email || 'account'}…`);
+    const r = await api(`/api/accounts/${id}/activate`, {});
+    toast(`Đã bắt đầu phiên usage của ${a?.email || ''} lúc ${activationLabel(r)} · Claude: ${r.reply}`);
+    return load();
+  }
+  if (act === 'switch') {
+    const a = accountsById.get(id);
+    if (!window.confirm(`Chuyển cả máy sang ${a?.email || 'account này'}?
+Mọi session Claude Code đang chạy sẽ bị đóng (mở lại bằng claude --continue).`)) return;
+    const r = await api(`/api/accounts/${id}/switch`, {});
+    toast(`Đã chuyển sang ${a?.email || ''}${r.stopped ? ` · đóng ${r.stopped} session` : ''}`);
+    return load({ fresh: true });
+  }
   if (act === 'logout') {
     if (!window.confirm('Đăng xuất account này? Account vẫn ở trong dashboard với trạng thái "Mất kết nối".')) return;
     await api(`/api/accounts/${id}/logout`, {});
@@ -118,19 +163,24 @@ async function runAction(act, id) {
 $list.addEventListener('click', async (e) => {
   const b = e.target.closest('button[data-act]');
   if (!b) return;
+  if (b.closest('summary')) e.preventDefault(); // row buttons must not expand/collapse it
+  const label = b.textContent;
   b.disabled = true;
+  if (b.dataset.act === 'activate') b.textContent = 'Đang gửi…';
+  if (b.dataset.act === 'switch') b.textContent = 'Đang chuyển…';
   try {
     await runAction(b.dataset.act, b.dataset.id);
   } catch (err) {
     toast('Lỗi: ' + err.message);
   } finally {
     b.disabled = false;
+    b.textContent = label;
   }
 });
 
 document.getElementById('connect').addEventListener('click', () => connectDialog.open());
 document.getElementById('refresh').addEventListener('click', () => {
-  load();
+  load({ fresh: true });
   projectMemory.load();
 });
 document.getElementById('lock').addEventListener('click', async () => {

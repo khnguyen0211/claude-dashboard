@@ -15,5 +15,5 @@ Trang ghi chú cá nhân trong lúc học và làm với Claude Code. Bấm **S�
 > [!TIP]
 > Muốn chặn chắc chắn một hành động thì dùng `permissions.deny` / hook `PreToolUse`. `CLAUDE.md` chỉ là hướng dẫn.
 
-- Đổi account: mở terminal mới với `CLAUDE_CONFIG_DIR` khác, rồi kiểm tra bằng `/status`.
-- `settings.json` và `CLAUDE.md` của account phụ là **bản copy**. Sửa ở `~/.claude` nhớ sửa cả bên kia.
+- Đổi account: `claude-switch <email>` (cả máy đổi theo), kiểm tra bằng `/status`. Không dùng `/login` để đổi account.
+- Chỉ có một `settings.json` / `CLAUDE.md` (trong `~/.claude`) cho mọi account.

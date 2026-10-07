@@ -12,7 +12,7 @@
   <header class="topbar">
     <div>
       <h1>Claude Accounts</h1>
-      <p class="sub">Trạng thái đăng nhập &amp; token usage theo log session cục bộ</p>
+      <p class="sub">Trạng thái đăng nhập, hạn mức (<code>/usage</code>) &amp; token usage theo log cục bộ</p>
     </div>
     <div class="topbar-actions">
       <label class="cwd">
@@ -45,9 +45,9 @@
   </section>
 
   <footer class="note">
-    Token usage = tổng số token API trả về, đọc từ log Claude Code (<code>projects/**/*.jsonl</code>) <b>trên máy này</b>.
-    Không gồm claude.ai hay máy khác; Claude Code tự xoá log cũ (~30 ngày). Đây không phải hạn mức —
-    xem % hạn mức 5 giờ / tuần bằng <code>/usage</code> trong Claude Code.
+    Hạn mức = kết quả lệnh <code>/usage</code> của Claude Code (số của Anthropic, gồm cả claude.ai và máy khác; không tốn token).
+    Token usage = tổng số token API trả về, đọc từ log Claude Code (<code>projects/**/*.jsonl</code>) <b>trên máy này</b>,
+    không gồm claude.ai hay máy khác; Claude Code tự xoá log cũ (~30 ngày).
   </footer>
 
   <dialog id="connect-dialog" class="modal" aria-labelledby="connect-title">
@@ -77,7 +77,7 @@
     <div class="sa-info" id="sa-info"></div>
     <label class="check-row">
       <input type="checkbox" id="sa-delete-dir">
-      <span>Xóa luôn thư mục config <code id="sa-dir-path"></code></span>
+      <span>Xóa luôn kho token <code id="sa-dir-path"></code></span>
     </label>
     <p class="sa-warning" id="sa-delete-warning"></p>
     <p class="dialog-status" id="sa-status"></p>

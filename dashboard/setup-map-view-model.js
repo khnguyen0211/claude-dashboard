@@ -14,17 +14,16 @@ export function skillCollisions(project, global) {
 
 const leaf = (key, component, title, meta, tone = '') => ({ key, component, title, meta, tone });
 
+// Single-active-account model: only the active account is plugged into ~/.claude; the others
+// just park their token in a vault until the next switch.
 function accountLeaves(a) {
-  const leaves = [
-    leaf('login', 'account', 'Đăng nhập', a.connected ? 'đang kết nối' : 'mất kết nối', a.connected ? '' : 'warn'),
+  const login = leaf('login', 'account', 'Đăng nhập', a.connected ? 'đang kết nối' : 'mất kết nối', a.connected ? '' : 'warn');
+  if (!a.isActive) return [login, leaf('vault', 'account', 'Token cất trong kho', 'chờ claude-switch', 'muted')];
+  return [
+    login,
     leaf('mcp', 'mcp', `MCP cá nhân · ${a.mcpServers.length}`, a.mcpServers.length ? a.mcpServers.join(', ') : 'chưa có', a.mcpServers.length ? '' : 'muted'),
-    leaf('history', 'account', 'Lịch sử & memory riêng', 'projects/'),
+    leaf('history', 'account', 'Lịch sử & memory', 'projects/ · dùng chung'),
   ];
-  if (!a.isDefault) {
-    const drift = a.copies.some((c) => c.state !== 'same');
-    leaves.push(leaf('copies', 'permissions', 'settings.json + CLAUDE.md', drift ? 'bản copy · ĐÃ LỆCH' : 'bản copy · giống gốc', drift ? 'warn' : ''));
-  }
-  return leaves;
 }
 
 function globalLeaves(g) {
@@ -71,7 +70,7 @@ export function buildSetupView(map) {
       ref: `account:${a.id}`,
       title: `${planLabel(a) ? `${planLabel(a)} · ` : ''}${a.displayName || a.email}`,
       subtitle: a.email,
-      link: a.isDefault ? 'dùng trực tiếp ~/.claude' : `junction: ${a.shared.filter((s) => s.kind === 'junction').map((s) => s.name).join(', ') || '—'}`,
+      link: a.isActive ? 'ĐANG DÙNG · token trong ~/.claude' : 'không dùng · token trong kho',
       leaves: accountLeaves(a),
     })),
     global: withRefs({ ref: 'global', title: '~/.claude', subtitle: map.global.claudeDir, leaves: globalLeaves(map.global) }),

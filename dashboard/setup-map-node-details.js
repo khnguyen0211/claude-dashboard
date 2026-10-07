@@ -41,20 +41,14 @@ function accountDetails(map, a, leaf) {
     const others = map.accounts.filter((x) => x.id !== a.id).map((x) => `<li>${esc(x.email || x.id)}: ${x.mcpServers.length ? x.mcpServers.map(esc).join(', ') : '<i>không có</i>'}</li>`).join('');
     return { title: 'MCP cá nhân', html: `<p>Lưu trong ${path(a.stateFile)}</p>${itemList(a.mcpServers.map((n) => ({ name: n })), 'Account này chưa có MCP cấp user.')}${section('So với account khác', others ? `<ul class="sm-facts">${others}</ul>` : '')}${KNOWLEDGE.mcp}` };
   }
-  if (leaf === 'history') return { title: 'Lịch sử & memory riêng', html: `<p>${path(`${a.configDir}\\projects\\`)}</p>${KNOWLEDGE.history}` };
-  if (leaf === 'copies') {
-    const rows = a.copies.map((c) => `<li><code>${esc(c.name)}</code>: ${c.state === 'same' ? chip('giống ~/.claude', 'ok') : chip(c.state === 'missing' ? 'không có' : 'khác ~/.claude', 'warn')}</li>`).join('');
-    const model = a.settings?.model && map.global.settings?.model && a.settings.model !== map.global.settings.model
-      ? `<p class="sm-warn">Ví dụ: model ở account này là <code>${esc(a.settings.model)}</code>, ở <code>~/.claude</code> là <code>${esc(map.global.settings.model)}</code>.</p>` : '';
-    return { title: 'Bản copy', html: `<ul class="sm-facts">${rows}</ul>${model}${KNOWLEDGE.copies}` };
-  }
-  const links = a.isDefault
-    ? `<p>Account mặc định: chính là ${path(a.configDir)}.</p>`
-    : `<ul class="sm-facts">${a.shared.map((s) => `<li><code>${esc(s.name)}/</code>: ${s.kind === 'junction' ? chip('junction → ~/.claude', 'ok') : chip(s.kind === 'missing' ? 'chưa link' : 'thư mục riêng', 'warn')}</li>`).join('')}</ul>`;
+  if (leaf === 'history') return { title: 'Lịch sử & memory', html: `<p>${path(`${a.configDir}\\projects\\`)}</p>${KNOWLEDGE.history}` };
+  if (leaf === 'vault') return { title: 'Token cất trong kho', html: `<p>${path(a.vaultDir)}</p>${KNOWLEDGE.vault}` };
+  const where = a.isActive
+    ? `<p>${chip('Đang dùng', 'ok')} Token nằm trong ${path(a.configDir)}: mọi session, mọi terminal dùng account này.</p>`
+    : `<p>Không dùng. Token cất trong ${path(a.vaultDir)} tới khi <code>claude-switch</code> sang account này.</p>`;
   return {
     title: name,
-    html: `<p>${esc(a.email || '')}</p><p>Thư mục config: ${path(a.configDir)}${a.isDefault ? ' (mặc định, không cần biến)' : ` → <code>CLAUDE_CONFIG_DIR</code>`}</p>
-      <p>State: ${path(a.stateFile)}</p>${section('Liên kết với global', links)}${KNOWLEDGE.account}`,
+    html: `<p>${esc(a.email || '')}</p>${where}<p>State: ${path(a.stateFile)}</p>${KNOWLEDGE.account}`,
   };
 }
 
@@ -108,11 +102,11 @@ function effectiveProject(map, p) {
   }).join('');
   const memory = p.memory?.shared
     ? `<p>Dùng chung: ${path(p.memory.sharedDir)} · ${p.memory.sharedFiles} file</p>`
-    : `<p>Riêng từng account: ${p.memory ? p.memory.accounts.map((a) => `${esc(a.email || a.id)} (${a.files} file)`).join(', ') : '—'}</p>`;
+    : `<p>Memory mặc định (~/.claude/projects): ${p.memory ? p.memory.accounts.map((a) => `${esc(a.email || a.id)} (${a.files} file)`).join(', ') : '—'}</p>`;
   return section('Hướng dẫn được nạp (theo thứ tự, nối lại)', `<ol class="sm-facts">${instructions.map((i) => `<li>${i}</li>`).join('')}</ol>`)
     + section(`Skills gọi được · ${skillRows.length - won.size}`, skills)
     + section('Settings (trên thắng dưới, danh sách gộp)', `<ol class="sm-facts">${settingsLayers.map((s) => `<li>${s}</li>`).join('')}</ol>`)
-    + section('Theo từng account', `<ul class="sm-facts">${perAccount}</ul>`)
+    + section('Trust & MCP (~/.claude.json, dùng chung)', `<ul class="sm-facts">${perAccount}</ul>`)
     + section('Auto memory', memory);
 }
 

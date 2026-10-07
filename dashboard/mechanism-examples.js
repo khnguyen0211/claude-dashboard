@@ -26,7 +26,7 @@ export function mechanismExamples(map) {
     ],
     autoMemory: [
       ...projectsWith(map, (p) => p.memory?.shared).map((n) => `${n}: memory dùng chung mọi account`),
-      'Các dự án khác: memory riêng trong projects/ của từng account',
+      'Các dự án khác: memory trong ~/.claude/projects/ (dùng chung mọi account)',
     ],
     outputStyle: [style ? 'Có settings đặt outputStyle' : 'Không settings nào đặt outputStyle → đang dùng Default (không tốn thêm context)'],
     permissions: [

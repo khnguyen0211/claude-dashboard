@@ -37,13 +37,13 @@ paths:
 
 ## Auto memory của dự án
 
-- Claude **tự ghi** khi bạn sửa nó hoặc nói "nhớ giùm…". Nằm ở `<config dir>/projects/<slug>/memory/` → mặc định **riêng từng account**.
+- Claude **tự ghi** khi bạn sửa nó hoặc nói "nhớ giùm…". Nằm ở `<config dir>/projects/<slug>/memory/`. Máy này chỉ có một config `~/.claude` cho mọi account (xem trang *Nhiều account*), nên đổi account vẫn giữ memory.
 - Mỗi session nạp 200 dòng đầu / 25KB của `MEMORY.md` (mục lục); các file chủ đề đọc khi cần.
 - Đổi vị trí bằng setting `autoMemoryDirectory` (đường dẫn tuyệt đối hoặc `~/…`). Dashboard dùng đúng cơ chế này để mọi account dùng chung `<dự án>/.claude/memory`.
 - Tắt cho một dự án: `"autoMemoryEnabled": false` trong settings dự án.
 
 > [!IMPORTANT]
-> Settings trong `.claude/settings*.json` có hooks hoặc `autoMemoryDirectory` chỉ có hiệu lực **sau khi thư mục được trust**. Trust lưu riêng trong `.claude.json` của **từng account**, nên mỗi account phải trả lời "Yes, I trust this folder" một lần.
+> Settings trong `.claude/settings*.json` có hooks hoặc `autoMemoryDirectory` chỉ có hiệu lực **sau khi thư mục được trust**. Trust lưu trong `.claude.json` của thư mục config (máy này: `~/.claude.json`, dùng chung mọi account), nên chỉ cần trả lời "Yes, I trust this folder" một lần.
 
 ## Trust là gì
 

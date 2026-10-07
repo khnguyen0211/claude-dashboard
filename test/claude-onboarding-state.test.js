@@ -14,7 +14,7 @@ function setup({ loggedIn = true, state = {} } = {}) {
   const defaultStateFile = path.join(root, 'default.claude.json');
   fs.writeFileSync(defaultStateFile, JSON.stringify({ hasCompletedOnboarding: true, lastOnboardingVersion: '9.9.9' }));
   const read = () => JSON.parse(fs.readFileSync(path.join(configDir, '.claude.json'), 'utf8'));
-  return { root, account: { isDefault: false, configDir }, defaultStateFile, read };
+  return { root, account: { isActive: false, vaultDir: configDir }, defaultStateFile, read };
 }
 
 test('marks onboarding complete for a logged-in secondary account, keeping other state', () => {
@@ -28,11 +28,11 @@ test('marks onboarding complete for a logged-in secondary account, keeping other
   }
 });
 
-test('leaves default and not-logged-in accounts untouched', () => {
+test('leaves the active account and not-logged-in vaults untouched', () => {
   const t = setup({ loggedIn: false });
   try {
     assert.equal(ensureOnboardingComplete(t.account, t), false);
-    assert.equal(ensureOnboardingComplete({ ...t.account, isDefault: true }, t), false);
+    assert.equal(ensureOnboardingComplete({ ...t.account, isActive: true }, t), false);
     assert.deepEqual(t.read(), {});
   } finally {
     fs.rmSync(t.root, { recursive: true, force: true });
