@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { inspectScopeDir, listSyncedSkills } from '../lib/setup-map/claude-scope-dir-inspector.js';
+import { inspectScopeDir, listSyncedSkills } from '../src/infrastructure/claude-code/setup-map/scope-dir-inspector.ts';
 import { buildSetupView, skillCollisions } from '../dashboard/setup-map-view-model.js';
 import { renderSetupView } from '../dashboard/setup-map-renderer.js';
 import { COMPONENTS, MECHANISMS, STAGES } from '../dashboard/claude-component-mechanisms.js';

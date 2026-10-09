@@ -3,7 +3,6 @@
 import os from 'node:os';
 import type { ClaudeCli, ClaudeConfigTarget, UsageWindowStart } from '../../application/ports/claude-cli.ts';
 import type { ClaudeCliRunner } from './claude-cli-runner.ts';
-import type { ClaudeLoginSessions } from './claude-login-sessions.ts';
 
 const USAGE_WINDOW_TIMEOUT_MS = 90_000;
 const USAGE_TEXT_TIMEOUT_MS = 30_000;
@@ -26,13 +25,18 @@ const USAGE_WINDOW_ARGS = [
 // `/usage` is a local command (0 tokens). No --disable-slash-commands: /usage is one.
 const USAGE_TEXT_ARGS = ['-p', '/usage', '--no-session-persistence', '--strict-mcp-config', '--setting-sources', ''];
 
+/** The part of the login runner these commands use. */
+export interface LogoutRunner {
+  logout(target: ClaudeConfigTarget): Promise<string>;
+}
+
 export class ClaudeCodeCommands implements ClaudeCli {
   readonly #cli: ClaudeCliRunner;
-  readonly #logins: ClaudeLoginSessions;
+  readonly #logins: LogoutRunner;
   readonly #workDir: string;
 
   /** `workDir`: where -p runs happen; the OS temp dir has no project CLAUDE.md to load. */
-  constructor({ cli, logins, workDir = os.tmpdir() }: { cli: ClaudeCliRunner; logins: ClaudeLoginSessions; workDir?: string }) {
+  constructor({ cli, logins, workDir = os.tmpdir() }: { cli: ClaudeCliRunner; logins: LogoutRunner; workDir?: string }) {
     this.#cli = cli;
     this.#logins = logins;
     this.#workDir = workDir;

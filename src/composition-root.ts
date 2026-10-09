@@ -6,7 +6,8 @@
 import path from 'node:path';
 import { discardAllDrafts } from '../lib/accounts/account-config-dir-cleanup.js';
 import { getAccounts } from '../lib/accounts/account-registry.js';
-import { getClaudeSetupMap } from '../lib/setup-map/claude-setup-map-service.js';
+import { composeSetupMapSources } from './composition/setup-map-sources.ts';
+import { readSetupMap } from './infrastructure/claude-code/setup-map/setup-map-reader.ts';
 import { composeAccountServices, type AccountServiceOverrides } from './composition/account-services.ts';
 import { ensureVaultOnboarded } from './infrastructure/claude-code/vault-onboarding.ts';
 import { HandbookPageStore } from './infrastructure/persistence/handbook-page-store.ts';
@@ -72,7 +73,7 @@ export function composeServer({
     authRoutes: { passkeys, sessions },
     accounts,
     system: { compatibility },
-    handbook: { pages: new HandbookPageStore(paths.handbookDir), setupMap: getClaudeSetupMap },
+    handbook: { pages: new HandbookPageStore(paths.handbookDir), setupMap: () => readSetupMap(composeSetupMapSources()) },
     ...(devReload ? { devReload } : {}),
   });
 
