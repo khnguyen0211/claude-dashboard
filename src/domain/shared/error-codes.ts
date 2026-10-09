@@ -13,6 +13,9 @@ export interface ErrorParams {
   ENDPOINT_NOT_FOUND: None;
   UNAUTHORIZED: None;
 
+  // The dashboard's own data files
+  APP_DATA_FILE_INVALID: { file: string };
+
   // Account registry and lifecycle
   ACCOUNT_NOT_FOUND: None;
   ACCOUNT_ALREADY_SAVED: None;

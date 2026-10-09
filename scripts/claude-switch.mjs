@@ -19,6 +19,9 @@ import { findAccount, previewSwitch, switchToAccount } from '../lib/accounts/acc
 import { pickLatestConversation } from '../lib/accounts/latest-conversation-picker.js';
 import { DomainError } from '../src/domain/shared/domain-error.ts';
 import { formatErrorAscii, stripDiacritics } from '../src/i18n/format-error.ts';
+import { APP_PATHS } from '../lib/app-paths.js';
+import { legacyStateLocations } from '../src/infrastructure/system/app-paths.ts';
+import { ensureStateMigrated } from '../src/infrastructure/persistence/legacy-app-data-migration.ts';
 
 const say = (s) => console.log(stripDiacritics(String(s)));
 
@@ -77,6 +80,7 @@ async function switchCommand(rest) {
 }
 
 async function main([cmd, ...rest]) {
+  ensureStateMigrated(APP_PATHS, legacyStateLocations(), say); // before anything reads state (plan 02 D3)
   switch (cmd) {
     case 'list':
       return list();

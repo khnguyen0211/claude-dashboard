@@ -17,6 +17,9 @@ export const ERROR_MESSAGES_VI: MessageTable = {
   ENDPOINT_NOT_FOUND: () => 'Không có API này',
   UNAUTHORIZED: () => 'Phiên đã hết hạn, mở khoá lại bằng Windows Hello',
 
+  APP_DATA_FILE_INVALID: ({ file }) =>
+    `File dữ liệu của dashboard bị hỏng (không phải JSON hợp lệ): ${file}. Sửa hoặc khôi phục file đó rồi thử lại.`,
+
   ACCOUNT_NOT_FOUND: () => 'Account không tồn tại',
   ACCOUNT_ALREADY_SAVED: () => 'Account đã được lưu',
   NOT_A_DRAFT: () => 'Chỉ hủy được account nháp',

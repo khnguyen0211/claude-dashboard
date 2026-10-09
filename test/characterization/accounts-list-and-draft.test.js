@@ -119,3 +119,14 @@ test('login is refused for the active account and for a malformed email', async 
   assert.match((await app.post('/api/accounts/b/login', { email: 'x" & calc' })).body.error, /Email không hợp lệ/);
   assert.deepEqual((await app.post('/api/accounts/b/login/cancel')).body, { status: 'idle' });
 });
+
+// Phase 2 (D3): a broken accounts.json used to throw a raw SyntaxError; now a clear error, file untouched
+test('a broken accounts.json is reported (APP_DATA_FILE_INVALID) and never overwritten', async () => {
+  sandbox.seed([A]);
+  sandbox.writeFile(sandbox.accountsFile, '[{"id": "a",');
+  const r = await app.get('/api/accounts');
+  assert.deepEqual([r.status, r.body.code], [500, 'APP_DATA_FILE_INVALID']);
+  assert.match(r.body.error, /File dữ liệu của dashboard bị hỏng/);
+  assert.equal((await app.post('/api/accounts')).status, 500, 'no draft written over it');
+  assert.equal(fs.readFileSync(sandbox.accountsFile, 'utf8'), '[{"id": "a",');
+});

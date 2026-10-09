@@ -2,7 +2,9 @@
 // and listening. The request handling itself is src/interfaces/http/create-request-handler.ts.
 import http from 'node:http';
 import path from 'node:path';
-import { PUBLIC_DIR, DASHBOARD_DIR, HANDBOOK_DIR, DATA_DIR, WEBAUTHN_BROWSER_BUNDLE_DIR } from './lib/app-paths.js';
+import { APP_PATHS, PUBLIC_DIR, DASHBOARD_DIR, HANDBOOK_DIR, DATA_DIR, WEBAUTHN_BROWSER_BUNDLE_DIR } from './lib/app-paths.js';
+import { legacyStateLocations } from './src/infrastructure/system/app-paths.ts';
+import { ensureStateMigrated } from './src/infrastructure/persistence/legacy-app-data-migration.ts';
 import { createRequestHandler } from './src/interfaces/http/create-request-handler.ts';
 import { DevLiveReload } from './src/interfaces/http/dev-live-reload.ts';
 import { DiskStaticFiles } from './src/infrastructure/web/static-file-server.ts';
@@ -13,6 +15,9 @@ import { launchTerminal } from './lib/accounts/claude-terminal-launcher.js';
 import { discardAllDrafts } from './lib/accounts/account-config-dir-cleanup.js';
 import { getAccounts } from './lib/accounts/account-registry.js';
 import { ensureOnboardingComplete } from './lib/accounts/claude-onboarding-state.js';
+
+// Before anything reads state: move it out of the app folder once (plan 02 D3)
+ensureStateMigrated(APP_PATHS, legacyStateLocations(), console.log);
 
 const PORT = Number(process.env.PORT) || 4317;
 // `npm run dev`: node --watch restarts on server code changes; pages live-reload on frontend changes
