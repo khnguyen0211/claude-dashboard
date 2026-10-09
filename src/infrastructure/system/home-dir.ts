@@ -4,11 +4,11 @@
 // Read on every call (not cached at import), so a test can set CAD_HOME before using a module.
 import os from 'node:os';
 
-export function homeDir() {
+export function homeDir(): string {
   return process.env.CAD_HOME || os.homedir();
 }
 
 /** True when CAD_HOME points somewhere else than the real home (a test or sandbox run). */
-export function isSandboxedHome() {
+export function isSandboxedHome(): boolean {
   return Boolean(process.env.CAD_HOME) && process.env.CAD_HOME !== os.homedir();
 }

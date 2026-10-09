@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isClaudeCodeProcess, isChromeBridge, ancestorPids } from '../lib/accounts/claude-code-process-control.js';
+import { isClaudeCodeProcess, isChromeBridge, ancestorPids } from '../../../src/infrastructure/claude-code/claude-process-detection.ts';
 
 const p = (Name, ExecutablePath, CommandLine = `"${ExecutablePath}"`) => ({ Name, ExecutablePath, CommandLine });
 const HOST = 'C:\\ProgramData\\nvm\\v24\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe';

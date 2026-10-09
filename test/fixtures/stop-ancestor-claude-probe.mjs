@@ -4,8 +4,8 @@
 // process survived. Only the session whose command line carries the test marker is ever targeted.
 import fs from 'node:fs';
 import { listClaudeCodeSessions } from '../../lib/accounts/claude-session-inventory.js';
-import { planTermination } from '../../lib/accounts/claude-process-termination-plan.js';
-import { terminateProcesses } from '../../lib/accounts/claude-code-process-control.js';
+import { planTermination } from '../../src/infrastructure/os/termination-plan.ts';
+import { terminateProcesses } from '../../src/infrastructure/os/process-terminator.ts';
 
 const [outFile, marker] = process.argv.slice(2);
 const isAlive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };

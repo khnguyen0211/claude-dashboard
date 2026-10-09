@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { MachineLock, LockBusyError } from '../lib/system/machine-lock.js';
+import { MachineLock, LockBusyError } from '../../../src/infrastructure/system/machine-lock.ts';
 
 function tempLockFile() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lock-'));

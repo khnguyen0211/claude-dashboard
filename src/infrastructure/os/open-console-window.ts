@@ -5,15 +5,31 @@
 // title without a space was run as a program (error dialog, hung cmd). Here the quoting is explicit.
 import { spawn } from 'node:child_process';
 
-/** `title` and `command` must not contain `"` (cmd quoting) or `%` (cmd expands it even inside quotes). */
-export function openConsoleWindow({ title, command, cwd, env = process.env, noProfile = false }) {
-  for (const [name, value] of [['title', title], ['command', command]]) {
+export interface ConsoleWindowRequest {
+  /** Window title; must not contain `"` or `%`. */
+  readonly title: string;
+  /** PowerShell command; must not contain `"` or `%` (cmd expands % even inside quotes). */
+  readonly command: string;
+  readonly cwd: string;
+  readonly env?: NodeJS.ProcessEnv;
+  readonly noProfile?: boolean;
+}
+
+export function openConsoleWindow({ title, command, cwd, env = process.env, noProfile = false }: ConsoleWindowRequest): void {
+  for (const [name, value] of [
+    ['title', title],
+    ['command', command],
+  ] as const) {
     if (/["%]/.test(value)) throw new Error(`openConsoleWindow: ${name} must not contain " or %`);
   }
   const ps = `powershell.exe -NoExit${noProfile ? ' -NoProfile' : ''} -Command "${command}"`;
   // Same shape Node uses for shell:true: cmd /d /s /c "<line>", passed verbatim
   const child = spawn('cmd.exe', ['/d', '/s', '/c', `"start "${title}" ${ps}"`], {
-    cwd, env, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true,
+    cwd,
+    env,
+    stdio: 'ignore',
+    windowsHide: true,
+    windowsVerbatimArguments: true,
   });
   child.unref();
 }

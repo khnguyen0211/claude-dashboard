@@ -7,10 +7,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listAllProcesses, terminateProcesses } from '../lib/accounts/claude-code-process-control.js';
-import { planTermination } from '../lib/accounts/claude-process-termination-plan.js';
+import { listAllProcesses } from '../../../src/infrastructure/os/process-list.ts';
+import { terminateProcesses } from '../../../src/infrastructure/os/process-terminator.ts';
+import { planTermination } from '../../../src/infrastructure/os/termination-plan.ts';
 
-const FIXTURE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'process-tree.mjs');
+const FIXTURE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'fixtures', 'process-tree.mjs');
 const isAlive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 
 async function waitFor(fn, timeoutMs = 10_000) {

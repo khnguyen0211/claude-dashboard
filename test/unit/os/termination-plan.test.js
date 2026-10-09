@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planTermination } from '../lib/accounts/claude-process-termination-plan.js';
+import { planTermination } from '../../../src/infrastructure/os/termination-plan.ts';
 
 // Tree:  1 explorer
 //        ├─ 10 claude (session A, started the dashboard)
