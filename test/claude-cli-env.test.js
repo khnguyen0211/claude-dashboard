@@ -26,3 +26,10 @@ test('claudeEnvFor: live config for the active account, vault otherwise; nested-
   assert.equal(claudeEnvFor({ envConfigDir: 'C:\\Users\\u\\.claude-acc-1' }, base).CLAUDE_CONFIG_DIR, 'C:\\Users\\u\\.claude-acc-1');
   assert.equal(base.Path.includes('node_modules'), true, 'the caller env is not modified');
 });
+
+test('claudeEnvFor: a sandboxed run (CAD_HOME) makes Claude Code resolve ~ inside the sandbox', () => {
+  const env = claudeEnvFor({ envConfigDir: null }, { CAD_HOME: '/tmp/sandbox', USERPROFILE: '/home/u', HOME: '/home/u' });
+  assert.equal(env.USERPROFILE, '/tmp/sandbox');
+  assert.equal(env.HOME, '/tmp/sandbox');
+  assert.equal(claudeEnvFor({ envConfigDir: null }, { USERPROFILE: '/home/u' }).USERPROFILE, '/home/u', 'unchanged otherwise');
+});
