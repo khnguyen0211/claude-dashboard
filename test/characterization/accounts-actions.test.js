@@ -23,7 +23,7 @@ test('delete: refused for the active account, needs a step-up bound to delete:<i
   sandbox.seed([A, B]);
   assert.match((await app.post('/api/accounts/a/delete', { assertion: { ok: true } })).body.error, /Không thể xóa account đang dùng/);
   const noAssertion = await app.post('/api/accounts/b/delete', { deleteDir: true });
-  assert.equal(noAssertion.status, 400);
+  assert.deepEqual([noAssertion.status, noAssertion.body.code], [403, 'STEP_UP_REQUIRED']); // 401 would lock the page
   assert.equal(fs.existsSync(sandbox.vault('b').credentialsFile), true, 'nothing done without step-up');
 
   const ok = await app.post('/api/accounts/b/delete', { deleteDir: true, assertion: { ok: true } });

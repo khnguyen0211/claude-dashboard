@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { UsageLimitsReader } from '../lib/usage/claude-usage-limits-reader.js';
+import { DomainError } from '../src/domain/shared/domain-error.ts';
 
 const USAGE = 'Current session: 6% used · resets Oct 6, 1:29pm (Asia/Ho_Chi_Minh)';
 const account = { id: 'acc-1' };
@@ -8,8 +9,10 @@ const account = { id: 'acc-1' };
 function reader({ results, cacheMs = 90_000 }) {
   let now = Date.parse('2026-10-06T02:00:00Z');
   let calls = 0;
+  const unexpected = [];
   const r = new UsageLimitsReader({
     cacheMs,
+    logUnexpected: (err) => unexpected.push(err),
     now: () => now,
     runUsage: async () => {
       const next = results[calls++];
@@ -17,7 +20,7 @@ function reader({ results, cacheMs = 90_000 }) {
       return next;
     },
   });
-  return { r, calls: () => calls, advance: (ms) => { now += ms; } };
+  return { r, unexpected, calls: () => calls, advance: (ms) => { now += ms; } };
 }
 
 test('caches a successful read, `fresh` bypasses the cache, expiry re-reads', async () => {
@@ -34,9 +37,10 @@ test('caches a successful read, `fresh` bypasses the cache, expiry re-reads', as
 });
 
 test('errors are returned but NOT cached (a "switch in progress" must not stick for 90s)', async () => {
-  const t = reader({ results: [new Error('Đang chuyển account, thử lại sau vài giây.'), USAGE] });
+  const t = reader({ results: [new DomainError('SWITCH_IN_PROGRESS'), USAGE] });
   const failed = await t.r.read(account);
-  assert.deepEqual([failed.error, failed.limits], ['Đang chuyển account, thử lại sau vài giây.', []]);
+  assert.deepEqual([failed.error, failed.code, failed.limits], ['Đang chuyển account, thử lại sau vài giây.', 'SWITCH_IN_PROGRESS', []]);
+  assert.deepEqual(t.unexpected, [], 'an expected failure is not logged as a bug');
   const ok = await t.r.read(account);
   assert.equal(ok.limits.length, 1);
   assert.equal(t.calls(), 2);
@@ -50,4 +54,13 @@ test('concurrent reads share one claude run; invalidate drops the cache', async 
   t.r.invalidate(account.id);
   await t.r.read(account);
   assert.equal(t.calls(), 2);
+});
+
+test("Claude's own error text is shown as is; a bug shows the generic message and is logged", async () => {
+  const bug = new TypeError('x is undefined');
+  const t = reader({ results: [new DomainError('CLAUDE_FAILED', { detail: 'Invalid API key · Please run /login' }), bug] });
+  assert.equal((await t.r.read(account)).error, 'Invalid API key · Please run /login');
+  const failed = await t.r.read(account);
+  assert.deepEqual([failed.code, failed.error.startsWith('Lỗi nội bộ')], ['INTERNAL', true]);
+  assert.deepEqual(t.unexpected, [bug]);
 });

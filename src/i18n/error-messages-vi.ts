@@ -1,0 +1,84 @@
+// Vietnamese wording of every DomainError code (the dashboard's user-facing language).
+// `cause` is the already formatted message of the error's cause, for codes that explain another failure.
+import type { ErrorCode, ErrorParams } from '../domain/shared/error-codes.ts';
+
+type MessageTable = { [C in ErrorCode]: (params: ErrorParams[C], cause: string | null) => string };
+
+const SWITCH_CHECKS: Record<ErrorParams['SWITCH_RESULT_MISMATCH']['check'], (email: string) => string> = {
+  'live-not-target': () => '~/.claude không ở trạng thái đăng nhập account đích sau khi ghi',
+  'target-token-still-in-vault': () => 'token của account đích vẫn còn trong kho',
+  'current-token-not-parked': (email) => `token của ${email} không có trong kho của nó`,
+};
+
+export const ERROR_MESSAGES_VI: MessageTable = {
+  INVALID_REQUEST: () => 'Yêu cầu không hợp lệ',
+  INVALID_JSON: () => 'Nội dung yêu cầu không phải JSON hợp lệ',
+  BODY_TOO_LARGE: () => 'Nội dung yêu cầu quá lớn',
+  ENDPOINT_NOT_FOUND: () => 'Không có API này',
+  UNAUTHORIZED: () => 'Phiên đã hết hạn, mở khoá lại bằng Windows Hello',
+
+  ACCOUNT_NOT_FOUND: () => 'Account không tồn tại',
+  ACCOUNT_ALREADY_SAVED: () => 'Account đã được lưu',
+  NOT_A_DRAFT: () => 'Chỉ hủy được account nháp',
+  DRAFT_NOT_CONNECTED: () => 'Chưa kết nối Claude — hãy đăng nhập trước khi lưu.',
+  DUPLICATE_ACCOUNT: ({ email }) => `Account ${email} đã có trong dashboard.`,
+  ACTIVE_ACCOUNT_CANNOT_BE_REMOVED: () => 'Không thể xóa account đang dùng. Chuyển sang account khác trước.',
+  ACCOUNT_NOT_CONNECTED: () => 'Account chưa kết nối Claude.',
+  ACTIVE_ACCOUNT_HAS_NO_VAULT: () => 'Account đang dùng nằm ở ~/.claude, không cần tạo thư mục.',
+  ACCOUNT_QUERY_AMBIGUOUS: ({ query, known }) => `"${query}" khớp nhiều account: ${known}`,
+  ACCOUNT_QUERY_NO_MATCH: ({ query, known }) => `Không có account "${query}". Có: ${known}`,
+
+  USAGE_ONLY_FOR_ACTIVE: () => 'Token usage đọc từ ~/.claude, chỉ có ở account đang dùng.',
+  TERMINAL_ONLY_FOR_ACTIVE: () => 'Chỉ mở Claude bằng account đang dùng. Bấm "Chuyển sang" trước.',
+  UNKNOWN_TERMINAL_MODE: ({ mode }) => `Không có chế độ mở Claude "${mode}"`,
+  WORK_DIR_NOT_FOUND: ({ dir }) => `Thư mục không tồn tại: ${dir}`,
+  ACTIVATION_RUNNING: () => 'Account này đang được activate, chờ chút.',
+  ACTIVE_ACCOUNT_LOGIN: () => 'Account đang dùng đã đăng nhập trong ~/.claude, không đăng nhập lại ở đây.',
+  INVALID_EMAIL: () => 'Email không hợp lệ',
+  INVALID_LOGIN_CODE: () => 'Code không hợp lệ',
+  LOGIN_NOT_PENDING: () => 'Không có phiên đăng nhập đang chờ',
+
+  CONFIRMED_SESSIONS_MISSING: () => 'Thiếu danh sách session đã xác nhận (xem trước khi switch).',
+  SWITCH_IN_PROGRESS: () => 'Đang chuyển account, thử lại sau vài giây.',
+  SWITCH_ALREADY_RUNNING: ({ pid }) => `Đang có một lần chuyển account khác (pid ${pid}). Chờ nó xong rồi thử lại.`,
+  SESSIONS_CHANGED: () => 'Có session Claude Code mới mở sau khi bạn xem danh sách. Xem lại danh sách rồi xác nhận lần nữa.',
+  SESSIONS_NOT_STOPPED: () => 'Không đóng được hết session Claude Code đang chạy. Thoát chúng bằng tay rồi thử lại.',
+  TARGET_NOT_LOGGED_IN: ({ email, vaultDir }) =>
+    `Account ${email} chưa đăng nhập (không có token trong ${vaultDir}). Kết nối lại trên dashboard.`,
+  TARGET_PROFILE_MISSING: ({ stateFile }) => `Thiếu hồ sơ Claude trong ${stateFile}. Kết nối lại account này trên dashboard.`,
+  VAULT_HOLDS_OTHER_ACCOUNT: ({ vaultDir, email }) =>
+    `Kho ${vaultDir} đang giữ token của một account khác, không phải ${email}. Kết nối lại đúng account trên dashboard.`,
+  LIVE_STATE_INVALID: ({ file }) => `${file} không phải JSON hợp lệ, dừng để tránh mất dữ liệu.`,
+  UNKNOWN_LIVE_ACCOUNT: ({ who }) =>
+    `~/.claude đang đăng nhập ${who}, account này chưa có trong dashboard. Thêm account đó vào dashboard (hoặc /logout) trước khi switch.`,
+  SWITCH_RESULT_MISMATCH: ({ check, email }) => SWITCH_CHECKS[check](email),
+  SWITCH_FAILED_RESTORED: (_, cause) => `Switch thất bại, đã khôi phục nguyên trạng: ${cause ?? 'lỗi không rõ'}`,
+  SWITCH_FAILED_NOT_RESTORED: ({ backupFile, restoreError }, cause) =>
+    `Switch thất bại (${cause ?? 'lỗi không rõ'}) và KHÔNG khôi phục được hết (${restoreError}). Bản ~/.claude.json trước switch: ${backupFile}`,
+  STATE_FILE_UNREADABLE: ({ file }) => `${file} không đọc được, dừng gộp để tránh mất dữ liệu.`,
+
+  CLAUDE_TIMEOUT: ({ seconds }) => `Claude không phản hồi sau ${seconds} giây`,
+  CLAUDE_FAILED: ({ detail }) => detail || 'Claude không trả kết quả',
+
+  PROJECT_PATH_NOT_ABSOLUTE: () => 'Cần đường dẫn tuyệt đối tới thư mục dự án.',
+  PROJECT_DIR_NOT_FOUND: ({ dir }) => `Thư mục không tồn tại: ${dir}`,
+  PROJECT_DIR_IS_DRIVE_ROOT: () => 'Không dùng gốc ổ đĩa làm dự án.',
+  PROJECT_DIR_IS_HOME: () => 'Không dùng thư mục home làm dự án.',
+  SETTINGS_FILE_INVALID: ({ file }) => `File không phải JSON hợp lệ, không sửa để tránh mất dữ liệu: ${file}`,
+  PROJECT_MEMORY_NOT_ENABLED: () => 'Dự án này chưa bật memory dùng chung.',
+
+  INVALID_PAGE_ID: () => 'Tên trang không hợp lệ',
+  PAGE_NOT_FOUND: () => 'Không tìm thấy trang',
+  INVALID_PAGE_CONTENT: () => 'Nội dung trang quá dài hoặc không hợp lệ',
+  INVALID_PAGE_TITLE: () => 'Nhập tiêu đề (tối đa 120 ký tự)',
+  PAGE_EXISTS: () => 'Trang đã tồn tại',
+  PAGE_VERSION_CONFLICT: () => 'Trang đã được sửa ở nơi khác sau khi bạn mở. Hãy tải lại trang rồi sửa tiếp.',
+
+  PASSKEY_NEEDS_SESSION: () => 'Đã có passkey. Hãy xác thực trước khi thêm thiết bị mới.',
+  SETUP_CODE_INVALID: () => 'Mã setup không đúng (xem console của server).',
+  PASSKEY_REGISTRATION_FAILED: () => 'Đăng ký passkey thất bại',
+  PASSKEY_NOT_REGISTERED: () => 'Chưa đăng ký passkey',
+  STEP_UP_REQUIRED: () => 'Cần xác thực passkey cho thao tác này',
+  PASSKEY_UNKNOWN: () => 'Passkey không được nhận diện',
+  PASSKEY_ASSERTION_INVALID: () => 'Xác thực passkey không hợp lệ hoặc đã hết hạn cho thao tác này — thử lại.',
+};

@@ -1,0 +1,85 @@
+// Every error the dashboard reports on purpose, keyed by a stable code, with the data its message
+// needs. Adding a code here makes TypeScript require its message (src/i18n/error-messages-vi.ts)
+// and its HTTP status (src/interfaces/http/http-error-mapper.ts), so none can be forgotten.
+// Params hold plain values only; anything else the client needs travels in DomainError#details.
+
+type None = Record<string, never>;
+
+export interface ErrorParams {
+  // Requests
+  INVALID_REQUEST: None;
+  INVALID_JSON: None;
+  BODY_TOO_LARGE: None;
+  ENDPOINT_NOT_FOUND: None;
+  UNAUTHORIZED: None;
+
+  // Account registry and lifecycle
+  ACCOUNT_NOT_FOUND: None;
+  ACCOUNT_ALREADY_SAVED: None;
+  NOT_A_DRAFT: None;
+  DRAFT_NOT_CONNECTED: None;
+  DUPLICATE_ACCOUNT: { email: string };
+  ACTIVE_ACCOUNT_CANNOT_BE_REMOVED: None;
+  ACCOUNT_NOT_CONNECTED: None;
+  ACTIVE_ACCOUNT_HAS_NO_VAULT: None;
+  ACCOUNT_QUERY_AMBIGUOUS: { query: string; known: string };
+  ACCOUNT_QUERY_NO_MATCH: { query: string; known: string };
+
+  // Account actions
+  USAGE_ONLY_FOR_ACTIVE: None;
+  TERMINAL_ONLY_FOR_ACTIVE: None;
+  UNKNOWN_TERMINAL_MODE: { mode: string };
+  WORK_DIR_NOT_FOUND: { dir: string };
+  ACTIVATION_RUNNING: None;
+  ACTIVE_ACCOUNT_LOGIN: None;
+  INVALID_EMAIL: None;
+  INVALID_LOGIN_CODE: None;
+  LOGIN_NOT_PENDING: None;
+
+  // Account switch
+  CONFIRMED_SESSIONS_MISSING: None;
+  SWITCH_IN_PROGRESS: None;
+  SWITCH_ALREADY_RUNNING: { pid: number };
+  SESSIONS_CHANGED: None;
+  SESSIONS_NOT_STOPPED: None;
+  TARGET_NOT_LOGGED_IN: { email: string; vaultDir: string };
+  TARGET_PROFILE_MISSING: { stateFile: string };
+  VAULT_HOLDS_OTHER_ACCOUNT: { vaultDir: string; email: string };
+  LIVE_STATE_INVALID: { file: string };
+  UNKNOWN_LIVE_ACCOUNT: { who: string };
+  SWITCH_RESULT_MISMATCH: { check: 'live-not-target' | 'target-token-still-in-vault' | 'current-token-not-parked'; email: string };
+  SWITCH_FAILED_RESTORED: None; // the reason is the error's `cause`
+  SWITCH_FAILED_NOT_RESTORED: { backupFile: string; restoreError: string };
+  STATE_FILE_UNREADABLE: { file: string };
+
+  // Claude Code CLI runs
+  CLAUDE_TIMEOUT: { seconds: number };
+  CLAUDE_FAILED: { detail: string };
+
+  // Project-shared memory
+  PROJECT_PATH_NOT_ABSOLUTE: None;
+  PROJECT_DIR_NOT_FOUND: { dir: string };
+  PROJECT_DIR_IS_DRIVE_ROOT: None;
+  PROJECT_DIR_IS_HOME: None;
+  SETTINGS_FILE_INVALID: { file: string };
+  PROJECT_MEMORY_NOT_ENABLED: None;
+
+  // Handbook
+  INVALID_PAGE_ID: None;
+  PAGE_NOT_FOUND: None;
+  INVALID_PAGE_CONTENT: None;
+  INVALID_PAGE_TITLE: None;
+  PAGE_EXISTS: None;
+  PAGE_VERSION_CONFLICT: None;
+
+  // Passkey (Windows Hello)
+  PASSKEY_NEEDS_SESSION: None;
+  SETUP_CODE_INVALID: None;
+  PASSKEY_REGISTRATION_FAILED: None;
+  PASSKEY_NOT_REGISTERED: None;
+  STEP_UP_REQUIRED: None;
+  PASSKEY_UNKNOWN: None;
+  PASSKEY_ASSERTION_INVALID: None;
+}
+
+export type ErrorCode = keyof ErrorParams;

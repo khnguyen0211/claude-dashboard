@@ -8,7 +8,7 @@ import path from 'node:path';
 
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cad-data-'));
 process.env.CAD_DATA_DIR = dataDir;
-const { accountSwitchLock, SwitchInProgressError } = await import('../lib/accounts/account-switch-lock.js');
+const { accountSwitchLock } = await import('../lib/accounts/account-switch-lock.js');
 const { runClaudePrint } = await import('../lib/accounts/claude-print-runner.js');
 const { startLogin, logout } = await import('../lib/accounts/claude-login-session-manager.js');
 
@@ -29,14 +29,15 @@ test('the lock file lives in the dashboard data dir', () => {
 test('claude -p (usage limits, "Bắt đầu phiên"), login and logout are refused during a switch', async () => {
   const handle = accountSwitchLock.acquire('test switch');
   try {
-    await assert.rejects(runClaudePrint(account, ['-p', 'Hi'], 1000), (err) => err instanceof SwitchInProgressError);
-    assert.throws(() => startLogin(account), SwitchInProgressError);
-    await assert.rejects(logout(account), SwitchInProgressError);
+    const inProgress = { code: 'SWITCH_IN_PROGRESS' };
+    await assert.rejects(runClaudePrint(account, ['-p', 'Hi'], 1000), inProgress);
+    assert.throws(() => startLogin(account), inProgress);
+    await assert.rejects(logout(account), inProgress);
   } finally {
     handle.release();
   }
 });
 
 test('login is refused for the active account (its token lives in ~/.claude)', () => {
-  assert.throws(() => startLogin({ ...account, isActive: true }), /Account đang dùng/);
+  assert.throws(() => startLogin({ ...account, isActive: true }), { code: 'ACTIVE_ACCOUNT_LOGIN' });
 });

@@ -50,10 +50,10 @@ test('handbook store lists, creates and saves pages without overwriting outside 
     const saved = savePage(page.id, '# Mẹo dùng Git!\n\n- tip\n', page.version, dir);
     assert.notEqual(saved.version, page.version);
     // An editor holding the old version must not overwrite the newer content
-    assert.throws(() => savePage(page.id, 'stale', page.version, dir), /sửa ở nơi khác/);
+    assert.throws(() => savePage(page.id, 'stale', page.version, dir), { code: 'PAGE_VERSION_CONFLICT' });
     assert.equal(readPage(page.id, dir).content, '# Mẹo dùng Git!\n\n- tip\n');
 
-    assert.throws(() => readPage('../secret', dir), /không hợp lệ/);
+    assert.throws(() => readPage('../secret', dir), { code: 'INVALID_PAGE_ID' });
     assert.equal(slugify('Đường dẫn & Memory'), 'duong-dan-memory');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

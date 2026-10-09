@@ -50,11 +50,15 @@ test('pages from 127.0.0.1 redirect to the canonical localhost origin; non-GET p
   assert.equal((await app.get('/../server.js')).status, 404, 'no path traversal');
 });
 
-test('errors: thrown messages become HTTP 400 { error }', async () => {
+// Changed on purpose in Phase 2 (B8): was HTTP 400 + raw message for every error
+test('errors: expected failures -> mapped status + Vietnamese message + code; malformed body -> 400', async () => {
   sandbox.seed([A]);
   const r = await app.post('/api/accounts/a/commit');
-  assert.deepEqual([r.status, r.body.error], [400, 'Account đã được lưu']);
-  assert.equal((await app.request('POST', '/api/accounts/a/switch', undefined, { headers: { 'Content-Type': 'application/json' } })).status, 400);
+  assert.deepEqual([r.status, r.body], [409, { error: 'Account đã được lưu', code: 'ACCOUNT_ALREADY_SAVED' }]);
+  const bad = await app.request('POST', '/api/accounts/a/switch', undefined, { headers: { 'Content-Type': 'application/json' } });
+  assert.deepEqual([bad.status, bad.body.code], [400, 'CONFIRMED_SESSIONS_MISSING']);
+  const notJson = await app.request('POST', '/api/accounts/a/switch', undefined, { rawBody: '{not json', headers: { 'Content-Type': 'application/json' } });
+  assert.deepEqual([notJson.status, notJson.body.code], [400, 'INVALID_JSON']);
 });
 
 test('projects: status, enable/disable with a step-up per project, listed once enabled', async () => {
@@ -64,7 +68,7 @@ test('projects: status, enable/disable with a step-up per project, listed once e
   const status = (await app.post('/api/projects/status', { path: project })).body;
   assert.deepEqual([status.root, status.enabled, status.isGitRepo, status.accounts.map((a) => a.id)], [project, false, false, ['a']]);
 
-  assert.equal((await app.post('/api/projects/enable', { path: project })).status, 400, 'needs a step-up');
+  assert.equal((await app.post('/api/projects/enable', { path: project })).status, 403, 'needs a step-up');
   const enabled = (await app.post('/api/projects/enable', { path: project, assertion: { ok: true } })).body;
   assert.equal(enabled.enabled, true);
   assert.equal(app.auth.stepUps.at(-1), `memory-enable:${status.id}`);

@@ -42,9 +42,9 @@ test('finds an account project dir case-insensitively', () => {
 });
 
 test('rejects home, drive roots and relative paths as projects', () => {
-  assert.throws(() => assertUsableProjectDir(os.homedir()));
-  assert.throws(() => assertUsableProjectDir(path.parse(os.homedir()).root));
-  assert.throws(() => assertUsableProjectDir('relative/dir'));
+  assert.throws(() => assertUsableProjectDir(os.homedir()), { code: 'PROJECT_DIR_IS_HOME' });
+  assert.throws(() => assertUsableProjectDir(path.parse(os.homedir()).root), { code: 'PROJECT_DIR_IS_DRIVE_ROOT' });
+  assert.throws(() => assertUsableProjectDir('relative/dir'), { code: 'PROJECT_PATH_NOT_ABSOLUTE' });
 });
 
 test('merges account memories without losing anything', () => {

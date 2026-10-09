@@ -15,13 +15,13 @@ const { registrationOptions } = await import('../lib/auth/passkey-auth-service.j
 after(() => fs.rmSync(dataDir, { recursive: true, force: true }));
 
 test('without a session: refused', async () => {
-  await assert.rejects(registrationOptions({ authenticated: false }), /Đã có passkey/);
+  await assert.rejects(registrationOptions({ authenticated: false }), { code: 'PASSKEY_NEEDS_SESSION' });
 });
 
 test('with a session but no step-up assertion: refused', async () => {
-  await assert.rejects(registrationOptions({ authenticated: true }), /Cần xác thực passkey/);
+  await assert.rejects(registrationOptions({ authenticated: true }), { code: 'STEP_UP_REQUIRED' });
 });
 
 test('with a session and an assertion made for something else: refused', async () => {
-  await assert.rejects(registrationOptions({ authenticated: true, assertion: { id: 'unknown-cred' } }), /không được nhận diện/);
+  await assert.rejects(registrationOptions({ authenticated: true, assertion: { id: 'unknown-cred' } }), { code: 'PASSKEY_UNKNOWN' });
 });

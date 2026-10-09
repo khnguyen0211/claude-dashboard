@@ -4,6 +4,7 @@
 // - launchTerminal: records calls instead of opening a console window
 // Import AFTER Sandbox#activate(): the app reads its data paths at import time.
 import http from 'node:http';
+import { DomainError } from '../../src/domain/shared/domain-error.ts';
 
 export function fakeAuth() {
   const auth = {
@@ -12,7 +13,7 @@ export function fakeAuth() {
     isAuthenticated: () => auth.authenticated,
     async verifyAuthentication(assertion, purpose = 'login') {
       auth.stepUps.push(purpose);
-      if (!assertion?.id && !assertion?.ok) throw new Error('Cần xác thực passkey cho thao tác này');
+      if (!assertion?.id && !assertion?.ok) throw new DomainError('STEP_UP_REQUIRED');
       return true;
     },
   };
@@ -50,10 +51,10 @@ export async function startTestServer({ auth = fakeAuth(), sessionControl = fake
   };
   server.on('request', createRequestHandler({ port, auth, accountDeps: { sessionControl, launchTerminal } }));
 
-  /** → { status, headers, body } (body parsed when JSON). */
-  function request(method, urlPath, body, { host = `localhost:${port}`, headers = {} } = {}) {
+  /** → { status, headers, body } (body parsed when JSON). `rawBody` sends a string as is (malformed JSON tests). */
+  function request(method, urlPath, body, { host = `localhost:${port}`, headers = {}, rawBody } = {}) {
     return new Promise((resolve, reject) => {
-      const payload = body === undefined ? null : JSON.stringify(body);
+      const payload = rawBody ?? (body === undefined ? null : JSON.stringify(body));
       const req = http.request({
         host: '127.0.0.1', port, method, path: urlPath,
         headers: { Host: host, ...(payload ? { 'Content-Type': 'application/json' } : {}), ...headers },

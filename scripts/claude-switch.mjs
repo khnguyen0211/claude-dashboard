@@ -15,11 +15,12 @@ import readline from 'node:readline/promises';
 import { getAccounts } from '../lib/accounts/account-registry.js';
 import { readAccountStatus } from '../lib/accounts/account-status-reader.js';
 import { liveConfigPaths } from '../lib/accounts/claude-live-config.js';
-import { findAccount, previewSwitch, switchToAccount, SessionsChangedError } from '../lib/accounts/account-switch-service.js';
+import { findAccount, previewSwitch, switchToAccount } from '../lib/accounts/account-switch-service.js';
 import { pickLatestConversation } from '../lib/accounts/latest-conversation-picker.js';
+import { DomainError } from '../src/domain/shared/domain-error.ts';
+import { formatErrorAscii, stripDiacritics } from '../src/i18n/format-error.ts';
 
-const ascii = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
-const say = (s) => console.log(ascii(s));
+const say = (s) => console.log(stripDiacritics(String(s)));
 
 function list() {
   const accounts = getAccounts().filter((a) => !a.draft);
@@ -68,9 +69,9 @@ async function switchCommand(rest) {
     const r = await switchToAccount(target.id, { confirmedPids: preview.sessions.map((s) => s.pid), log: say });
     say(r.changed ? `Switched the whole machine to ${who}` : `Already using ${who}`);
   } catch (err) {
-    if (!(err instanceof SessionsChangedError)) throw err;
-    say(err.message);
-    printSessions(err.sessions);
+    if (!DomainError.is(err, 'SESSIONS_CHANGED')) throw err;
+    say(formatErrorAscii(err));
+    printSessions(err.details.sessions);
     process.exitCode = 4;
   }
 }
@@ -92,6 +93,8 @@ async function main([cmd, ...rest]) {
 }
 
 main(process.argv.slice(2)).catch((err) => {
-  console.error(ascii(err.message));
+  // Expected failures: their message. Bugs: the generic message, then the stack for diagnosis.
+  console.error(formatErrorAscii(err));
+  if (!DomainError.is(err)) console.error(err?.stack ?? err);
   process.exitCode = 1;
 });

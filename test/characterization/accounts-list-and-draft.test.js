@@ -49,8 +49,8 @@ test('list: a logged-out account stays (snapshot), a vault holding another accou
 
 test('unknown account -> 404, unknown endpoint -> 404', async () => {
   sandbox.seed([A]);
-  assert.deepEqual(await app.get('/api/accounts/zzz/status').then((r) => [r.status, r.body.error]), [404, 'Account not found']);
-  assert.deepEqual(await app.get('/api/accounts/a/nope').then((r) => [r.status, r.body.error]), [404, 'Unknown endpoint']);
+  assert.deepEqual(await app.get('/api/accounts/zzz/status').then((r) => [r.status, r.body.error]), [404, 'Account không tồn tại']);
+  assert.deepEqual(await app.get('/api/accounts/a/nope').then((r) => [r.status, r.body.error]), [404, 'Không có API này']);
 });
 
 test('draft lifecycle: create -> commit refused before login -> login -> commit -> listed', async () => {
@@ -62,7 +62,7 @@ test('draft lifecycle: create -> commit refused before login -> login -> commit 
   assert.equal((await app.get('/api/accounts')).body.some((a) => a.id === 'acc-1'), false); // drafts hidden
 
   const early = await app.post('/api/accounts/acc-1/commit');
-  assert.equal(early.status, 400);
+  assert.deepEqual([early.status, early.body.code], [409, 'DRAFT_NOT_CONNECTED']);
   assert.match(early.body.error, /Chưa kết nối Claude/);
 
   process.env.FAKE_CLAUDE_LOGIN_AS = 'uuid-n|n@x.com';
@@ -89,7 +89,7 @@ test('draft of an account already in the dashboard cannot be committed; discard 
   await app.post(`/api/accounts/${id}/login`, {});
   await waitFor(async () => (await app.get(`/api/accounts/${id}/login`)).body.status === 'success', 'login success');
   const dup = await app.post(`/api/accounts/${id}/commit`);
-  assert.equal(dup.status, 400);
+  assert.deepEqual([dup.status, dup.body.code], [409, 'DUPLICATE_ACCOUNT']);
   assert.match(dup.body.error, /b@x\.com đã có trong dashboard/);
 
   assert.deepEqual((await app.post(`/api/accounts/${id}/discard`)).body, { ok: true });
