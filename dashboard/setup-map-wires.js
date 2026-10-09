@@ -3,8 +3,6 @@
 // Global -> Projects ("inherited in every project").
 import { esc } from './html-escape.js';
 
-const NS = 'http://www.w3.org/2000/svg';
-
 function rectIn(el, origin) {
   const r = el.getBoundingClientRect();
   return { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height };

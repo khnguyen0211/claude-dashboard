@@ -31,6 +31,7 @@ export function renderInline(text) {
     })
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<em>$2</em>');
+  // eslint-disable-next-line no-control-regex -- NUL marks inline-code placeholders (cannot occur in escaped text)
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[Number(i)]}</code>`);
 }
 

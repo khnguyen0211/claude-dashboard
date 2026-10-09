@@ -8,7 +8,8 @@ Dashboard chạy local để quản lý nhiều account Claude Code theo mô hì
 cd claude-account-dashboard
 npm install        # lần đầu
 npm start          # http://localhost:4317   (đổi port: $env:PORT=5000; npm start)
-npm test           # unit test (node:test, không cần cài thêm; không bao giờ chạy claude thật)
+npm test           # unit + characterization test (node:test; home tạm + `claude` giả, không bao giờ chạy claude thật)
+npm run check      # typecheck + lint + format + luật phân tầng + test: chạy trước mỗi commit
 npm run test:real-claude   # test với Claude Code THẬT: mở/đóng session; kịch bản tạo file abcd → đọc → ghi → đọc → xoá → mở google.com phải chạy KHÔNG hỏi quyền (permission_denials rỗng). Chỉ đụng tiến trình test tự mở; tốn vài cent (Haiku)
 npm run dev        # chế độ phát triển: tự restart + tự tải lại trang (xem bên dưới)
 ```
@@ -124,15 +125,17 @@ Hạn mức **chỉ** lấy từ `/usage`, không bao giờ suy ra từ log (log
 ## Kiến trúc
 
 ```
-server.js                         HTTP server: guard → routing → static files
+server.js                         Khởi động: sửa dữ liệu lúc start, dev mode, listen
 lib/
   app-paths.js                    Đường dẫn của app (data/, accounts.json, public/, dashboard/)
   http/
     http-helpers.js               sendJson · readBody · serveFile · redirect
     request-guard.js              Chặn Host/Origin lạ, POST phải là JSON
+    create-request-handler.js     guard → routing → static files; nhận auth/phụ thuộc tiêm vào (test chạy không cần Windows Hello)
   system/
     machine-lock.js               Khoá liên tiến trình bằng file tạo độc quyền; khoá của tiến trình đã chết bị thu hồi
     kill-process-tree.js          Dừng tiến trình spawn qua shell (cả cây trên Windows)
+    home-dir.js                   Thư mục home của app (`CAD_HOME` cho test/bản copy)
   dev/
     dev-live-reload.js            npm run dev: SSE /__dev/events, theo dõi file giao diện, chèn script tải lại
   auth/                           Khoá passkey (WebAuthn)
@@ -148,6 +151,7 @@ lib/
     account-switch-service.js     Switch đầy đủ cho dashboard + CLI: khoá → xem trước/đóng mọi tiến trình Claude Code → gộp dữ liệu cũ → chuyển token
     account-switch-lock.js        Khoá chung dashboard + CLI; chặn claude -p / login / logout trong lúc switch
     claude-session-inventory.js   Danh sách tiến trình Claude Code sẽ bị đóng (OS + `claude agents --json`)
+    claude-session-control.js     list/terminate cho switch, tiêm được; fixture `CAD_PROCESS_FIXTURE` chỉ khi `CAD_HOME` là sandbox
     claude-agents-reader.js       Đọc `claude agents --json` (lệnh chính thức liệt kê session)
     claude-process-termination-plan.js  Kế hoạch đóng (thuần): session tổ tiên đóng riêng, không bao giờ đóng chính mình
     vault-identity-guard.js       Kết nối lại phải đúng account cũ, sai thì khôi phục kho
@@ -213,6 +217,8 @@ handbook/                         Nội dung sổ tay (*.md, commit vào git)
 scripts/claude-switch.mjs         Lõi CLI (Node): list | emails | switch <email> | pick <dir>
 scripts/claude-switch.ps1         Lệnh PowerShell claude-switch <email>: switch cả máy + mở Claude (skip permissions)
 test/                             node:test: logic thuần, filesystem trên home tạm, tiến trình OS thật (không Claude)
+test/characterization/           Ghi lại hành vi hiện tại của mọi API + CLI (lưới an toàn cho refactor)
+test/support/                     Sandbox (home/data tạm, chặn home thật), `claude` giả đặt đầu PATH, server test
 test/real-claude/                 Test với Claude Code thật (`npm run test:real-claude`)
 data/ , accounts.json             Trạng thái trên máy (gitignored)
 ```
@@ -221,7 +227,7 @@ Luồng request: `request-guard` → `/api/auth/*` (public) | `/api/accounts/*`,
 
 ## Quy ước code
 
-- **ESM**, Node ≥ 18. Phụ thuộc ngoài duy nhất: `@simplewebauthn` (server + browser bundle). Frontend không có build step: ES module thuần, phục vụ trực tiếp.
+- **ESM**, Node 24 (chạy thẳng `.ts` bằng type stripping, chỉ cú pháp "erasable"). Phụ thuộc runtime duy nhất: `@simplewebauthn` (server + browser bundle). Dev: TypeScript 6 (`tsc --noEmit`), ESLint, Prettier (code TS mới), dependency-cruiser (luật phân tầng trong `.dependency-cruiser.cjs`).
 - **Tên file** kebab-case, mô tả đầy đủ (`claude-login-session-manager.js`). Mỗi file một trách nhiệm, mục tiêu < 200 dòng.
 - **Header comment** đầu mỗi file: file làm gì, ràng buộc quan trọng.
 - **Ngôn ngữ:** code/comment tiếng Anh. Text hiển thị cho người dùng (UI, message lỗi trả về) tiếng Việt có dấu. Riêng hint trong terminal PowerShell để ASCII.
@@ -243,13 +249,14 @@ Luồng request: `request-guard` → `/api/auth/*` (public) | `/api/accounts/*`,
 - **Ô ứng dụng mới ở trang chủ:** thêm `.app-tile` trong `public/home.html`. Nếu cần khoá, dùng lại flow trong `public/home.js`.
 - **Chỉ số usage mới:** thêm vào `usage-summary-aggregator.js` kèm test trong `test/`, rồi render ở `usage-panel-renderer.js`.
 - **Trang sổ tay mới:** thêm file `handbook/NN-ten.md` (tiêu đề = dòng `# ` đầu tiên), hoặc bấm **+ Trang mới**. Cú pháp Markdown mới: thêm vào `dashboard/markdown-renderer.js` kèm test trong `test/handbook.test.js`.
-- Chạy `npm test` trước khi commit.
+- Chạy `npm run check` trước khi commit.
 
 ## Dữ liệu trên máy
 
 - `accounts.json`: danh sách account (`id`, `configDir`, snapshot hồ sơ). Do dashboard tự quản lý; đọc lại khi file đổi (mtime), không cần restart.
 - `data/account-switch.lock`: chỉ tồn tại trong lúc switch (pid + mục đích). Tiến trình giữ khoá đã chết thì khoá tự bị thu hồi.
 - `CAD_DATA_DIR` / `CAD_ACCOUNTS_FILE`: đổi chỗ lưu hai mục trên (test, bản copy `PORT=4399`).
+- `CAD_HOME`: home tạm thay cho `~` (test): `~/.claude`, `~/.claude.json`, các kho `~/.claude-<id>` đều nằm trong đó, và `claude` do app mở cũng dùng home này.
 - `data/passkeys.json`: public key passkey.
 - `data/shared-memory-projects.json`: các dự án đã bật memory dùng chung qua dashboard.
 - `data/session-activations.json`: giờ bấm Activate thành công lần cuối của từng account.

@@ -1,0 +1,23 @@
+{
+  // Type checking only: Node 24 runs the .ts files directly (type stripping), nothing is emitted.
+  // Only "erasable" TypeScript is allowed (no enum, namespace, parameter properties): plan 02 §2 D1.
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["es2024"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "exactOptionalPropertyTypes": false,
+    "allowJs": true,
+    "checkJs": false,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*", "lib/**/*", "scripts/**/*.mjs", "server.js"]
+}

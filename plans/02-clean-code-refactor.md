@@ -307,11 +307,18 @@ Ví dụ dùng để thử: *quản lý nhiều bộ harness (skills, hooks, rul
 - [ ] Còn mở: test cửa sổ tương tác (bị kẹt trước tin nhắn đầu, chưa rõ nguyên nhân, đã bỏ); VS Code extension chưa đặt `claudeCode.initialPermissionMode` (lịch sử: mọi session VS Code chạy `auto`); cảnh báo DEP0190 (`shell:true` + args) xử lý ở Phase 3 (`ClaudeCliRunner`).
 - Test: `npm test` 98/98; `npm run test:real-claude` 5/5 (Claude Code 2.1.292).
 
-### Phase 1 — Lưới an toàn + công cụ (M, không đổi hành vi)
-- [ ] Thêm seam tối thiểu để test được: biến môi trường `CAD_HOME` (thay `os.homedir()`), `CAD_DATA_DIR`, `CAD_ACCOUNTS_FILE`, và `createServer({ auth })` để test HTTP không cần Windows Hello.
-- [ ] Viết **characterization test** (§6.3) cho toàn bộ hành vi hiện tại trước khi refactor.
-- [ ] TypeScript (D1): `tsconfig` (`strict`, `erasableSyntaxOnly`, `noEmit`), script `typecheck`; ESLint + Prettier theo style hiện có; `dependency-cruiser`.
-- [ ] Script `npm run check` = typecheck + lint + test (chạy trước mỗi commit).
+### Phase 1 — Lưới an toàn + công cụ (M, không đổi hành vi) — **XONG 09/10/2026, chờ review**
+- [x] Thêm seam tối thiểu để test được: biến môi trường `CAD_HOME` (thay `os.homedir()`), `CAD_DATA_DIR`, `CAD_ACCOUNTS_FILE`, và `createServer({ auth })` để test HTTP không cần Windows Hello.
+- [x] Viết **characterization test** (§6.3) cho toàn bộ hành vi hiện tại trước khi refactor.
+- [x] TypeScript (D1): `tsconfig` (`strict`, `erasableSyntaxOnly`, `noEmit`), script `typecheck`; ESLint + Prettier theo style hiện có; `dependency-cruiser`.
+- [x] Script `npm run check` = typecheck + lint + test (chạy trước mỗi commit).
+- Ghi chú triển khai:
+  - Seam: `CAD_HOME` (`lib/system/home-dir.js`; `claudeEnvFor` đặt `USERPROFILE`/`HOME` = sandbox cho mọi `claude` app mở), `createRequestHandler({ port, auth, accountDeps })`, `sessionControl` tiêm vào switch; CLI dùng `CAD_PROCESS_FIXTURE` (bị từ chối nếu `CAD_HOME` không phải sandbox).
+  - Test không bao giờ chạy Claude thật: `test/support/fake-claude.mjs` đứng đầu PATH và tự từ chối nếu home không phải sandbox.
+  - TypeScript **6.0.3**, không dùng 7.x: `typescript-eslint` 8.70 chỉ hỗ trợ TS < 6.1 (kiểm tra 09/10/2026).
+  - Prettier chỉ áp cho code TS mới (`src/`, `web/`), không reformat code cũ (tránh diff khổng lồ); code cũ được format khi chuyển sang `src/`.
+  - Characterization ghi lại cả hành vi sẽ đổi có chủ đích ở Phase 2+: mọi lỗi → HTTP 400 (B8); vault mới tạo khi switch chưa có marker gộp (B7).
+- Test: `npm run check` xanh; 130 test (98 cũ + 32 mới).
 - **Xong khi:** characterization test phủ mọi endpoint `/api/accounts/*` + CLI `list/switch/pick`. **Dừng review.**
 
 ### Phase 2 — Nền móng (M)
