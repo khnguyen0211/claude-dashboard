@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SKIP_PERMISSIONS_FLAG } from '../../../src/infrastructure/claude-code/claude-launch-flags.ts';
-import { MODES, commandFor } from '../../../lib/accounts/claude-terminal-launcher.js';
+import { MODES, commandFor } from '../../../src/infrastructure/claude-code/claude-terminal-launcher.ts';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 

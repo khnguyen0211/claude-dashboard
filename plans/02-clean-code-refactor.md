@@ -337,10 +337,19 @@ Ví dụ dùng để thử: *quản lý nhiều bộ harness (skills, hooks, rul
   - Migration D3 chạy ở cả server và CLI trước mọi lần đọc; chỉ copy khi đích chưa có, kiểm tra từng byte, xoá bản cũ sau khi kiểm tra; trùng tên khác nội dung giữ cả hai; bỏ qua khi còn khoá switch cũ; bỏ qua khi `CAD_DATA_DIR`/`CAD_ACCOUNTS_FILE` được đặt.
 - Test: `npm run check` xanh; 163 test.
 
-### Phase 3 — Lớp cách ly Claude Code (M)
-- [ ] `ClaudeConfigLayout`, `CredentialsFile`, `StateFile`, `AccountScopedKeyPolicy` (file dữ liệu + lệnh chẩn đoán, B5), `TranscriptUsageReader`, `UsageTextParser`, `ClaudeCliRunner` (bỏ `shell:true`).
-- [ ] `ClaudeCodeCompatibilityProbe` + banner + khoá switch khi giả định sai (N1).
-- [ ] `ScopeDirInspector` + `ComponentKindRegistry` (setup map hiện có, bỏ chuỗi `hasOwnConfig`).
+### Phase 3 — Lớp cách ly Claude Code (M) — **XONG 10/10/2026**
+- [x] `ClaudeConfigLayout`, `CredentialsFile`, `StateFile`, `AccountScopedKeyPolicy` (file dữ liệu + lệnh chẩn đoán, B5), `TranscriptUsageReader`, `UsageTextParser`, `ClaudeCliRunner` (bỏ `shell:true`).
+- [x] `ClaudeCodeCompatibilityProbe` + banner + khoá switch khi giả định sai (N1).
+- [x] `ScopeDirInspector` + `ComponentKindRegistry` (setup map hiện có, bỏ chuỗi `hasOwnConfig`).
+- Ghi chú triển khai:
+  - `claude` trên máy là shim npm (`C:\nvm4w\nodejs\claude.cmd`) trỏ tới `node_modules\@anthropic-ai\claude-code\bin\claude.exe` (Claude Code 2.1.295). `ClaudeCliRunner` đọc `package.json` của gói để spawn thẳng `claude.exe`, không shell; shim lạ (cả `claude` giả của test) chạy qua `cmd.exe` với tham số quote tường minh và từ chối ký tự đặc biệt. DEP0190 hết. `npm run test:real-claude` 5/5 trên đường chạy mới.
+  - Port đầu tiên ở `application/ports`: `ClaudeCli`, `ClaudeSessionManager` (kế hoạch đóng tiến trình chuyển vào adapter, dùng snapshot mới), `ClaudeCompatibility`, `ActivationRepository`, `ClaudeConfigLocation`. Use case đầu tiên: `StartUsageWindow`.
+  - N6 còn lại đã xử lý: `identityCache` bỏ hẳn (đọc mới mỗi lần, ~0.8 ms cho `~/.claude.json` 150 KB), limits/login/activate/usage là instance tạo ở composition root. Còn `cachedDefs` của registry → Phase 4.
+  - Kiểm tra chặn của probe chỉ đọc file (không spawn) nên chạy được trước mỗi switch; cảnh báo version chỉ ở banner (tải 1 lần/trang) và `doctor`.
+  - B5: không tự thêm key vào danh sách (ý nghĩa không có tài liệu). `doctor` trên máy owner (10/10/2026) liệt kê 11 key chưa phân loại, xem câu hỏi mở cho owner.
+  - Golden test setup-map chứng minh refactor không đổi JSON frontend nhận.
+  - **Sự cố:** chạy thử `claude-switch doctor` không kèm `CAD_*` đã kích hoạt migration D3 trên dữ liệu thật (không mất gì, dữ liệu ở `%LOCALAPPDATA%\claude-account-dashboard`). Quy tắc: chạy tay luôn dùng sandbox.
+- Test: `npm run check` xanh; 187 test.
 
 ### Phase 4 — Domain account + use case + saga (L)
 - [ ] `Account`, `AccountPolicy`, value objects; repositories.

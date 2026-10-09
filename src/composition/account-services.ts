@@ -2,7 +2,7 @@
 // "Bắt đầu phiên"), each created once per process.
 import path from 'node:path';
 import { assertNoSwitchInProgress } from '../../lib/accounts/account-switch-lock.js';
-import { launchTerminal } from '../../lib/accounts/claude-terminal-launcher.js';
+import { launchTerminal } from '../infrastructure/claude-code/claude-terminal-launcher.ts';
 import { VaultIdentityGuard } from '../../lib/accounts/vault-identity-guard.js';
 import { StartUsageWindow } from '../application/accounts/start-usage-window.ts';
 import { ClaudeCliRunner } from '../infrastructure/claude-code/claude-cli-runner.ts';

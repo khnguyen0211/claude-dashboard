@@ -13,7 +13,7 @@ import { planTermination } from '../../src/infrastructure/os/termination-plan.ts
 import { terminateProcesses } from '../../src/infrastructure/os/process-terminator.ts';
 import { ancestorPids } from '../../src/infrastructure/claude-code/claude-process-detection.ts';
 import { listAllProcesses } from '../../src/infrastructure/os/process-list.ts';
-import { launchTerminal } from '../../lib/accounts/claude-terminal-launcher.js';
+import { launchTerminal } from '../../src/infrastructure/claude-code/claude-terminal-launcher.ts';
 import { ClaudeCliRunner } from '../../src/infrastructure/claude-code/claude-cli-runner.ts';
 import { SKIP_UNLESS_WINDOWS as SKIP, isAlive, killTree, removeDir, waitFor, findWindowShell } from './real-claude-helpers.js';
 

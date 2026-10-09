@@ -82,6 +82,8 @@ claude-switch pnknguyen -Yes           # không hỏi [y/N] trước khi đóng 
 
 Luôn mở Claude với `--dangerously-skip-permissions`. Phần lõi là `scripts/claude-switch.mjs` (Node, không phụ thuộc shell): từ cmd/Git Bash dùng `node <...>\scripts\claude-switch.mjs switch <email>` rồi gõ `claude`.
 
+**Kiểm tra tương thích Claude Code.** Switch chuyển các file `.credentials.json`; nếu Claude Code đổi cách lưu token (macOS dùng Keychain, hoặc file không còn khoá `claudeAiOauth`), switch **bị khoá** (`SWITCH_BLOCKED_INCOMPATIBLE`) thay vì "thành công" mà không chuyển gì. Kiểm tra chạy trước mỗi lần xem trước/switch (dashboard và CLI). Dashboard hiện banner khi có vấn đề hoặc khi Claude Code mới hơn bản đã kiểm chứng (chỉ cảnh báo). `node scripts/claude-switch.mjs doctor` in phiên bản, trạng thái switch và các key trong `~/.claude.json` trông như thuộc account nhưng chưa được phân loại (danh sách key: `src/infrastructure/claude-code/account-scoped-state-keys.json`).
+
 ### Memory dùng chung theo dự án
 
 Mặc định auto memory của Claude Code nằm trong thư mục config của **từng account** (`<configDir>/projects/<dự án>/memory`), nên đổi account là mất memory. Bật tính năng này cho một dự án thì mọi account dùng chung `<dự án>/.claude/memory`.
@@ -120,7 +122,7 @@ Nguyên tắc: chỉ hiển thị số liệu **lấy trực tiếp** từ Claud
 | Số lớn ở ô usage | Input + Output + Cache write (không tính Cache read) | Tổng dùng để hiển thị, **không phải** chỉ số hạn mức của Anthropic |
 | Hạn mức phiên / tuần (% + giờ reset) | Lệnh `/usage` của Claude Code (`claude -p "/usage"`, 0 token) | Cao: số của Anthropic, gồm claude.ai + máy khác. Dashboard chỉ đổi định dạng (giờ địa phương, "còn X giờ"). Cache ~90s; **Làm mới** đọc lại ngay |
 
-Hạn mức **chỉ** lấy từ `/usage`, không bao giờ suy ra từ log (log không thấy usage trên claude.ai hay máy khác). `/usage` trả về chữ, được tách thành số trong `lib/usage/claude-usage-limits-parser.js`; nếu Claude Code đổi định dạng, dashboard hiện nguyên văn thay vì số sai.
+Hạn mức **chỉ** lấy từ `/usage`, không bao giờ suy ra từ log (log không thấy usage trên claude.ai hay máy khác). `/usage` trả về chữ, được tách thành số trong `src/infrastructure/claude-code/usage-text-parser.ts`; nếu Claude Code đổi định dạng, dashboard hiện nguyên văn thay vì số sai.
 
 ## Kiến trúc
 
@@ -128,77 +130,55 @@ Hạn mức **chỉ** lấy từ `/usage`, không bao giờ suy ra từ log (log
 server.js                         Đọc dòng lệnh, gọi composition root, listen
 src/                              Kiến trúc đích (plan 02 §3): TypeScript chạy thẳng bằng Node 24
   composition-root.ts             Nơi DUY NHẤT tạo và nối các object (DI thủ công); test dùng lại với bản giả
+  composition/                    Phần con của composition root: account-services (CLI, login, limits, probe), setup-map-sources
   domain/                         Thuần, không I/O
-    shared/error-codes.ts         Mọi mã lỗi + kiểu tham số của từng mã
-    shared/domain-error.ts        DomainError(code, params, { cause, details })
-    shared/text.ts                stripDiacritics
+    shared/                       error-codes (mã lỗi + kiểu tham số), domain-error, text (stripDiacritics)
     handbook/handbook-page.ts     Luật trang sổ tay: id, tiêu đề, slug, đánh số, nội dung
-  i18n/
-    error-messages-vi.ts          Câu tiếng Việt cho từng mã lỗi (thiếu mã = lỗi biên dịch)
-    format-error.ts               Lỗi → câu (UI) / ASCII (CLI); lỗi lạ → câu chung
+    usage/usage-summary.ts        Tổng hợp token usage: hôm nay / 7d / 30d / theo ngày / theo model
+  application/                    Use case + ports (chỉ phụ thuộc domain)
+    ports/                        ClaudeCli, ClaudeSessionManager, ClaudeCompatibility, ActivationRepository, ClaudeConfigLocation
+    accounts/start-usage-window.ts  Use case "Bắt đầu phiên" (một lần chạy mỗi account)
+  i18n/                           Câu tiếng Việt: lỗi (thiếu mã = lỗi biên dịch), kiểm tra tương thích; ASCII cho CLI
   infrastructure/                 Tầng duy nhất được đụng fs / child_process / os
-    auth/                         SessionStore (cookie, hash), PasskeyCredentialStore, PasskeyService (WebAuthn tiêm vào)
-    persistence/
-      json-file.ts                Đọc JSON (dễ dãi / chặt), ghi atomic, mtime
-      app-data-file.ts            File của dashboard hỏng → APP_DATA_FILE_INVALID (không bao giờ coi là rỗng)
-      legacy-app-data-migration.ts Chuyển 1 lần <app>/data + accounts.json sang thư mục app-data
-      handbook-page-store.ts      Trang sổ tay = file Markdown, lưu có kiểm tra phiên bản
-    system/app-paths.ts           Vị trí code và dữ liệu (dữ liệu ngoài thư mục code, theo OS)
+    claude-code/                  Lớp cách ly Claude Code (ACL): MỌI hiểu biết về file/lệnh/định dạng của Claude Code
+      claude-config-layout.ts     Tên file: ~/.claude + ~/.claude.json (live) và kho CLAUDE_CONFIG_DIR; thư mục nào được xoá
+      credentials-file.ts         Chỉ "dữ kiện" về token (đã đăng nhập? gói?), fingerprint; không bao giờ trả token
+      state-file.ts               Hồ sơ oauthAccount, cờ onboarding
+      account-scoped-key-policy.ts + account-scoped-state-keys.json  Key nào đi theo account khi switch (dữ liệu, có ngày kiểm tra)
+      live-claude-config.ts       Account đang đăng nhập ~/.claude (đọc mới mỗi lần)
+      claude-cli-runner.ts        Cách DUY NHẤT để chạy `claude`: không shell, env theo account, cờ skip-permissions, chặn khi đang switch, timeout
+      claude-executable.ts        Tìm `claude` thật trên PATH (shim npm → claude.exe của gói)
+      claude-code-commands.ts     Port ClaudeCli: tham số của từng lệnh (-p Hi, /usage, logout)
+      claude-login-sessions.ts    `claude auth login/logout` chạy nền (instance)
+      claude-session-inventory.ts, claude-session-manager.ts, claude-process-detection.ts, claude-agents-reader.ts  Tiến trình Claude Code: liệt kê + đóng
+      compatibility-probe.ts      Kiểm tra tương thích: khoá switch khi giả định sai, cảnh báo version
+      claude-project-dirs.ts      projects/<slug>/: slug, thư mục dự án, conversation để resume
+      transcript-usage-reader.ts, usage-text-parser.ts, usage-limits-reader.ts  Token usage từ transcript; hạn mức từ /usage
+      claude-terminal-launcher.ts Cửa sổ PowerShell chạy `claude --dangerously-skip-permissions`
+      vault-onboarding.ts         Đánh dấu onboarding trong kho sau `claude auth login`
+      setup-map/                  Sơ đồ setup: COMPONENT_KINDS (mỗi loại thành phần 1 mục), reader user/project
+    os/                           Danh sách tiến trình (Windows CIM / POSIX ps), cây tiến trình, kế hoạch đóng, taskkill, cửa sổ console
+    auth/                         SessionStore, PasskeyCredentialStore, PasskeyService (WebAuthn tiêm vào)
+    persistence/                  json-file (atomic), app-data-file, file-snapshot, legacy-app-data-migration, handbook-page-store, json-activation-repository
+    system/                       app-paths, home-dir (CAD_HOME), machine-lock, path-key
     web/                          DiskStaticFiles (file tĩnh), watcher file giao diện (dev)
-  interfaces/http/
-    create-request-handler.ts     guard → router API → trang
-    router.ts                     Bảng route: mỗi endpoint 1 dòng, khai báo public/session
-    controllers/                  accounts, projects, handbook, auth: chỉ ánh xạ HTTP → thao tác
-    request-body.ts, request-fields.ts  Đọc body có giới hạn (N8), đọc field có kiểu
-    http-error-mapper.ts          Mã lỗi → HTTP status (thiếu mã = lỗi biên dịch); lỗi lạ → 500
-    http-response.ts, request-guard.ts, dev-live-reload.ts
-lib/                              Code cũ đang được chuyển dần sang src/ (Phase 3–4)
-  app-paths.js                    Tạm: đường dẫn dữ liệu cho các module lib/ (lấy từ src/infrastructure/system/app-paths.ts)
-  system/
-    machine-lock.js               Khoá liên tiến trình bằng file tạo độc quyền; khoá của tiến trình đã chết bị thu hồi
-    kill-process-tree.js          Dừng tiến trình spawn qua shell (cả cây trên Windows)
-    process-tree.js, open-console-window.js
-    home-dir.js                   Thư mục home của app (`CAD_HOME` cho test/bản copy)
-  accounts/                       Quản lý account Claude Code
+  interfaces/
+    http/                         create-request-handler, router (bảng route), controllers/ (accounts, projects, handbook, auth, system), request-body/fields, http-error-mapper
+    cli/doctor-command.ts         `claude-switch doctor`
+lib/                              Code cũ còn lại, chuyển sang domain/application ở Phase 4
+  app-paths.js                    Tạm: đường dẫn dữ liệu cho các module lib/
+  accounts/
+    account-registry.js           accounts.json: id, kho token, snapshot hồ sơ, nháp; account đang dùng = uuid đăng nhập trong ~/.claude
     account-listing.js            Danh sách account hiển thị (đang dùng đầu tiên) + lưu nháp
     account-removal.js            Xoá account (đăng xuất, gộp dữ liệu cũ, xoá kho)
-    account-registry.js           accounts.json: id, kho token (configDir), snapshot hồ sơ, nháp; account đang dùng = uuid đăng nhập trong ~/.claude
-    claude-live-config.js         Đường dẫn ~/.claude + ~/.claude.json (config duy nhất), đọc account đang đăng nhập
-    active-account-switcher.js    Chuyển token: đang dùng → kho, đích → ~/.claude (mỗi token chỉ 1 chỗ)
-    account-switch-service.js     Switch đầy đủ cho dashboard + CLI: khoá → xem trước/đóng mọi tiến trình Claude Code → gộp dữ liệu cũ → chuyển token
-    account-switch-lock.js        Khoá chung dashboard + CLI; chặn claude -p / login / logout trong lúc switch
-    claude-session-inventory.js   Danh sách tiến trình Claude Code sẽ bị đóng (OS + `claude agents --json`)
-    claude-session-control.js     list/terminate cho switch, tiêm được; fixture `CAD_PROCESS_FIXTURE` chỉ khi `CAD_HOME` là sandbox
-    claude-agents-reader.js       Đọc `claude agents --json` (lệnh chính thức liệt kê session)
-    claude-process-termination-plan.js  Kế hoạch đóng (thuần): session tổ tiên đóng riêng, không bao giờ đóng chính mình
+    account-status-reader.js      Trạng thái + hồ sơ (không bao giờ trả token)
+    account-switch-service.js     Switch đầy đủ: kiểm tra tương thích → khoá → xem trước/đóng mọi tiến trình Claude Code → gộp dữ liệu cũ → chuyển token
+    account-switch-lock.js        Khoá chung dashboard + CLI; ClaudeCliRunner hỏi nó trước mỗi `claude` có thể refresh token
+    active-account-switcher.js    Chuyển token: đang dùng → kho, đích → ~/.claude (mỗi token chỉ 1 chỗ), rollback từng byte
     vault-identity-guard.js       Kết nối lại phải đúng account cũ, sai thì khôi phục kho
-    file-snapshot.js              Chụp/khôi phục file từng byte (rollback)
     claude-config-data-merge.js   Gộp 1 lần thư mục account kiểu cũ vào ~/.claude (không mất gì)
-    claude-code-process-control.js Nhận diện tiến trình Claude Code (trừ app Desktop), liệt kê tiến trình OS, thực thi kế hoạch đóng
-    latest-conversation-picker.js Conversation để resume: mới nhất CÓ câu trả lời (bỏ qua session chỉ /status…)
-    account-status-reader.js      Trạng thái + hồ sơ Claude (không bao giờ trả token)
-    account-config-dir-setup.js   Tạo kho token ~/.claude-acc-N cho account mới
-    account-config-dir-cleanup.js Huỷ nháp, xoá thư mục an toàn (chỉ ~/.claude-*)
-    claude-cli-env.js             Env chạy `claude` theo account (đang dùng: bỏ CLAUDE_CONFIG_DIR; khác: kho), bỏ biến CLAUDECODE kế thừa
-    claude-login-session-manager.js  `claude auth login/logout` chạy nền
-    claude-terminal-launcher.js   Mở cửa sổ PowerShell (qua `cmd /c start`) chạy `claude --dangerously-skip-permissions` (account đang dùng)
-    claude-onboarding-state.js    Đánh dấu onboarding xong sau `claude auth login` (tránh bị hỏi login lại)
-    claude-print-runner.js        Chạy ẩn `claude -p … --output-format json` (dùng cho Activate và /usage)
-    claude-session-activator.js   Nút Activate: `claude -p Hi` tối giản + ghi giờ activate lần cuối
-  memory/                         Memory dùng chung theo dự án
-    project-memory-service.js     Trạng thái, bật/tắt, liệt kê dự án, trust từng account
-    project-memory-merge.js       Gộp memory các account (không mất dữ liệu, idempotent)
-    claude-project-paths.js       Project root (git/thư mục), slug thư mục như Claude Code
-  setup-map/                      Dữ liệu cho sơ đồ tương tác (GET /api/handbook/setup-map)
-    claude-setup-map-service.js   Ghép account + global + dự án
-    claude-user-scope-reader.js   ~/.claude và từng account (junction/copy, MCP cá nhân)
-    claude-project-scope-reader.js Thư mục từng chạy claude: CLAUDE.md, .claude/, .mcp.json, trust, memory
-    claude-scope-dir-inspector.js Đọc 1 thư mục .claude: skills/agents/rules/settings (chỉ tên/số lượng)
-  usage/
-    claude-usage-limits-reader.js `claude -p "/usage"` theo account, cache ~90s, gộp request trùng
-    claude-usage-limits-parser.js Chữ /usage → { percent, resetsAt } (thuần, có test)
-    session-log-usage-scanner.js  Đọc .jsonl, lọc trùng, cache theo mtime
-    usage-summary-aggregator.js   Hôm nay / 7d / 30d / theo ngày / theo model
+    account-config-dir-setup.js, account-config-dir-cleanup.js  Tạo kho cho account mới; huỷ nháp, xoá kho an toàn
+  memory/                         Memory dùng chung theo dự án (service, gộp memory, đường dẫn dự án)
 public/                           Trang chủ (không cần đăng nhập): home.*, theme.css
 dashboard/                        Trang quản lý (chỉ phục vụ khi có session)
   app.js                          Controller: load danh sách, nối các component
@@ -227,7 +207,7 @@ dashboard/                        Trang quản lý (chỉ phục vụ khi có se
   mechanisms-widget.js            Bảng vòng đời session (lọc theo cơ chế, mở hàng xem chi tiết)
   mechanism-examples.js           "Trên máy bạn" cho từng thành phần
 handbook/                         Nội dung sổ tay (*.md, commit vào git)
-scripts/claude-switch.mjs         Lõi CLI (Node): list | emails | switch <email> | pick <dir>
+scripts/claude-switch.mjs         Lõi CLI (Node): list | emails | switch <email> | pick <dir> | doctor
 scripts/claude-switch.ps1         Lệnh PowerShell claude-switch <email>: switch cả máy + mở Claude (skip permissions)
 test/                             node:test: logic thuần, filesystem trên home tạm, tiến trình OS thật (không Claude)
 test/unit/                        Unit test cho src/ (TypeScript), xếp theo khu vực
