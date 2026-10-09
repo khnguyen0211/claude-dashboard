@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { pickLatestConversation, projectSlug } from '../lib/accounts/latest-conversation-picker.js';
+import { pickLatestConversation, projectSlug } from '../../../src/infrastructure/claude-code/claude-project-dirs.ts';
 
 const REAL = '{"type":"user","message":{}}\n{"type":"assistant","message":{}}\n';
 const STATUS_ONLY = '{"type":"system","subtype":"local_command","content":"/status"}\n{"type":"cost-state"}\n';

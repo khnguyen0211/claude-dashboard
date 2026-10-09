@@ -1,0 +1,27 @@
+{
+  "$comment": "Keys of ~/.claude.json that belong to the logged-in Claude account: they travel with its token on a switch; every other key (projects, trust, MCP, tips...) stays shared. Undocumented by Claude Code: re-check when it changes (`node scripts/claude-switch.mjs doctor` lists unknown candidates).",
+  "checkedAt": "2026-10-07",
+  "claudeCodeVersion": "2.1.292",
+  "keys": [
+    "oauthAccount",
+    "s1mAccessCache",
+    "hasAvailableSubscription",
+    "subscriptionNoticeCount",
+    "cachedExtraUsageDisabledReason",
+    "passesEligibilityCache",
+    "modelAccessCache",
+    "orgModelDefaultCache",
+    "additionalModelOptionsCache",
+    "additionalModelCostsCache",
+    "cachedUsageUtilization",
+    "metricsStatusCacheByPrincipal",
+    "groveConfigCache",
+    "clientDataCacheSlots",
+    "cachedArtifactRoster",
+    "claudeAiMcpEverConnected",
+    "githubWebConnectionStatusCache",
+    "penguinModeOrgEnabled"
+  ],
+  "candidatePattern": "cache|account|org|subscription|passes|growthbook|principal|plan",
+  "knownShared": ["projects", "mcpServers"]
+}

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { switchActiveAccount } from '../lib/accounts/active-account-switcher.js';
-import { liveConfigPaths } from '../lib/accounts/claude-live-config.js';
+import { ClaudeConfigLayout } from '../src/infrastructure/claude-code/claude-config-layout.ts';
 
 const write = (f, data) => {
   fs.mkdirSync(path.dirname(f), { recursive: true });
@@ -17,7 +17,7 @@ const profile = (who) => ({ accountUuid: `uuid-${who}`, emailAddress: `${who}@x.
 /** Temp home: A active in ~/.claude, B parked in its vault. */
 function setup() {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'switch-'));
-  const live = liveConfigPaths(home);
+  const live = new ClaudeConfigLayout(home).live();
   const A = { id: 'a', vaultDir: path.join(home, '.claude-a'), profile: { accountUuid: 'uuid-A', email: 'A@x.com' } };
   const B = { id: 'b', vaultDir: path.join(home, '.claude-b'), profile: { accountUuid: 'uuid-B', email: 'B@x.com' } };
   write(live.credentialsFile, creds('A'));

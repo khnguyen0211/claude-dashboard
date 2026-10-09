@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { claudeProjectSlug, findProjectRoot, accountProjectDir, assertUsableProjectDir } from '../lib/memory/claude-project-paths.js';
+import { findProjectRoot, accountProjectDir, assertUsableProjectDir } from '../lib/memory/claude-project-paths.js';
+import { projectSlug as claudeProjectSlug } from '../src/infrastructure/claude-code/claude-project-dirs.ts';
 import { mergeMemoryDirs, countMemoryFiles } from '../lib/memory/project-memory-merge.js';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'pm-'));

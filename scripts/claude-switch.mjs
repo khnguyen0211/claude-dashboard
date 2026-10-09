@@ -14,9 +14,9 @@
 import readline from 'node:readline/promises';
 import { getAccounts } from '../lib/accounts/account-registry.js';
 import { readAccountStatus } from '../lib/accounts/account-status-reader.js';
-import { liveConfigPaths } from '../lib/accounts/claude-live-config.js';
+import { currentLayout } from '../src/infrastructure/claude-code/claude-config-layout.ts';
 import { findAccount, previewSwitch, switchToAccount } from '../lib/accounts/account-switch-service.js';
-import { pickLatestConversation } from '../lib/accounts/latest-conversation-picker.js';
+import { pickLatestConversation } from '../src/infrastructure/claude-code/claude-project-dirs.ts';
 import { DomainError } from '../src/domain/shared/domain-error.ts';
 import { formatErrorAscii } from '../src/i18n/format-error.ts';
 import { stripDiacritics } from '../src/domain/shared/text.ts';
@@ -90,7 +90,7 @@ async function main([cmd, ...rest]) {
     case 'switch':
       return switchCommand(rest);
     case 'pick':
-      return console.log(pickLatestConversation(liveConfigPaths().projectsDir, rest[0] || process.cwd()) || '');
+      return console.log(pickLatestConversation(currentLayout().live().projectsDir, rest[0] || process.cwd()) || '');
     default:
       say('Usage: claude-switch.mjs list | emails | switch <email> [--yes] | pick <dir>');
       process.exitCode = 2;

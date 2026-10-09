@@ -13,7 +13,7 @@ function setup({ withToken = false } = {}) {
   const files = { creds: path.join(vaultDir, '.credentials.json'), state: path.join(vaultDir, '.claude.json') };
   fs.writeFileSync(files.state, JSON.stringify({ oauthAccount: { accountUuid: 'uuid-X', emailAddress: 'x@a.com' }, hasCompletedOnboarding: true }));
   if (withToken) fs.writeFileSync(files.creds, JSON.stringify({ claudeAiOauth: { refreshToken: 'rt-X-old' } }));
-  const account = { id: 'acc-1', draft: false, isActive: false, vaultDir, configDir: vaultDir, profile: X, credentialsFile: files.creds, stateFiles: [files.state] };
+  const account = { id: 'acc-1', draft: false, isActive: false, vaultDir, configDir: vaultDir, profile: X, credentialsFile: files.creds, stateFile: files.state };
   /** What `claude auth login` leaves behind when the user picked account `who`. */
   const simulateLogin = (who) => {
     fs.writeFileSync(files.creds, JSON.stringify({ claudeAiOauth: { refreshToken: `rt-${who}` } }));

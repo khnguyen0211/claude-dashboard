@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ensureOnboardingComplete } from '../lib/accounts/claude-onboarding-state.js';
+import { ensureVaultOnboarded } from '../../../src/infrastructure/claude-code/vault-onboarding.ts';
+import { ClaudeConfigLayout } from '../../../src/infrastructure/claude-code/claude-config-layout.ts';
 
 function setup({ loggedIn = true, state = {} } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'onboarding-'));
@@ -14,15 +15,16 @@ function setup({ loggedIn = true, state = {} } = {}) {
   const defaultStateFile = path.join(root, 'default.claude.json');
   fs.writeFileSync(defaultStateFile, JSON.stringify({ hasCompletedOnboarding: true, lastOnboardingVersion: '9.9.9' }));
   const read = () => JSON.parse(fs.readFileSync(path.join(configDir, '.claude.json'), 'utf8'));
-  return { root, account: { isActive: false, vaultDir: configDir }, defaultStateFile, read };
+  const onboard = (account) => ensureVaultOnboarded(account, new ClaudeConfigLayout(root), { stateFile: defaultStateFile });
+  return { root, account: { isActive: false, vaultDir: configDir }, onboard, read };
 }
 
 test('marks onboarding complete for a logged-in secondary account, keeping other state', () => {
   const t = setup({ state: { oauthAccount: { emailAddress: 'x@y.z' } } });
   try {
-    assert.equal(ensureOnboardingComplete(t.account, t), true);
+    assert.equal(t.onboard(t.account), true);
     assert.deepEqual(t.read(), { oauthAccount: { emailAddress: 'x@y.z' }, hasCompletedOnboarding: true, lastOnboardingVersion: '9.9.9' });
-    assert.equal(ensureOnboardingComplete(t.account, t), false); // idempotent
+    assert.equal(t.onboard(t.account), false); // idempotent
   } finally {
     fs.rmSync(t.root, { recursive: true, force: true });
   }
@@ -31,8 +33,8 @@ test('marks onboarding complete for a logged-in secondary account, keeping other
 test('leaves the active account and not-logged-in vaults untouched', () => {
   const t = setup({ loggedIn: false });
   try {
-    assert.equal(ensureOnboardingComplete(t.account, t), false);
-    assert.equal(ensureOnboardingComplete({ ...t.account, isActive: true }, t), false);
+    assert.equal(t.onboard(t.account), false);
+    assert.equal(t.onboard({ ...t.account, isActive: true }), false);
     assert.deepEqual(t.read(), {});
   } finally {
     fs.rmSync(t.root, { recursive: true, force: true });

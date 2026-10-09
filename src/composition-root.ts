@@ -6,9 +6,9 @@
 import path from 'node:path';
 import { discardAllDrafts } from '../lib/accounts/account-config-dir-cleanup.js';
 import { getAccounts } from '../lib/accounts/account-registry.js';
-import { ensureOnboardingComplete } from '../lib/accounts/claude-onboarding-state.js';
 import { getClaudeSetupMap } from '../lib/setup-map/claude-setup-map-service.js';
 import { composeAccountServices, type AccountServiceOverrides } from './composition/account-services.ts';
+import { ensureVaultOnboarded } from './infrastructure/claude-code/vault-onboarding.ts';
 import { HandbookPageStore } from './infrastructure/persistence/handbook-page-store.ts';
 import { PasskeyCredentialStore } from './infrastructure/auth/passkey-credential-store.ts';
 import { PasskeyService, type WebAuthnLibrary } from './infrastructure/auth/passkey-service.ts';
@@ -82,7 +82,7 @@ export function composeServer({
       discardAllDrafts(); // drafts left from an unfinished "connect account" popup
       // Accounts connected before onboarding was marked (otherwise `claude` asks to log in again)
       for (const account of getAccounts()) {
-        if (ensureOnboardingComplete(account)) log(`[accounts] marked onboarding complete: ${account.configDir}`);
+        if (ensureVaultOnboarded(account)) log(`[accounts] marked onboarding complete: ${account.configDir}`);
       }
       if (devReload) {
         watchFrontendFiles({ dashboard: paths.dashboardDir, public: paths.publicDir, handbook: paths.handbookDir }, (areas) => {

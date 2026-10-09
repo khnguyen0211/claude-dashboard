@@ -2,13 +2,13 @@
 // "Bắt đầu phiên"), each created once per process.
 import path from 'node:path';
 import { assertNoSwitchInProgress } from '../../lib/accounts/account-switch-lock.js';
-import { ensureOnboardingComplete } from '../../lib/accounts/claude-onboarding-state.js';
 import { launchTerminal } from '../../lib/accounts/claude-terminal-launcher.js';
 import { VaultIdentityGuard } from '../../lib/accounts/vault-identity-guard.js';
 import { StartUsageWindow } from '../application/accounts/start-usage-window.ts';
 import { ClaudeCliRunner } from '../infrastructure/claude-code/claude-cli-runner.ts';
 import { ClaudeCodeCommands } from '../infrastructure/claude-code/claude-code-commands.ts';
 import { ClaudeLoginSessions } from '../infrastructure/claude-code/claude-login-sessions.ts';
+import { ensureVaultOnboarded } from '../infrastructure/claude-code/vault-onboarding.ts';
 import { UsageLimitsReader } from '../infrastructure/claude-code/usage-limits-reader.ts';
 import { JsonActivationRepository } from '../infrastructure/persistence/json-activation-repository.ts';
 import type { AppPaths } from '../infrastructure/system/app-paths.ts';
@@ -27,7 +27,7 @@ export function composeAccountServices(paths: AppPaths, overrides: AccountServic
   const logins = new ClaudeLoginSessions<Account>({
     cli,
     protectVault: (account) => VaultIdentityGuard.forAccount(account),
-    afterLogin: (account) => void ensureOnboardingComplete(account),
+    afterLogin: (account) => void ensureVaultOnboarded(account),
   });
   const commands = new ClaudeCodeCommands({ cli, logins });
   const activations = new JsonActivationRepository(path.join(paths.dataDir, 'session-activations.json'));

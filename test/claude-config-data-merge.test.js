@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { mergeAccountDataIntoLive } from '../lib/accounts/claude-config-data-merge.js';
-import { liveConfigPaths } from '../lib/accounts/claude-live-config.js';
+import { ClaudeConfigLayout } from '../src/infrastructure/claude-code/claude-config-layout.ts';
 
 const put = (f, text) => {
   fs.mkdirSync(path.dirname(f), { recursive: true });
@@ -14,7 +14,7 @@ const read = (f) => fs.readFileSync(f, 'utf8');
 
 function setup() {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'merge-'));
-  const live = liveConfigPaths(home);
+  const live = new ClaudeConfigLayout(home).live();
   const vaultDir = path.join(home, '.claude-acc-1');
   const P = 'projects/C--p';
   // live (~/.claude)

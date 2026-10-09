@@ -7,8 +7,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { removeDir } from './real-claude-helpers.js';
-import { liveConfigPaths } from '../../lib/accounts/claude-live-config.js';
-import { projectDirsFor } from '../../lib/accounts/latest-conversation-picker.js';
+import { currentLayout } from '../../src/infrastructure/claude-code/claude-config-layout.ts';
+import { projectDirsFor } from '../../src/infrastructure/claude-code/claude-project-dirs.ts';
 
 export const DONE = 'SCENARIO-DONE';
 export const WEB_PAGE = 'https://www.google.com';
@@ -22,7 +22,7 @@ export function setupToolWorkspace({ parentDir = os.tmpdir() } = {}) {
     cwd,
     file: path.join(outsideDir, 'scenario.txt'),
     cleanup() {
-      for (const dir of projectDirsFor(liveConfigPaths().projectsDir, cwd)) {
+      for (const dir of projectDirsFor(currentLayout().live().projectsDir, cwd)) {
         if (path.basename(dir).includes('cad-permission-test')) removeDir(dir); // only ever our own
       }
       removeDir(cwd);
