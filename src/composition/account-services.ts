@@ -9,6 +9,7 @@ import { ClaudeCliRunner } from '../infrastructure/claude-code/claude-cli-runner
 import { ClaudeCodeCommands } from '../infrastructure/claude-code/claude-code-commands.ts';
 import { ClaudeLoginSessions } from '../infrastructure/claude-code/claude-login-sessions.ts';
 import { ensureVaultOnboarded } from '../infrastructure/claude-code/vault-onboarding.ts';
+import { TranscriptUsageReader } from '../infrastructure/claude-code/transcript-usage-reader.ts';
 import { UsageLimitsReader } from '../infrastructure/claude-code/usage-limits-reader.ts';
 import { JsonActivationRepository } from '../infrastructure/persistence/json-activation-repository.ts';
 import type { AppPaths } from '../infrastructure/system/app-paths.ts';
@@ -36,6 +37,7 @@ export function composeAccountServices(paths: AppPaths, overrides: AccountServic
     activations,
     limits: new UsageLimitsReader<Account>({ readUsageText: (account) => commands.readUsageText(account) }),
     startUsageWindow: new StartUsageWindow({ cli: commands, activations }),
+    transcripts: new TranscriptUsageReader(),
     launchTerminal: overrides.launchTerminal ?? launchTerminal,
     ...(overrides.sessionManager ? { sessionManager: overrides.sessionManager } : {}),
   };

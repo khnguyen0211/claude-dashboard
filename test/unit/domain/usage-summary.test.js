@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeUsage, localDateKey } from '../lib/usage/usage-summary-aggregator.js';
+import { summarizeUsage, localDateKey } from '../../../src/domain/usage/usage-summary.ts';
 
 const HOUR = 3600 * 1000;
 const NOW = new Date(2026, 9, 3, 12, 0, 0).getTime(); // local noon, 3 Oct 2026

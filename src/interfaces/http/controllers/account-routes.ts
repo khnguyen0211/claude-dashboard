@@ -3,8 +3,6 @@
 import { getAccounts, getAccount, addDraftAccount } from '../../../../lib/accounts/account-registry.js';
 import { discardDraft } from '../../../../lib/accounts/account-config-dir-cleanup.js';
 import { readAccountStatus } from '../../../../lib/accounts/account-status-reader.js';
-import { scanUsageEntries } from '../../../../lib/usage/session-log-usage-scanner.js';
-import { summarizeUsage } from '../../../../lib/usage/usage-summary-aggregator.js';
 import { setupSecondaryConfigDir } from '../../../../lib/accounts/account-config-dir-setup.js';
 import { switchToAccount, previewSwitch } from '../../../../lib/accounts/account-switch-service.js';
 import { listConnectedAccounts, commitDraft } from '../../../../lib/accounts/account-listing.js';
@@ -13,6 +11,7 @@ import type { ActivationRepository } from '../../../application/ports/activation
 import type { ClaudeSessionManager } from '../../../application/ports/claude-session-manager.ts';
 import type { StartUsageWindow } from '../../../application/accounts/start-usage-window.ts';
 import { DomainError } from '../../../domain/shared/domain-error.ts';
+import { summarizeUsage, type TokenUsageEntry } from '../../../domain/usage/usage-summary.ts';
 import { ok, type RouteContext, type Router } from '../router.ts';
 import { optionalBoolean, optionalIntegerArray, optionalObject, optionalString } from '../request-fields.ts';
 
@@ -43,6 +42,8 @@ export interface AccountRouteDeps {
   readonly limits: LimitsOperations;
   readonly startUsageWindow: Pick<StartUsageWindow, 'execute'>;
   readonly activations: ActivationRepository;
+  /** Token usage entries from the transcripts in a projects dir. */
+  readonly transcripts: { read(projectsDir: string): Promise<TokenUsageEntry[]> };
 }
 
 function accountOf(ctx: RouteContext): Account {
@@ -87,7 +88,7 @@ export function registerAccountRoutes(router: Router, deps: AccountRouteDeps): v
     .get('/api/accounts/:id/usage', async (ctx) => {
       const account = accountOf(ctx);
       if (!account.isActive) throw new DomainError('USAGE_ONLY_FOR_ACTIVE');
-      return ok(summarizeUsage(await scanUsageEntries(account.projectsDir)));
+      return ok(summarizeUsage(await deps.transcripts.read(account.projectsDir)));
     })
 
     // Switch: preview the Claude Code processes it closes, then switch with the confirmed list

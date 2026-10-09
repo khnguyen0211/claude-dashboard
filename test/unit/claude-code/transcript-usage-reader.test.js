@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { parseUsageLine, scanUsageEntries } from '../lib/usage/session-log-usage-scanner.js';
+import { parseUsageLine, TranscriptUsageReader } from '../../../src/infrastructure/claude-code/transcript-usage-reader.ts';
+
+const scanUsageEntries = (dir) => new TranscriptUsageReader().read(dir);
 
 const line = (over = {}) => JSON.stringify({
   type: 'assistant',
