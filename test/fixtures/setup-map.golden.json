@@ -1,0 +1,188 @@
+{
+  "scannedAt": "<time>",
+  "accounts": [
+    {
+      "id": "a",
+      "isActive": true,
+      "configDir": "<root>/home/.claude",
+      "vaultDir": "<root>/home/.claude-a",
+      "stateFile": "<root>/home/.claude.json",
+      "email": "a@x.com",
+      "displayName": "Name uuid-a",
+      "subscriptionType": "pro",
+      "rateLimitTier": "default_claude_pro",
+      "connected": true,
+      "mcpServers": [
+        "github"
+      ]
+    },
+    {
+      "id": "b",
+      "isActive": false,
+      "configDir": "<root>/home/.claude-b",
+      "vaultDir": "<root>/home/.claude-b",
+      "stateFile": "<root>/home/.claude-b/.claude.json",
+      "email": "b@x.com",
+      "displayName": "Name uuid-b",
+      "subscriptionType": "pro",
+      "rateLimitTier": "default_claude_pro",
+      "connected": true,
+      "mcpServers": []
+    }
+  ],
+  "global": {
+    "claudeDir": "<root>/home/.claude",
+    "skills": [
+      {
+        "name": "deploy",
+        "description": "Ship it"
+      }
+    ],
+    "ignoredSkillDirs": [
+      "leftover"
+    ],
+    "agents": [
+      {
+        "name": "reviewer",
+        "description": "Reviews code"
+      }
+    ],
+    "commands": [
+      {
+        "name": "ship",
+        "description": "Ship command"
+      }
+    ],
+    "outputStyles": [
+      {
+        "name": "terse",
+        "description": "Short answers"
+      }
+    ],
+    "rules": [
+      {
+        "name": "api/routes.md",
+        "pathScoped": true
+      },
+      {
+        "name": "general.md",
+        "pathScoped": false
+      }
+    ],
+    "settings": {
+      "path": "<root>/home/.claude/settings.json",
+      "keys": [
+        "model",
+        "env",
+        "permissions",
+        "hooks"
+      ],
+      "hooks": [
+        {
+          "event": "Stop",
+          "count": 1
+        }
+      ],
+      "permissions": {
+        "allow": 1,
+        "deny": 0,
+        "ask": 0
+      },
+      "model": "opus",
+      "autoMemoryDirectory": null
+    },
+    "settingsLocal": null,
+    "claudeMd": {
+      "path": "<root>/home/.claude/CLAUDE.md",
+      "lines": 4,
+      "headings": [
+        "Rules",
+        "Style"
+      ]
+    },
+    "syncedSkills": [
+      {
+        "name": "docs",
+        "description": "Synced docs"
+      }
+    ],
+    "plugins": [
+      {
+        "name": "tools@market",
+        "version": "1.2.0",
+        "scope": "user"
+      }
+    ],
+    "hookScripts": [
+      "notify.ps1"
+    ]
+  },
+  "projects": [
+    {
+      "dir": "<root>/projA",
+      "name": "projA",
+      "hasOwnConfig": true,
+      "claudeMd": {
+        "path": "<root>/projA/CLAUDE.md",
+        "lines": 3,
+        "headings": [
+          "Build"
+        ]
+      },
+      "claudeLocalMd": null,
+      "agentsMd": null,
+      "claudeDir": "<root>/projA/.claude",
+      "skills": [
+        {
+          "name": "deploy",
+          "description": "Project deploy"
+        }
+      ],
+      "ignoredSkillDirs": [],
+      "agents": [],
+      "commands": [],
+      "outputStyles": [],
+      "rules": [],
+      "settings": null,
+      "settingsLocal": {
+        "path": "<root>/projA/.claude/settings.local.json",
+        "keys": [
+          "autoMemoryDirectory"
+        ],
+        "hooks": [],
+        "permissions": null,
+        "model": null,
+        "autoMemoryDirectory": "x"
+      },
+      "mcpServers": [
+        "db"
+      ],
+      "ancestorInstructions": [],
+      "accounts": [
+        {
+          "id": "a",
+          "trusted": true,
+          "mcpServers": [
+            "local"
+          ]
+        }
+      ],
+      "memory": {
+        "root": "<root>/projA",
+        "shared": false,
+        "sharedDir": "<root>/projA/.claude/memory",
+        "sharedFiles": 0,
+        "accounts": [
+          {
+            "id": "a",
+            "email": "a@x.com",
+            "files": 0
+          }
+        ]
+      }
+    }
+  ],
+  "globalOnlyProjects": [
+    "<root>/projB"
+  ]
+}
