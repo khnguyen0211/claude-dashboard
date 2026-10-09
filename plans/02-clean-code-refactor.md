@@ -321,13 +321,21 @@ Ví dụ dùng để thử: *quản lý nhiều bộ harness (skills, hooks, rul
 - Test: `npm run check` xanh; 130 test (98 cũ + 32 mới).
 - **Xong khi:** characterization test phủ mọi endpoint `/api/accounts/*` + CLI `list/switch/pick`. **Dừng review.**
 
-### Phase 2 — Nền móng (M)
-- [ ] Khung `src/` theo §3.2; `composition-root.ts`; chuyển dần file `.js` sang `.ts`.
-- [ ] `DomainError` + `HttpErrorMapper` + `i18n` (B8, N5).
-- [ ] `Router` dạng bảng + controllers; sửa `readBody` (N8).
-- [ ] Bọc 8 trạng thái toàn cục (N6) thành instance class tạo ở composition root.
-- [ ] Gom helper trùng lặp (`readJson`, `writeJsonAtomic`, mtime, spawn/killTree).
-- [ ] D3: app data sang `%LOCALAPPDATA%` qua một `AppPaths` được inject, migrate một lần.
+### Phase 2 — Nền móng (M) — **XONG 10/10/2026**
+- [x] Khung `src/` theo §3.2; `composition-root.ts`; chuyển dần file `.js` sang `.ts`.
+- [x] `DomainError` + `HttpErrorMapper` + `i18n` (B8, N5).
+- [x] `Router` dạng bảng + controllers; sửa `readBody` (N8).
+- [x] Bọc trạng thái toàn cục (N6) thành instance class tạo ở composition root: **phần thuộc Phase 2** (xem ghi chú).
+- [x] Gom helper trùng lặp (`readJson`, `writeJsonAtomic`, mtime). spawn/killTree: Phase 3 (`ClaudeCliRunner`).
+- [x] D3: app data sang `%LOCALAPPDATA%` qua một `AppPaths` được inject, migrate một lần.
+- Ghi chú triển khai:
+  - Mã lỗi có kiểu: `ErrorParams` (mã → kiểu tham số); câu tiếng Việt và HTTP status là bảng `Record<ErrorCode, …>` nên thiếu mã là lỗi biên dịch. 60 chỗ `throw` trong `lib/` đã chuyển; 3 lỗi lập trình nội bộ cố ý giữ `Error`.
+  - Đổi hành vi có chủ đích (characterization test đã cập nhật): 404/409/403/423/502/504 thay cho 400; 401 chỉ cho "chưa đăng nhập" (trang coi 401 là bị khoá); response có `code`; lỗi lạ → 500 + câu chung, chi tiết chỉ ở log.
+  - Luật phân tầng bắt được `interfaces` dùng `fs`: file tĩnh và watcher dev chuyển sang `src/infrastructure/web`, truyền vào handler.
+  - Mọi ghi file trạng thái của app giờ atomic (trước đây `accounts.json`, `passkeys.json`, `settings.local.json` dự án ghi thẳng). File của dashboard hỏng → `APP_DATA_FILE_INVALID`, không bao giờ coi là rỗng (sẽ bị ghi đè, mất account/passkey; passkey rỗng còn in mã setup mới).
+  - N6 đã xử lý: session, challenge, mã setup, cache passkey, thư mục sổ tay. Còn lại theo tầng sở hữu: `identityCache` (live config) và `cache/inFlight` (limits), `running` (activate), `sessions` (login), `fileCache` (usage) → Phase 3 (ACL); `cachedDefs` (registry) → Phase 4 (`JsonAccountRepository`).
+  - Migration D3 chạy ở cả server và CLI trước mọi lần đọc; chỉ copy khi đích chưa có, kiểm tra từng byte, xoá bản cũ sau khi kiểm tra; trùng tên khác nội dung giữ cả hai; bỏ qua khi còn khoá switch cũ; bỏ qua khi `CAD_DATA_DIR`/`CAD_ACCOUNTS_FILE` được đặt.
+- Test: `npm run check` xanh; 163 test.
 
 ### Phase 3 — Lớp cách ly Claude Code (M)
 - [ ] `ClaudeConfigLayout`, `CredentialsFile`, `StateFile`, `AccountScopedKeyPolicy` (file dữ liệu + lệnh chẩn đoán, B5), `TranscriptUsageReader`, `UsageTextParser`, `ClaudeCliRunner` (bỏ `shell:true`).
