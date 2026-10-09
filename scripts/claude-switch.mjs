@@ -7,6 +7,7 @@
 //   node claude-switch.mjs emails                       one email per line (tab completion)
 //   node claude-switch.mjs switch <email|part> [--yes]  close EVERY Claude Code process, make the account active
 //   node claude-switch.mjs pick <dir>                   session id to resume in <dir> (empty if none)
+//   node claude-switch.mjs doctor                       Claude Code compatibility + unclassified state keys
 //
 // `switch` lists the processes it will close first and asks for confirmation on a terminal;
 // without a terminal (stdin not a TTY) it needs --yes.
@@ -23,6 +24,11 @@ import { stripDiacritics } from '../src/domain/shared/text.ts';
 import { APP_PATHS } from '../lib/app-paths.js';
 import { legacyStateLocations } from '../src/infrastructure/system/app-paths.ts';
 import { ensureStateMigrated } from '../src/infrastructure/persistence/legacy-app-data-migration.ts';
+import { ClaudeCliRunner } from '../src/infrastructure/claude-code/claude-cli-runner.ts';
+import { CompatibilityProbe } from '../src/infrastructure/claude-code/compatibility-probe.ts';
+import { AccountScopedKeyPolicy } from '../src/infrastructure/claude-code/account-scoped-key-policy.ts';
+import { readState } from '../src/infrastructure/claude-code/state-file.ts';
+import { runDoctor } from '../src/interfaces/cli/doctor-command.ts';
 
 const say = (s) => console.log(stripDiacritics(String(s)));
 
@@ -80,6 +86,21 @@ async function switchCommand(rest) {
   }
 }
 
+function doctor() {
+  const layout = currentLayout();
+  const compatibility = new CompatibilityProbe({
+    cli: new ClaudeCliRunner(),
+    locations: () => [layout.live(), ...getAccounts().map((a) => layout.vault(a.vaultDir))],
+  });
+  const keyPolicy = () => {
+    const policy = AccountScopedKeyPolicy.load();
+    return { checkedAt: policy.checkedAt, claudeCodeVersion: policy.claudeCodeVersion, unclassified: policy.unclassifiedCandidates(readState(layout.live())) };
+  };
+  return runDoctor({ compatibility, keyPolicy, print: say }).then((code) => {
+    process.exitCode = code;
+  });
+}
+
 async function main([cmd, ...rest]) {
   ensureStateMigrated(APP_PATHS, legacyStateLocations(), say); // before anything reads state (plan 02 D3)
   switch (cmd) {
@@ -89,10 +110,12 @@ async function main([cmd, ...rest]) {
       return getAccounts().filter((a) => !a.draft && a.profile?.email).forEach((a) => console.log(a.profile.email));
     case 'switch':
       return switchCommand(rest);
+    case 'doctor':
+      return doctor();
     case 'pick':
       return console.log(pickLatestConversation(currentLayout().live().projectsDir, rest[0] || process.cwd()) || '');
     default:
-      say('Usage: claude-switch.mjs list | emails | switch <email> [--yes] | pick <dir>');
+      say('Usage: claude-switch.mjs list | emails | switch <email> [--yes] | pick <dir> | doctor');
       process.exitCode = 2;
   }
 }

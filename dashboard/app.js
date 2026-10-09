@@ -10,6 +10,7 @@ import { createSwitchAccountDialog } from './switch-account-dialog.js';
 import { esc } from './html-escape.js';
 import { createProjectMemorySection } from './project-memory-section.js';
 import { api, createToast } from './dashboard-api-client.js';
+import { showCompatibilityBanner } from './compatibility-banner.js';
 
 const $list = document.getElementById('accounts');
 const $cwd = document.getElementById('cwd');
@@ -186,3 +187,5 @@ window.addEventListener('focus', autoLoad);
 setInterval(autoLoad, REFRESH_MS);
 load();
 projectMemory.load();
+// Once per page load: it runs `claude --version`, and the answer only changes when Claude Code updates
+showCompatibilityBanner(document.getElementById('compat-banner'), api);

@@ -62,14 +62,17 @@ export function composeServer({
   };
   const devReload = dev ? new DevLiveReload() : undefined;
 
+  const { accounts, compatibility } = composeAccountServices(paths, overrides);
+
   const handleRequest = createRequestHandler({
     port,
     dirs: { publicDir: paths.publicDir, dashboardDir: paths.dashboardDir, webauthnBundleDir: paths.webauthnBundleDir },
     staticFiles: new DiskStaticFiles(),
     auth,
     authRoutes: { passkeys, sessions },
+    accounts,
+    system: { compatibility },
     handbook: { pages: new HandbookPageStore(paths.handbookDir), setupMap: getClaudeSetupMap },
-    accounts: composeAccountServices(paths, overrides),
     ...(devReload ? { devReload } : {}),
   });
 

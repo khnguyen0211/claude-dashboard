@@ -12,6 +12,7 @@ import { registerAccountRoutes, type AccountRouteDeps } from './controllers/acco
 import { registerProjectMemoryRoutes } from './controllers/project-memory-routes.ts';
 import { registerHandbookRoutes, type HandbookRouteDeps } from './controllers/handbook-routes.ts';
 import { registerAuthRoutes, type AuthRouteDeps } from './controllers/auth-routes.ts';
+import { registerSystemRoutes, type SystemRouteDeps } from './controllers/system-routes.ts';
 
 export interface StaticDirs {
   /** Served without a session (home page, theme). */
@@ -35,6 +36,7 @@ export interface RequestHandlerOptions {
   /** Passkey ceremonies and session cookies behind /api/auth. */
   readonly authRoutes: AuthRouteDeps;
   readonly handbook: HandbookRouteDeps;
+  readonly system: SystemRouteDeps;
   /** Collaborators of /api/accounts (the step-up check comes from `auth`). */
   readonly accounts: Omit<AccountRouteDeps, 'verifyStepUp'>;
   /** Dev mode (`npm run dev`): live reload script in pages + /__dev/events. */
@@ -43,13 +45,14 @@ export interface RequestHandlerOptions {
 
 export type RequestHandler = (req: IncomingMessage, res: ServerResponse) => Promise<void>;
 
-function buildRouter({ auth, authRoutes, handbook, accounts }: RequestHandlerOptions): Router {
+function buildRouter({ auth, authRoutes, handbook, accounts, system }: RequestHandlerOptions): Router {
   const router = new Router();
   const verifyStepUp = auth.verifyStepUp.bind(auth);
   registerAuthRoutes(router, authRoutes);
   registerAccountRoutes(router, { ...accounts, verifyStepUp });
   registerProjectMemoryRoutes(router, { verifyStepUp });
   registerHandbookRoutes(router, handbook);
+  registerSystemRoutes(router, system);
   return router;
 }
 

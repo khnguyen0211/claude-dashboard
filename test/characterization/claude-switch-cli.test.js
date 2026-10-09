@@ -93,7 +93,7 @@ test('pick: latest conversation of a folder that has an assistant reply; usage o
   assert.equal(cli(['pick', work]).out, `${id1}\n`);
   assert.equal(cli(['pick', sandbox.root]).out, '\n');
   const bad = cli(['nope']);
-  assert.deepEqual([bad.code, bad.out.trim()], [2, 'Usage: claude-switch.mjs list | emails | switch <email> [--yes] | pick <dir>']);
+  assert.deepEqual([bad.code, bad.out.trim()], [2, 'Usage: claude-switch.mjs list | emails | switch <email> [--yes] | pick <dir> | doctor']);
 });
 
 test('CAD_PROCESS_FIXTURE is refused without a sandboxed CAD_HOME (a real switch never skips closing sessions)', () => {
@@ -102,4 +102,16 @@ test('CAD_PROCESS_FIXTURE is refused without a sandboxed CAD_HOME (a real switch
   });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /CAD_PROCESS_FIXTURE requires a sandboxed CAD_HOME/);
+});
+
+test('doctor: version + switch status + unclassified state keys; exit 1 when the switch is locked', () => {
+  sandbox.seed([A, B], { liveExtra: { passesLastSeenRemaining: 3, numStartups: 1 } });
+  const ok = cli(['doctor']);
+  assert.equal(ok.code, 0, ok.err);
+  assert.match(ok.out, /^Claude Code: 2\.1\.295 \(switch verified up to \d+\.\d+\.\d+\)\nSwitch: allowed\n/);
+  assert.match(ok.out, /not classified[^\n]*\n {4}- passesLastSeenRemaining\n/);
+  sandbox.writeFile(sandbox.vault('b').credentialsFile, { oauthV2: {} });
+  const locked = cli(['doctor']);
+  assert.equal(locked.code, 1);
+  assert.match(locked.out, /Switch: LOCKED\n {2}!! File token .* khong con dung dinh dang/);
 });

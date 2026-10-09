@@ -13,9 +13,16 @@ import { TranscriptUsageReader } from '../infrastructure/claude-code/transcript-
 import { UsageLimitsReader } from '../infrastructure/claude-code/usage-limits-reader.ts';
 import { JsonActivationRepository } from '../infrastructure/persistence/json-activation-repository.ts';
 import type { AppPaths } from '../infrastructure/system/app-paths.ts';
+import type { ClaudeCompatibility } from '../application/ports/claude-compatibility.ts';
+import { getAccounts } from '../../lib/accounts/account-registry.js';
+import { currentLayout } from '../infrastructure/claude-code/claude-config-layout.ts';
+import { CompatibilityProbe } from '../infrastructure/claude-code/compatibility-probe.ts';
 import type { Account, AccountRouteDeps } from '../interfaces/http/controllers/account-routes.ts';
 
-export type AccountServices = Omit<AccountRouteDeps, 'verifyStepUp'>;
+export interface AccountServices {
+  readonly accounts: Omit<AccountRouteDeps, 'verifyStepUp'>;
+  readonly compatibility: ClaudeCompatibility;
+}
 
 export interface AccountServiceOverrides {
   readonly launchTerminal?: AccountRouteDeps['launchTerminal'];
@@ -32,13 +39,24 @@ export function composeAccountServices(paths: AppPaths, overrides: AccountServic
   });
   const commands = new ClaudeCodeCommands({ cli, logins });
   const activations = new JsonActivationRepository(path.join(paths.dataDir, 'session-activations.json'));
+  const compatibility = new CompatibilityProbe({
+    cli,
+    // The live config and every vault: the files a switch would move
+    locations: () => {
+      const layout = currentLayout();
+      return [layout.live(), ...getAccounts().map((a: Account) => layout.vault(a.vaultDir))];
+    },
+  });
   return {
-    logins,
-    activations,
-    limits: new UsageLimitsReader<Account>({ readUsageText: (account) => commands.readUsageText(account) }),
-    startUsageWindow: new StartUsageWindow({ cli: commands, activations }),
-    transcripts: new TranscriptUsageReader(),
-    launchTerminal: overrides.launchTerminal ?? launchTerminal,
-    ...(overrides.sessionManager ? { sessionManager: overrides.sessionManager } : {}),
+    compatibility,
+    accounts: {
+      logins,
+      activations,
+      limits: new UsageLimitsReader<Account>({ readUsageText: (account) => commands.readUsageText(account) }),
+      startUsageWindow: new StartUsageWindow({ cli: commands, activations }),
+      transcripts: new TranscriptUsageReader(),
+      launchTerminal: overrides.launchTerminal ?? launchTerminal,
+      ...(overrides.sessionManager ? { sessionManager: overrides.sessionManager } : {}),
+    },
   };
 }

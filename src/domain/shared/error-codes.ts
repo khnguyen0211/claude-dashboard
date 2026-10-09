@@ -54,6 +54,7 @@ export interface ErrorParams {
   SWITCH_FAILED_RESTORED: None; // the reason is the error's `cause`
   SWITCH_FAILED_NOT_RESTORED: { backupFile: string; restoreError: string };
   STATE_FILE_UNREADABLE: { file: string };
+  SWITCH_BLOCKED_INCOMPATIBLE: { check: 'credentials-in-keychain' | 'credentials-format-changed'; subject: string };
 
   // Claude Code CLI runs
   CLAUDE_NOT_FOUND: None;

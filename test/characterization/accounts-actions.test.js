@@ -132,3 +132,19 @@ test('logout: runs `claude auth logout` in the vault; the account is then discon
   assert.equal(sandbox.claudeCalls()[0].configDir, sandbox.vault('b').dir);
   assert.equal((await app.get('/api/accounts')).body.find((a) => a.id === 'b').connected, false);
 });
+
+// Phase 3 (N1): a credentials file Claude Code no longer writes the known way locks the switch
+test('switch is locked (409 SWITCH_BLOCKED_INCOMPATIBLE) when a token file changed format; nothing moves', async () => {
+  sandbox.seed([A, B]);
+  sandbox.writeFile(sandbox.vault('b').credentialsFile, { oauthV2: { token: 'x' } });
+  const preview = await app.get('/api/accounts/b/switch-preview');
+  assert.deepEqual([preview.status, preview.body.code], [409, 'SWITCH_BLOCKED_INCOMPATIBLE']);
+  assert.match(preview.body.error, /Switch đang bị khoá để tránh mất token/);
+  const sw = await app.post('/api/accounts/b/switch', { confirmedPids: [] });
+  assert.equal(sw.body.code, 'SWITCH_BLOCKED_INCOMPATIBLE');
+  assert.deepEqual(readJson(sandbox.live.credentialsFile), creds('uuid-a'));
+  const report = (await app.get('/api/system/compatibility')).body;
+  assert.equal(report.switchAllowed, false);
+  assert.deepEqual(report.issues.map((i) => [i.check, i.blocking]), [['credentials-format-changed', true]]);
+  assert.match(report.issues[0].message, /claudeAiOauth/);
+});
