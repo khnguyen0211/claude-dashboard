@@ -1,0 +1,98 @@
+// The dashboard's HTTP request handler: guard → API router → pages.
+// Public: home page (/), /api/auth/*. Passkey session: /manage/*, every other /api route.
+// Collaborators are passed in, so tests run it without Windows Hello, real processes or windows.
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { DomainError } from '../../domain/shared/domain-error.ts';
+import { toErrorResponse } from './http-error-mapper.ts';
+import { createRequestGuard } from './request-guard.ts';
+import { createRouteContext, Router } from './router.ts';
+import { redirect, sendJson, type ServeFileOptions, type StaticFiles } from './http-response.ts';
+import { injectLiveReload, type DevLiveReload } from './dev-live-reload.ts';
+import { registerAccountRoutes, type AccountRouteDeps } from './controllers/account-routes.ts';
+import { registerProjectMemoryRoutes } from './controllers/project-memory-routes.ts';
+import { registerHandbookRoutes } from './controllers/handbook-routes.ts';
+import { registerAuthRoutes } from './controllers/auth-routes.ts';
+
+export interface StaticDirs {
+  /** Served without a session (home page, theme). */
+  readonly publicDir: string;
+  /** Served under /manage/ with a session only. */
+  readonly dashboardDir: string;
+  /** @simplewebauthn/browser bundle, served at /vendor/simplewebauthn-browser.js. */
+  readonly webauthnBundleDir: string;
+}
+
+export interface HttpAuth {
+  isAuthenticated(req: IncomingMessage): boolean;
+  verifyStepUp(assertion: unknown, purpose: string): Promise<unknown>;
+}
+
+export interface RequestHandlerOptions {
+  readonly port: number;
+  readonly dirs: StaticDirs;
+  readonly staticFiles: StaticFiles;
+  readonly auth: HttpAuth;
+  readonly launchTerminal: AccountRouteDeps['launchTerminal'];
+  readonly sessionControl?: AccountRouteDeps['sessionControl'];
+  /** Dev mode (`npm run dev`): live reload script in pages + /__dev/events. */
+  readonly devReload?: DevLiveReload;
+}
+
+export type RequestHandler = (req: IncomingMessage, res: ServerResponse) => Promise<void>;
+
+function buildRouter({ auth, launchTerminal, sessionControl }: RequestHandlerOptions): Router {
+  const router = new Router();
+  const verifyStepUp = auth.verifyStepUp.bind(auth);
+  registerAuthRoutes(router);
+  registerAccountRoutes(router, { verifyStepUp, launchTerminal, ...(sessionControl ? { sessionControl } : {}) });
+  registerProjectMemoryRoutes(router, { verifyStepUp });
+  registerHandbookRoutes(router);
+  return router;
+}
+
+export function createRequestHandler(options: RequestHandlerOptions): RequestHandler {
+  const { port, dirs, staticFiles, auth, devReload } = options;
+  const canonicalHost = `localhost:${port}`; // WebAuthn needs the "localhost" origin
+  const isTrustedRequest = createRequestGuard(port);
+  const pageOptions: ServeFileOptions = devReload ? { transformHtml: injectLiveReload } : {};
+  const router = buildRouter(options);
+
+  async function handleApi(req: IncomingMessage, res: ServerResponse, urlPath: string): Promise<void> {
+    const match = router.match(req.method ?? 'GET', urlPath);
+    if (!match) throw new DomainError('ENDPOINT_NOT_FOUND');
+    const authenticated = auth.isAuthenticated(req);
+    if (match.route.access === 'session' && !authenticated) throw new DomainError('UNAUTHORIZED');
+    const result = await match.route.handler(createRouteContext(req, match, authenticated));
+    sendJson(res, result.status ?? 200, result.body, result.headers);
+  }
+
+  function handlePage(req: IncomingMessage, res: ServerResponse, urlPath: string): void {
+    if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed' });
+    if (devReload && urlPath === '/__dev/events') return devReload.handleEvents(req, res);
+    // Pages opened via 127.0.0.1 move to localhost, where WebAuthn works
+    if (req.headers.host !== canonicalHost) return redirect(res, `http://${canonicalHost}${req.url}`);
+
+    const parts = urlPath.split('/').filter(Boolean);
+    if (parts[0] === 'manage') {
+      if (!auth.isAuthenticated(req)) return redirect(res, '/');
+      if (urlPath === '/manage') return redirect(res, '/manage/'); // relative asset paths need the slash
+      return staticFiles.serve(res, dirs.dashboardDir, parts.slice(1).join('/'), pageOptions);
+    }
+    if (urlPath === '/vendor/simplewebauthn-browser.js') return staticFiles.serve(res, dirs.webauthnBundleDir, 'index.umd.min.js');
+    return staticFiles.serve(res, dirs.publicDir, urlPath === '/' ? 'home.html' : parts.join('/'), pageOptions);
+  }
+
+  return async function handleRequest(req, res) {
+    if (!isTrustedRequest(req)) return sendJson(res, 403, { error: 'Forbidden' });
+    const urlPath = (req.url ?? '/').split('?')[0] as string;
+    try {
+      if (urlPath === '/api' || urlPath.startsWith('/api/')) await handleApi(req, res, urlPath);
+      else handlePage(req, res, urlPath);
+    } catch (err) {
+      // Expected failures -> their status + Vietnamese message; bugs -> 500, details only in the log
+      const { status, body } = toErrorResponse(err);
+      if (res.headersSent) return void res.end();
+      sendJson(res, status, body);
+    }
+  };
+}

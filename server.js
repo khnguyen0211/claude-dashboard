@@ -1,12 +1,15 @@
 // Local-only dashboard server for multiple Claude Code accounts: boot (startup repairs, dev mode)
-// and listening. The request handling itself is lib/http/create-request-handler.js.
+// and listening. The request handling itself is src/interfaces/http/create-request-handler.ts.
 import http from 'node:http';
 import path from 'node:path';
-import { PUBLIC_DIR, DASHBOARD_DIR, HANDBOOK_DIR, DATA_DIR } from './lib/app-paths.js';
-import { createRequestHandler } from './lib/http/create-request-handler.js';
-import { enableSessionPersistence } from './lib/auth/auth-session-store.js';
-import { watchFrontend } from './lib/dev/dev-live-reload.js';
-import { initPasskeyAuth } from './lib/auth/passkey-auth-service.js';
+import { PUBLIC_DIR, DASHBOARD_DIR, HANDBOOK_DIR, DATA_DIR, WEBAUTHN_BROWSER_BUNDLE_DIR } from './lib/app-paths.js';
+import { createRequestHandler } from './src/interfaces/http/create-request-handler.ts';
+import { DevLiveReload } from './src/interfaces/http/dev-live-reload.ts';
+import { DiskStaticFiles } from './src/infrastructure/web/static-file-server.ts';
+import { watchFrontendFiles } from './src/infrastructure/web/frontend-file-watcher.ts';
+import { enableSessionPersistence, isAuthenticated } from './lib/auth/auth-session-store.js';
+import { initPasskeyAuth, verifyAuthentication } from './lib/auth/passkey-auth-service.js';
+import { launchTerminal } from './lib/accounts/claude-terminal-launcher.js';
 import { discardAllDrafts } from './lib/accounts/account-config-dir-cleanup.js';
 import { getAccounts } from './lib/accounts/account-registry.js';
 import { ensureOnboardingComplete } from './lib/accounts/claude-onboarding-state.js';
@@ -14,11 +17,22 @@ import { ensureOnboardingComplete } from './lib/accounts/claude-onboarding-state
 const PORT = Number(process.env.PORT) || 4317;
 // `npm run dev`: node --watch restarts on server code changes; pages live-reload on frontend changes
 const DEV = process.argv.includes('--dev');
-const handleRequest = createRequestHandler({ port: PORT, dev: DEV });
+const devReload = DEV ? new DevLiveReload() : undefined;
+const handleRequest = createRequestHandler({
+  port: PORT,
+  dirs: { publicDir: PUBLIC_DIR, dashboardDir: DASHBOARD_DIR, webauthnBundleDir: WEBAUTHN_BROWSER_BUNDLE_DIR },
+  staticFiles: new DiskStaticFiles(),
+  auth: { isAuthenticated, verifyStepUp: verifyAuthentication },
+  launchTerminal,
+  devReload,
+});
 
-if (DEV) {
+if (devReload) {
   enableSessionPersistence(path.join(DATA_DIR, 'dev-sessions.json')); // restarts keep you logged in
-  watchFrontend({ dashboard: DASHBOARD_DIR, public: PUBLIC_DIR, handbook: HANDBOOK_DIR });
+  watchFrontendFiles({ dashboard: DASHBOARD_DIR, public: PUBLIC_DIR, handbook: HANDBOOK_DIR }, (areas) => {
+    for (const area of areas) devReload.notifyChanged(area);
+    console.log(`[dev] file thay đổi (${areas.join(', ')}) → cập nhật trang đang mở`);
+  });
 }
 initPasskeyAuth(PORT);
 discardAllDrafts(); // drafts left from an unfinished "connect account" popup

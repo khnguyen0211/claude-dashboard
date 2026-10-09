@@ -11,7 +11,7 @@ export function fakeAuth() {
     authenticated: true,
     stepUps: [], // purposes of every step-up verification attempted
     isAuthenticated: () => auth.authenticated,
-    async verifyAuthentication(assertion, purpose = 'login') {
+    async verifyStepUp(assertion, purpose) {
       auth.stepUps.push(purpose);
       if (!assertion?.id && !assertion?.ok) throw new DomainError('STEP_UP_REQUIRED');
       return true;
@@ -41,7 +41,9 @@ export function fakeSessionControl(processes = []) {
 }
 
 export async function startTestServer({ auth = fakeAuth(), sessionControl = fakeSessionControl(), terminals = [] } = {}) {
-  const { createRequestHandler } = await import('../../lib/http/create-request-handler.js');
+  const { createRequestHandler } = await import('../../src/interfaces/http/create-request-handler.ts');
+  const { PUBLIC_DIR, DASHBOARD_DIR, WEBAUTHN_BROWSER_BUNDLE_DIR } = await import('../../lib/app-paths.js');
+  const { DiskStaticFiles } = await import('../../src/infrastructure/web/static-file-server.ts');
   const server = http.createServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
@@ -49,7 +51,8 @@ export async function startTestServer({ auth = fakeAuth(), sessionControl = fake
     terminals.push({ id: account.id, mode, cwd });
     return { mode, cwd: cwd || null, title: `Claude - ${account.profile?.email || account.id}` };
   };
-  server.on('request', createRequestHandler({ port, auth, accountDeps: { sessionControl, launchTerminal } }));
+  const dirs = { publicDir: PUBLIC_DIR, dashboardDir: DASHBOARD_DIR, webauthnBundleDir: WEBAUTHN_BROWSER_BUNDLE_DIR };
+  server.on('request', createRequestHandler({ port, dirs, staticFiles: new DiskStaticFiles(), auth, sessionControl, launchTerminal }));
 
   /** → { status, headers, body } (body parsed when JSON). `rawBody` sends a string as is (malformed JSON tests). */
   function request(method, urlPath, body, { host = `localhost:${port}`, headers = {}, rawBody } = {}) {

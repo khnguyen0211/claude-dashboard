@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createRequestGuard } from '../lib/http/request-guard.js';
+import { createRequestGuard } from '../src/interfaces/http/request-guard.ts';
 
 const guard = createRequestGuard(4317);
 const req = (headers, method = 'GET') => ({ method, headers: { host: 'localhost:4317', ...headers } });
