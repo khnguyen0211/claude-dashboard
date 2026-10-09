@@ -1,6 +1,6 @@
 # Claude Account Dashboard
 
-Dashboard chạy local để quản lý nhiều account Claude Code (mỗi account một thư mục config qua `CLAUDE_CONFIG_DIR`) và xem token usage của từng account. Trang quản lý được khoá bằng passkey của laptop (Windows Hello).
+Dashboard chạy local để quản lý nhiều account Claude Code theo mô hình **một account cho cả máy** (mọi session dùng `~/.claude`; account khác cất token trong kho `~/.claude-<id>`), switch account, xem hạn mức `/usage` và token usage. Trang quản lý được khoá bằng passkey của laptop (Windows Hello).
 
 ## Chạy
 
@@ -8,7 +8,8 @@ Dashboard chạy local để quản lý nhiều account Claude Code (mỗi accou
 cd claude-account-dashboard
 npm install        # lần đầu
 npm start          # http://localhost:4317   (đổi port: $env:PORT=5000; npm start)
-npm test           # unit test (node:test, không cần cài thêm)
+npm test           # unit test (node:test, không cần cài thêm; không bao giờ chạy claude thật)
+npm run test:real-claude   # test với Claude Code THẬT: mở/đóng session; kịch bản tạo file abcd → đọc → ghi → đọc → xoá → mở google.com phải chạy KHÔNG hỏi quyền (permission_denials rỗng). Chỉ đụng tiến trình test tự mở; tốn vài cent (Haiku)
 npm run dev        # chế độ phát triển: tự restart + tự tải lại trang (xem bên dưới)
 ```
 
@@ -46,11 +47,12 @@ Dùng `node --watch` có sẵn trong Node (không cần nodemon):
 - Tiêu đề: `Claude · PLAN · Tên` (vd `Claude PRO · Pham Nguyen`, Max hiện `MAX 5x`/`MAX 20x`).
 - **Một account cho cả máy** (xem mục *Switch account* bên dưới): đúng một account mang nhãn **● ĐANG DÙNG**, nằm đầu danh sách, hàng được tô xanh; dòng trên danh sách ghi `Đang dùng: <email>`.
   - **Đang dùng**: Mở Claude · Tiếp tục session (resume conversation có trả lời gần nhất) · Đăng xuất. Luôn mở với `--dangerously-skip-permissions`. Không xoá được.
-  - **Sẵn sàng** (account khác, đã đăng nhập): **⇄ Dùng account này** (cả trên hàng thu gọn) · Đăng xuất · Xoá. Bấm switch: xác nhận → đóng mọi session Claude Code đang chạy → đổi token. Không cần Windows Hello.
+  - **Sẵn sàng** (account khác, đã đăng nhập): **⇄ Dùng account này** (cả trên hàng thu gọn) · Đăng xuất · Xoá. Bấm switch: popup liệt kê **mọi tiến trình Claude Code** sẽ bị đóng → **Đóng hết & chuyển** → đóng → đổi token. Có session mới mở trong lúc xem thì server từ chối (409) và hiện danh sách mới. Không cần Windows Hello.
 - **Mất kết nối** (token hết hạn / đã đăng xuất): hiện bằng snapshot hồ sơ lần cuối → Kết nối lại · Xoá.
+- **Kết nối lại** phải đăng nhập đúng account cũ (cùng `accountUuid`). Chọn nhầm account khác thì kho token được khôi phục nguyên trạng và báo lỗi. Kho đã lỡ chứa account khác hiện nhãn **Sai account** (không switch được).
 - **+ Kết nối account** → popup → Đăng nhập Claude → kiểm tra Tên/Email/Gói → **Lưu**. Lưu chỉ mở khi đã kết nối. Account trùng (cùng `accountUuid`) bị chặn.
 - **⚡ Bắt đầu phiên** (trước đây tên *Activate*; ngay trên hàng thu gọn, chỉ account **không** dùng và đang kết nối): gửi `Hi` bằng `claude -p` để **bắt đầu phiên usage của account ngay bây giờ**, giúp dùng luân phiên nhiều account. Rẻ và không để lại dấu vết: Haiku, không tool/MCP/skill/setting user, `--no-session-persistence` (không tạo transcript nên `claude --resume`/`claude-switch` không thấy), chạy trong thư mục temp. Ghi lại giờ activate lần cuối vào `data/session-activations.json` (hiện trong chi tiết account). **Không** suy ra giờ reset.
-- **Xoá** → popup hiện lại thông tin → tuỳ chọn xoá luôn thư mục config → **bắt buộc Windows Hello**. Challenge gắn với `delete:<accountId>`, dùng một lần. Không xoá được account mặc định.
+- **Xoá** → popup hiện lại thông tin → tuỳ chọn xoá luôn thư mục config → **bắt buộc Windows Hello**. Challenge gắn với `delete:<accountId>`, dùng một lần. Không xoá được account đang dùng.
 
 ### Switch account: một account cho cả máy (`claude-switch`)
 
@@ -59,7 +61,10 @@ Tại một thời điểm **chỉ một account đang dùng**, áp dụng cho m
 - **Cơ chế:** mọi session dùng chung **một** config `~/.claude` + `~/.claude.json` (không đặt `CLAUDE_CONFIG_DIR`). Switch chỉ **chuyển token**: token của account đang dùng → kho `~/.claude-<id>` của nó; token của account đích → `~/.claude`. Kèm hồ sơ (`oauthAccount`) và vài cache theo account trong `~/.claude.json`. Mỗi token chỉ nằm **một chỗ** (Claude xoay vòng refresh token, 2 bản copy sẽ làm 1 bản mất hiệu lực).
 - Lịch sử, memory, trust thư mục, MCP, settings, skills **dùng chung**, nên switch xong `claude --continue` vẫn thấy đủ conversation. Không copy conversation qua lại nữa.
 - **Account đang dùng không lưu ở đâu cả**: là account có `accountUuid` đang đăng nhập trong `~/.claude`. Dashboard và CLI luôn khớp nhau.
-- Switch **đóng mọi session Claude Code đang chạy** (giữ token cũ trong bộ nhớ và sẽ ghi đè). Không đụng app Claude Desktop và Claude in Chrome. Transcript ghi liên tục nên `claude --continue` mở lại được.
+- Switch **đóng mọi tiến trình Claude Code**, không ngoại lệ (quyết định của chủ máy): session tương tác, chạy nền, VS Code, `claude -p`, cầu nối Claude in Chrome (Chrome tự mở lại khi cần), và cả session mà dashboard/CLI đang chạy bên trong (session đó được đóng riêng, không kèm cây con, để tiến trình đang switch sống tiếp). Không đụng app Claude Desktop. Transcript ghi liên tục nên `claude --continue` mở lại được.
+  - Danh sách lấy từ tiến trình hệ điều hành, mô tả thêm bằng `claude agents --json` (lệnh chính thức của Claude Code: tên session, thư mục, trạng thái).
+  - **Khoá chung** `data/account-switch.lock` cho dashboard và CLI: trong lúc switch không chạy `claude -p` (hạn mức, Bắt đầu phiên), đăng nhập hay đăng xuất.
+  - **Tất cả hoặc không**: mọi file bị đụng được chụp lại trước; ghi lỗi giữa chừng hoặc kiểm tra sau khi ghi không khớp → khôi phục nguyên trạng từng byte.
 - **Lần switch đầu** tự gộp dữ liệu cũ của các thư mục account kiểu cũ (`~/.claude-acc-N` có `projects/`, `history.jsonl`…) vào `~/.claude`, mỗi thư mục một lần (đánh dấu bằng `.merged-into-live.json`). Không xoá, không ghi đè: file khác nhau thì giữ cả hai (`*.from-<id>`).
 - Nếu `~/.claude` đang đăng nhập một account **không có** trong dashboard (vd tự `/login` trong Claude), switch từ chối để không mất token đó.
 
@@ -71,6 +76,7 @@ claude-switch                          # danh sách, * = đang dùng
 claude-switch pnknguyen                # switch cả máy + resume conversation có trả lời gần nhất của thư mục này
 claude-switch pnknguyen -New           # switch + conversation mới
 claude-switch pnknguyen -Session <id>  # switch + resume đúng conversation đó
+claude-switch pnknguyen -Yes           # không hỏi [y/N] trước khi đóng các tiến trình Claude Code
 ```
 
 Luôn mở Claude với `--dangerously-skip-permissions`. Phần lõi là `scripts/claude-switch.mjs` (Node, không phụ thuộc shell): từ cmd/Git Bash dùng `node <...>\scripts\claude-switch.mjs switch <email>` rồi gõ `claude`.
@@ -124,6 +130,9 @@ lib/
   http/
     http-helpers.js               sendJson · readBody · serveFile · redirect
     request-guard.js              Chặn Host/Origin lạ, POST phải là JSON
+  system/
+    machine-lock.js               Khoá liên tiến trình bằng file tạo độc quyền; khoá của tiến trình đã chết bị thu hồi
+    kill-process-tree.js          Dừng tiến trình spawn qua shell (cả cây trên Windows)
   dev/
     dev-live-reload.js            npm run dev: SSE /__dev/events, theo dõi file giao diện, chèn script tải lại
   auth/                           Khoá passkey (WebAuthn)
@@ -136,16 +145,22 @@ lib/
     account-registry.js           accounts.json: id, kho token (configDir), snapshot hồ sơ, nháp; account đang dùng = uuid đăng nhập trong ~/.claude
     claude-live-config.js         Đường dẫn ~/.claude + ~/.claude.json (config duy nhất), đọc account đang đăng nhập, ghi JSON an toàn
     active-account-switcher.js    Chuyển token: đang dùng → kho, đích → ~/.claude (mỗi token chỉ 1 chỗ)
-    account-switch-service.js     Switch đầy đủ cho dashboard + CLI: đóng session → gộp dữ liệu cũ → chuyển token
+    account-switch-service.js     Switch đầy đủ cho dashboard + CLI: khoá → xem trước/đóng mọi tiến trình Claude Code → gộp dữ liệu cũ → chuyển token
+    account-switch-lock.js        Khoá chung dashboard + CLI; chặn claude -p / login / logout trong lúc switch
+    claude-session-inventory.js   Danh sách tiến trình Claude Code sẽ bị đóng (OS + `claude agents --json`)
+    claude-agents-reader.js       Đọc `claude agents --json` (lệnh chính thức liệt kê session)
+    claude-process-termination-plan.js  Kế hoạch đóng (thuần): session tổ tiên đóng riêng, không bao giờ đóng chính mình
+    vault-identity-guard.js       Kết nối lại phải đúng account cũ, sai thì khôi phục kho
+    file-snapshot.js              Chụp/khôi phục file từng byte (rollback)
     claude-config-data-merge.js   Gộp 1 lần thư mục account kiểu cũ vào ~/.claude (không mất gì)
-    claude-code-process-control.js Tìm/đóng session Claude Code đang chạy (trừ Desktop, Chrome host, chính mình)
+    claude-code-process-control.js Nhận diện tiến trình Claude Code (trừ app Desktop), liệt kê tiến trình OS, thực thi kế hoạch đóng
     latest-conversation-picker.js Conversation để resume: mới nhất CÓ câu trả lời (bỏ qua session chỉ /status…)
     account-status-reader.js      Trạng thái + hồ sơ Claude (không bao giờ trả token)
     account-config-dir-setup.js   Tạo kho token ~/.claude-acc-N cho account mới
     account-config-dir-cleanup.js Huỷ nháp, xoá thư mục an toàn (chỉ ~/.claude-*)
     claude-cli-env.js             Env chạy `claude` theo account (đang dùng: bỏ CLAUDE_CONFIG_DIR; khác: kho), bỏ biến CLAUDECODE kế thừa
     claude-login-session-manager.js  `claude auth login/logout` chạy nền
-    claude-terminal-launcher.js   Mở PowerShell chạy `claude --dangerously-skip-permissions` (account đang dùng)
+    claude-terminal-launcher.js   Mở cửa sổ PowerShell (qua `cmd /c start`) chạy `claude --dangerously-skip-permissions` (account đang dùng)
     claude-onboarding-state.js    Đánh dấu onboarding xong sau `claude auth login` (tránh bị hỏi login lại)
     claude-print-runner.js        Chạy ẩn `claude -p … --output-format json` (dùng cho Activate và /usage)
     claude-session-activator.js   Nút Activate: `claude -p Hi` tối giản + ghi giờ activate lần cuối
@@ -176,6 +191,7 @@ dashboard/                        Trang quản lý (chỉ phục vụ khi có se
   login-panel-controller.js       Trạng thái đăng nhập web (poll, gửi code)
   connect-account-dialog.js       Popup kết nối account (nháp → Lưu/Huỷ)
   delete-account-dialog.js        Popup xoá + Windows Hello
+  switch-account-dialog.js        Popup switch: danh sách tiến trình Claude Code sẽ bị đóng → xác nhận
   project-memory-section.js       Danh sách dự án dùng chung memory
   project-memory-dialog.js        Popup bật/tắt (xem trước → Windows Hello)
   passkey-step-up.js              Xin xác thực Windows Hello cho 1 thao tác
@@ -196,7 +212,8 @@ dashboard/                        Trang quản lý (chỉ phục vụ khi có se
 handbook/                         Nội dung sổ tay (*.md, commit vào git)
 scripts/claude-switch.mjs         Lõi CLI (Node): list | emails | switch <email> | pick <dir>
 scripts/claude-switch.ps1         Lệnh PowerShell claude-switch <email>: switch cả máy + mở Claude (skip permissions)
-test/                             node:test cho logic thuần (usage, guard, renderer)
+test/                             node:test: logic thuần, filesystem trên home tạm, tiến trình OS thật (không Claude)
+test/real-claude/                 Test với Claude Code thật (`npm run test:real-claude`)
 data/ , accounts.json             Trạng thái trên máy (gitignored)
 ```
 
@@ -230,7 +247,9 @@ Luồng request: `request-guard` → `/api/auth/*` (public) | `/api/accounts/*`,
 
 ## Dữ liệu trên máy
 
-- `accounts.json`: danh sách account (`id`, `configDir`, snapshot hồ sơ). Do dashboard tự quản lý. Server đọc khi khởi động, nên nếu sửa tay thì phải restart.
+- `accounts.json`: danh sách account (`id`, `configDir`, snapshot hồ sơ). Do dashboard tự quản lý; đọc lại khi file đổi (mtime), không cần restart.
+- `data/account-switch.lock`: chỉ tồn tại trong lúc switch (pid + mục đích). Tiến trình giữ khoá đã chết thì khoá tự bị thu hồi.
+- `CAD_DATA_DIR` / `CAD_ACCOUNTS_FILE`: đổi chỗ lưu hai mục trên (test, bản copy `PORT=4399`).
 - `data/passkeys.json`: public key passkey.
 - `data/shared-memory-projects.json`: các dự án đã bật memory dùng chung qua dashboard.
 - `data/session-activations.json`: giờ bấm Activate thành công lần cuối của từng account.

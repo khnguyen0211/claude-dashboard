@@ -2,12 +2,13 @@
   "name": "claude-account-dashboard",
   "version": "1.0.0",
   "private": true,
-  "description": "Local dashboard to manage multiple Claude Code accounts (CLAUDE_CONFIG_DIR) and view per-account token usage from session logs",
+  "description": "Local dashboard for multiple Claude Code accounts: one active account per machine, account switching, /usage limits and token usage",
   "type": "module",
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.js",
     "dev": "node --watch-path=server.js --watch-path=lib --watch-preserve-output --disable-warning=ExperimentalWarning server.js --dev",
-    "test": "node --test \"test/**/*.test.js\""
+    "test": "node --test \"test/**/*.test.js\"",
+    "test:real-claude": "node --test --test-concurrency=1 \"test/real-claude/*.real.js\""
   },
   "engines": {
     "node": ">=18"

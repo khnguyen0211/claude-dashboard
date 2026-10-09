@@ -1,5 +1,8 @@
 # Plan 01 — Tích hợp SQLite (1 file `data/app.db`)
 
+> [!WARNING]
+> Viết trước mô hình "một account cho cả máy" (06/10/2026). Schema bảng `accounts` dưới đây (`config_dir NULL = ~/.claude`) đã **lỗi thời**: dùng schema ở `plans/02-clean-code-refactor.md` §3.3 (vault, không lưu account đang dùng). SQLite nằm ngoài phạm vi plan 02.
+
 > Viết ngày 04/10/2026. Đọc `README.md` + `CLAUDE.md` của project trước khi làm.
 > Mục tiêu của plan: một session mới đọc file này là triển khai được ngay, không cần hỏi lại bối cảnh.
 

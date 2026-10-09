@@ -114,6 +114,12 @@ th { color: var(--muted); font-weight: 500; }
 .btn.danger:hover { filter: brightness(1.08); }
 .btn.danger-ghost { color: #d9534f; border-color: color-mix(in srgb, #d9534f 45%, var(--border)); }
 .btn.danger-ghost:hover { background: color-mix(in srgb, #d9534f 12%, transparent); }
+.sw-summary { margin: 14px 0 6px; font-size: 13px; }
+.session-list { list-style: none; margin: 0; padding: 4px 12px; max-height: 260px; overflow: auto; background: var(--surface-2); border-radius: 10px; }
+.session-list li { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.session-list li:last-child { border-bottom: 0; }
+.session-title { font-size: 13px; font-weight: 500; }
+.session-where { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .modal.is-danger { border-color: color-mix(in srgb, #d9534f 50%, var(--border)); }
 .sa-info { margin-top: 10px; padding: 4px 14px 12px; background: var(--surface-2); border-radius: 10px; }
 .sa-info .profile dd { font-weight: 500; }

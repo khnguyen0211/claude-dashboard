@@ -6,10 +6,12 @@
 #   claude-switch <email>                 switch + resume the latest real conversation of this folder
 #   claude-switch <email> -New            switch + start a fresh conversation
 #   claude-switch <email> -Session <id>   switch + resume a specific conversation
+#   claude-switch <email> -Yes            do not ask before closing the running Claude Code processes
 #   claude-switch <email> <claude args>   any other args go to claude (e.g. -p "question")
 #
-# Switching closes every running Claude Code session (they hold the old token). Claude is always
-# opened with --dangerously-skip-permissions. The work is done by claude-switch.mjs (Node).
+# Switching closes EVERY running Claude Code process (they hold the old token), including the
+# Claude session this terminal may run inside; the list is shown first. Claude is always opened
+# with --dangerously-skip-permissions. The work is done by claude-switch.mjs (Node).
 # Dot-source from $PROFILE. Keep this file ASCII: PS 5.1 reads BOM-less files as ANSI.
 
 $global:ClaudeSwitchCli = Join-Path $PSScriptRoot 'claude-switch.mjs'
@@ -17,10 +19,11 @@ $global:ClaudeSwitchCli = Join-Path $PSScriptRoot 'claude-switch.mjs'
 # No param() block on purpose: every arg lands in $args, so `-New <email>` works in any order and
 # claude flags (-p, -e, --model...) are never mistaken for abbreviations of our own parameters.
 function claude-switch {
-  $email = $null; $new = $false; $session = $null; $claudeArgs = @()
+  $email = $null; $new = $false; $yes = $false; $session = $null; $claudeArgs = @()
   for ($i = 0; $i -lt $args.Count; $i++) {
     $a = [string]$args[$i]
     if ($a -eq '-New') { $new = $true }
+    elseif ($a -eq '-Yes') { $yes = $true }
     elseif ($a -eq '-Session') {
       if ($i + 1 -ge $args.Count) { Write-Host 'Missing conversation id after -Session.' -ForegroundColor Red; return }
       $i++; $session = [string]$args[$i]
@@ -34,16 +37,12 @@ function claude-switch {
     if ($env:CLAUDE_CONFIG_DIR) {
       Write-Host "This window still has CLAUDE_CONFIG_DIR=$env:CLAUDE_CONFIG_DIR (old per-window switch). Run claude-switch <email> or open a new window." -ForegroundColor Yellow
     }
-    Write-Host 'Usage: claude-switch <email> [-New] [-Session <id>] [claude args]'
-    return
-  }
-  if ($env:CLAUDECODE -eq '1') {
-    Write-Host 'You are inside Claude Code. Type /exit first, then run claude-switch again.' -ForegroundColor Red
+    Write-Host 'Usage: claude-switch <email> [-New] [-Session <id>] [-Yes] [claude args]'
     return
   }
   if ($new -and $session) { Write-Host 'Use either -New or -Session, not both.' -ForegroundColor Red; return }
 
-  node $global:ClaudeSwitchCli switch $email
+  if ($yes) { node $global:ClaudeSwitchCli switch $email --yes } else { node $global:ClaudeSwitchCli switch $email }
   if ($LASTEXITCODE -ne 0) { return }
   # Every session must use the machine-wide ~/.claude, never a per-window config dir
   Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue

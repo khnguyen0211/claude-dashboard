@@ -79,6 +79,73 @@ test('refuses when the target has no token or ~/.claude holds an unknown account
   }
 });
 
+/** Every file the switch may touch, as raw bytes (null = absent). */
+function diskState(t) {
+  const files = [t.live.credentialsFile, t.live.stateFile, ...[t.A, t.B].flatMap((a) => ['.credentials.json', '.claude.json'].map((n) => path.join(a.vaultDir, n)))];
+  return Object.fromEntries(files.map((f) => [f, fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null]));
+}
+
+test('a failure at ANY write restores every touched file byte for byte (B2)', () => {
+  // Writes in order: A vault creds, A vault state, live creds, live state; then remove B vault creds
+  for (const failAt of [1, 2, 3, 4, 5]) {
+    const t = setup();
+    try {
+      const before = diskState(t);
+      let calls = 0;
+      const maybeFail = (fn) => (...args) => {
+        calls += 1;
+        if (calls === failAt) throw Object.assign(new Error(`EPERM at step ${failAt}`), { code: 'EPERM' });
+        return fn(...args);
+      };
+      const io = {
+        writeJson: maybeFail((f, d) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(d)); }),
+        removeFile: maybeFail((f) => fs.rmSync(f, { force: true })),
+      };
+      assert.throws(() => switchActiveAccount({ target: t.B, accounts: t.accounts, live: t.live, io }), /đã khôi phục nguyên trạng/);
+      assert.deepEqual(diskState(t), before, `state differs after failing at step ${failAt}`);
+    } finally {
+      fs.rmSync(t.home, { recursive: true, force: true });
+    }
+  }
+});
+
+test('a write that "succeeds" but leaves the wrong result is caught by verification and rolled back', () => {
+  const t = setup();
+  try {
+    const before = diskState(t);
+    const io = {
+      writeJson: (f, d) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(d)); },
+      removeFile: () => {}, // silently does nothing: B's token would stay in two places
+    };
+    assert.throws(() => switchActiveAccount({ target: t.B, accounts: t.accounts, live: t.live, io }), /vẫn còn trong kho/);
+    assert.deepEqual(diskState(t), before);
+  } finally {
+    fs.rmSync(t.home, { recursive: true, force: true });
+  }
+});
+
+test('refuses a vault that holds another Claude account than the target (B3)', () => {
+  const t = setup();
+  try {
+    write(path.join(t.B.vaultDir, '.claude.json'), { oauthAccount: profile('C'), hasCompletedOnboarding: true });
+    assert.throws(() => switchActiveAccount({ target: t.B, accounts: t.accounts, live: t.live }), /account khác/);
+    assert.deepEqual(read(t.live.credentialsFile), creds('A'));
+  } finally {
+    fs.rmSync(t.home, { recursive: true, force: true });
+  }
+});
+
+test('refuses when ~/.claude holds a token but no profile (unknown owner)', () => {
+  const t = setup();
+  try {
+    write(t.live.stateFile, { projects: {} });
+    assert.throws(() => switchActiveAccount({ target: t.B, accounts: t.accounts, live: t.live }), /chưa có trong dashboard/);
+    assert.deepEqual(read(t.live.credentialsFile), creds('A'));
+  } finally {
+    fs.rmSync(t.home, { recursive: true, force: true });
+  }
+});
+
 test('switches from a logged-out live config without parking anything', () => {
   const t = setup();
   try {

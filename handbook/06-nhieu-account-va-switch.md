@@ -25,7 +25,7 @@ Claude Code **không có lệnh switch account**: chỉ có `/login`, `/logout`,
 Xem [Hướng dẫn dùng claude-switch](handbook.html?p=08-huong-dan-claude-switch).
 
 ```powershell
-/exit                                    # thoát Claude trước
+/exit                                    # nên thoát Claude trước để mở lại đúng conversation ở cửa sổ này
 claude-switch                            # danh sách, * = đang dùng
 claude-switch pnknguyen0211@gmail.com    # cả máy sang account này + mở lại conversation của thư mục này
 claude-switch pnknguyen -New             # gõ một phần email cũng được; Tab để gợi ý
@@ -33,7 +33,8 @@ claude-switch pnknguyen -New             # gõ một phần email cũng được
 
 Hoặc trên dashboard: **⇄ Dùng account này**.
 
-- Switch **đóng mọi session Claude Code đang chạy**: chúng giữ token cũ trong bộ nhớ và sẽ ghi đè token mới.
+- Switch **đóng mọi tiến trình Claude Code đang chạy**, không chừa cái nào (kể cả cầu nối Claude in Chrome và session mà dashboard/terminal đang chạy bên trong): chúng giữ token cũ trong bộ nhớ và sẽ ghi đè token mới. Danh sách được hiện ra để xác nhận trước. App Claude Desktop không bị đụng tới.
+- Trong lúc switch, dashboard không chạy `claude` nào khác (hạn mức, Bắt đầu phiên, đăng nhập): một khoá chung cho dashboard và `claude-switch`. Ghi file lỗi giữa chừng thì mọi thứ được khôi phục nguyên trạng.
 - Luôn mở Claude với `--dangerously-skip-permissions`.
 
 > [!WARNING]

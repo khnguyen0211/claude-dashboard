@@ -1,25 +1,31 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isClaudeCodeCliProcess, ancestorPids } from '../lib/accounts/claude-code-process-control.js';
+import { isClaudeCodeProcess, isChromeBridge, ancestorPids } from '../lib/accounts/claude-code-process-control.js';
 
 const p = (Name, ExecutablePath, CommandLine = `"${ExecutablePath}"`) => ({ Name, ExecutablePath, CommandLine });
+const HOST = 'C:\\ProgramData\\nvm\\v24\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe';
 
-test('detects Claude Code CLI sessions (npm, VS Code extension, native installer, legacy node)', () => {
-  assert.equal(isClaudeCodeCliProcess(p('claude.exe', 'C:\\nvm4w\\nodejs\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe')), true);
-  assert.equal(isClaudeCodeCliProcess(p('claude.exe', 'C:\\Users\\u\\.vscode\\extensions\\anthropic.claude-code-2.1.0\\resources\\native-binary\\claude.exe')), true);
-  assert.equal(isClaudeCodeCliProcess(p('claude.exe', 'C:\\Users\\u\\.local\\bin\\claude.exe')), true);
-  assert.equal(isClaudeCodeCliProcess(p('node.exe', 'C:\\node\\node.exe', 'node C:\\npm\\node_modules\\@anthropic-ai\\claude-code\\cli.js')), true);
+test('detects every Claude Code process (npm, VS Code extension, native installer, legacy node, Chrome bridge)', () => {
+  assert.equal(isClaudeCodeProcess(p('claude.exe', 'C:\\nvm4w\\nodejs\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe')), true);
+  assert.equal(isClaudeCodeProcess(p('claude.exe', 'C:\\Users\\u\\.vscode\\extensions\\anthropic.claude-code-2.1.0\\resources\\native-binary\\claude.exe')), true);
+  assert.equal(isClaudeCodeProcess(p('claude.exe', 'C:\\Users\\u\\.local\\bin\\claude.exe')), true);
+  assert.equal(isClaudeCodeProcess(p('node.exe', 'C:\\node\\node.exe', 'node C:\\npm\\node_modules\\@anthropic-ai\\claude-code\\cli.js')), true);
+  // Owner's decision D6: the Chrome bridge is Claude Code too, a switch closes it
+  assert.equal(isClaudeCodeProcess(p('claude.exe', HOST, `"${HOST}" "--chrome-native-host"`)), true);
 });
 
-test('leaves the desktop app, the Chrome native host and unrelated processes alone', () => {
-  assert.equal(isClaudeCodeCliProcess(p('claude.exe', 'C:\\Program Files\\WindowsApps\\Claude_2.1_x64__abc\\app\\claude.exe')), false);
-  const host = 'C:\\ProgramData\\nvm\\v24\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe';
-  assert.equal(isClaudeCodeCliProcess(p('claude.exe', host, `"${host}" "--chrome-native-host"`)), false);
-  assert.equal(isClaudeCodeCliProcess(p('node.exe', 'C:\\node\\node.exe', 'node server.js')), false);
-  assert.equal(isClaudeCodeCliProcess(p('chrome.exe', 'C:\\chrome.exe', 'chrome --claude-code')), false);
+test('leaves the desktop app and unrelated processes alone', () => {
+  assert.equal(isClaudeCodeProcess(p('claude.exe', 'C:\\Program Files\\WindowsApps\\Claude_2.1_x64__abc\\app\\claude.exe')), false);
+  assert.equal(isClaudeCodeProcess(p('node.exe', 'C:\\node\\node.exe', 'node server.js')), false);
+  assert.equal(isClaudeCodeProcess(p('chrome.exe', 'C:\\chrome.exe', 'chrome --claude-code')), false);
 });
 
-test('ancestor chain protects the process running the switch', () => {
+test('recognises the Chrome bridge by its flag', () => {
+  assert.equal(isChromeBridge(p('claude.exe', HOST, `"${HOST}" "--chrome-native-host"`)), true);
+  assert.equal(isChromeBridge(p('claude.exe', HOST, `"${HOST}" --dangerously-skip-permissions`)), false);
+});
+
+test('ancestor chain of a process includes itself', () => {
   const procs = [{ ProcessId: 1, ParentProcessId: 0 }, { ProcessId: 5, ParentProcessId: 1 }, { ProcessId: 9, ParentProcessId: 5 }, { ProcessId: 7, ParentProcessId: 1 }];
   assert.deepEqual([...ancestorPids(procs, 9)].sort(), [1, 5, 9]);
 });

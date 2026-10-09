@@ -3,8 +3,8 @@
 `claude-switch` đổi **account Claude của cả máy**. Tại một thời điểm chỉ có **một account đang dùng**, áp dụng cho mọi terminal (PowerShell, cmd, Git Bash), VS Code, mọi session mới, cho tới khi switch sang account khác. Không còn cảnh cửa sổ này account A, cửa sổ kia account B.
 
 > [!IMPORTANT]
-> Switch sẽ **đóng mọi session Claude Code đang chạy** (chúng giữ token cũ và sẽ ghi đè). Conversation không mất: mở lại bằng `claude --continue` hoặc chính `claude-switch`. App Claude Desktop và Claude in Chrome không bị đụng tới.
-> Đang ở **trong** Claude thì `/exit` trước rồi mới gõ `claude-switch`.
+> Switch **đóng mọi tiến trình Claude Code đang chạy**, không chừa cái nào: mọi session (kể cả session mà cửa sổ này đang chạy bên trong), session chạy nền, VS Code, cầu nối Claude in Chrome (Chrome tự mở lại khi cần). Lý do: chúng giữ token cũ và sẽ ghi đè. App Claude Desktop không bị đụng tới.
+> Trước khi đóng, `claude-switch` in danh sách và hỏi `[y/N]`; thêm `-Yes` để khỏi hỏi. Conversation không mất: mở lại bằng `claude --continue` hoặc chính `claude-switch`.
 
 ## Dùng nhanh
 
@@ -14,6 +14,7 @@
 | Hết usage, đổi account và **làm tiếp** conversation đang dở | `claude-switch pnknguyen0211@gmail.com` |
 | Đổi account và mở **conversation mới** | `claude-switch pnknguyen0211@gmail.com -New` |
 | Đổi account và mở đúng một conversation | `claude-switch <email> -Session <id>` |
+| Đổi account, không hỏi trước khi đóng các tiến trình Claude Code | `claude-switch <email> -Yes` |
 | Chỉ mở lại Claude (không đổi account) | `claude-switch <email của account đang dùng>` |
 | Kiểm tra trong Claude | `/status`, hoặc `claude auth status --text` |
 
@@ -21,7 +22,7 @@ Không cần gõ đủ email: `claude-switch pnknguyen` là đủ nếu không t
 
 Claude luôn được mở với `--dangerously-skip-permissions`.
 
-Trên dashboard: nút **⇄ Dùng account này** làm đúng việc đó (không mở terminal, không cần Windows Hello).
+Trên dashboard: nút **⇄ Dùng account này** làm đúng việc đó: hiện danh sách tiến trình sẽ bị đóng, bấm **Đóng hết & chuyển** (không mở terminal, không cần Windows Hello).
 
 ## Các tình huống hay gặp
 
@@ -107,7 +108,11 @@ Mọi session dùng **một** config: `~/.claude` + `~/.claude.json`, không đ�
 
 | Thông báo / hiện tượng | Nguyên nhân & cách xử lý |
 |---|---|
-| `You are inside Claude Code. Type /exit first...` | Đang gõ trong Claude. `/exit` rồi gõ lại |
+| `Not a terminal: re-run with --yes ...` | Lệnh chạy không có terminal để hỏi (vd từ script). Thêm `-Yes` |
+| `Dang co mot lan chuyen account khac` | Dashboard hoặc cửa sổ khác đang switch. Chờ vài giây rồi gõ lại |
+| `Co session Claude Code moi mo sau khi ban xem danh sach` | Vừa có session mới mở trong lúc hỏi `[y/N]`. Lệnh in danh sách mới, gõ lại |
+| `Switch that bai, da khoi phuc nguyen trang` | Ghi file lỗi giữa chừng (vd file bị khoá). Không có gì thay đổi, gõ lại |
+| `Kho ... dang giu token cua mot account khac` | Kho của account đích bị đăng nhập nhầm account. Bấm **Kết nối lại** trên dashboard và chọn đúng account |
 | `Khong co account ...` / `khop nhieu account` | Email sai hoặc gõ thiếu khiến trùng. Gõ `claude-switch` để xem danh sách |
 | `... chua dang nhap (khong co token ...)` | Account đích mất đăng nhập. Bấm **Kết nối lại** trên dashboard |
 | `~/.claude dang dang nhap X, account nay chua co trong dashboard` | Ai đó đã `/login` account khác trong Claude. Thêm account đó vào dashboard (hoặc `/logout`) rồi switch |

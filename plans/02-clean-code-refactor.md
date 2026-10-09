@@ -260,7 +260,7 @@ Cách làm:
 2. Session không phải tổ tiên: đóng cả cây (`/T`) như hiện tại.
 3. Session là tổ tiên: chỉ đóng **đúng tiến trình đó**, không kèm `/T`, để tiến trình đang switch còn sống. Trên Windows, tiến trình con không tự chết khi cha chết.
 4. Đóng **tất cả xong rồi mới ghi file**. Nếu tiến trình switch vẫn bị chết theo (vd Claude Code gom tiến trình con vào Job Object), lúc đó chưa có file nào bị ghi, nên không hỏng gì. Chỉ cần chạy switch lại.
-5. Nếu Phase 0 kiểm chứng thấy trường hợp 4 xảy ra thật: server chạy switch trong một **tiến trình helper tách rời** (`claude-switch.mjs switch <id>`), rồi đọc kết quả qua file trạng thái. Từ Phase 4, journal + `RecoverPendingOperations` lo phần này.
+5. **Đã kiểm chứng (07/10/2026, Claude Code 2.1.292, `npm run test:real-claude`):** đóng session Claude tổ tiên không kèm `/T` thì tiến trình đang switch sống tiếp, nên không cần tiến trình helper. Lưu ý: điều này đúng với `claude.exe` native; một tổ tiên là **Node** (libuv) thì kéo con chết theo (job object kill-on-close), nhưng switch chỉ đóng tiến trình Claude Code, không đóng `npm`/`node --watch` trên đường tới server. Không bao giờ đóng `conhost.exe` trực tiếp.
 
 Phạm vi (owner chốt 07/10/2026): **chỉ Claude Code**.
 - Đóng: mọi tiến trình Claude Code (npm, native installer, VS Code extension, Agent SDK), **kể cả** cầu nối Claude in Chrome (`claude --chrome-native-host`). Đây là tiến trình Claude Code; Chrome tự mở lại khi extension cần, lúc đó nó đọc token của account mới. Phase 0 kiểm chứng Claude in Chrome kết nối lại được sau switch.
@@ -290,16 +290,22 @@ Ví dụ dùng để thử: *quản lý nhiều bộ harness (skills, hooks, rul
 
 ## 5. Lộ trình
 
-### Phase 0 — Sửa lỗi an toàn (S, không đổi kiến trúc)
-- [ ] User commit code hiện tại (N9).
-- [ ] B1: file lock dùng chung server + CLI quanh switch; limits/activate chờ hoặc bỏ qua khi đang switch.
-- [ ] B2: `try/catch` + rollback trong `switchActiveAccount` (giữ creds/state cũ trong bộ nhớ) + verify identity sau khi ghi.
-- [ ] B3: Reconnect → uuid mới phải bằng `profile.accountUuid`; khác → báo lỗi, không ghi snapshot.
-- [ ] B4 + N2 + D6: endpoint xem trước session sẽ bị đóng (pid, thư mục, loại, có phải tổ tiên không); UI/CLI hiện danh sách; switch đóng **tất cả**, theo §3.10. Bỏ chặn `CLAUDECODE=1` trong `claude-switch.ps1` (cùng một luật cho mọi nơi).
-- [ ] B6: xoá `usageById` mỗi lần load (hoặc bỏ dòng usage trong popup Xoá).
-- [ ] N4: thêm passkey mới phải qua step-up.
-- [ ] Sửa tài liệu lệch (README, `package.json`); ghi chú plan 01 "schema cần sửa theo mô hình vault".
-- **Xong khi:** test ở §6.2 cho B1–B4, B6, N4 xanh. **Dừng review.**
+### Phase 0 — Sửa lỗi an toàn (S, không đổi kiến trúc) — **XONG 07/10/2026, chờ review**
+- [x] User commit code hiện tại (N9).
+- [x] B1: `MachineLock` (`lib/system/machine-lock.js`) + `accountSwitchLock`; `claude -p`, login, logout bị chặn (đồng bộ, ngay trước spawn) khi đang switch; lỗi hạn mức không còn bị cache.
+- [x] B2: `FileSnapshot` + rollback từng byte + kiểm tra kết quả trên đĩa sau khi ghi; `io` inject được để test lỗi ở từng bước.
+- [x] B3: `VaultIdentityGuard` (sai account → khôi phục kho); trạng thái `identityMismatch` ("Sai account"); switcher từ chối kho chứa account khác; không đăng nhập lại account đang dùng.
+- [x] B4 + N2 + D6: `GET switch-preview`, `POST switch { confirmedPids }` (409 khi có session mới); inventory = tiến trình OS + `claude agents --json`; kế hoạch đóng thuần (`planTermination`); popup dashboard; CLI in danh sách + `[y/N]` / `--yes`; bỏ chặn `CLAUDECODE=1`.
+- [x] B6: `usageById.clear()` mỗi lần load.
+- [x] N4: thêm passkey cần step-up `add-passkey:owner`; thêm: mã setup rỗng không còn "khớp" khi chưa phát mã.
+- [x] Tài liệu: README, CLAUDE.md, handbook 06/08, `package.json`, cảnh báo ở plan 01.
+- [x] **Phát hiện khi test thật:** nút "Mở Claude"/"Tiếp tục session" mở cửa sổ PowerShell biến mất trong 5s (`spawn` detached). Sửa: mở qua `cmd /c start`, có test thật.
+- [x] **--dangerously-skip-permissions (08/10/2026):** một hằng số `SKIP_PERMISSIONS_FLAG` cho mọi đường mở Claude (terminal run/continue/login, `claude -p`), test chặn quên cờ (kể cả `claude-switch.ps1`). Test thật theo kịch bản của chủ máy: tạo file abcd → đọc → ghi thêm → đọc → xoá (file NGOÀI thư mục làm việc) → mở google.com; có cờ / không cờ / đối chứng `default`.
+- [x] **Phát hiện:** `npm start`/`npm run dev` đưa `~/node_modules/.bin` lên PATH → mọi `claude` do dashboard mở là bản cũ 2.1.224 (`~/package.json` có `@anthropic-ai/claude-code`). Sửa: `claudeEnvFor` bỏ các mục `node_modules.bin` khỏi PATH.
+- [x] **Phát hiện:** Windows tái dùng PID → chuỗi cha-con giả (explorer.exe "là con" của cmd.exe mới). Sửa: `ProcessTree` chỉ nhận liên kết khi cha được tạo trước con (`CreatedMs`).
+- [x] **Phát hiện:** `start` chỉ coi đối số đầu là tiêu đề khi có ngoặc kép; Node chỉ thêm ngoặc khi có dấu cách → `openConsoleWindow` tự quote.
+- [ ] Còn mở: test cửa sổ tương tác (bị kẹt trước tin nhắn đầu, chưa rõ nguyên nhân, đã bỏ); VS Code extension chưa đặt `claudeCode.initialPermissionMode` (lịch sử: mọi session VS Code chạy `auto`); cảnh báo DEP0190 (`shell:true` + args) xử lý ở Phase 3 (`ClaudeCliRunner`).
+- Test: `npm test` 98/98; `npm run test:real-claude` 5/5 (Claude Code 2.1.292).
 
 ### Phase 1 — Lưới an toàn + công cụ (M, không đổi hành vi)
 - [ ] Thêm seam tối thiểu để test được: biến môi trường `CAD_HOME` (thay `os.homedir()`), `CAD_DATA_DIR`, `CAD_ACCOUNTS_FILE`, và `createServer({ auth })` để test HTTP không cần Windows Hello.

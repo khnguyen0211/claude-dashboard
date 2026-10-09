@@ -6,6 +6,7 @@ import { renderAccountItem, activationLabel } from './account-list-renderer.js';
 import { summaryLimitsHtml, limitsPanelHtml } from './usage-limits-renderer.js';
 import { createConnectAccountDialog } from './connect-account-dialog.js';
 import { createDeleteAccountDialog } from './delete-account-dialog.js';
+import { createSwitchAccountDialog } from './switch-account-dialog.js';
 import { esc } from './html-escape.js';
 import { createProjectMemorySection } from './project-memory-section.js';
 import { api, createToast } from './dashboard-api-client.js';
@@ -54,6 +55,8 @@ const connectDialog = createConnectAccountDialog({
 
 const projectMemory = createProjectMemorySection({ api, toast });
 
+const switchDialog = createSwitchAccountDialog({ api, toast, onDone: () => load({ fresh: true }) });
+
 const deleteDialog = createDeleteAccountDialog({
   api,
   toast,
@@ -96,8 +99,6 @@ function renderActiveSummary(accounts) {
   const total = `${accounts.length} account đã kết nối`;
   if (active) {
     $count.innerHTML = `Đang dùng: <b class="active-email">${esc(active.email || active.id)}</b> · ${total}`;
-  } else if (accounts.length && !accounts.some((a) => 'isActive' in a)) {
-    $count.innerHTML = `<span class="warn-text">⚠ Server dashboard đang chạy code cũ: restart (Ctrl+C rồi npm start) để thấy account đang dùng.</span>`;
   } else {
     $count.innerHTML = accounts.length ? `<span class="warn-text">⚠ Chưa có account nào đang dùng (~/.claude chưa đăng nhập)</span> · ${total}` : total;
   }
@@ -107,6 +108,7 @@ async function load({ fresh = false } = {}) {
   try {
     const accounts = await api('/api/accounts');
     accountsById.clear();
+    usageById.clear(); // usage is machine-wide: only valid for the account active right now
     accounts.forEach((a) => accountsById.set(a.id, a));
     renderActiveSummary(accounts);
     $list.innerHTML = accounts.length
@@ -127,7 +129,7 @@ $list.addEventListener('toggle', (e) => {
 
 // Auto refresh must not wipe inputs while a login or a popup is in progress
 const autoLoad = () => {
-  if (login.hasActive() || document.getElementById('connect-dialog').open || deleteDialog.isOpen() || projectMemory.isOpen()) return;
+  if (login.hasActive() || document.getElementById('connect-dialog').open || deleteDialog.isOpen() || switchDialog.isOpen() || projectMemory.isOpen()) return;
   load();
   projectMemory.load();
 };
@@ -142,14 +144,7 @@ async function runAction(act, id) {
     toast(`Đã bắt đầu phiên usage của ${a?.email || ''} lúc ${activationLabel(r)} · Claude: ${r.reply}`);
     return load();
   }
-  if (act === 'switch') {
-    const a = accountsById.get(id);
-    if (!window.confirm(`Chuyển cả máy sang ${a?.email || 'account này'}?
-Mọi session Claude Code đang chạy sẽ bị đóng (mở lại bằng claude --continue).`)) return;
-    const r = await api(`/api/accounts/${id}/switch`, {});
-    toast(`Đã chuyển sang ${a?.email || ''}${r.stopped ? ` · đóng ${r.stopped} session` : ''}`);
-    return load({ fresh: true });
-  }
+  if (act === 'switch') return switchDialog.open(accountsById.get(id));
   if (act === 'logout') {
     if (!window.confirm('Đăng xuất account này? Account vẫn ở trong dashboard với trạng thái "Mất kết nối".')) return;
     await api(`/api/accounts/${id}/logout`, {});
@@ -167,7 +162,6 @@ $list.addEventListener('click', async (e) => {
   const label = b.textContent;
   b.disabled = true;
   if (b.dataset.act === 'activate') b.textContent = 'Đang gửi…';
-  if (b.dataset.act === 'switch') b.textContent = 'Đang chuyển…';
   try {
     await runAction(b.dataset.act, b.dataset.id);
   } catch (err) {

@@ -3,3 +3,5 @@ node_modules/
 data/
 # Local account list
 accounts.json
+# Throwaway workspaces of test/real-claude (inside a trusted folder, removed after each run)
+.tmp-real-claude/

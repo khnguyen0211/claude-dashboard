@@ -87,6 +87,18 @@
     </div>
   </dialog>
 
+  <dialog id="switch-dialog" class="modal" aria-labelledby="sw-title">
+    <h2 id="sw-title">Chuyển cả máy sang <span id="sw-email"></span>?</h2>
+    <p class="meta">Mọi terminal, VS Code và session mới sẽ dùng account này tới lần chuyển sau.</p>
+    <p class="sw-summary" id="sw-summary"></p>
+    <div id="sw-sessions"></div>
+    <p class="dialog-status" id="sw-status"></p>
+    <div class="modal-actions">
+      <button class="btn" type="button" id="sw-cancel">Hủy</button>
+      <button class="btn primary" type="button" id="sw-confirm" disabled>Đóng hết &amp; chuyển</button>
+    </div>
+  </dialog>
+
   <dialog id="pm-dialog" class="modal" aria-labelledby="pm-title">
     <h2 id="pm-title">Bật memory dùng chung cho dự án</h2>
     <div class="field" id="pm-path-row">

@@ -3,16 +3,19 @@
 // Single-active-account model: switching changes THE account of the whole machine (every shell,
 // IDE and new session uses ~/.claude), until the next switch. See lib/accounts/account-switch-service.js.
 //
-//   node claude-switch.mjs list                 accounts, "*" = active
-//   node claude-switch.mjs emails               one email per line (tab completion)
-//   node claude-switch.mjs switch <email|part>  close running sessions, make the account active
-//   node claude-switch.mjs pick <dir>           session id to resume in <dir> (empty if none)
+//   node claude-switch.mjs list                         accounts, "*" = active
+//   node claude-switch.mjs emails                       one email per line (tab completion)
+//   node claude-switch.mjs switch <email|part> [--yes]  close EVERY Claude Code process, make the account active
+//   node claude-switch.mjs pick <dir>                   session id to resume in <dir> (empty if none)
 //
+// `switch` lists the processes it will close first and asks for confirmation on a terminal;
+// without a terminal (stdin not a TTY) it needs --yes.
 // Output is ASCII: Windows PowerShell 5.1 consoles mangle UTF-8 diacritics.
+import readline from 'node:readline/promises';
 import { getAccounts } from '../lib/accounts/account-registry.js';
 import { readAccountStatus } from '../lib/accounts/account-status-reader.js';
 import { liveConfigPaths } from '../lib/accounts/claude-live-config.js';
-import { findAccount, switchToAccount } from '../lib/accounts/account-switch-service.js';
+import { findAccount, previewSwitch, switchToAccount, SessionsChangedError } from '../lib/accounts/account-switch-service.js';
 import { pickLatestConversation } from '../lib/accounts/latest-conversation-picker.js';
 
 const ascii = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
@@ -23,8 +26,52 @@ function list() {
   if (!accounts.some((a) => a.isActive)) say('(no active account: ~/.claude is logged out or not in the dashboard)');
   for (const a of accounts) {
     const s = readAccountStatus(a);
-    const state = a.isActive ? 'ACTIVE' : s.loggedIn ? 'ready' : 'logged out (reconnect on dashboard)';
+    const state = a.isActive ? 'ACTIVE' : s.connected ? 'ready' : s.identityMismatch ? 'wrong account in vault (reconnect on dashboard)' : 'logged out (reconnect on dashboard)';
     say(`${a.isActive ? '*' : ' '} ${String(s.email || a.profile?.email || a.id).padEnd(34)} ${state}`);
+  }
+}
+
+function printSessions(sessions) {
+  say(`This closes ${sessions.length} Claude Code process(es):`);
+  for (const s of sessions) {
+    const label = [s.kind, s.name].filter(Boolean).join(' ');
+    say(`  - pid ${s.pid}  ${label}${s.isAncestor ? '  (this terminal runs inside it)' : ''}`);
+    say(`      ${s.cwd || s.commandLine}`);
+  }
+}
+
+async function confirmed(yes) {
+  if (yes) return true;
+  if (!process.stdin.isTTY) {
+    say('Not a terminal: re-run with --yes to close them and switch.');
+    return false;
+  }
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+  const answer = await rl.question('Close them and switch? [y/N] ');
+  rl.close();
+  return /^y(es)?$/i.test(answer.trim());
+}
+
+async function switchCommand(rest) {
+  const target = findAccount(rest.find((r) => !r.startsWith('--')));
+  const who = target.profile?.email || target.id;
+  const preview = await previewSwitch(target.id);
+  if (preview.sessions.length) {
+    printSessions(preview.sessions);
+    if (!(await confirmed(rest.includes('--yes')))) {
+      say('Cancelled, nothing changed.');
+      process.exitCode = 3;
+      return;
+    }
+  }
+  try {
+    const r = await switchToAccount(target.id, { confirmedPids: preview.sessions.map((s) => s.pid), log: say });
+    say(r.changed ? `Switched the whole machine to ${who}` : `Already using ${who}`);
+  } catch (err) {
+    if (!(err instanceof SessionsChangedError)) throw err;
+    say(err.message);
+    printSessions(err.sessions);
+    process.exitCode = 4;
   }
 }
 
@@ -34,16 +81,12 @@ async function main([cmd, ...rest]) {
       return list();
     case 'emails':
       return getAccounts().filter((a) => !a.draft && a.profile?.email).forEach((a) => console.log(a.profile.email));
-    case 'switch': {
-      const target = findAccount(rest.find((r) => !r.startsWith('--')));
-      const r = await switchToAccount(target.id, { stopRunning: !rest.includes('--no-stop'), log: say });
-      say(r.changed ? `Switched the whole machine to ${target.profile?.email || target.id}` : `Already using ${target.profile?.email || target.id}`);
-      return;
-    }
+    case 'switch':
+      return switchCommand(rest);
     case 'pick':
       return console.log(pickLatestConversation(liveConfigPaths().projectsDir, rest[0] || process.cwd()) || '');
     default:
-      say('Usage: claude-switch.mjs list | emails | switch <email> [--no-stop] | pick <dir>');
+      say('Usage: claude-switch.mjs list | emails | switch <email> [--yes] | pick <dir>');
       process.exitCode = 2;
   }
 }

@@ -27,6 +27,9 @@ function avatarLetter(a) {
 }
 
 function badge(a) {
+  if (a.identityMismatch) {
+    return '<span class="badge warn" title="Kho token đang đăng nhập một account Claude khác. Bấm Kết nối lại và chọn đúng account.">Sai account</span>';
+  }
   if (!a.connected) return '<span class="badge warn">Mất kết nối</span>';
   return a.isActive ? '<span class="badge active">● ĐANG DÙNG</span>' : '<span class="badge ok">Sẵn sàng</span>';
 }
