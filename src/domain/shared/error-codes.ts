@@ -27,6 +27,7 @@ export interface ErrorParams {
   ACTIVE_ACCOUNT_HAS_NO_VAULT: None;
   ACCOUNT_QUERY_AMBIGUOUS: { query: string; known: string };
   ACCOUNT_QUERY_NO_MATCH: { query: string; known: string };
+  ACTION_NOT_ALLOWED: { action: string; state: string };
 
   // Account actions
   USAGE_ONLY_FOR_ACTIVE: None;

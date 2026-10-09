@@ -3,6 +3,28 @@
 import type { ErrorCode, ErrorParams } from '../domain/shared/error-codes.ts';
 import { describeCompatibilityIssue } from './compatibility-messages-vi.ts';
 
+/** Account actions and states in words (ACTION_NOT_ALLOWED). */
+const ACTION_LABELS: Readonly<Record<string, string>> = {
+  login: 'đăng nhập',
+  commit: 'lưu',
+  discard: 'huỷ nháp',
+  switch: 'chuyển sang account này',
+  startUsageWindow: 'bắt đầu phiên',
+  readLimits: 'đọc hạn mức',
+  readTokenUsage: 'đọc token usage',
+  openTerminal: 'mở Claude',
+  continueSession: 'tiếp tục session',
+  logout: 'đăng xuất',
+  remove: 'xoá',
+};
+const STATE_LABELS: Readonly<Record<string, string>> = {
+  draft: 'còn là nháp',
+  active: 'đang dùng',
+  ready: 'đang sẵn sàng',
+  disconnected: 'đã mất kết nối',
+  mismatch: 'đang giữ token của account khác',
+};
+
 type MessageTable = { [C in ErrorCode]: (params: ErrorParams[C], cause: string | null) => string };
 
 const SWITCH_CHECKS: Record<ErrorParams['SWITCH_RESULT_MISMATCH']['check'], (email: string) => string> = {
@@ -31,6 +53,7 @@ export const ERROR_MESSAGES_VI: MessageTable = {
   ACTIVE_ACCOUNT_HAS_NO_VAULT: () => 'Account đang dùng nằm ở ~/.claude, không cần tạo thư mục.',
   ACCOUNT_QUERY_AMBIGUOUS: ({ query, known }) => `"${query}" khớp nhiều account: ${known}`,
   ACCOUNT_QUERY_NO_MATCH: ({ query, known }) => `Không có account "${query}". Có: ${known}`,
+  ACTION_NOT_ALLOWED: ({ action, state }) => `Không thể ${ACTION_LABELS[action] ?? action} khi account ${STATE_LABELS[state] ?? state}.`,
 
   USAGE_ONLY_FOR_ACTIVE: () => 'Token usage đọc từ ~/.claude, chỉ có ở account đang dùng.',
   TERMINAL_ONLY_FOR_ACTIVE: () => 'Chỉ mở Claude bằng account đang dùng. Bấm "Chuyển sang" trước.',
