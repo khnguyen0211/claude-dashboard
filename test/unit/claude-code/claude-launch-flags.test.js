@@ -6,10 +6,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SKIP_PERMISSIONS_FLAG } from '../lib/accounts/claude-launch-flags.js';
-import { MODES, commandFor } from '../lib/accounts/claude-terminal-launcher.js';
+import { SKIP_PERMISSIONS_FLAG } from '../../../src/infrastructure/claude-code/claude-launch-flags.ts';
+import { MODES, commandFor } from '../../../lib/accounts/claude-terminal-launcher.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
 test('the flag is the one Claude Code documents', () => {
   assert.equal(SKIP_PERMISSIONS_FLAG, '--dangerously-skip-permissions');
@@ -22,10 +22,8 @@ test('every terminal mode (run, continue, login) starts claude with the flag', (
   }
 });
 
-test('claude -p runs (usage limits, "Bắt đầu phiên") pass the flag', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'lib', 'accounts', 'claude-print-runner.js'), 'utf8');
-  assert.match(src, /spawn\('claude', \[\.\.\.args, SKIP_PERMISSIONS_FLAG,/);
-});
+// claude -p runs (usage limits, "Bắt đầu phiên"): checked on the real argument list in
+// claude-cli-runner.test.ts and in the characterization tests (fake claude records every call).
 
 test('every claude invocation in claude-switch.ps1 passes $skip, and $skip is the flag', () => {
   const ps1 = fs.readFileSync(path.join(ROOT, 'scripts', 'claude-switch.ps1'), 'utf8');

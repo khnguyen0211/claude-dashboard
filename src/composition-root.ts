@@ -7,8 +7,8 @@ import path from 'node:path';
 import { discardAllDrafts } from '../lib/accounts/account-config-dir-cleanup.js';
 import { getAccounts } from '../lib/accounts/account-registry.js';
 import { ensureOnboardingComplete } from '../lib/accounts/claude-onboarding-state.js';
-import { launchTerminal } from '../lib/accounts/claude-terminal-launcher.js';
 import { getClaudeSetupMap } from '../lib/setup-map/claude-setup-map-service.js';
+import { composeAccountServices, type AccountServiceOverrides } from './composition/account-services.ts';
 import { HandbookPageStore } from './infrastructure/persistence/handbook-page-store.ts';
 import { PasskeyCredentialStore } from './infrastructure/auth/passkey-credential-store.ts';
 import { PasskeyService, type WebAuthnLibrary } from './infrastructure/auth/passkey-service.ts';
@@ -17,20 +17,13 @@ import { ensureStateMigrated } from './infrastructure/persistence/legacy-app-dat
 import { legacyStateLocations, resolveAppPaths, type AppPaths } from './infrastructure/system/app-paths.ts';
 import { DiskStaticFiles } from './infrastructure/web/static-file-server.ts';
 import { watchFrontendFiles } from './infrastructure/web/frontend-file-watcher.ts';
-import {
-  createRequestHandler,
-  type HttpAuth,
-  type RequestHandler,
-  type RequestHandlerOptions,
-} from './interfaces/http/create-request-handler.ts';
+import { createRequestHandler, type HttpAuth, type RequestHandler } from './interfaces/http/create-request-handler.ts';
 import { DevLiveReload } from './interfaces/http/dev-live-reload.ts';
 
-export interface ServerOverrides {
+export interface ServerOverrides extends AccountServiceOverrides {
   /** Session check + step-up verification (tests: no Windows Hello). */
   readonly auth?: HttpAuth;
   readonly webauthn?: WebAuthnLibrary;
-  readonly launchTerminal?: RequestHandlerOptions['launchTerminal'];
-  readonly sessionControl?: RequestHandlerOptions['sessionControl'];
 }
 
 export interface ServerOptions {
@@ -68,7 +61,6 @@ export function composeServer({
     verifyStepUp: (assertion, purpose) => passkeys.verifyAuthentication(assertion, purpose),
   };
   const devReload = dev ? new DevLiveReload() : undefined;
-  const sessionControl = overrides.sessionControl;
 
   const handleRequest = createRequestHandler({
     port,
@@ -77,8 +69,7 @@ export function composeServer({
     auth,
     authRoutes: { passkeys, sessions },
     handbook: { pages: new HandbookPageStore(paths.handbookDir), setupMap: getClaudeSetupMap },
-    launchTerminal: overrides.launchTerminal ?? launchTerminal,
-    ...(sessionControl ? { sessionControl } : {}),
+    accounts: composeAccountServices(paths, overrides),
     ...(devReload ? { devReload } : {}),
   });
 

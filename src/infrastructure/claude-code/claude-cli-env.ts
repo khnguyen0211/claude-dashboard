@@ -7,22 +7,35 @@
 // folder on PATH, and a stray `~/node_modules/@anthropic-ai/claude-code` (2.1.224 on this machine,
 // seen 07/10/2026) then shadowed the user's real Claude Code (2.1.292) for every `claude` we start.
 import path from 'node:path';
+import type { ClaudeConfigTarget } from '../../application/ports/claude-cli.ts';
 
 const INHERITED_FROM_CLAUDE = ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_SSE_PORT'];
 
-const isNodeModulesBin = (dir) => /[\\/]node_modules[\\/]\.bin[\\/]?$/i.test(dir.trim());
+/** Where a `claude` run keeps its config: null = the live ~/.claude (CLAUDE_CONFIG_DIR unset). */
+export type ClaudeRunTarget = ClaudeConfigTarget;
+
+const isNodeModulesBin = (dir: string) => /[\\/]node_modules[\\/]\.bin[\\/]?$/i.test(dir.trim());
 
 /** PATH without npm's per-project `node_modules\.bin` entries (order of the rest kept). */
-export function pathWithoutNodeModulesBin(value = '') {
-  return value.split(path.delimiter).filter((dir) => dir && !isNodeModulesBin(dir)).join(path.delimiter);
+export function pathWithoutNodeModulesBin(value = ''): string {
+  return value
+    .split(path.delimiter)
+    .filter((dir) => dir && !isNodeModulesBin(dir))
+    .join(path.delimiter);
 }
 
-export function claudeEnvFor(account, baseEnv = process.env) {
-  const env = { ...baseEnv };
+/** The PATH value of an env object, whatever its spelling (Windows keys are case-insensitive). */
+export function pathOf(env: NodeJS.ProcessEnv): string {
+  const key = Object.keys(env).find((k) => k.toUpperCase() === 'PATH');
+  return key ? (env[key] ?? '') : '';
+}
+
+export function claudeEnvFor(target: ClaudeRunTarget, baseEnv: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...baseEnv };
   for (const key of INHERITED_FROM_CLAUDE) delete env[key];
-  // Windows env keys are case-insensitive but a copied object is not: fix whichever spelling exists
+  // A copied env object is case-sensitive: fix whichever spelling of PATH exists
   for (const key of Object.keys(env).filter((k) => k.toUpperCase() === 'PATH')) env[key] = pathWithoutNodeModulesBin(env[key]);
-  if (account.envConfigDir) env.CLAUDE_CONFIG_DIR = account.envConfigDir;
+  if (target.envConfigDir) env.CLAUDE_CONFIG_DIR = target.envConfigDir;
   else delete env.CLAUDE_CONFIG_DIR;
   // Sandboxed run (CAD_HOME, tests): Claude Code must resolve ~/.claude in the same temp home,
   // never the owner's real one (e.g. a `claude auth logout` of the "active" test account)

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseUsageLimits, parseResetTime } from '../lib/usage/claude-usage-limits-parser.js';
-import { summaryLimitsHtml, limitsPanelHtml, limitLabel, timeLeftLabel } from '../dashboard/usage-limits-renderer.js';
+import { parseUsageLimits, parseResetTime } from '../../../src/infrastructure/claude-code/usage-text-parser.ts';
+import { summaryLimitsHtml, limitsPanelHtml, limitLabel, timeLeftLabel } from '../../../dashboard/usage-limits-renderer.js';
 
 // Real `claude -p "/usage"` output (Claude Code 2.1.290)
 const SAMPLE = `You are currently using your subscription to power your Claude Code usage

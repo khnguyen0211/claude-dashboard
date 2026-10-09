@@ -35,19 +35,19 @@ export interface RequestHandlerOptions {
   /** Passkey ceremonies and session cookies behind /api/auth. */
   readonly authRoutes: AuthRouteDeps;
   readonly handbook: HandbookRouteDeps;
-  readonly launchTerminal: AccountRouteDeps['launchTerminal'];
-  readonly sessionControl?: AccountRouteDeps['sessionControl'];
+  /** Collaborators of /api/accounts (the step-up check comes from `auth`). */
+  readonly accounts: Omit<AccountRouteDeps, 'verifyStepUp'>;
   /** Dev mode (`npm run dev`): live reload script in pages + /__dev/events. */
   readonly devReload?: DevLiveReload;
 }
 
 export type RequestHandler = (req: IncomingMessage, res: ServerResponse) => Promise<void>;
 
-function buildRouter({ auth, authRoutes, handbook, launchTerminal, sessionControl }: RequestHandlerOptions): Router {
+function buildRouter({ auth, authRoutes, handbook, accounts }: RequestHandlerOptions): Router {
   const router = new Router();
   const verifyStepUp = auth.verifyStepUp.bind(auth);
   registerAuthRoutes(router, authRoutes);
-  registerAccountRoutes(router, { verifyStepUp, launchTerminal, ...(sessionControl ? { sessionControl } : {}) });
+  registerAccountRoutes(router, { ...accounts, verifyStepUp });
   registerProjectMemoryRoutes(router, { verifyStepUp });
   registerHandbookRoutes(router, handbook);
   return router;

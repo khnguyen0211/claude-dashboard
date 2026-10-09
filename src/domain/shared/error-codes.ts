@@ -56,6 +56,7 @@ export interface ErrorParams {
   STATE_FILE_UNREADABLE: { file: string };
 
   // Claude Code CLI runs
+  CLAUDE_NOT_FOUND: None;
   CLAUDE_TIMEOUT: { seconds: number };
   CLAUDE_FAILED: { detail: string };
 

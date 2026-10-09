@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ProcessTree } from '../../../src/infrastructure/os/process-tree.ts';
 import { planTermination } from '../../../src/infrastructure/os/termination-plan.ts';
-import { buildSessionInventory } from '../../../lib/accounts/claude-session-inventory.js';
+import { buildSessionInventory } from '../../../src/infrastructure/claude-code/claude-session-inventory.ts';
 
 const p = (ProcessId, ParentProcessId, CreatedMs, Name = 'x.exe', CommandLine = '') => ({ ProcessId, ParentProcessId, CreatedMs, Name, CommandLine });
 

@@ -4,18 +4,17 @@
 // (including the one running these tests) are never targeted.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listClaudeCodeSessions } from '../../lib/accounts/claude-session-inventory.js';
+import { listClaudeCodeSessions } from '../../src/infrastructure/claude-code/claude-session-inventory.ts';
 import { planTermination } from '../../src/infrastructure/os/termination-plan.ts';
 import { terminateProcesses } from '../../src/infrastructure/os/process-terminator.ts';
 import { ancestorPids } from '../../src/infrastructure/claude-code/claude-process-detection.ts';
 import { listAllProcesses } from '../../src/infrastructure/os/process-list.ts';
 import { launchTerminal } from '../../lib/accounts/claude-terminal-launcher.js';
-import { claudeEnvFor } from '../../lib/accounts/claude-cli-env.js';
+import { ClaudeCliRunner } from '../../src/infrastructure/claude-code/claude-cli-runner.ts';
 import { SKIP_UNLESS_WINDOWS as SKIP, isAlive, killTree, removeDir, waitFor, findWindowShell } from './real-claude-helpers.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -28,7 +27,7 @@ test('"Mở Claude" opens a real session that the inventory lists and the switch
   launchTerminal({ id: marker, isActive: true, envConfigDir: null, profile: { email: marker } }, 'run', dir);
   try {
     const { session, processes } = await waitFor(async () => {
-      const inv = await listClaudeCodeSessions();
+      const inv = await listClaudeCodeSessions(new ClaudeCliRunner());
       const shell = findWindowShell(inv.processes, marker);
       const createdMs = (pid) => inv.processes.find((p) => p.ProcessId === pid)?.CreatedMs ?? 0;
       const found = shell && inv.sessions.find((s) => createdMs(s.pid) >= startedAt && ancestorPids(inv.processes, s.pid).has(shell.ProcessId));
@@ -57,8 +56,11 @@ test('a Claude session that is an ANCESTOR is stopped alone and the requesting p
     hooks: { SessionStart: [{ hooks: [{ type: 'command', command: `node "${PROBE}" "${out}" "${marker}"` }] }] },
   }));
   // `/usage` is a local command (no model call); -n puts the marker on the command line
-  const args = ['-p', '/usage', '--dangerously-skip-permissions', '--no-session-persistence', '--settings', `"${settings}"`, '-n', marker];
-  const claude = spawn('claude', args, { cwd: dir, shell: true, stdio: 'ignore', windowsHide: true, env: claudeEnvFor({ envConfigDir: null }) });
+  const args = ['-p', '/usage', '--dangerously-skip-permissions', '--no-session-persistence', '--settings', settings, '-n', marker];
+  // Started the way the app starts claude: ClaudeCliRunner, no shell (the path needs no quoting)
+  const claude = new ClaudeCliRunner().spawn({ envConfigDir: null }, args, { cwd: dir });
+  claude.stdout.resume();
+  claude.stderr.resume();
   try {
     await new Promise((resolve) => claude.on('close', resolve));
     const result = await waitFor(() => {

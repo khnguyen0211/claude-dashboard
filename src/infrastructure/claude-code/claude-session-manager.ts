@@ -1,0 +1,81 @@
+// ClaudeSessionManager on the real OS: list = OS processes + `claude agents --json`
+// (claude-session-inventory.ts); stop = a termination plan on a FRESH process snapshot (a process
+// may have started children since the list) that never stops the calling process (termination-plan.ts).
+// Test seam for the `claude-switch` CLI, which tests can only drive as a child process:
+// CAD_PROCESS_FIXTURE=<file.json> ({ processes: [...], agents: [...] }) replaces the OS process list,
+// and stopping only records the planned steps in <file>.terminated.json. Honoured ONLY together with a
+// sandboxed CAD_HOME, so a stray variable can never make a real switch skip closing real sessions.
+import fs from 'node:fs';
+import type { ClaudeSession, ClaudeSessionManager } from '../../application/ports/claude-session-manager.ts';
+import { listAllProcesses, type ProcessRecord } from '../os/process-list.ts';
+import { terminateProcesses } from '../os/process-terminator.ts';
+import { planTermination, type TerminationStep } from '../os/termination-plan.ts';
+import { isSandboxedHome } from '../system/home-dir.ts';
+import { ClaudeCliRunner } from './claude-cli-runner.ts';
+import { buildSessionInventory, listClaudeCodeSessions } from './claude-session-inventory.ts';
+
+export class OsClaudeSessionManager implements ClaudeSessionManager {
+  readonly #cli: ClaudeCliRunner;
+  readonly #selfPid: number;
+
+  constructor({ cli = new ClaudeCliRunner(), selfPid = process.pid }: { cli?: ClaudeCliRunner; selfPid?: number } = {}) {
+    this.#cli = cli;
+    this.#selfPid = selfPid;
+  }
+
+  async list(): Promise<ClaudeSession[]> {
+    return (await listClaudeCodeSessions(this.#cli, { selfPid: this.#selfPid })).sessions;
+  }
+
+  async stop(sessions: readonly ClaudeSession[]): Promise<void> {
+    if (!sessions.length) return;
+    const processes = await listAllProcesses();
+    const steps = planTermination(
+      processes,
+      sessions.map((s) => s.pid),
+      this.#selfPid,
+    );
+    await terminateProcesses(steps);
+  }
+}
+
+interface ProcessFixture {
+  readonly processes?: ProcessRecord[];
+  readonly agents?: [];
+}
+
+class FixtureClaudeSessionManager implements ClaudeSessionManager {
+  readonly #file: string;
+
+  constructor(file: string) {
+    this.#file = file;
+  }
+
+  async list(): Promise<ClaudeSession[]> {
+    const { processes = [], agents = [] } = this.#read();
+    return buildSessionInventory({ processes, agents, selfPid: process.pid });
+  }
+
+  async stop(sessions: readonly ClaudeSession[]): Promise<void> {
+    const steps = planTermination(
+      this.#read().processes ?? [],
+      sessions.map((s) => s.pid),
+      process.pid,
+    );
+    const out = `${this.#file}.terminated.json`;
+    const done: TerminationStep[] = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, 'utf8')) : [];
+    fs.writeFileSync(out, JSON.stringify([...done, ...steps]));
+  }
+
+  #read(): ProcessFixture {
+    return JSON.parse(fs.readFileSync(this.#file, 'utf8')) as ProcessFixture;
+  }
+}
+
+/** The real OS, or the CLI test fixture (sandbox only). */
+export function defaultClaudeSessionManager(env: NodeJS.ProcessEnv = process.env, cli?: ClaudeCliRunner): ClaudeSessionManager {
+  const fixture = env.CAD_PROCESS_FIXTURE;
+  if (!fixture) return new OsClaudeSessionManager(cli ? { cli } : {});
+  if (!isSandboxedHome()) throw new Error('CAD_PROCESS_FIXTURE requires a sandboxed CAD_HOME');
+  return new FixtureClaudeSessionManager(fixture);
+}

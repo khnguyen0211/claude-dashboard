@@ -26,6 +26,9 @@ if (process.env.FAKE_CLAUDE_LOG) {
 const print = (obj) => process.stdout.write(JSON.stringify(obj) + '\n');
 const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return {}; } };
 
+// FAKE_CLAUDE_DELAY_MS: hang before answering (timeout tests)
+if (process.env.FAKE_CLAUDE_DELAY_MS) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Number(process.env.FAKE_CLAUDE_DELAY_MS));
+
 if (args[0] === 'agents') {
   print([]);
 } else if (args[0] === 'auth' && args[1] === 'login') {

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { claudeEnvFor, pathWithoutNodeModulesBin } from '../lib/accounts/claude-cli-env.js';
+import { claudeEnvFor, pathWithoutNodeModulesBin } from '../../../src/infrastructure/claude-code/claude-cli-env.ts';
 
 const join = (...dirs) => dirs.join(path.delimiter);
 

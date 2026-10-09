@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { UsageLimitsReader } from '../lib/usage/claude-usage-limits-reader.js';
-import { DomainError } from '../src/domain/shared/domain-error.ts';
+import { UsageLimitsReader } from '../../../src/infrastructure/claude-code/usage-limits-reader.ts';
+import { DomainError } from '../../../src/domain/shared/domain-error.ts';
 
 const USAGE = 'Current session: 6% used · resets Oct 6, 1:29pm (Asia/Ho_Chi_Minh)';
 const account = { id: 'acc-1' };
@@ -14,7 +14,7 @@ function reader({ results, cacheMs = 90_000 }) {
     cacheMs,
     logUnexpected: (err) => unexpected.push(err),
     now: () => now,
-    runUsage: async () => {
+    readUsageText: async () => {
       const next = results[calls++];
       if (next instanceof Error) throw next;
       return next;

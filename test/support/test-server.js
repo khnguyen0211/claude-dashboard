@@ -1,6 +1,6 @@
 // Runs the real app (src/composition-root.ts) on a random port with fake collaborators:
 // - auth: a switchable session + a step-up check that accepts `{ ok: true }` and records purposes
-// - sessionControl: a fixed list of "running Claude Code processes"; terminate only records steps
+// - sessionManager: a fixed list of "running Claude Code processes"; stop only records the plan
 // - launchTerminal: records calls instead of opening a console window
 // Import AFTER Sandbox#activate(): the app reads its data paths at import time.
 import http from 'node:http';
@@ -25,22 +25,24 @@ export const claudeProcess = (pid, parent = 1) => ({
   ProcessId: pid, ParentProcessId: parent, Name: 'claude.exe', ExecutablePath: 'C:\\Users\\u\\.local\\bin\\claude.exe', CommandLine: 'claude', CreatedMs: 1000 + pid,
 });
 
-export function fakeSessionControl(processes = []) {
-  const control = {
+/** ClaudeSessionManager over a fixed process list; stopping records the plan a real stop would run. */
+export function fakeSessionManager(processes = []) {
+  const manager = {
     processes,
     terminated: [],
     async list() {
-      const { buildSessionInventory } = await import('../../lib/accounts/claude-session-inventory.js');
-      return { sessions: buildSessionInventory({ processes: control.processes, agents: [], selfPid: process.pid }), processes: control.processes, agentsError: null };
+      const { buildSessionInventory } = await import('../../src/infrastructure/claude-code/claude-session-inventory.ts');
+      return buildSessionInventory({ processes: manager.processes, agents: [], selfPid: process.pid });
     },
-    async terminate(steps) {
-      control.terminated.push(...steps);
+    async stop(sessions) {
+      const { planTermination } = await import('../../src/infrastructure/os/termination-plan.ts');
+      manager.terminated.push(...planTermination(manager.processes, sessions.map((s) => s.pid), process.pid));
     },
   };
-  return control;
+  return manager;
 }
 
-export async function startTestServer({ auth = fakeAuth(), sessionControl = fakeSessionControl(), terminals = [] } = {}) {
+export async function startTestServer({ auth = fakeAuth(), sessionManager = fakeSessionManager(), terminals = [] } = {}) {
   const { composeServer } = await import('../../src/composition-root.ts');
   const server = http.createServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -50,7 +52,7 @@ export async function startTestServer({ auth = fakeAuth(), sessionControl = fake
     return { mode, cwd: cwd || null, title: `Claude - ${account.profile?.email || account.id}` };
   };
   // The real wiring (composition root) with fakes only where the machine would be touched
-  const app = composeServer({ port, log: () => {}, overrides: { auth, sessionControl, launchTerminal } });
+  const app = composeServer({ port, log: () => {}, overrides: { auth, sessionManager, launchTerminal } });
   app.start();
   server.on('request', app.handleRequest);
 
@@ -77,7 +79,7 @@ export async function startTestServer({ auth = fakeAuth(), sessionControl = fake
   }
 
   return {
-    port, auth, sessionControl, terminals, request,
+    port, auth, sessionManager, terminals, request,
     get: (p, opts) => request('GET', p, undefined, opts),
     post: (p, body = {}, opts) => request('POST', p, body, opts),
     close: () => new Promise((resolve) => server.close(resolve)),

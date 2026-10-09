@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSessionInventory, findUnconfirmedSessions } from '../lib/accounts/claude-session-inventory.js';
+import { buildSessionInventory, findUnconfirmedSessions } from '../../../src/infrastructure/claude-code/claude-session-inventory.ts';
 
 const CLAUDE = 'C:\\nvm4w\\nodejs\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe';
 const proc = (ProcessId, ParentProcessId, Name = 'claude.exe', CommandLine = `"${CLAUDE}" --dangerously-skip-permissions`) => ({

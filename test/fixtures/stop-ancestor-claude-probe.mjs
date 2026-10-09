@@ -3,7 +3,8 @@
 // Uses the production inventory + plan + executor to stop that session, then reports whether this
 // process survived. Only the session whose command line carries the test marker is ever targeted.
 import fs from 'node:fs';
-import { listClaudeCodeSessions } from '../../lib/accounts/claude-session-inventory.js';
+import { listClaudeCodeSessions } from '../../src/infrastructure/claude-code/claude-session-inventory.ts';
+import { ClaudeCliRunner } from '../../src/infrastructure/claude-code/claude-cli-runner.ts';
 import { planTermination } from '../../src/infrastructure/os/termination-plan.ts';
 import { terminateProcesses } from '../../src/infrastructure/os/process-terminator.ts';
 
@@ -12,7 +13,7 @@ const isAlive = (pid) => { try { process.kill(pid, 0); return true; } catch { re
 const report = (data) => fs.writeFileSync(outFile, JSON.stringify(data));
 
 try {
-  const { sessions, processes } = await listClaudeCodeSessions();
+  const { sessions, processes } = await listClaudeCodeSessions(new ClaudeCliRunner());
   const targets = sessions.filter((s) => s.isAncestor && s.commandLine.includes(marker));
   if (targets.length !== 1) {
     report({ error: `expected exactly 1 marked ancestor session, found ${targets.length}` });

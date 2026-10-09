@@ -6,10 +6,9 @@
 // Uses Haiku; a few cents per run. Stops no process: safe to run while other sessions are open.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import fs from 'node:fs';
-import { SKIP_PERMISSIONS_FLAG } from '../../lib/accounts/claude-launch-flags.js';
-import { claudeEnvFor } from '../../lib/accounts/claude-cli-env.js';
+import { SKIP_PERMISSIONS_FLAG } from '../../src/infrastructure/claude-code/claude-launch-flags.ts';
+import { ClaudeCliRunner } from '../../src/infrastructure/claude-code/claude-cli-runner.ts';
 import { SKIP_UNLESS_WINDOWS as SKIP } from './real-claude-helpers.js';
 import { setupToolWorkspace, scenarioPrompt, DONE } from './tool-workspace.js';
 
@@ -17,7 +16,7 @@ import { setupToolWorkspace, scenarioPrompt, DONE } from './tool-workspace.js';
 function runPrint({ ws, args }) {
   return new Promise((resolve, reject) => {
     const base = ['-p', '--model', 'haiku', '--output-format', 'stream-json', '--verbose', '--no-session-persistence', '--permission-prompts', 'none'];
-    const proc = spawn('claude', [...base, ...args], { cwd: ws.cwd, shell: true, windowsHide: true, env: claudeEnvFor({ envConfigDir: null }) });
+    const proc = new ClaudeCliRunner().spawn({ envConfigDir: null }, [...base, ...args], { cwd: ws.cwd }); // no shell, like the app
     let out = '';
     let err = '';
     proc.stdout.on('data', (c) => { out += c; });

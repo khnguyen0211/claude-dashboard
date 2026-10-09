@@ -8,11 +8,11 @@ import path from 'node:path';
 import { Sandbox, readJson, creds } from '../support/sandbox.js';
 
 const sandbox = new Sandbox().activate();
-const { startTestServer, fakeSessionControl, claudeProcess } = await import('../support/test-server.js');
-const sessionControl = fakeSessionControl();
+const { startTestServer, fakeSessionManager, claudeProcess } = await import('../support/test-server.js');
+const sessionManager = fakeSessionManager();
 let app;
 
-before(async () => { app = await startTestServer({ sessionControl }); });
+before(async () => { app = await startTestServer({ sessionManager }); });
 after(async () => { await app.close(); sandbox.dispose(); });
 
 const A = { id: 'a', uuid: 'uuid-a', email: 'a@x.com', active: true };
@@ -76,7 +76,7 @@ test('usage: only for the active account, summed from ~/.claude/projects transcr
 
 test('switch: preview lists running sessions; unconfirmed -> 409; confirmed -> tokens moved, sessions closed', async () => {
   sandbox.seed([A, B]);
-  sessionControl.processes = [claudeProcess(101)];
+  sessionManager.processes = [claudeProcess(101)];
   const preview = (await app.get('/api/accounts/b/switch-preview')).body;
   assert.deepEqual([preview.targetId, preview.alreadyActive, preview.sessions.map((s) => s.pid)], ['b', false, [101]]);
   assert.match((await app.post('/api/accounts/b/switch', {})).body.error, /Thiếu danh sách session/);
@@ -88,7 +88,7 @@ test('switch: preview lists running sessions; unconfirmed -> 409; confirmed -> t
 
   const done = await app.post('/api/accounts/b/switch', { confirmedPids: [101] });
   assert.deepEqual(done.body, { changed: true, from: 'a', to: 'b', stopped: 1 });
-  assert.deepEqual(sessionControl.terminated, [{ pid: 101, tree: true }]);
+  assert.deepEqual(sessionManager.terminated, [{ pid: 101, tree: true }]);
   assert.deepEqual(readJson(sandbox.live.credentialsFile), creds('uuid-b'));
   assert.deepEqual(readJson(sandbox.vault('a').credentialsFile), creds('uuid-a'));
   assert.equal(fs.existsSync(sandbox.vault('b').credentialsFile), false);
@@ -97,8 +97,8 @@ test('switch: preview lists running sessions; unconfirmed -> 409; confirmed -> t
   assert.equal(fs.existsSync(path.join(sandbox.vault('a').dir, '.merged-into-live.json')), false);
   assert.deepEqual((await app.get('/api/accounts')).body.map((a) => [a.id, a.isActive]), [['b', true], ['a', false]]);
   assert.equal(fs.existsSync(path.join(sandbox.dataDir, 'account-switch.lock')), false, 'lock released');
-  sessionControl.processes = [];
-  sessionControl.terminated.length = 0;
+  sessionManager.processes = [];
+  sessionManager.terminated.length = 0;
 });
 
 test('switch to the active account once legacy vaults are merged is a no-op', async () => {

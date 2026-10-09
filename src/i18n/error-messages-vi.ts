@@ -60,6 +60,7 @@ export const ERROR_MESSAGES_VI: MessageTable = {
     `Switch thất bại (${cause ?? 'lỗi không rõ'}) và KHÔNG khôi phục được hết (${restoreError}). Bản ~/.claude.json trước switch: ${backupFile}`,
   STATE_FILE_UNREADABLE: ({ file }) => `${file} không đọc được, dừng gộp để tránh mất dữ liệu.`,
 
+  CLAUDE_NOT_FOUND: () => 'Không tìm thấy lệnh claude trên PATH. Cài Claude Code (hoặc mở lại terminal sau khi cài) rồi thử lại.',
   CLAUDE_TIMEOUT: ({ seconds }) => `Claude không phản hồi sau ${seconds} giây`,
   CLAUDE_FAILED: ({ detail }) => detail || 'Claude không trả kết quả',
 
