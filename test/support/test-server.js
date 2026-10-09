@@ -1,4 +1,4 @@
-// Runs the real request handler on a random port with fake collaborators:
+// Runs the real app (src/composition-root.ts) on a random port with fake collaborators:
 // - auth: a switchable session + a step-up check that accepts `{ ok: true }` and records purposes
 // - sessionControl: a fixed list of "running Claude Code processes"; terminate only records steps
 // - launchTerminal: records calls instead of opening a console window
@@ -41,9 +41,7 @@ export function fakeSessionControl(processes = []) {
 }
 
 export async function startTestServer({ auth = fakeAuth(), sessionControl = fakeSessionControl(), terminals = [] } = {}) {
-  const { createRequestHandler } = await import('../../src/interfaces/http/create-request-handler.ts');
-  const { PUBLIC_DIR, DASHBOARD_DIR, WEBAUTHN_BROWSER_BUNDLE_DIR } = await import('../../lib/app-paths.js');
-  const { DiskStaticFiles } = await import('../../src/infrastructure/web/static-file-server.ts');
+  const { composeServer } = await import('../../src/composition-root.ts');
   const server = http.createServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
@@ -51,8 +49,10 @@ export async function startTestServer({ auth = fakeAuth(), sessionControl = fake
     terminals.push({ id: account.id, mode, cwd });
     return { mode, cwd: cwd || null, title: `Claude - ${account.profile?.email || account.id}` };
   };
-  const dirs = { publicDir: PUBLIC_DIR, dashboardDir: DASHBOARD_DIR, webauthnBundleDir: WEBAUTHN_BROWSER_BUNDLE_DIR };
-  server.on('request', createRequestHandler({ port, dirs, staticFiles: new DiskStaticFiles(), auth, sessionControl, launchTerminal }));
+  // The real wiring (composition root) with fakes only where the machine would be touched
+  const app = composeServer({ port, log: () => {}, overrides: { auth, sessionControl, launchTerminal } });
+  app.start();
+  server.on('request', app.handleRequest);
 
   /** → { status, headers, body } (body parsed when JSON). `rawBody` sends a string as is (malformed JSON tests). */
   function request(method, urlPath, body, { host = `localhost:${port}`, headers = {}, rawBody } = {}) {

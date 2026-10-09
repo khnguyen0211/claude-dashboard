@@ -11,7 +11,7 @@ import { injectLiveReload, type DevLiveReload } from './dev-live-reload.ts';
 import { registerAccountRoutes, type AccountRouteDeps } from './controllers/account-routes.ts';
 import { registerProjectMemoryRoutes } from './controllers/project-memory-routes.ts';
 import { registerHandbookRoutes } from './controllers/handbook-routes.ts';
-import { registerAuthRoutes } from './controllers/auth-routes.ts';
+import { registerAuthRoutes, type AuthRouteDeps } from './controllers/auth-routes.ts';
 
 export interface StaticDirs {
   /** Served without a session (home page, theme). */
@@ -32,6 +32,8 @@ export interface RequestHandlerOptions {
   readonly dirs: StaticDirs;
   readonly staticFiles: StaticFiles;
   readonly auth: HttpAuth;
+  /** Passkey ceremonies and session cookies behind /api/auth. */
+  readonly authRoutes: AuthRouteDeps;
   readonly launchTerminal: AccountRouteDeps['launchTerminal'];
   readonly sessionControl?: AccountRouteDeps['sessionControl'];
   /** Dev mode (`npm run dev`): live reload script in pages + /__dev/events. */
@@ -40,10 +42,10 @@ export interface RequestHandlerOptions {
 
 export type RequestHandler = (req: IncomingMessage, res: ServerResponse) => Promise<void>;
 
-function buildRouter({ auth, launchTerminal, sessionControl }: RequestHandlerOptions): Router {
+function buildRouter({ auth, authRoutes, launchTerminal, sessionControl }: RequestHandlerOptions): Router {
   const router = new Router();
   const verifyStepUp = auth.verifyStepUp.bind(auth);
-  registerAuthRoutes(router);
+  registerAuthRoutes(router, authRoutes);
   registerAccountRoutes(router, { verifyStepUp, launchTerminal, ...(sessionControl ? { sessionControl } : {}) });
   registerProjectMemoryRoutes(router, { verifyStepUp });
   registerHandbookRoutes(router);

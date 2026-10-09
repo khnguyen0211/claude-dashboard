@@ -6,7 +6,7 @@ Key rules when changing this project:
 
 - Only show data that comes directly from Claude Code (profile, credentials metadata, API-reported token usage in session logs) or is a plain sum of it. Never show inferred values (e.g. rate-limit windows guessed from logs).
 - Never return OAuth tokens from any API. Escape all dynamic HTML with `esc()` from `dashboard/html-escape.js`.
-- Destructive or sensitive actions require a step-up passkey assertion bound to `<action>:<accountId>` (see `lib/auth/passkey-auth-service.js`). Exception by owner's decision: switching the active account.
+- Destructive or sensitive actions require a step-up passkey assertion bound to `<action>:<accountId>` (see `src/infrastructure/auth/passkey-service.ts`). Exception by owner's decision: switching the active account.
 - Single-active-account model: every session uses the one live config `~/.claude` (never set `CLAUDE_CONFIG_DIR` for interactive work); other accounts only park their token in a vault `~/.claude-<id>`. Never copy a token: move it (see `lib/accounts/active-account-switcher.js`). Claude is always launched with `--dangerously-skip-permissions`.
 - A switch closes EVERY Claude Code process (owner's decision; Claude desktop app excluded). Anything that touches tokens or starts a `claude` that may refresh one (switch, `claude -p`, login, logout) respects `accountSwitchLock` (`lib/accounts/account-switch-lock.js`). Multi-file token changes are all-or-nothing (`FileSnapshot` rollback).
 - Every `claude` the app starts gets `--dangerously-skip-permissions` (`SKIP_PERMISSIONS_FLAG`) and the env from `claudeEnvFor` (drops npm's `node_modules\.bin` PATH entries, which once made the dashboard run a stray old Claude Code).
