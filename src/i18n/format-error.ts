@@ -3,6 +3,7 @@
 // The CLI prints ASCII (Windows PowerShell 5.1 consoles mangle UTF-8 diacritics).
 import { DomainError } from '../domain/shared/domain-error.ts';
 import type { ErrorCode, ErrorParams } from '../domain/shared/error-codes.ts';
+import { stripDiacritics } from '../domain/shared/text.ts';
 import { ERROR_MESSAGES_VI } from './error-messages-vi.ts';
 
 export const INTERNAL_ERROR_VI = 'Lỗi nội bộ của dashboard. Xem console của server để biết chi tiết.';
@@ -22,15 +23,6 @@ function describeCause(cause: unknown): string {
 /** Vietnamese message for the UI. */
 export function formatErrorVi(err: unknown): string {
   return DomainError.is(err) ? messageOf(err) : INTERNAL_ERROR_VI;
-}
-
-/** "Không có account" -> "Khong co account" (đ/Đ have no decomposition, handled explicitly). */
-export function stripDiacritics(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '') // combining marks left by NFD
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D');
 }
 
 /** ASCII message for the CLI. */

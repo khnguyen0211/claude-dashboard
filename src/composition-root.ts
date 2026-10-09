@@ -8,6 +8,8 @@ import { discardAllDrafts } from '../lib/accounts/account-config-dir-cleanup.js'
 import { getAccounts } from '../lib/accounts/account-registry.js';
 import { ensureOnboardingComplete } from '../lib/accounts/claude-onboarding-state.js';
 import { launchTerminal } from '../lib/accounts/claude-terminal-launcher.js';
+import { getClaudeSetupMap } from '../lib/setup-map/claude-setup-map-service.js';
+import { HandbookPageStore } from './infrastructure/persistence/handbook-page-store.ts';
 import { PasskeyCredentialStore } from './infrastructure/auth/passkey-credential-store.ts';
 import { PasskeyService, type WebAuthnLibrary } from './infrastructure/auth/passkey-service.ts';
 import { SessionStore } from './infrastructure/auth/session-store.ts';
@@ -74,6 +76,7 @@ export function composeServer({
     staticFiles: new DiskStaticFiles(),
     auth,
     authRoutes: { passkeys, sessions },
+    handbook: { pages: new HandbookPageStore(paths.handbookDir), setupMap: getClaudeSetupMap },
     launchTerminal: overrides.launchTerminal ?? launchTerminal,
     ...(sessionControl ? { sessionControl } : {}),
     ...(devReload ? { devReload } : {}),

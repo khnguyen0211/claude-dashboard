@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DomainError } from '../../../src/domain/shared/domain-error.ts';
 import { ERROR_MESSAGES_VI } from '../../../src/i18n/error-messages-vi.ts';
-import { formatErrorVi, formatErrorAscii, stripDiacritics, INTERNAL_ERROR_VI } from '../../../src/i18n/format-error.ts';
+import { formatErrorVi, formatErrorAscii, INTERNAL_ERROR_VI } from '../../../src/i18n/format-error.ts';
+import { stripDiacritics } from '../../../src/domain/shared/text.ts';
 import { HTTP_STATUS, toErrorResponse } from '../../../src/interfaces/http/http-error-mapper.ts';
 
 test('DomainError carries code, params and details; the message is the code', () => {
