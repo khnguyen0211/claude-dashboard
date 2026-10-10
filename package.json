@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.js",
-    "dev": "node --watch-path=server.js --watch-path=lib --watch-preserve-output --disable-warning=ExperimentalWarning server.js --dev",
+    "dev": "node --watch-path=server.js --watch-path=src --watch-preserve-output --disable-warning=ExperimentalWarning server.js --dev",
     "test": "node --test \"test/**/*.test.{js,ts}\"",
     "test:coverage": "node --test --experimental-test-coverage \"test/**/*.test.{js,ts}\"",
     "test:real-claude": "node --test --test-concurrency=1 \"test/real-claude/*.real.js\"",

@@ -1,7 +1,7 @@
 # Plan 02 — Clean code & refactor theo OOP/SOLID
 
 > Viết ngày 07/10/2026, sau review toàn bộ codebase. Đọc `README.md` + `CLAUDE.md` trước khi làm.
-> Trạng thái: **đã chốt quyết định (§2)**, sẵn sàng bắt đầu Phase 0.
+> Trạng thái (10/10/2026): Phase 0–4 xong; **dừng review sau Phase 4** (D4), tiếp theo Phase 5 (frontend).
 
 ## 0. Mục tiêu & phạm vi
 
@@ -351,14 +351,36 @@ Ví dụ dùng để thử: *quản lý nhiều bộ harness (skills, hooks, rul
   - **Sự cố:** chạy thử `claude-switch doctor` không kèm `CAD_*` đã kích hoạt migration D3 trên dữ liệu thật (không mất gì, dữ liệu ở `%LOCALAPPDATA%\claude-account-dashboard`). Quy tắc: chạy tay luôn dùng sandbox.
 - Test: `npm run check` xanh; 187 test.
 
-### Phase 4 — Domain account + use case + saga (L)
-- [ ] `Account`, `AccountPolicy`, value objects; repositories.
-- [ ] Use case theo §3.2; `SagaRunner` + `JsonOperationJournal` + `RecoverPendingOperations`; `SwitchAccount` theo §3.6.
-- [ ] `EventBus`; invalidate cache và audit chuyển sang subscriber.
-- [ ] CLI `claude-switch` gọi cùng use case (cùng lock, cùng journal).
-- [ ] Gộp legacy → `migrations/001-merge-legacy-config-dirs` chạy lúc khởi động; ghi marker khi tạo vault (B7).
-- [ ] Bỏ account giả "live" (N7).
-- [ ] Rà lại bảng §4: mọi dòng chỉ cần "thêm", không cần "sửa".
+### Phase 4 — Domain account + use case + saga (L) — **XONG 10/10/2026, chờ review**
+- [x] `Account` (entity + `ProfileSnapshot`), `deriveAccountState` (draft / active / ready / disconnected / **mismatch**), `AccountPolicy` (bảng thao tác theo trạng thái, `assertAllowed` ném lỗi cụ thể UI đã biết giải thích); `JsonAccountRepository` (cache mtime theo instance: hết N6 cuối cùng `cachedDefs`), `JsonActivationRepository`.
+- [x] Use case: `AccountReader` (view = field cũ + `state` + `allowedActions`), `AccountQueries`, `ConnectAccount`, `AccountSessionActions`, `AccountUsage`, `RemoveAccount`, `StartUsageWindow`, `ProjectMemory`. Mỗi thao tác gọi `assertAllowed`; step-up gọi bên trong use case (`StepUpVerifier`).
+- [x] `runSaga` + `JsonOperationJournal` + `RecoverPendingSwitch` (lúc khởi động server và CLI); `SwitchAccount` theo §3.6 (snapshot → park → bring → clear → verify, bù trừ = khôi phục từng byte).
+- [x] `InProcessEventBus`; xoá cache hạn mức và audit log (`<data>/audit.jsonl`) là subscriber.
+- [x] CLI `claude-switch` gọi cùng use case (cùng lock, cùng journal): `src/interfaces/cli/claude-switch-cli.ts`, `scripts/claude-switch.mjs` chỉ còn là điểm vào. Mã thoát 0/1/2/3/4.
+- [x] Marker `.merged-into-live.json` ghi ngay khi tạo kho (B7).
+- [x] Bỏ account giả "live" (N7): project memory báo chủ của config live.
+- [x] `lib/` xoá hẳn.
+- [x] Rà bảng §4 (kết quả ở dưới).
+- Lệch so với kế hoạch (có chủ ý):
+  - **Gộp legacy không chạy lúc khởi động** như dự kiến `migrations/001-…`: gộp ghi vào cùng file mà các session Claude Code đang chạy ghi, nên chỉ an toàn khi mọi session đã đóng. Vẫn ở trong switch, sau bước đóng session. Xoá account kèm thư mục khi kho còn dữ liệu chưa gộp → `LEGACY_DATA_NOT_MERGED` (trước đây: gộp luôn lúc xoá, khi session có thể đang chạy).
+  - Thêm trạng thái `mismatch` (kho đăng nhập account khác, B3) thay vì cờ rời `identityMismatch` (cờ vẫn trả cho UI cũ).
+  - Policy chặt hơn hành vi cũ (characterization test đã cập nhật): đăng nhập web/terminal chỉ cho nháp, mất kết nối, sai account; "Bắt đầu phiên" chỉ cho account `ready`; hạn mức chỉ cho account đã kết nối. Dashboard cũ vốn không hiển thị các nút này ở trạng thái khác.
+  - Switch sang chính account đang dùng: trả về ngay, không lấy khoá, không đóng session.
+  - Recovery chỉ dựa vào fingerprint token trên đĩa (không dựa vào bước cuối ghi được trong journal): token đích đang ở live → hoàn tất (đưa hồ sơ đích về `~/.claude.json`, xoá bản thừa trong kho); token cũ ở live → trả lại; khác → giữ journal + cảnh báo.
+- Kết quả rà §4 (code thật, không chỉ trên giấy):
+
+  | Dòng | Kết quả |
+  |---|---|
+  | Model + lưu trữ mới | Đạt: entity trong `domain/` + port + adapter `persistence/`, đăng ký ở `app-services.ts` |
+  | Ghi nhiều file | Đạt **sau khi sửa**: journal ban đầu chỉ biết record `switch`; nay `OperationRecord` chung, saga mới chỉ thêm kiểu record + recovery riêng |
+  | Không chạy song song với switch | Đạt: `MachineLockPort`; `ClaudeCliRunner` tự kiểm tra trước mỗi spawn dùng token |
+  | Loại thành phần mới | Đạt (Phase 3): `COMPONENT_KINDS` |
+  | Chạy kèm khi switch | Đạt: subscriber `AccountSwitched`; cần chạy *trong* giao dịch thì thêm `SagaStep` vào `TOKEN_MOVE_STEPS` (sửa 1 mảng, chấp nhận được) |
+  | Thao tác mới UI/API/CLI | Backend đạt (`AccountAction` + dòng policy + use case + route). `ActionRegistry` frontend → Phase 5 |
+  | Thao tác cần passkey | Đạt: use case gọi `StepUpVerifier`; thêm 1 tên vào `STEP_UP_ACTIONS` (đăng ký) |
+  | Claude Code đổi định dạng | Đạt (Phase 3): chỉ sửa ACL; probe báo trước |
+- Test: `npm run check` xanh; 217 test (unit cho use case với port giả trong `test/support/account-fakes.ts` + `switch-fakes.ts`; saga cài lỗi ở từng lần ghi; crash ở từng lần ghi rồi recovery). Chạy thử server + CLI trên sandbox `CAD_*` (`PORT=4399`).
+- Sửa thêm nhờ test: tắt memory dự án chưa bật bị từ chối trước khi hỏi Windows Hello; danh sách dự án giữ cách viết đường dẫn của registry; `npm run dev` theo dõi `src/` (trước đó vẫn theo dõi `lib/` đã xoá).
 - **Xong khi:** API trả `state` + `allowedActions`; characterization test vẫn xanh. **Dừng review.**
 
 ### Phase 5 — Frontend (M)
@@ -441,4 +463,8 @@ Ghi lại hành vi **hiện tại** để refactor không làm đổi:
 
 ## 9. Câu hỏi mở
 
-Không còn câu hỏi mở. Mọi quyết định đã chốt ở §2 và §3.10.
+Quyết định thiết kế đã chốt ở §2 và §3.10. Còn lại cho owner:
+
+1. Phân loại 11 key trong `~/.claude.json` mà `claude-switch doctor` báo chưa phân loại (theo account hay dùng chung): `autoCompactWindowsCache`, `cachedChromeExtensionInstalled`, `cachedExperimentData`, `cachedExperimentFeatures`, `cachedGrowthBookFeatures`, `cachedGrowthBookFeaturesAt`, `hasVisitedPasses`, `lastPlanModeUse`, `passesLastSeenRemaining`, `passesUpsellSeenCount`, `promoStartupStatusCache`. Chưa phân loại = dùng chung (không đi theo account khi switch).
+2. Repo vẫn nằm trong OneDrive và chưa có git remote: nên có bản sao lưu ngoài máy.
+3. Duyệt các thay đổi hành vi có chủ ý của Phase 4 (mục "Lệch so với kế hoạch").
