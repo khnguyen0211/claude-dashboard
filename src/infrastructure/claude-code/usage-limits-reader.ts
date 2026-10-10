@@ -3,27 +3,25 @@
 // so page refreshes don't spawn claude, and concurrent requests share one run. Errors are NOT
 // cached (e.g. "switch in progress" must clear at once) and are returned as data for the UI.
 import { DomainError } from '../../domain/shared/domain-error.ts';
-import type { ErrorCode } from '../../domain/shared/error-codes.ts';
 import { formatErrorVi } from '../../i18n/format-error.ts';
-import { parseUsageLimits, type UsageLimit } from './usage-text-parser.ts';
+import type { LimitsTarget, UsageLimitsReport, UsageLimitsSource } from '../../application/ports/usage-sources.ts';
+import { parseUsageLimits } from './usage-text-parser.ts';
 
 const CACHE_MS = 90_000;
 
-export type UsageLimitsReport =
-  | { readonly fetchedAt: string; readonly raw: string; readonly limits: UsageLimit[]; readonly note: string }
-  | { readonly fetchedAt: string; readonly error: string; readonly code: ErrorCode | 'INTERNAL'; readonly limits: [] };
+export type { UsageLimitsReport };
 
-export interface UsageLimitsReaderOptions<A extends { readonly id: string }> {
+export interface UsageLimitsReaderOptions {
   /** Claude Code's `/usage` text for the account. */
-  readonly readUsageText: (account: A) => Promise<string>;
+  readonly readUsageText: (account: LimitsTarget) => Promise<string>;
   readonly now?: () => number;
   readonly cacheMs?: number;
   /** Receives errors that are bugs (not a Claude answer, timeout or switch in progress). */
   readonly logUnexpected?: (err: unknown) => void;
 }
 
-export class UsageLimitsReader<A extends { readonly id: string }> {
-  readonly #readUsageText: (account: A) => Promise<string>;
+export class UsageLimitsReader implements UsageLimitsSource {
+  readonly #readUsageText: (account: LimitsTarget) => Promise<string>;
   readonly #now: () => number;
   readonly #cacheMs: number;
   readonly #logUnexpected: (err: unknown) => void;
@@ -35,7 +33,7 @@ export class UsageLimitsReader<A extends { readonly id: string }> {
     now = Date.now,
     cacheMs = CACHE_MS,
     logUnexpected = (err) => console.error('[usage limits]', err),
-  }: UsageLimitsReaderOptions<A>) {
+  }: UsageLimitsReaderOptions) {
     this.#readUsageText = readUsageText;
     this.#now = now;
     this.#cacheMs = cacheMs;
@@ -43,7 +41,7 @@ export class UsageLimitsReader<A extends { readonly id: string }> {
   }
 
   /** `fresh` skips the cache. */
-  read(account: A, { fresh = false }: { fresh?: boolean } = {}): Promise<UsageLimitsReport> {
+  read(account: LimitsTarget, { fresh = false }: { fresh?: boolean } = {}): Promise<UsageLimitsReport> {
     const hit = this.#cache.get(account.id);
     if (!fresh && hit && this.#now() - hit.at < this.#cacheMs) return Promise.resolve(hit.value);
     const running = this.#inFlight.get(account.id);
@@ -58,7 +56,7 @@ export class UsageLimitsReader<A extends { readonly id: string }> {
     this.#cache.delete(accountId);
   }
 
-  async #fetch(account: A): Promise<UsageLimitsReport> {
+  async #fetch(account: LimitsTarget): Promise<UsageLimitsReport> {
     const fetchedAt = new Date(this.#now()).toISOString();
     try {
       const raw = await this.#readUsageText(account);

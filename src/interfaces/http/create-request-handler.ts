@@ -9,7 +9,7 @@ import { createRouteContext, Router } from './router.ts';
 import { redirect, sendJson, type ServeFileOptions, type StaticFiles } from './http-response.ts';
 import { injectLiveReload, type DevLiveReload } from './dev-live-reload.ts';
 import { registerAccountRoutes, type AccountRouteDeps } from './controllers/account-routes.ts';
-import { registerProjectMemoryRoutes } from './controllers/project-memory-routes.ts';
+import { registerProjectMemoryRoutes, type ProjectMemoryRouteDeps } from './controllers/project-memory-routes.ts';
 import { registerHandbookRoutes, type HandbookRouteDeps } from './controllers/handbook-routes.ts';
 import { registerAuthRoutes, type AuthRouteDeps } from './controllers/auth-routes.ts';
 import { registerSystemRoutes, type SystemRouteDeps } from './controllers/system-routes.ts';
@@ -25,7 +25,6 @@ export interface StaticDirs {
 
 export interface HttpAuth {
   isAuthenticated(req: IncomingMessage): boolean;
-  verifyStepUp(assertion: unknown, purpose: string): Promise<unknown>;
 }
 
 export interface RequestHandlerOptions {
@@ -37,20 +36,19 @@ export interface RequestHandlerOptions {
   readonly authRoutes: AuthRouteDeps;
   readonly handbook: HandbookRouteDeps;
   readonly system: SystemRouteDeps;
-  /** Collaborators of /api/accounts (the step-up check comes from `auth`). */
-  readonly accounts: Omit<AccountRouteDeps, 'verifyStepUp'>;
+  readonly accounts: AccountRouteDeps;
+  readonly projectMemory: ProjectMemoryRouteDeps;
   /** Dev mode (`npm run dev`): live reload script in pages + /__dev/events. */
   readonly devReload?: DevLiveReload;
 }
 
 export type RequestHandler = (req: IncomingMessage, res: ServerResponse) => Promise<void>;
 
-function buildRouter({ auth, authRoutes, handbook, accounts, system }: RequestHandlerOptions): Router {
+function buildRouter({ authRoutes, handbook, accounts, projectMemory, system }: RequestHandlerOptions): Router {
   const router = new Router();
-  const verifyStepUp = auth.verifyStepUp.bind(auth);
   registerAuthRoutes(router, authRoutes);
-  registerAccountRoutes(router, { ...accounts, verifyStepUp });
-  registerProjectMemoryRoutes(router, { verifyStepUp });
+  registerAccountRoutes(router, accounts);
+  registerProjectMemoryRoutes(router, projectMemory);
   registerHandbookRoutes(router, handbook);
   registerSystemRoutes(router, system);
   return router;

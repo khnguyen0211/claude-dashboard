@@ -113,11 +113,13 @@ test('reconnect as another Claude account fails and restores the vault', async (
   assert.equal(fs.existsSync(sandbox.vault('b').credentialsFile), false);
 });
 
-test('login is refused for the active account and for a malformed email', async () => {
-  sandbox.seed([A, B]);
+// Phase 4 (AccountPolicy): a ready account has nothing to log in (was allowed)
+test('login is refused for the active account, a ready one and a malformed email', async () => {
+  sandbox.seed([A, B, { id: 'c', uuid: 'uuid-c', email: 'c@x.com', loggedIn: false }]);
   assert.match((await app.post('/api/accounts/a/login', {})).body.error, /đã đăng nhập trong ~\/\.claude/);
-  assert.match((await app.post('/api/accounts/b/login', { email: 'x" & calc' })).body.error, /Email không hợp lệ/);
-  assert.deepEqual((await app.post('/api/accounts/b/login/cancel')).body, { status: 'idle' });
+  assert.equal((await app.post('/api/accounts/b/login', {})).body.code, 'ACTION_NOT_ALLOWED');
+  assert.match((await app.post('/api/accounts/c/login', { email: 'x" & calc' })).body.error, /Email không hợp lệ/);
+  assert.deepEqual((await app.post('/api/accounts/c/login/cancel')).body, { status: 'idle' });
 });
 
 // Phase 2 (D3): a broken accounts.json used to throw a raw SyntaxError; now a clear error, file untouched

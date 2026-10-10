@@ -1,30 +1,32 @@
-// Composition root: the ONE place that creates the dashboard's long-lived objects and wires them
-// together (manual dependency injection). No other module keeps hidden module-level state for
-// these; tests build the same graph with fakes through `overrides`.
-// Transitional: lib/ modules still resolve their own paths from the same environment
-// (lib/app-paths.js -> resolveAppPaths), so `paths` here and there always agree.
+// Composition root of the dashboard server: the ONE place that creates the long-lived objects and wires
+// them together (manual dependency injection). The application graph itself (use cases, adapters) is
+// shared with the CLI: composition/app-services.ts. Tests build the same graph with fakes (`overrides`).
 import path from 'node:path';
-import { discardAllDrafts } from '../lib/accounts/account-config-dir-cleanup.js';
-import { getAccounts } from '../lib/accounts/account-registry.js';
+import type { ClaudeSessionManager } from './application/ports/claude-session-manager.ts';
+import type { StepUpVerifier } from './application/ports/step-up.ts';
+import type { TerminalLauncher } from './application/ports/terminal-launcher.ts';
+import { composeAppServices } from './composition/app-services.ts';
 import { composeSetupMapSources } from './composition/setup-map-sources.ts';
-import { readSetupMap } from './infrastructure/claude-code/setup-map/setup-map-reader.ts';
-import { composeAccountServices, type AccountServiceOverrides } from './composition/account-services.ts';
-import { ensureVaultOnboarded } from './infrastructure/claude-code/vault-onboarding.ts';
-import { HandbookPageStore } from './infrastructure/persistence/handbook-page-store.ts';
+import { startupRecovery } from './composition/startup.ts';
 import { PasskeyCredentialStore } from './infrastructure/auth/passkey-credential-store.ts';
 import { PasskeyService, type WebAuthnLibrary } from './infrastructure/auth/passkey-service.ts';
 import { SessionStore } from './infrastructure/auth/session-store.ts';
-import { ensureStateMigrated } from './infrastructure/persistence/legacy-app-data-migration.ts';
-import { legacyStateLocations, resolveAppPaths, type AppPaths } from './infrastructure/system/app-paths.ts';
-import { DiskStaticFiles } from './infrastructure/web/static-file-server.ts';
+import { readSetupMap } from './infrastructure/claude-code/setup-map/setup-map-reader.ts';
+import { HandbookPageStore } from './infrastructure/persistence/handbook-page-store.ts';
+import { resolveAppPaths, type AppPaths } from './infrastructure/system/app-paths.ts';
 import { watchFrontendFiles } from './infrastructure/web/frontend-file-watcher.ts';
+import { DiskStaticFiles } from './infrastructure/web/static-file-server.ts';
 import { createRequestHandler, type HttpAuth, type RequestHandler } from './interfaces/http/create-request-handler.ts';
 import { DevLiveReload } from './interfaces/http/dev-live-reload.ts';
 
-export interface ServerOverrides extends AccountServiceOverrides {
-  /** Session check + step-up verification (tests: no Windows Hello). */
+export interface ServerOverrides {
+  /** Session check (tests: no Windows Hello). */
   readonly auth?: HttpAuth;
+  /** Step-up check of sensitive use cases (tests: no Windows Hello). */
+  readonly stepUp?: StepUpVerifier;
   readonly webauthn?: WebAuthnLibrary;
+  readonly sessionManager?: ClaudeSessionManager;
+  readonly terminal?: TerminalLauncher;
 }
 
 export interface ServerOptions {
@@ -39,7 +41,7 @@ export interface ServerOptions {
 export interface ServerApp {
   readonly paths: AppPaths;
   readonly handleRequest: RequestHandler;
-  /** Startup work with side effects: data migration, setup code, repairs, dev watcher. */
+  /** Startup work with side effects: data migration, crashed-switch recovery, setup code, repairs, dev watcher. */
   start(): void;
 }
 
@@ -57,13 +59,15 @@ export function composeServer({
     announce: log,
     ...(overrides.webauthn ? { webauthn: overrides.webauthn } : {}),
   });
-  const auth: HttpAuth = overrides.auth ?? {
-    isAuthenticated: (req) => sessions.isAuthenticated(req),
-    verifyStepUp: (assertion, purpose) => passkeys.verifyAuthentication(assertion, purpose),
-  };
+  const auth: HttpAuth = overrides.auth ?? { isAuthenticated: (req) => sessions.isAuthenticated(req) };
+  const stepUp: StepUpVerifier = overrides.stepUp ?? { verify: (assertion, purpose) => passkeys.verifyAuthentication(assertion, purpose) };
+  const app = composeAppServices({
+    paths,
+    stepUp,
+    ...(overrides.sessionManager ? { sessionManager: overrides.sessionManager } : {}),
+    ...(overrides.terminal ? { terminal: overrides.terminal } : {}),
+  });
   const devReload = dev ? new DevLiveReload() : undefined;
-
-  const { accounts, compatibility } = composeAccountServices(paths, overrides);
 
   const handleRequest = createRequestHandler({
     port,
@@ -71,9 +75,10 @@ export function composeServer({
     staticFiles: new DiskStaticFiles(),
     auth,
     authRoutes: { passkeys, sessions },
-    accounts,
-    system: { compatibility },
-    handbook: { pages: new HandbookPageStore(paths.handbookDir), setupMap: () => readSetupMap(composeSetupMapSources()) },
+    accounts: app,
+    projectMemory: app,
+    system: app,
+    handbook: { pages: new HandbookPageStore(paths.handbookDir), setupMap: () => readSetupMap(composeSetupMapSources(app)) },
     ...(devReload ? { devReload } : {}),
   });
 
@@ -81,13 +86,10 @@ export function composeServer({
     paths,
     handleRequest,
     start() {
-      ensureStateMigrated(paths, legacyStateLocations(paths.appRoot), log); // before anything reads state (D3)
+      startupRecovery(paths, app, log); // data migration + crashed switch, before anything reads state
       passkeys.start();
-      discardAllDrafts(); // drafts left from an unfinished "connect account" popup
-      // Accounts connected before onboarding was marked (otherwise `claude` asks to log in again)
-      for (const account of getAccounts()) {
-        if (ensureVaultOnboarded(account)) log(`[accounts] marked onboarding complete: ${account.configDir}`);
-      }
+      app.connect.discardAll(); // drafts left from an unfinished "connect account" popup
+      app.markVaultsOnboarded(); // vault logins made before onboarding was marked
       if (devReload) {
         watchFrontendFiles({ dashboard: paths.dashboardDir, public: paths.publicDir, handbook: paths.handbookDir }, (areas) => {
           for (const area of areas) devReload.notifyChanged(area);

@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import { openConsoleWindow } from '../os/open-console-window.ts';
 import { homeDir } from '../system/home-dir.ts';
-import { claudeEnvFor, type ClaudeRunTarget } from './claude-cli-env.ts';
+import type { TerminalLaunch, TerminalLauncher, TerminalMode, TerminalTarget } from '../../application/ports/terminal-launcher.ts';
+import { claudeEnvFor } from './claude-cli-env.ts';
 import { currentLayout } from './claude-config-layout.ts';
 import { SKIP_PERMISSIONS_FLAG } from './claude-launch-flags.ts';
 import { pickLatestConversation } from './claude-project-dirs.ts';
@@ -17,7 +18,7 @@ const CLAUDE = `claude ${SKIP_PERMISSIONS_FLAG}`;
 /** Characters PowerShell or cmd would interpret, removed from the window title. */
 const TITLE_UNSAFE = /['"`$;&|<>^%!]/g;
 
-export type TerminalMode = 'login' | 'run' | 'continue';
+export type { TerminalMode };
 
 export const MODES: Readonly<Record<TerminalMode, { readonly cmd: string; readonly hint: string }>> = {
   login: { cmd: CLAUDE, hint: 'Go /login trong Claude Code de dang nhap account nay.' },
@@ -35,12 +36,7 @@ export function commandFor(mode: TerminalMode, workDir: string): string {
   return id && SESSION_ID_RE.test(id) ? `${CLAUDE} --resume ${id}` : spec.cmd;
 }
 
-export interface TerminalAccount extends ClaudeRunTarget {
-  readonly id: string;
-  readonly profile: { readonly email?: string | null } | null;
-}
-
-export function launchTerminal(account: TerminalAccount, mode: string | undefined, cwd: string | undefined) {
+export function launchTerminal(account: TerminalTarget, mode: string | undefined, cwd: string | undefined): TerminalLaunch {
   if (!isMode(mode)) throw new DomainError('UNKNOWN_TERMINAL_MODE', { mode: String(mode) });
   const spec = MODES[mode];
   const workDir = cwd?.trim() || homeDir();
@@ -61,3 +57,6 @@ export function launchTerminal(account: TerminalAccount, mode: string | undefine
   openConsoleWindow({ title, command: script, cwd: workDir, env: claudeEnvFor(account) });
   return { cwd: workDir, mode, title };
 }
+
+/** The TerminalLauncher port: a PowerShell window per launch (Windows). */
+export const powerShellTerminalLauncher: TerminalLauncher = { launch: launchTerminal };

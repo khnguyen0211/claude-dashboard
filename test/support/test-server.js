@@ -1,7 +1,7 @@
 // Runs the real app (src/composition-root.ts) on a random port with fake collaborators:
 // - auth: a switchable session + a step-up check that accepts `{ ok: true }` and records purposes
 // - sessionManager: a fixed list of "running Claude Code processes"; stop only records the plan
-// - launchTerminal: records calls instead of opening a console window
+// - terminal: records launches instead of opening a console window
 // Import AFTER Sandbox#activate(): the app reads its data paths at import time.
 import http from 'node:http';
 import { DomainError } from '../../src/domain/shared/domain-error.ts';
@@ -47,12 +47,15 @@ export async function startTestServer({ auth = fakeAuth(), sessionManager = fake
   const server = http.createServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
-  const launchTerminal = (account, mode, cwd) => {
-    terminals.push({ id: account.id, mode, cwd });
-    return { mode, cwd: cwd || null, title: `Claude - ${account.profile?.email || account.id}` };
+  const terminal = {
+    launch(target, mode, cwd) {
+      terminals.push({ id: target.id, mode, cwd });
+      return { mode, cwd: cwd || null, title: `Claude - ${target.profile?.email || target.id}` };
+    },
   };
+  const stepUp = { verify: (assertion, purpose) => auth.verifyStepUp(assertion, purpose) };
   // The real wiring (composition root) with fakes only where the machine would be touched
-  const app = composeServer({ port, log: () => {}, overrides: { auth, sessionManager, launchTerminal } });
+  const app = composeServer({ port, log: () => {}, overrides: { auth, stepUp, sessionManager, terminal } });
   app.start();
   server.on('request', app.handleRequest);
 

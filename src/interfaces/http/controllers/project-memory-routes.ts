@@ -1,30 +1,23 @@
-// /api/projects/* (session required): project-shared memory. Enabling/disabling changes a project's
-// Claude Code settings, so it needs a fresh passkey assertion bound to "memory-<action>:<projectId>".
-import {
-  listKnownProjects,
-  getProjectMemoryStatus,
-  enableProjectMemory,
-  disableProjectMemory,
-} from '../../../../lib/memory/project-memory-service.js';
-import { ok, type RouteContext, type Router } from '../router.ts';
+// /api/projects/* (session required): project-shared memory. Turning it on/off needs a fresh passkey
+// assertion bound to "memory-<action>:<projectId>" (asked by the use case).
+import type { ProjectMemory } from '../../../application/memory/project-memory.ts';
+import { ok, type Router } from '../router.ts';
 import { optionalObject, requiredString } from '../request-fields.ts';
 
 export interface ProjectMemoryRouteDeps {
-  verifyStepUp(assertion: unknown, purpose: string): Promise<unknown>;
+  readonly projectMemory: Pick<ProjectMemory, 'listKnown' | 'status' | 'enable' | 'disable'>;
 }
 
-export function registerProjectMemoryRoutes(router: Router, deps: ProjectMemoryRouteDeps): void {
-  const toggle = (action: 'enable' | 'disable') => async (ctx: RouteContext) => {
-    const body = await ctx.body();
-    const dir = requiredString(body, 'path');
-    const { id } = getProjectMemoryStatus(dir);
-    await deps.verifyStepUp(optionalObject(body, 'assertion'), `memory-${action}:${id}`);
-    return ok(action === 'enable' ? enableProjectMemory(dir) : disableProjectMemory(dir));
-  };
-
+export function registerProjectMemoryRoutes(router: Router, { projectMemory }: ProjectMemoryRouteDeps): void {
   router
-    .get('/api/projects', () => ok(listKnownProjects()))
-    .post('/api/projects/status', async (ctx) => ok(getProjectMemoryStatus(requiredString(await ctx.body(), 'path'))))
-    .post('/api/projects/enable', toggle('enable'))
-    .post('/api/projects/disable', toggle('disable'));
+    .get('/api/projects', () => ok(projectMemory.listKnown()))
+    .post('/api/projects/status', async (ctx) => ok(projectMemory.status(requiredString(await ctx.body(), 'path'))))
+    .post('/api/projects/enable', async (ctx) => {
+      const body = await ctx.body();
+      return ok(await projectMemory.enable(requiredString(body, 'path'), optionalObject(body, 'assertion')));
+    })
+    .post('/api/projects/disable', async (ctx) => {
+      const body = await ctx.body();
+      return ok(await projectMemory.disable(requiredString(body, 'path'), optionalObject(body, 'assertion')));
+    });
 }

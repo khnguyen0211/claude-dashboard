@@ -5,6 +5,7 @@
 import type { ChildProcess } from 'node:child_process';
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import { killProcessTree } from '../os/kill-process-tree.ts';
+import type { ClaudeLogins, LoginStatus, LoginTarget, LoginView } from '../../application/ports/claude-logins.ts';
 import type { ClaudeRunTarget } from './claude-cli-env.ts';
 import type { ClaudeCliRunner } from './claude-cli-runner.ts';
 
@@ -16,32 +17,19 @@ const CODE_RE = /^[A-Za-z0-9._~#-]{8,2048}$/;
 const URL_RE = /https:\/\/\S+oauth\/authorize\S+/;
 const MAX_OUTPUT_CHARS = 8000;
 
-export interface LoginAccount extends ClaudeRunTarget {
-  readonly id: string;
-  readonly isActive: boolean;
-}
-
-export type LoginStatus = 'idle' | 'waiting' | 'success' | 'failed' | 'cancelled';
-
-/** Public, token-free view of a login. */
-export interface LoginView {
-  readonly status: LoginStatus;
-  readonly url?: string | null;
-  readonly error?: string | null;
-  readonly startedAt?: number;
-}
+export type { LoginStatus, LoginView };
 
 /** Snapshot taken before the CLI writes; after a login it accepts the result or restores the vault. */
 export interface VaultProtection {
   verifyOrRestore(): { ok: true } | { ok: false; reason: string };
 }
 
-export interface ClaudeLoginSessionsOptions<A extends LoginAccount> {
+export interface ClaudeLoginSessionsOptions {
   readonly cli: ClaudeCliRunner;
   /** null when there is nothing to protect (a draft). */
-  readonly protectVault: (account: A) => VaultProtection | null;
+  readonly protectVault: (account: LoginTarget) => VaultProtection | null;
   /** After a verified login (e.g. mark onboarding complete in the vault). */
-  readonly afterLogin: (account: A) => void;
+  readonly afterLogin: (account: LoginTarget) => void;
 }
 
 interface LoginSession {
@@ -56,15 +44,15 @@ interface LoginSession {
 const view = (s: LoginSession | undefined): LoginView =>
   s ? { status: s.status, url: s.url, error: s.error, startedAt: s.startedAt } : { status: 'idle' };
 
-export class ClaudeLoginSessions<A extends LoginAccount = LoginAccount> {
-  readonly #options: ClaudeLoginSessionsOptions<A>;
+export class ClaudeLoginSessions implements ClaudeLogins {
+  readonly #options: ClaudeLoginSessionsOptions;
   readonly #sessions = new Map<string, LoginSession>(); // accountId -> login in progress or finished
 
-  constructor(options: ClaudeLoginSessionsOptions<A>) {
+  constructor(options: ClaudeLoginSessionsOptions) {
     this.#options = options;
   }
 
-  start(account: A, email?: string): LoginView {
+  start(account: LoginTarget, email?: string): LoginView {
     if (account.isActive) throw new DomainError('ACTIVE_ACCOUNT_LOGIN');
     if (email && !EMAIL_RE.test(email)) throw new DomainError('INVALID_EMAIL');
     this.#options.cli.assertTokenUseAllowed(); // before touching a login already in progress
@@ -127,7 +115,7 @@ export class ClaudeLoginSessions<A extends LoginAccount = LoginAccount> {
     return out;
   }
 
-  #finish(account: A, s: LoginSession, code: number | null, guard: VaultProtection | null): void {
+  #finish(account: LoginTarget, s: LoginSession, code: number | null, guard: VaultProtection | null): void {
     if (code !== 0) {
       s.status = 'failed';
       s.error ??= s.output.trim().split('\n').slice(-2).join(' ') || `exit ${code}`;

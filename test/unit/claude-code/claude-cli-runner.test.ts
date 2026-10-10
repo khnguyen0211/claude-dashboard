@@ -61,7 +61,18 @@ test('the token gate refuses print, spawn and login before anything starts; read
   await assert.rejects(cli.print(LIVE, ['-p', 'Hi'], { timeoutMs: 20_000 }), { code: 'SWITCH_IN_PROGRESS' });
   assert.throws(() => cli.spawn(LIVE, ['auth', 'login']), { code: 'SWITCH_IN_PROGRESS' });
   const logins = new ClaudeLoginSessions({ cli, protectVault: () => null, afterLogin: () => {} });
-  assert.throws(() => logins.start({ id: 'b', isActive: false, envConfigDir: sandbox.vault('b').dir }), { code: 'SWITCH_IN_PROGRESS' });
+  assert.throws(
+    () =>
+      logins.start({
+        id: 'b',
+        isActive: false,
+        draft: false,
+        profile: null,
+        vaultDir: sandbox.vault('b').dir,
+        envConfigDir: sandbox.vault('b').dir,
+      }),
+    { code: 'SWITCH_IN_PROGRESS' },
+  );
   await assert.rejects(logins.logout(LIVE), { code: 'SWITCH_IN_PROGRESS' });
   assert.deepEqual(sandbox.claudeCalls(), [], 'no claude was started');
   const { agents, error } = await readClaudeAgents(cli, sandbox.home);
@@ -88,7 +99,14 @@ test('login: success marks the account, a vault protection failure is reported a
   sandbox.reset();
   const cli = new ClaudeCliRunner({ baseEnv: () => ({ ...env(), FAKE_CLAUDE_LOGIN_AS: 'uuid-n|n@x.com' }) });
   const after: string[] = [];
-  const account = { id: 'acc-1', isActive: false, envConfigDir: sandbox.vault('acc-1').dir };
+  const account = {
+    id: 'acc-1',
+    isActive: false,
+    draft: true,
+    profile: null,
+    vaultDir: sandbox.vault('acc-1').dir,
+    envConfigDir: sandbox.vault('acc-1').dir,
+  };
   const logins = new ClaudeLoginSessions({ cli, protectVault: () => null, afterLogin: (a) => after.push(a.id) });
   assert.equal(logins.start(account).status, 'waiting');
   await waitFor(() => logins.status('acc-1').status !== 'waiting');

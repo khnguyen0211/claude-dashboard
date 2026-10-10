@@ -3,6 +3,7 @@
 // against Claude Code 2.1.292–2.1.295 files on this machine.
 import fs from 'node:fs';
 import type { ClaudeConfigLocation, ClaudeIdentity } from '../../application/ports/claude-config-location.ts';
+import type { ClaudeProfile } from '../../application/ports/claude-configs.ts';
 import { readJsonOrNull, writeJsonAtomic } from '../persistence/json-file.ts';
 import type { ClaudeState } from './account-scoped-key-policy.ts';
 
@@ -14,13 +15,7 @@ interface OauthAccount {
   readonly organizationName?: string;
 }
 
-/** Non-secret profile Claude Code caches for the logged-in account. */
-export interface ClaudeProfile {
-  readonly accountUuid: string;
-  readonly email: string | null;
-  readonly displayName: string | null;
-  readonly organizationName: string | null;
-}
+export type { ClaudeProfile }; // defined by the port
 
 type StateLocation = Pick<ClaudeConfigLocation, 'stateFile'>;
 

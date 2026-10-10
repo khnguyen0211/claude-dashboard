@@ -19,5 +19,5 @@
     "checkJs": false,
     "skipLibCheck": true
   },
-  "include": ["src/**/*", "lib/**/*", "scripts/**/*.mjs", "server.js", "test/**/*.ts"]
+  "include": ["src/**/*", "scripts/**/*.mjs", "server.js", "test/**/*.ts"]
 }

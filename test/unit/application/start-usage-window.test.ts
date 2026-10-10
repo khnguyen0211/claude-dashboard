@@ -4,81 +4,71 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { StartUsageWindow } from '../../../src/application/accounts/start-usage-window.ts';
-import type { Activation, ActivationRepository } from '../../../src/application/ports/activation-repository.ts';
 import type { ClaudeCli } from '../../../src/application/ports/claude-cli.ts';
 import { DomainError } from '../../../src/domain/shared/domain-error.ts';
 import { JsonActivationRepository } from '../../../src/infrastructure/persistence/json-activation-repository.ts';
+import { twoAccounts } from '../../support/account-fakes.ts';
 
-class MemoryActivations implements ActivationRepository {
-  readonly records = new Map<string, Activation>();
-  get(id: string) {
-    return this.records.get(id) ?? null;
-  }
-  record(id: string, a: Activation) {
-    this.records.set(id, a);
-  }
-  forget(id: string) {
-    this.records.delete(id);
-  }
-}
-
-function fakeCli(start: ClaudeCli['startUsageWindow']): ClaudeCli {
-  return { startUsageWindow: start, readUsageText: async () => '', logout: async () => '' };
-}
-
-const account = { id: 'b', envConfigDir: 'C:\\vault-b' };
 const at = new Date('2026-10-10T03:00:00Z');
 
-test('records the activation (time from the clock, model and reply from Claude)', async () => {
-  const activations = new MemoryActivations();
+function useCase(start: Pick<ClaudeCli, 'startUsageWindow'>['startUsageWindow']) {
+  const t = twoAccounts();
+  return {
+    ...t,
+    useCase: new StartUsageWindow({
+      reader: t.reader,
+      cli: { startUsageWindow: start },
+      activations: t.activations,
+      events: t.events,
+      now: () => at,
+    }),
+  };
+}
+
+test('records the activation (time from the clock, model and reply from Claude), runs in the vault', async () => {
   const targets: unknown[] = [];
-  const useCase = new StartUsageWindow({
-    cli: fakeCli(async (target) => {
-      targets.push(target);
-      return { model: 'claude-haiku', reply: 'Hello!' };
-    }),
-    activations,
-    now: () => at,
+  const t = useCase(async (target) => {
+    targets.push(target.envConfigDir);
+    return { model: 'claude-haiku', reply: 'Hello!' };
   });
-  const result = await useCase.execute(account);
+  const result = await t.useCase.execute('b');
   assert.deepEqual(result, { at: at.toISOString(), model: 'claude-haiku', reply: 'Hello!' });
-  assert.deepEqual(activations.get('b'), result);
-  assert.deepEqual(targets, [account], 'runs as the account (its vault)');
+  assert.deepEqual(t.activations.get('b'), result);
+  assert.deepEqual(targets, ['/home/.claude-b']);
+  assert.deepEqual(t.events.events, [{ type: 'UsageWindowStarted', accountId: 'b', succeeded: true }]);
 });
 
-test('one run per account at a time (other accounts are not blocked)', async () => {
-  let releaseB: () => void = () => {};
-  const useCase = new StartUsageWindow({
-    cli: fakeCli(async (target) => {
-      // Account b's run hangs until released; any other account answers at once
-      if (target.envConfigDir === account.envConfigDir) await new Promise<void>((r) => (releaseB = r));
-      return { model: 'm', reply: 'r' };
-    }),
-    activations: new MemoryActivations(),
-    now: () => at,
-  });
-  const first = useCase.execute(account);
-  await assert.rejects(useCase.execute(account), { code: 'ACTIVATION_RUNNING' });
-  assert.equal((await useCase.execute({ id: 'c', envConfigDir: null })).reply, 'r');
-  releaseB();
+test('only for a ready account: not the active one, not a disconnected one', async () => {
+  const t = useCase(async () => ({ model: 'm', reply: 'r' }));
+  await assert.rejects(t.useCase.execute('a'), { code: 'ACCOUNT_NOT_CONNECTED' });
+  t.configs.logOut('/home/.claude-b');
+  await assert.rejects(t.useCase.execute('b'), { code: 'ACCOUNT_NOT_CONNECTED' });
+  await assert.rejects(t.useCase.execute('zzz'), { code: 'ACCOUNT_NOT_FOUND' });
+});
+
+test('one run per account at a time', async () => {
+  let release: () => void = () => {};
+  const t = useCase(() => new Promise((resolve) => (release = () => resolve({ model: 'm', reply: 'r' }))));
+  const first = t.useCase.execute('b');
+  await assert.rejects(t.useCase.execute('b'), { code: 'ACTIVATION_RUNNING' });
+  release();
   await first;
+  const second = t.useCase.execute('b'); // free again once the first run ended
+  release();
+  assert.equal((await second).reply, 'r');
 });
 
-test('a failure records nothing and does not leave the account "running"', async () => {
-  const activations = new MemoryActivations();
+test('a failure records nothing, frees the account, and still says the window may have started', async () => {
   let fail = true;
-  const useCase = new StartUsageWindow({
-    cli: fakeCli(async () => {
-      if (fail) throw new DomainError('CLAUDE_FAILED', { detail: 'limit reached' });
-      return { model: 'm', reply: 'r' };
-    }),
-    activations,
-    now: () => at,
+  const t = useCase(async () => {
+    if (fail) throw new DomainError('CLAUDE_FAILED', { detail: 'limit reached' });
+    return { model: 'm', reply: 'r' };
   });
-  await assert.rejects(useCase.execute(account), { code: 'CLAUDE_FAILED' });
-  assert.equal(activations.get('b'), null);
+  await assert.rejects(t.useCase.execute('b'), { code: 'CLAUDE_FAILED' });
+  assert.equal(t.activations.get('b'), null);
+  assert.deepEqual(t.events.events, [{ type: 'UsageWindowStarted', accountId: 'b', succeeded: false }]);
   fail = false;
-  assert.equal((await useCase.execute(account)).reply, 'r');
+  assert.equal((await t.useCase.execute('b')).reply, 'r');
 });
 
 test('JsonActivationRepository: atomic file, forget, a broken file reads as empty', () => {

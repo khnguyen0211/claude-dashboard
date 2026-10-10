@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import type { TokenUsageEntry } from '../../domain/usage/usage-summary.ts';
+import type { TokenUsageSource } from '../../application/ports/usage-sources.ts';
 
 const MAX_AGE_MS = 30 * 24 * 3600 * 1000; // files untouched for 30+ days are skipped
 
@@ -87,7 +88,7 @@ async function parseFile(file: string): Promise<TokenUsageEntry[]> {
   return entries;
 }
 
-export class TranscriptUsageReader {
+export class TranscriptUsageReader implements TokenUsageSource {
   readonly #now: () => number;
   readonly #cache = new Map<string, { mtimeMs: number; size: number; entries: TokenUsageEntry[] }>();
 

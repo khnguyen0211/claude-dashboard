@@ -55,6 +55,12 @@ export class ClaudeConfigLayout {
     return p.startsWith('~') ? path.join(this.#home, p.slice(1)) : p;
   }
 
+  /** <home>/x -> "~/x" (how accounts.json stores vault dirs); other paths unchanged. */
+  collapseHome(p: string): string {
+    const rel = path.relative(this.#home, p);
+    return rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? `~/${rel.split(path.sep).join('/')}` : p;
+  }
+
   /** Only ~/.claude-* folders may ever be deleted by the dashboard (never ~/.claude itself). */
   isDeletableVaultDir(dir: string): boolean {
     return path.dirname(path.resolve(dir)) === path.resolve(this.#home) && path.basename(dir).startsWith(VAULT_PREFIX);

@@ -1,132 +1,86 @@
-// /api/accounts/* (session required). Maps HTTP to the account operations; no business rules here.
-// Until Phase 4 some operations are still lib/ modules; then they become use cases.
-import { getAccounts, getAccount, addDraftAccount } from '../../../../lib/accounts/account-registry.js';
-import { discardDraft } from '../../../../lib/accounts/account-config-dir-cleanup.js';
-import { readAccountStatus } from '../../../../lib/accounts/account-status-reader.js';
-import { setupSecondaryConfigDir } from '../../../../lib/accounts/account-config-dir-setup.js';
-import { switchToAccount, previewSwitch } from '../../../../lib/accounts/account-switch-service.js';
-import { listConnectedAccounts, commitDraft } from '../../../../lib/accounts/account-listing.js';
-import { assertRemovable, removeSavedAccount } from '../../../../lib/accounts/account-removal.js';
-import type { ActivationRepository } from '../../../application/ports/activation-repository.ts';
-import type { ClaudeSessionManager } from '../../../application/ports/claude-session-manager.ts';
+// /api/accounts/* (session required). Maps HTTP to the account use cases: reads typed input, calls
+// one use case, returns its result. No business rule here (they live in AccountPolicy / use cases).
+import type { AccountQueries } from '../../../application/accounts/account-queries.ts';
+import type { AccountSessionActions } from '../../../application/accounts/account-session-actions.ts';
+import type { AccountUsage } from '../../../application/accounts/account-usage.ts';
+import type { ConnectAccount } from '../../../application/accounts/connect-account.ts';
+import type { RemoveAccount } from '../../../application/accounts/remove-account.ts';
 import type { StartUsageWindow } from '../../../application/accounts/start-usage-window.ts';
+import type { SwitchAccount } from '../../../application/accounts/switch/switch-account.ts';
 import { DomainError } from '../../../domain/shared/domain-error.ts';
-import { summarizeUsage, type TokenUsageEntry } from '../../../domain/usage/usage-summary.ts';
-import { ok, type RouteContext, type Router } from '../router.ts';
+import { ok, type Router } from '../router.ts';
 import { optionalBoolean, optionalIntegerArray, optionalObject, optionalString } from '../request-fields.ts';
 
-export type Account = NonNullable<ReturnType<typeof getAccount>>;
-
-/** What the routes need from the Claude login runs (consumer-side interface). */
-export interface LoginOperations {
-  start(account: Account, email?: string): unknown;
-  submitCode(accountId: string, code: string | undefined): unknown;
-  status(accountId: string): unknown;
-  cancel(accountId: string): void;
-  logout(account: Account): Promise<string>;
-}
-
-/** What the routes need from the /usage limits reader. */
-export interface LimitsOperations {
-  read(account: Account, options: { fresh: boolean }): Promise<unknown>;
-  invalidate(accountId: string): void;
-}
-
 export interface AccountRouteDeps {
-  /** Throws unless `assertion` is a fresh passkey assertion made for `purpose`. */
-  verifyStepUp(assertion: unknown, purpose: string): Promise<unknown>;
-  launchTerminal(account: Account, mode: string | undefined, cwd: string | undefined): unknown;
-  /** Running Claude Code sessions for switches; undefined = the real OS. */
-  readonly sessionManager?: ClaudeSessionManager;
-  readonly logins: LoginOperations;
-  readonly limits: LimitsOperations;
+  readonly queries: Pick<AccountQueries, 'list' | 'status'>;
+  readonly connect: Pick<ConnectAccount, 'startDraft' | 'commit' | 'discard'>;
+  readonly sessions: Pick<
+    AccountSessionActions,
+    'startLogin' | 'submitLoginCode' | 'loginStatus' | 'cancelLogin' | 'logout' | 'openTerminal'
+  >;
+  readonly usage: Pick<AccountUsage, 'limits' | 'tokenUsage'>;
+  readonly remove: Pick<RemoveAccount, 'execute'>;
   readonly startUsageWindow: Pick<StartUsageWindow, 'execute'>;
-  readonly activations: ActivationRepository;
-  /** Token usage entries from the transcripts in a projects dir. */
-  readonly transcripts: { read(projectsDir: string): Promise<TokenUsageEntry[]> };
+  readonly switching: Pick<SwitchAccount, 'preview' | 'execute'>;
 }
 
-function accountOf(ctx: RouteContext): Account {
-  const account = getAccount(ctx.params.id as string);
-  if (!account) throw new DomainError('ACCOUNT_NOT_FOUND');
-  return account;
-}
-
-export function registerAccountRoutes(router: Router, deps: AccountRouteDeps): void {
-  const { sessionManager, logins, limits, activations } = deps;
-
+export function registerAccountRoutes(router: Router, d: AccountRouteDeps): void {
   router
     // Connected accounts (active first) | a new draft for the "connect account" popup
-    .get('/api/accounts', () => ok(listConnectedAccounts(activations)))
-    .post('/api/accounts', () => {
-      const account = addDraftAccount() as Account;
-      return ok({ id: account.id, log: setupSecondaryConfigDir(account) });
-    })
-    .get('/api/accounts/:id/status', (ctx) => ok(readAccountStatus(accountOf(ctx))))
+    .get('/api/accounts', () => ok(d.queries.list()))
+    .post('/api/accounts', () => ok(d.connect.startDraft()))
+    .get('/api/accounts/:id/status', (ctx) => ok(d.queries.status(ctx.params.id as string)))
 
     // Draft lifecycle
-    .post('/api/accounts/:id/commit', (ctx) => ok(commitDraft(accountOf(ctx))))
+    .post('/api/accounts/:id/commit', (ctx) => ok(d.connect.commit(ctx.params.id as string)))
     .post('/api/accounts/:id/discard', (ctx) => {
-      const { id } = accountOf(ctx);
-      logins.cancel(id);
-      discardDraft(id);
+      d.connect.discard(ctx.params.id as string);
       return ok({ ok: true });
     })
 
-    // Sensitive: a fresh passkey assertion made for exactly this action + account
+    // Sensitive: the use case asks for a fresh passkey assertion made for "delete:<id>"
     .post('/api/accounts/:id/delete', async (ctx) => {
-      const account = accountOf(ctx);
       const body = await ctx.body();
-      assertRemovable(account); // before asking for Windows Hello
-      await deps.verifyStepUp(optionalObject(body, 'assertion'), `delete:${account.id}`);
-      return ok(await removeSavedAccount(account, { deleteDir: optionalBoolean(body, 'deleteDir'), logins, activations }));
+      return ok(
+        await d.remove.execute(ctx.params.id as string, {
+          deleteDir: optionalBoolean(body, 'deleteDir'),
+          assertion: optionalObject(body, 'assertion'),
+        }),
+      );
     })
 
-    // Limits from Claude Code's own /usage (`?fresh=1` bypasses the short cache)
-    .get('/api/accounts/:id/limits', async (ctx) => ok(await limits.read(accountOf(ctx), { fresh: ctx.query.get('fresh') === '1' })))
-    // Token usage from the shared session logs: machine-wide, so only served for the active account
-    .get('/api/accounts/:id/usage', async (ctx) => {
-      const account = accountOf(ctx);
-      if (!account.isActive) throw new DomainError('USAGE_ONLY_FOR_ACTIVE');
-      return ok(summarizeUsage(await deps.transcripts.read(account.projectsDir)));
-    })
+    // Limits from Claude Code's own /usage (`?fresh=1` bypasses the short cache); token usage (active only)
+    .get('/api/accounts/:id/limits', async (ctx) =>
+      ok(await d.usage.limits(ctx.params.id as string, { fresh: ctx.query.get('fresh') === '1' })),
+    )
+    .get('/api/accounts/:id/usage', async (ctx) => ok(await d.usage.tokenUsage(ctx.params.id as string)))
 
-    // Switch: preview the Claude Code processes it closes, then switch with the confirmed list
-    .get('/api/accounts/:id/switch-preview', async (ctx) => ok(await previewSwitch(accountOf(ctx).id, { sessionManager })))
+    // Switch: preview the Claude Code sessions it closes, then switch with the confirmed list
+    .get('/api/accounts/:id/switch-preview', async (ctx) => ok(await d.switching.preview(ctx.params.id as string)))
     .post('/api/accounts/:id/switch', async (ctx) => {
-      const account = accountOf(ctx);
       const confirmedPids = optionalIntegerArray(await ctx.body(), 'confirmedPids');
       if (!confirmedPids) throw new DomainError('CONFIRMED_SESSIONS_MISSING');
-      const result = await switchToAccount(account.id, { confirmedPids, sessionManager });
-      for (const a of getAccounts()) limits.invalidate(a.id); // tokens moved between dirs
-      return ok(result);
+      return ok(await d.switching.execute(ctx.params.id as string, { confirmedPids }));
     })
 
-    // "Bắt đầu phiên": send Hi so the account's usage window starts now
-    .post('/api/accounts/:id/activate', async (ctx) => {
-      const account = accountOf(ctx);
-      if (!readAccountStatus(account).connected) throw new DomainError('ACCOUNT_NOT_CONNECTED');
-      try {
-        return ok(await deps.startUsageWindow.execute(account));
-      } finally {
-        limits.invalidate(account.id); // the session window may have just started
-      }
-    })
+    // "Bắt đầu phiên" and terminals
+    .post('/api/accounts/:id/activate', async (ctx) => ok(await d.startUsageWindow.execute(ctx.params.id as string)))
     .post('/api/accounts/:id/terminal', async (ctx) => {
-      const account = accountOf(ctx);
       const body = await ctx.body();
-      const mode = optionalString(body, 'mode');
-      if (mode !== 'login' && !account.isActive) throw new DomainError('TERMINAL_ONLY_FOR_ACTIVE');
-      return ok(deps.launchTerminal(account, mode, optionalString(body, 'cwd')));
+      return ok(d.sessions.openTerminal(ctx.params.id as string, optionalString(body, 'mode'), optionalString(body, 'cwd')));
     })
 
     // Web login through the official `claude auth login`
-    .get('/api/accounts/:id/login', (ctx) => ok(logins.status(accountOf(ctx).id)))
-    .post('/api/accounts/:id/login', async (ctx) => ok(logins.start(accountOf(ctx), optionalString(await ctx.body(), 'email'))))
-    .post('/api/accounts/:id/login/code', async (ctx) => ok(logins.submitCode(accountOf(ctx).id, optionalString(await ctx.body(), 'code'))))
+    .get('/api/accounts/:id/login', (ctx) => ok(d.sessions.loginStatus(ctx.params.id as string)))
+    .post('/api/accounts/:id/login', async (ctx) =>
+      ok(d.sessions.startLogin(ctx.params.id as string, optionalString(await ctx.body(), 'email'))),
+    )
+    .post('/api/accounts/:id/login/code', async (ctx) =>
+      ok(d.sessions.submitLoginCode(ctx.params.id as string, optionalString(await ctx.body(), 'code'))),
+    )
     .post('/api/accounts/:id/login/cancel', (ctx) => {
-      logins.cancel(accountOf(ctx).id);
+      d.sessions.cancelLogin(ctx.params.id as string);
       return ok({ status: 'idle' });
     })
-    .post('/api/accounts/:id/logout', async (ctx) => ok({ message: await logins.logout(accountOf(ctx)) }));
+    .post('/api/accounts/:id/logout', async (ctx) => ok({ message: await d.sessions.logout(ctx.params.id as string) }));
 }

@@ -49,6 +49,8 @@ export const ERROR_MESSAGES_VI: MessageTable = {
   DRAFT_NOT_CONNECTED: () => 'Chưa kết nối Claude — hãy đăng nhập trước khi lưu.',
   DUPLICATE_ACCOUNT: ({ email }) => `Account ${email} đã có trong dashboard.`,
   ACTIVE_ACCOUNT_CANNOT_BE_REMOVED: () => 'Không thể xóa account đang dùng. Chuyển sang account khác trước.',
+  LEGACY_DATA_NOT_MERGED: ({ vaultDir }) =>
+    `Kho ${vaultDir} còn dữ liệu cũ (conversation, lịch sử) chưa gộp vào ~/.claude. Chuyển account một lần (switch) để gộp, rồi xoá kho.`,
   ACCOUNT_NOT_CONNECTED: () => 'Account chưa kết nối Claude.',
   ACTIVE_ACCOUNT_HAS_NO_VAULT: () => 'Account đang dùng nằm ở ~/.claude, không cần tạo thư mục.',
   ACCOUNT_QUERY_AMBIGUOUS: ({ query, known }) => `"${query}" khớp nhiều account: ${known}`,

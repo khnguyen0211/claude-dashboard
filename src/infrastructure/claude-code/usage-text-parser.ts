@@ -10,17 +10,9 @@ const RESET_RE = /^(?:([A-Z][a-z]{2})\w*\.? (\d{1,2}),?\s+)?(\d{1,2})(?::(\d{2})
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const DAY = 86_400_000;
 
-export type UsageLimitKind = 'session' | 'week' | 'other';
+import type { UsageLimit, UsageLimitKind } from '../../application/ports/usage-sources.ts';
 
-export interface UsageLimit {
-  readonly label: string;
-  readonly kind: UsageLimitKind;
-  readonly scope: string | null;
-  readonly percent: number;
-  readonly resetsText: string | null;
-  /** ISO time, or null when the reset text was absent or not understood. */
-  readonly resetsAt: string | null;
-}
+export type { UsageLimit, UsageLimitKind };
 
 export interface ParsedUsageText {
   readonly limits: UsageLimit[];

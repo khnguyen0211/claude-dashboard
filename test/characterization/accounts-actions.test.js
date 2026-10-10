@@ -118,12 +118,15 @@ test('activate: sends Hi with the cheap flags, records the activation; refused w
   assert.match((await app.post('/api/accounts/c/activate')).body.error, /chưa kết nối Claude/);
 });
 
-test('terminal: only the active account (except login mode)', async () => {
-  sandbox.seed([A, B]);
+// Phase 4 (AccountPolicy): a login window only for an account that needs one (was: any non-active account)
+test('terminal: run/continue only for the active account; login only for a disconnected one', async () => {
+  sandbox.seed([A, B, { id: 'c', uuid: 'uuid-c', email: 'c@x.com', loggedIn: false }]);
   assert.match((await app.post('/api/accounts/b/terminal', { mode: 'run' })).body.error, /Chỉ mở Claude bằng account đang dùng/);
   assert.equal((await app.post('/api/accounts/a/terminal', { mode: 'continue', cwd: 'C:\\p' })).status, 200);
-  assert.equal((await app.post('/api/accounts/b/terminal', { mode: 'login' })).status, 200);
-  assert.deepEqual(app.terminals, [{ id: 'a', mode: 'continue', cwd: 'C:\\p' }, { id: 'b', mode: 'login', cwd: undefined }]);
+  assert.equal((await app.post('/api/accounts/c/terminal', { mode: 'login' })).status, 200);
+  assert.equal((await app.post('/api/accounts/b/terminal', { mode: 'login' })).body.code, 'ACTION_NOT_ALLOWED');
+  assert.equal((await app.post('/api/accounts/a/terminal', { mode: 'bogus' })).body.code, 'UNKNOWN_TERMINAL_MODE');
+  assert.deepEqual(app.terminals, [{ id: 'a', mode: 'continue', cwd: 'C:\\p' }, { id: 'c', mode: 'login', cwd: undefined }]);
 });
 
 test('logout: runs `claude auth logout` in the vault; the account is then disconnected', async () => {
