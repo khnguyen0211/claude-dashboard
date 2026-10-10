@@ -5,30 +5,35 @@
   "description": "Local dashboard for multiple Claude Code accounts: one active account per machine, account switching, /usage limits and token usage",
   "type": "module",
   "scripts": {
+    "build": "node scripts/build-web.mjs",
     "start": "node --disable-warning=ExperimentalWarning server.js",
-    "dev": "node --watch-path=server.js --watch-path=src --watch-preserve-output --disable-warning=ExperimentalWarning server.js --dev",
+    "prestart": "npm run build",
+    "dev": "node scripts/dev.mjs",
     "test": "node --test \"test/**/*.test.{js,ts}\"",
     "test:coverage": "node --test --experimental-test-coverage \"test/**/*.test.{js,ts}\"",
+    "test:ui": "node --test --test-concurrency=1 \"test/ui/*.ui.js\"",
+    "pretest:ui": "npm run build",
     "test:real-claude": "node --test --test-concurrency=1 \"test/real-claude/*.real.js\"",
-    "typecheck": "tsc -p .",
+    "typecheck": "tsc -p . && tsc -p web",
     "lint": "eslint .",
     "format": "prettier --write --no-error-on-unmatched-pattern \"src/**/*.ts\" \"test/**/*.ts\" \"web/**/*.{ts,css}\"",
     "format:check": "prettier --check --no-error-on-unmatched-pattern \"src/**/*.ts\" \"test/**/*.ts\" \"web/**/*.{ts,css}\"",
     "depcruise": "depcruise server.js src web scripts dashboard public --config .dependency-cruiser.cjs",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run depcruise && npm test && npm run test:ui",
-    "test:ui": "node --test --test-concurrency=1 \"test/ui/*.ui.js\""
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run depcruise && npm test && npm run test:ui"
   },
   "engines": {
     "node": ">=24"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^14.0.0",
-    "@simplewebauthn/server": "^14.0.3"
+    "@simplewebauthn/server": "^14.0.3",
+    "lit": "3.3.3"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "24.13.6",
     "dependency-cruiser": "18.4.0",
+    "esbuild": "0.28.2",
     "eslint": "10.11.0",
     "globals": "17.12.0",
     "playwright-core": "1.63.0",

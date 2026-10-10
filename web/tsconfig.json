@@ -1,0 +1,10 @@
+{
+  // Type checking of the browser code in web/ (bundled by esbuild, scripts/build-web.mjs).
+  // Server types are imported type-only (`import type … from '../../src/…'`): one source for the API's shapes.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "types": []
+  },
+  "include": ["**/*.ts"]
+}

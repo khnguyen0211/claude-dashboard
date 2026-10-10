@@ -66,6 +66,9 @@ export const ERROR_MESSAGES_VI: MessageTable = {
   INVALID_EMAIL: () => 'Email không hợp lệ',
   INVALID_LOGIN_CODE: () => 'Code không hợp lệ',
   LOGIN_NOT_PENDING: () => 'Không có phiên đăng nhập đang chờ',
+  LOGIN_TIMEOUT: ({ minutes }) => `Hết thời gian chờ (${minutes} phút)`,
+  LOGIN_WRONG_ACCOUNT: ({ got, expected }) =>
+    `Bạn vừa đăng nhập ${got || 'một account khác'}, không phải ${expected}. Đã huỷ, kho token giữ nguyên như trước. Hãy chọn đúng account.`,
 
   CONFIRMED_SESSIONS_MISSING: () => 'Thiếu danh sách session đã xác nhận (xem trước khi switch).',
   SWITCH_IN_PROGRESS: () => 'Đang chuyển account, thử lại sau vài giây.',
@@ -79,7 +82,7 @@ export const ERROR_MESSAGES_VI: MessageTable = {
     `Kho ${vaultDir} đang giữ token của một account khác, không phải ${email}. Kết nối lại đúng account trên dashboard.`,
   LIVE_STATE_INVALID: ({ file }) => `${file} không phải JSON hợp lệ, dừng để tránh mất dữ liệu.`,
   UNKNOWN_LIVE_ACCOUNT: ({ who }) =>
-    `~/.claude đang đăng nhập ${who}, account này chưa có trong dashboard. Thêm account đó vào dashboard (hoặc /logout) trước khi switch.`,
+    `~/.claude đang đăng nhập ${who || 'một account không rõ'}, account này chưa có trong dashboard. Thêm account đó vào dashboard (hoặc /logout) trước khi switch.`,
   SWITCH_RESULT_MISMATCH: ({ check, email }) => SWITCH_CHECKS[check](email),
   SWITCH_FAILED_RESTORED: (_, cause) => `Switch thất bại, đã khôi phục nguyên trạng: ${cause ?? 'lỗi không rõ'}`,
   SWITCH_FAILED_NOT_RESTORED: ({ backupFile, restoreError }, cause) =>

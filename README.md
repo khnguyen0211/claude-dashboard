@@ -7,7 +7,7 @@ Dashboard chạy local để quản lý nhiều account Claude Code theo mô hì
 ```powershell
 cd claude-account-dashboard
 npm install        # lần đầu
-npm start          # http://localhost:4317   (đổi port: $env:PORT=5000; npm start)
+npm start          # build giao diện (web/ → dashboard/dist) rồi chạy http://localhost:4317   (đổi port: $env:PORT=5000; npm start)
 npm test           # unit + characterization test (node:test; home tạm + `claude` giả, không bao giờ chạy claude thật)
 npm run check      # typecheck + lint + format + luật phân tầng + test + test giao diện: chạy trước mỗi commit
 npm run test:ui    # giao diện trong Edge/Chrome thật (headless), API thật trên sandbox: mọi trạng thái × 4 độ rộng (1920/1366/768/390); ảnh chụp ở test-output/ui/
@@ -19,12 +19,13 @@ Luôn mở bằng `http://localhost:4317`. WebAuthn không chạy với `127.0.0
 
 ### Chế độ dev (`npm run dev`)
 
-Dùng `node --watch` có sẵn trong Node (không cần nodemon):
+`scripts/dev.mjs`: esbuild watch cho `web/` + server chạy dưới `node --watch` (không cần nodemon), một lệnh, một terminal:
 
 | Sửa file trong | Điều gì xảy ra |
 |---|---|
 | `server.js`, `src/` | Server tự restart → trang đang mở tự tải lại khi server lên lại |
-| `dashboard/`, `public/` | Không cần restart (file đọc từ ổ đĩa mỗi lần) → trang tự tải lại |
+| `web/` | esbuild build lại vào `dashboard/dist/` (vài ms) → trang tự tải lại |
+| `dashboard/`, `public/` (HTML/CSS) | Không cần restart (file đọc từ ổ đĩa mỗi lần) → trang tự tải lại |
 | `handbook/*.md` | Nội dung sổ tay cập nhật tại chỗ (đang bấm Sửa thì không đụng vào) |
 
 - Session sống qua các lần restart: lưu **hash** cookie vào `<data>/dev-sessions.json` (vẫn khoá sau 30 phút idle / 8 giờ). `npm start` vẫn giữ session trong RAM như cũ.
@@ -110,7 +111,7 @@ Mặc định auto memory của Claude Code nằm trong thư mục config của 
   - Chỉ đọc tên, mô tả, số lượng, tên key settings. Không đọc giá trị settings (env, lệnh hook…) hay token.
   - Nhúng vào trang bất kỳ bằng khối Markdown ` ```widget:claude-setup-map``` `.
 - **Bảng vòng đời** (trang *Cơ chế từng thành phần*, ` ```widget:claude-mechanisms``` `): mỗi thành phần làm gì ở từng thời điểm của session (mở session → prompt → dùng tool → sau tool → compact), lọc theo nhóm cơ chế, click một hàng để xem thẻ cơ chế + ví dụ thật trên máy.
-- Kiến thức về cơ chế nằm ở **một chỗ**: `dashboard/claude-component-mechanisms.js` (đối chiếu docs chính thức, có ngày kiểm tra). Sửa ở đó là cả hai widget cập nhật.
+- Kiến thức về cơ chế nằm ở **một chỗ**: `web/handbook/mechanisms/claude-component-mechanisms.ts` (đối chiếu docs chính thức, có ngày kiểm tra). Sửa ở đó là cả hai widget cập nhật.
 
 ## Độ chính xác dữ liệu
 
@@ -190,32 +191,19 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
     http/                         create-request-handler, router (bảng route), controllers/ (accounts, projects, handbook, auth, system: chỉ map HTTP ↔ use case), request-body/fields, http-error-mapper
     cli/                          claude-switch-cli (list | emails | switch | pick | doctor, mã thoát), doctor-command
 public/                           Trang chủ (không cần đăng nhập): home.*, theme.css
-dashboard/                        Trang quản lý (chỉ phục vụ khi có session)
-  app.js                          Controller: load danh sách, nối các component
-  account-list-renderer.js        Danh sách thu gọn + chi tiết
-  usage-limits-renderer.js        Hạn mức: số trên hàng thu gọn + thanh tiến độ trong chi tiết
-  usage-panel-renderer.js         Phần usage
-  login-panel-controller.js       Trạng thái đăng nhập web (poll, gửi code)
-  connect-account-dialog.js       Popup kết nối account (nháp → Lưu/Huỷ)
-  delete-account-dialog.js        Popup xoá + Windows Hello
-  switch-account-dialog.js        Popup switch: danh sách tiến trình Claude Code sẽ bị đóng → xác nhận
-  project-memory-section.js       Danh sách dự án dùng chung memory
-  project-memory-dialog.js        Popup bật/tắt (xem trước → Windows Hello)
-  passkey-step-up.js              Xin xác thực Windows Hello cho 1 thao tác
-  html-escape.js                  esc() dùng chung
-  dashboard-api-client.js         api() + toast dùng chung cho các trang
-  handbook.html, handbook-app.js  Trang sổ tay: danh sách trang, mục lục, sửa + xem trước
-  markdown-renderer.js            Markdown → HTML an toàn (không phụ thuộc thư viện); ```widget:<tên>``` → chỗ gắn component
-  setup-map-widget.js             Sơ đồ tương tác: chọn ô, làm mờ phần không liên quan, panel, toàn màn hình
-  setup-map-view-model.js         Dữ liệu → các tầng/ô, mỗi ô gắn với một thành phần Claude Code
-  setup-map-renderer.js           Ô → HTML (chữ thật) + chú thích theo phạm vi / cơ chế
-  setup-map-wires.js              Dây nối SVG giữa các tầng, đo từ vị trí ô thật
-  setup-map-node-details.js       Panel: dữ liệu thật trên máy cho từng ô
-  setup-map-knowledge.js          Ghi chú phạm vi (nằm ở đâu, ai dùng chung)
-  claude-component-mechanisms.js  Cơ chế từng thành phần + các thời điểm trong session (nguồn duy nhất)
-  component-mechanism-card.js     Thẻ "Cơ chế hoạt động" dùng chung
-  mechanisms-widget.js            Bảng vòng đời session (lọc theo cơ chế, mở hàng xem chi tiết)
-  mechanism-examples.js           "Trên máy bạn" cho từng thành phần
+dashboard/                        Trang quản lý (chỉ phục vụ khi có session): index.html, handbook.html, CSS; dist/ = bundle do `npm run build` sinh ra (không sửa, không commit)
+web/                              Code giao diện: TypeScript + Lit, esbuild đóng gói vào dashboard/dist (scripts/build-web.mjs). Kiểu DTO lấy từ src/ bằng `import type` (chỉ type, depcruise kiểm tra)
+  shared/                         api-client (mỗi endpoint một method có kiểu, ApiError), api-types (DTO = type của server), store (Store quan sát được + StoreController cho Lit), light-element (component render vào light DOM, host display: contents), account-format (định dạng plan/giờ/ngày/token, thuần), passkey-step-up, toast, html-escape (esc() cho renderer chuỗi)
+  dashboard/                      Trang accounts
+    main.ts                       Tạo ApiClient, Store, ActionRegistry; nối component; khi nào tải lại (Làm mới, focus, 60s, không phá popup/đăng nhập đang dở)
+    dashboard-store.ts, dashboard-data.ts  State của trang + nạp danh sách, hạn mức, token usage (panel nào cho account nào: theo allowedActions)
+    action-registry.ts, account-commands.ts  Nút → lệnh đã đăng ký → hành động của AccountPolicy (nút chỉ hiện khi API cho phép); lệnh lạ là lỗi, không có fallback ngầm
+    account-row-view.ts, session-list-view.ts  Luật hiển thị thuần (badge theo state, hàng hồ sơ…), có unit test
+    login-flows.ts                Đăng nhập web: poll trạng thái, gửi code (state trong Store)
+    components/                   <account-list> (+ account-row, usage-limits, token-usage, login-panel, account-profile), <compatibility-banner>, <project-memory-section>, 4 popup: <connect-account-dialog>, <switch-account-dialog>, <delete-account-dialog>, <project-memory-dialog>
+  handbook/                       Trang sổ tay: main + handbook-reader (danh sách trang, mục lục, đọc/sửa), markdown-renderer (Markdown → HTML an toàn), widget-registry (```widget:<tên>``` → component tải khi cần)
+    setup-map/                    Sơ đồ setup: kiểu JSON (setup-map-types), view-model, renderer, dây SVG, panel chi tiết, ghi chú phạm vi, widget
+    mechanisms/                   Cơ chế từng thành phần (nguồn duy nhất), thẻ cơ chế, bảng vòng đời, "Trên máy bạn"
 handbook/                         Nội dung sổ tay (*.md, commit vào git)
 scripts/claude-switch.mjs         Điểm vào CLI: cùng đồ thị use case với server (cùng khoá, cùng journal), xem src/interfaces/cli
 scripts/claude-switch.ps1         Lệnh PowerShell claude-switch <email>: switch cả máy + mở Claude (skip permissions)
@@ -224,7 +212,7 @@ test/unit/                        Unit test cho src/ (TypeScript), xếp theo kh
 test/characterization/           Ghi lại hành vi hiện tại của mọi API + CLI (lưới an toàn cho refactor)
 test/support/                     Sandbox (home/data tạm, chặn home thật), `claude` giả đặt đầu PATH, server test
 test/real-claude/                 Test với Claude Code thật (`npm run test:real-claude`)
-test/ui/                          Test giao diện trong trình duyệt thật: layout-audit.js (luật bố cục: không cuộn ngang, một cột, không chồng/cắt/ép chữ, nút không xuống dòng), kịch bản từng trang + từng trạng thái
+test/ui/                          Test giao diện trong trình duyệt thật: dashboard-actions.ui.js (bấm thật từng thao tác), compare-screenshots.mjs (so ảnh từng pixel với một thư mục ảnh gốc khi chuyển màn hình), layout-audit.js (luật bố cục: không cuộn ngang, một cột, không chồng/cắt/ép chữ, nút không xuống dòng), kịch bản từng trang + từng trạng thái
 ```
 
 Luồng request: `request-guard` → `/api/*` qua `Router` (`/api/auth/*` public, còn lại cần session; lỗi → `http-error-mapper`) | `/manage/*` (cần session) | `public/`.
@@ -242,7 +230,7 @@ Phân tầng (kiểm tra tự động bằng `npm run depcruise`): `domain` khô
 - **Style:** 2 space, single quote, có semicolon, `const` mặc định, early return.
 - **Bảo mật:**
   - Không trả token ra API.
-  - Mọi text đưa vào HTML phải qua `esc()`.
+  - Giao diện dựng bằng template Lit (tự escape); không dùng `unsafeHTML` với dữ liệu từ API. Renderer dựng HTML bằng chuỗi (Markdown, sơ đồ setup) phải đưa mọi text qua `esc()` (`web/shared/html-escape.ts`).
   - Lệnh shell chỉ dùng tham số cố định hoặc đã kiểm tra bằng regex.
   - Thao tác nguy hiểm phải qua step-up passkey (`authenticationOptions('<action>:<id>')` + `verifyAuthentication`). Ngoại lệ có chủ ý: **switch account** (việc thường ngày, chủ máy quyết định không cần Windows Hello).
 - **Lỗi:** lỗi dành cho người dùng là `DomainError('<MÃ>', params)` (khai báo mã ở `src/domain/shared/error-codes.ts`, câu ở `src/i18n/error-messages-vi.ts`, status ở `http-error-mapper.ts`). Không `throw new Error('<câu tiếng Việt>')`. Lỗi khác bị coi là bug: client nhận câu chung, chi tiết chỉ ghi log server. API trả `{ error, code }`; 401 chỉ dành cho "chưa đăng nhập" (trang coi 401 là bị khoá), step-up sai là 403.
@@ -251,16 +239,16 @@ Phân tầng (kiểm tra tự động bằng `npm run depcruise`): `domain` khô
 ## Mở rộng
 
 - **API mới:** thêm một dòng `router.get/post(...)` trong controller của khu vực (`src/interfaces/http/controllers/`). Controller chỉ đọc input có kiểu (`request-fields.ts`) rồi gọi thao tác; luật nghiệp vụ nằm ngoài controller. Lỗi mới: thêm mã ở `error-codes.ts` (TypeScript sẽ buộc thêm câu + status).
-- **Thao tác mới trên account:** thêm `AccountAction` + dòng trong bảng `ALLOWED` (`src/domain/account/account-policy.ts`), một use case trong `src/application/accounts/` gọi `assertAllowed`, đăng ký ở `composition/app-services.ts`, rồi một dòng route. `allowedActions` tự có trong API.
+- **Thao tác mới trên account:** thêm `AccountAction` + dòng trong bảng `ALLOWED` (`src/domain/account/account-policy.ts`), một use case trong `src/application/accounts/` gọi `assertAllowed`, đăng ký ở `composition/app-services.ts`, một dòng route, một method trong `web/shared/api-client.ts`, rồi một lệnh `register(...)` trong `web/dashboard/account-commands.ts` (nút tự ẩn/hiện theo `allowedActions`).
 - **Thao tác nguy hiểm mới** (vd đăng xuất có passkey):
   1. Use case nhận `StepUpVerifier` và tự gọi `stepUp.verify(assertion, '<action>:<id>')` **sau** các kiểm tra có thể từ chối (đừng bắt người dùng quét vân tay cho một thao tác chắc chắn bị từ chối). Mọi điểm vào (HTTP, CLI) đều qua nó, không quên được.
-  2. Thêm tên action vào `STEP_UP_ACTIONS` (`src/interfaces/http/controllers/auth-routes.ts`).
-  3. Ở frontend, xin options qua `/api/auth/step-up/options` (tham khảo `delete-account-dialog.js`).
+  2. Thêm tên action vào `STEP_UP_ACTIONS` (`src/domain/shared/step-up-purpose.ts`), dùng `stepUpPurpose(action, id)`: use case và route step-up dùng chung danh sách này.
+  3. Ở frontend, xin options qua `/api/auth/step-up/options` (`confirmWithPasskey` trong `web/shared/passkey-step-up.ts`, tham khảo `web/dashboard/components/delete-account-dialog.ts`).
 - **Thao tác ghi nhiều file / đụng token:** viết các bước thành `SagaStep` (có `compensate`), chạy bằng `runSaga` với `OperationJournal` (thêm một kiểu record + recovery của riêng nó, như `RecoverPendingSwitch`), và giữ `MachineLockPort` trong lúc chạy.
 - **Phản ứng khi có chuyện xảy ra với account** (vd làm mới gì đó sau switch): subscriber mới trên `EventBus`, không sửa use case.
 - **Ô ứng dụng mới ở trang chủ:** thêm `.app-tile` trong `public/home.html`. Nếu cần khoá, dùng lại flow trong `public/home.js`.
-- **Chỉ số usage mới:** thêm vào `src/domain/usage/usage-summary.ts` kèm test trong `test/unit/domain/`, rồi render ở `usage-panel-renderer.js`.
-- **Trang sổ tay mới:** thêm file `handbook/NN-ten.md` (tiêu đề = dòng `# ` đầu tiên), hoặc bấm **+ Trang mới**. Cú pháp Markdown mới: thêm vào `dashboard/markdown-renderer.js` kèm test trong `test/handbook.test.js` (luật trang: `src/domain/handbook/handbook-page.ts`).
+- **Chỉ số usage mới:** thêm vào `src/domain/usage/usage-summary.ts` kèm test trong `test/unit/domain/`, rồi render ở `web/dashboard/components/token-usage.ts`.
+- **Trang sổ tay mới:** thêm file `handbook/NN-ten.md` (tiêu đề = dòng `# ` đầu tiên), hoặc bấm **+ Trang mới**. Cú pháp Markdown mới: thêm vào `web/handbook/markdown-renderer.ts` kèm test trong `test/handbook.test.js` (luật trang: `src/domain/handbook/handbook-page.ts`).
 - **Giao diện:** mọi khối hiển thị nằm trong khung `.page` (không có khối nào rộng hơn trang). Khối có điều kiện mới (banner, badge, popup, trạng thái lỗi) phải có kịch bản trong `test/ui/`; chạy `npm run test:ui` rồi **xem ảnh** trong `test-output/ui/`. Hàng account co giãn theo bề rộng danh sách (container query), không theo cửa sổ.
 - Chạy `npm run check` trước khi commit.
 

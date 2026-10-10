@@ -3,12 +3,9 @@
 // troubleshooting aid (Windows Hello errors are otherwise hard to diagnose).
 import type { IncomingMessage } from 'node:http';
 import { DomainError } from '../../../domain/shared/domain-error.ts';
+import { isStepUpAction, isStepUpTargetId, stepUpPurpose } from '../../../domain/shared/step-up-purpose.ts';
 import { ok, type RouteHandler, type Router } from '../router.ts';
 import { optionalObject, optionalString, requiredString } from '../request-fields.ts';
-
-/** Step-up purposes are "<action>:<id>"; add-passkey uses the fixed id "owner". */
-const STEP_UP_ACTIONS: ReadonlySet<string> = new Set(['delete', 'memory-enable', 'memory-disable', 'add-passkey']);
-const STEP_UP_ID = /^[a-z0-9-]{1,64}$/;
 
 export interface PasskeyOperations {
   status(): { registered: boolean };
@@ -88,8 +85,8 @@ export function registerAuthRoutes(router: Router, { passkeys, sessions }: AuthR
         const body = await ctx.body();
         const action = requiredString(body, 'action');
         const id = requiredString(body, 'accountId');
-        if (!STEP_UP_ACTIONS.has(action) || !STEP_UP_ID.test(id)) throw new DomainError('INVALID_REQUEST');
-        return ok(await passkeys.authenticationOptions(`${action}:${id}`));
+        if (!isStepUpAction(action) || !isStepUpTargetId(id)) throw new DomainError('INVALID_REQUEST');
+        return ok(await passkeys.authenticationOptions(stepUpPurpose(action, id)));
       }),
     )
     .post('/api/auth/logout', (ctx) => ok({ ok: true }, { 'Set-Cookie': sessions.destroy(ctx.req) }), 'public');

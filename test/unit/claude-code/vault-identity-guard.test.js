@@ -42,7 +42,7 @@ test('re-login as ANOTHER Claude account restores the vault exactly and explains
       t.simulateLogin('Y');
       const result = guard.verifyOrRestore();
       assert.equal(result.ok, false);
-      assert.match(result.reason, /y@a\.com.*x@a\.com/);
+      assert.deepEqual([result.error.code, result.error.params], ['LOGIN_WRONG_ACCOUNT', { got: 'y@a.com', expected: 'x@a.com' }]);
       assert.deepEqual(t.raw(), before);
     } finally {
       fs.rmSync(t.vaultDir, { recursive: true, force: true });

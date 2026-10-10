@@ -40,6 +40,9 @@ export interface ErrorParams {
   INVALID_EMAIL: None;
   INVALID_LOGIN_CODE: None;
   LOGIN_NOT_PENDING: None;
+  LOGIN_TIMEOUT: { minutes: number };
+  /** A re-login ended on another Claude account; the vault was put back. `got` is '' when unknown. */
+  LOGIN_WRONG_ACCOUNT: { got: string; expected: string };
 
   // Account switch
   CONFIRMED_SESSIONS_MISSING: None;
@@ -51,7 +54,7 @@ export interface ErrorParams {
   TARGET_PROFILE_MISSING: { stateFile: string };
   VAULT_HOLDS_OTHER_ACCOUNT: { vaultDir: string; email: string };
   LIVE_STATE_INVALID: { file: string };
-  UNKNOWN_LIVE_ACCOUNT: { who: string };
+  UNKNOWN_LIVE_ACCOUNT: { who: string }; // '' when the live config has no readable email
   SWITCH_RESULT_MISMATCH: { check: 'live-not-target' | 'target-token-still-in-vault' | 'current-token-not-parked'; email: string };
   SWITCH_FAILED_RESTORED: None; // the reason is the error's `cause`
   SWITCH_FAILED_NOT_RESTORED: { backupFile: string; restoreError: string };

@@ -1,0 +1,108 @@
+// The pages' only way to reach the server: one typed method per endpoint, JSON in and out.
+// A 401 means the session expired or the page was locked: back to the home page.
+import type {
+  AccountView,
+  Activation,
+  ApiErrorBody,
+  ClaudeSession,
+  CompatibilityView,
+  KnownProjects,
+  LoginView,
+  ProjectMemoryEnabled,
+  ProjectMemoryStatus,
+  SwitchPreview,
+  SwitchResult,
+  TerminalLaunch,
+  TerminalMode,
+  TokenUsageSummary,
+  UsageLimitsReport,
+} from './api-types.ts';
+
+/** Error answer of the server: `status` (HTTP) and `body` let callers react, e.g. to a 409. */
+export class ApiError extends Error {
+  readonly status: number;
+  readonly body: ApiErrorBody | null;
+
+  constructor(status: number, body: ApiErrorBody | null) {
+    super(body?.error || `HTTP ${status}`);
+    this.name = 'ApiError';
+    this.status = status;
+    this.body = body;
+  }
+
+  /** Sessions the server listed with a SESSIONS_CHANGED answer (409), if any. */
+  get sessions(): ClaudeSession[] | null {
+    const sessions = this.body?.['sessions'];
+    return Array.isArray(sessions) ? (sessions as ClaudeSession[]) : null;
+  }
+}
+
+type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
+
+export interface ApiClientOptions {
+  readonly fetch?: Fetch;
+  readonly onUnauthorized?: () => void;
+}
+
+export class ApiClient {
+  readonly #fetch: Fetch;
+  readonly #onUnauthorized: () => void;
+
+  constructor({
+    fetch: doFetch = (input, init) => fetch(input, init),
+    onUnauthorized = () => location.assign('/'),
+  }: ApiClientOptions = {}) {
+    this.#fetch = doFetch;
+    this.#onUnauthorized = onUnauthorized;
+  }
+
+  /** GET when `body` is omitted, otherwise POST JSON. Throws ApiError with the server's message. */
+  async request<T>(path: string, body?: unknown): Promise<T> {
+    const init: RequestInit | undefined =
+      body === undefined ? undefined : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+    const res = await this.#fetch(path, init);
+    if (res.status === 401) {
+      this.#onUnauthorized(); // session expired/locked -> back to the home page
+      throw new ApiError(401, { error: 'Phiên đã hết hạn' });
+    }
+    const data = (await res.json().catch(() => null)) as unknown;
+    if (!res.ok) throw new ApiError(res.status, data as ApiErrorBody | null);
+    return data as T;
+  }
+
+  // Accounts
+  accounts = () => this.request<AccountView[]>('/api/accounts');
+  accountStatus = (id: string) => this.request<AccountView>(`/api/accounts/${id}/status`);
+  startDraft = () => this.request<{ id: string }>('/api/accounts', {});
+  commitDraft = (id: string) => this.request<AccountView>(`/api/accounts/${id}/commit`, {});
+  discardDraft = (id: string) => this.request<{ ok: true }>(`/api/accounts/${id}/discard`, {});
+  removeAccount = (id: string, body: { deleteDir: boolean; assertion: unknown }) =>
+    this.request<unknown>(`/api/accounts/${id}/delete`, body);
+  limits = (id: string, fresh: boolean) => this.request<UsageLimitsReport>(`/api/accounts/${id}/limits${fresh ? '?fresh=1' : ''}`);
+  tokenUsage = (id: string) => this.request<TokenUsageSummary>(`/api/accounts/${id}/usage`);
+  switchPreview = (id: string) => this.request<SwitchPreview>(`/api/accounts/${id}/switch-preview`);
+  switchTo = (id: string, confirmedPids: readonly number[]) => this.request<SwitchResult>(`/api/accounts/${id}/switch`, { confirmedPids });
+  startUsageWindow = (id: string) => this.request<Activation>(`/api/accounts/${id}/activate`, {});
+  openTerminal = (id: string, mode: TerminalMode, cwd: string) =>
+    this.request<TerminalLaunch>(`/api/accounts/${id}/terminal`, { mode, cwd });
+  logout = (id: string) => this.request<{ message: string }>(`/api/accounts/${id}/logout`, {});
+
+  // Web login (`claude auth login` on the server)
+  loginStatus = (id: string) => this.request<LoginView>(`/api/accounts/${id}/login`);
+  startLogin = (id: string, email: string | undefined) => this.request<LoginView>(`/api/accounts/${id}/login`, { email });
+  submitLoginCode = (id: string, code: string) => this.request<LoginView>(`/api/accounts/${id}/login/code`, { code });
+  cancelLogin = (id: string) => this.request<LoginView>(`/api/accounts/${id}/login/cancel`, {});
+
+  // Project-shared memory
+  projects = () => this.request<KnownProjects>('/api/projects');
+  projectStatus = (path: string) => this.request<ProjectMemoryStatus>('/api/projects/status', { path });
+  enableProjectMemory = (path: string, assertion: unknown) =>
+    this.request<ProjectMemoryEnabled>('/api/projects/enable', { path, assertion });
+  disableProjectMemory = (path: string, assertion: unknown) =>
+    this.request<ProjectMemoryStatus>('/api/projects/disable', { path, assertion });
+
+  // Passkey and system
+  stepUpOptions = (action: string, targetId: string) => this.request<unknown>('/api/auth/step-up/options', { action, accountId: targetId });
+  lock = () => this.request<{ ok: true }>('/api/auth/logout', {});
+  compatibility = () => this.request<CompatibilityView>('/api/system/compatibility');
+}

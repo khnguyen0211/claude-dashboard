@@ -27,25 +27,14 @@
       </div>
     </header>
 
-    <div id="compat-banner" class="compat-banner" role="status" hidden></div>
+    <compatibility-banner></compatibility-banner>
 
     <section class="list-wrap">
-      <div class="list-head">
-        <span class="muted" id="count"></span>
-        <button id="connect" class="btn primary">+ Kết nối account</button>
-      </div>
-      <div id="accounts" class="acc-list" aria-live="polite"></div>
+      <account-list></account-list>
     </section>
 
     <section class="list-wrap section">
-      <div class="list-head">
-        <div>
-          <h2 class="section-title">Memory dùng chung theo dự án</h2>
-          <span class="muted">Mọi account dùng chung <code>&lt;dự án&gt;/.claude/memory</code> — áp dụng cho cmd, PowerShell, VS Code…</span>
-        </div>
-        <button id="pm-add" class="btn primary">+ Bật cho dự án</button>
-      </div>
-      <div id="pm-list" class="acc-list"></div>
+      <project-memory-section></project-memory-section>
     </section>
 
     <footer class="note">
@@ -55,75 +44,15 @@
     </footer>
   </div>
 
-  <dialog id="connect-dialog" class="modal" aria-labelledby="connect-title">
-    <h2 id="connect-title">Kết nối account Claude</h2>
-    <p class="meta">Tên, email, gói được lấy từ hồ sơ Claude sau khi đăng nhập. Account chỉ xuất hiện trong dashboard khi đã kết nối và bấm Lưu.</p>
-    <label class="field">Email <span class="muted">(không bắt buộc — điền sẵn ở trang đăng nhập Claude)</span>
-      <input id="connect-email" type="email" placeholder="you@example.com" autocomplete="email">
-    </label>
-    <div class="connect-login" id="connect-login-area">
-      <div class="connect-login-head">
-        <strong>Kết nối</strong>
-        <button class="btn primary" type="button" id="connect-login-btn">Đăng nhập Claude</button>
-      </div>
-      <p class="dialog-status" id="connect-status"></p>
-      <div class="slot"></div>
-      <div class="sa-info connect-profile" id="connect-profile" hidden></div>
-    </div>
-    <div class="modal-actions">
-      <button class="btn" type="button" id="connect-cancel">Hủy</button>
-      <button class="btn primary" type="button" id="connect-save" disabled>Lưu</button>
-    </div>
-  </dialog>
-
-  <dialog id="sensitive-dialog" class="modal is-danger" aria-labelledby="sa-title">
-    <h2 id="sa-title">Xóa account</h2>
-    <p class="meta">Kiểm tra kỹ đây đúng là account bạn muốn xóa:</p>
-    <div class="sa-info" id="sa-info"></div>
-    <label class="check-row">
-      <input type="checkbox" id="sa-delete-dir">
-      <span>Xóa luôn kho token <code id="sa-dir-path"></code></span>
-    </label>
-    <p class="sa-warning" id="sa-delete-warning"></p>
-    <p class="dialog-status" id="sa-status"></p>
-    <div class="modal-actions">
-      <button class="btn" type="button" id="sa-cancel">Hủy</button>
-      <button class="btn danger" type="button" id="sa-confirm">Xác thực passkey &amp; Xóa</button>
-    </div>
-  </dialog>
-
-  <dialog id="switch-dialog" class="modal" aria-labelledby="sw-title">
-    <h2 id="sw-title">Chuyển cả máy sang <span id="sw-email"></span>?</h2>
-    <p class="meta">Mọi terminal, VS Code và session mới sẽ dùng account này tới lần chuyển sau.</p>
-    <p class="sw-summary" id="sw-summary"></p>
-    <div id="sw-sessions"></div>
-    <p class="dialog-status" id="sw-status"></p>
-    <div class="modal-actions">
-      <button class="btn" type="button" id="sw-cancel">Hủy</button>
-      <button class="btn primary" type="button" id="sw-confirm" disabled>Đóng hết &amp; chuyển</button>
-    </div>
-  </dialog>
-
-  <dialog id="pm-dialog" class="modal" aria-labelledby="pm-title">
-    <h2 id="pm-title">Bật memory dùng chung cho dự án</h2>
-    <div class="field" id="pm-path-row">
-      <label for="pm-path">Thư mục dự án</label>
-      <div class="login-form">
-        <input id="pm-path" type="text" list="pm-suggestions" placeholder="C:\Users\...\my-project" spellcheck="false" autocomplete="off">
-        <button class="btn" type="button" id="pm-check">Kiểm tra</button>
-      </div>
-      <datalist id="pm-suggestions"></datalist>
-    </div>
-    <div class="sa-info" id="pm-preview"></div>
-    <p class="dialog-status" id="pm-status"></p>
-    <div class="modal-actions">
-      <button class="btn" type="button" id="pm-cancel">Hủy</button>
-      <button class="btn primary" type="button" id="pm-confirm" disabled>Xác thực passkey &amp; Bật</button>
-    </div>
-  </dialog>
+  <!-- Popups: rendered by their components (web/dashboard/components/) -->
+  <connect-account-dialog></connect-account-dialog>
+  <delete-account-dialog></delete-account-dialog>
+  <switch-account-dialog></switch-account-dialog>
+  <project-memory-dialog></project-memory-dialog>
 
   <div id="toast" class="toast" role="status"></div>
   <script src="/vendor/simplewebauthn-browser.js"></script>
-  <script type="module" src="app.js"></script>
+  <!-- Built from web/dashboard/main.ts by `npm run build` (dashboard/dist is generated) -->
+  <script type="module" src="dist/dashboard.js"></script>
 </body>
 </html>

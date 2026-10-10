@@ -33,6 +33,6 @@ export function planSwitch(
 
   if (!vault.holdsToken(live)) return { current: null, alreadyActive: false };
   const current = liveOwner ? (saved.find((a) => a.accountUuid === liveOwner.accountUuid) ?? null) : null;
-  if (!current) throw new DomainError('UNKNOWN_LIVE_ACCOUNT', { who: liveOwner?.email || 'một account không rõ' });
+  if (!current) throw new DomainError('UNKNOWN_LIVE_ACCOUNT', { who: liveOwner?.email || '' });
   return { current, alreadyActive: false };
 }

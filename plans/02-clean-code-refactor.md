@@ -1,7 +1,7 @@
 # Plan 02 — Clean code & refactor theo OOP/SOLID
 
 > Viết ngày 07/10/2026, sau review toàn bộ codebase. Đọc `README.md` + `CLAUDE.md` trước khi làm.
-> Trạng thái (10/10/2026): Phase 0–4 xong; **dừng review sau Phase 4** (D4), tiếp theo Phase 5 (frontend).
+> Trạng thái (10/10/2026): Phase 0–5 xong (Phase 4 owner đã duyệt 10/10/2026). Còn lại: mục "Việc còn mở" cuối §5.
 
 ## 0. Mục tiêu & phạm vi
 
@@ -383,9 +383,27 @@ Ví dụ dùng để thử: *quản lý nhiều bộ harness (skills, hooks, rul
 - Sửa thêm nhờ test: tắt memory dự án chưa bật bị từ chối trước khi hỏi Windows Hello; danh sách dự án giữ cách viết đường dẫn của registry; `npm run dev` theo dõi `src/` (trước đó vẫn theo dõi `lib/` đã xoá).
 - **Xong khi:** API trả `state` + `allowedActions`; characterization test vẫn xanh. **Dừng review.**
 
-### Phase 5 — Frontend (M)
-- [ ] esbuild + Lit (D2); `Store`, `ApiClient`, `ActionRegistry`, `account-format.ts`.
-- [ ] Chuyển từng màn hình: accounts → usage → project memory → handbook. Mỗi màn hình chuyển xong phải giống hệt trước (so ảnh chụp).
+### Phase 5 — Frontend (M) — **XONG 10/10/2026**
+- [x] Dọn trước Phase 5 (rà lại Phase 0–4): câu tiếng Việt ngoài `i18n/` thành mã lỗi (`LOGIN_WRONG_ACCOUNT`, `LOGIN_TIMEOUT`; `FileSnapshot` ném lỗi tiếng Anh; `RecoverPendingSwitch` trả report, câu ở `i18n/recovery-messages-vi.ts`); `STEP_UP_ACTIONS` thành danh sách dùng chung ở domain (`step-up-purpose.ts`), use case + route step-up cùng dùng; `legacy-config-merge.ts` (202 dòng) tách phần chép file sang `legacy-folder-file-merge.ts`.
+- [x] esbuild + Lit (D2): `web/` (TS) → `dashboard/dist/` (`npm run build`; `npm start`, `test:ui` tự build; `npm run dev` = esbuild watch + `node --watch` trong `scripts/dev.mjs`). `web/tsconfig.json` có DOM; `npm run typecheck` kiểm cả hai.
+- [x] `Store` (+ `StoreController` cho Lit), `ApiClient` (một method có kiểu mỗi endpoint), `ActionRegistry` (lệnh → hành động policy; lệnh lạ = lỗi, bỏ fallback ngầm sang `/terminal`), `account-format.ts`, `<account-profile>` (một bản thay 3 `<dl>`).
+- [x] Màn hình accounts → usage → project memory: component Lit render theo `state` + `allowedActions` (không còn đọc `connected`/`isActive`/`identityMismatch` để quyết định nút/panel). Handbook: chuyển sang TypeScript + bundle + `ApiClient`; Markdown và sơ đồ setup vẫn dựng HTML bằng chuỗi (`esc()`), vì nội dung Markdown không có dạng component.
+- [x] DTO một nguồn: `web/` `import type` từ `src/` (luật depcruise mới: chỉ type, không bao giờ adapter; đã thấy đỏ với một import giá trị).
+- Ghi chú triển khai:
+  - Component render vào **light DOM**, host `display: contents`: CSS cũ, id, selector test giữ nguyên. Luật layout số 3 (một cột) được mở rộng để nhìn xuyên host `display: contents` (chặt hơn, không nới).
+  - So ảnh từng pixel với bản gốc (`node test/ui/compare-screenshots.mjs <baseline>`): bố cục giống hệt ở mọi trạng thái × 4 độ rộng; khác biệt chỉ là đường dẫn sandbox ngẫu nhiên, giờ hiện tại, đồng hồ trang chủ và vài glyph ở ranh giới text node của Lit.
+  - Test mới `test/ui/dashboard-actions.ui.js`: bấm thật Bắt đầu phiên, Mở Claude, switch (đổi `~/.claude` trên sandbox), đăng xuất, kết nối account qua web login, chặn trùng + huỷ nháp, mở ô sơ đồ setup + hàng bảng cơ chế. Đã thấy đỏ khi cố tình làm hỏng một lệnh.
+  - Đổi hành vi nhỏ có chủ ý: hạn mức cũ giữ trên màn hình trong lúc tải lại (trước đây nháy "…"); hàng account không mất ô nhập code đăng nhập khi tự làm mới.
+  - API vẫn trả các cờ cũ (`connected`, `isActive`, `identityMismatch`, `everConnected`): popup kết nối dùng `connected`, sơ đồ setup và CLI cũng dùng; bỏ chúng là đổi hợp đồng API, để lại.
+- Test: `npm run check` xanh; 215 test + 20 test giao diện (16 bố cục + 4 thao tác thật).
+
+### Việc còn mở (sau Phase 5)
+- VS Code extension chưa đặt `claudeCode.initialPermissionMode` (Phase 0); test cửa sổ tương tác đã bỏ (Phase 0).
+- Strategy theo OS (§3.5) chưa tách: `process.platform` còn trong `os/kill-process-tree.ts`, `os/process-terminator.ts`.
+- Contract test theo version Claude Code (`test/fixtures/claude-code/<version>/`, §6.1) chưa có.
+- Độ phủ thấp: `open-console-window.ts`, `claude-terminal-launcher.ts`, route passkey (`auth-routes.ts`).
+- Owner id `'live'` khi `~/.claude` không thuộc account nào (nhãn trong setup map / project memory, không còn là account giả).
+- Câu log console server còn tiếng Việt trong infrastructure (migration dữ liệu, mã setup passkey, dev): là chữ cho người đọc console, không phải lỗi ném ra.
 
 ---
 
@@ -467,4 +485,4 @@ Quyết định thiết kế đã chốt ở §2 và §3.10. Còn lại cho owne
 
 1. Phân loại 11 key trong `~/.claude.json` mà `claude-switch doctor` báo chưa phân loại (theo account hay dùng chung): `autoCompactWindowsCache`, `cachedChromeExtensionInstalled`, `cachedExperimentData`, `cachedExperimentFeatures`, `cachedGrowthBookFeatures`, `cachedGrowthBookFeaturesAt`, `hasVisitedPasses`, `lastPlanModeUse`, `passesLastSeenRemaining`, `passesUpsellSeenCount`, `promoStartupStatusCache`. Chưa phân loại = dùng chung (không đi theo account khi switch).
 2. Repo vẫn nằm trong OneDrive và chưa có git remote: nên có bản sao lưu ngoài máy.
-3. Duyệt các thay đổi hành vi có chủ ý của Phase 4 (mục "Lệch so với kế hoạch").
+3. ~~Duyệt các thay đổi hành vi có chủ ý của Phase 4~~ (đã duyệt 10/10/2026).

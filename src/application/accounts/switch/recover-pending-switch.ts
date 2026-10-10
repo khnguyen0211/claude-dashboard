@@ -5,6 +5,7 @@
 //   live token = previous  -> undo it: drop the copy parked in the previous account's vault
 //   anything else          -> left alone and reported (the journal stays for a manual check)
 // Never runs while another process holds the switch lock (that switch is alive, not crashed).
+// Returns what happened; wording for people is the caller's (src/i18n/recovery-messages-vi.ts).
 import type { ClaudeConfigs } from '../../ports/claude-configs.ts';
 import type { MachineLockPort } from '../../ports/machine-lock.ts';
 import { isSwitchRecord, type OperationJournal, type SwitchRecord } from '../../ports/operation-journal.ts';
@@ -15,6 +16,10 @@ export type RecoveryOutcome = 'completed' | 'rolled-back' | 'unresolved';
 export interface RecoveryReport {
   readonly id: string;
   readonly outcome: RecoveryOutcome;
+  /** The target account's vault, to check by hand when unresolved. */
+  readonly targetVaultDir: string;
+  /** ~/.claude.json as it was before the switch. */
+  readonly backupFile: string;
 }
 
 export class RecoverPendingSwitch {
@@ -40,24 +45,15 @@ export class RecoverPendingSwitch {
     this.#lock = lock;
   }
 
-  execute(log: (line: string) => void): RecoveryReport[] {
+  execute(): RecoveryReport[] {
     if (this.#lock.holder()) return []; // a switch is running right now
     return this.#journal
       .pending()
       .filter(isSwitchRecord)
       .map((record) => {
         const outcome = this.#recover(record);
-        if (outcome === 'unresolved') {
-          log(
-            `[switch] Lần switch ${record.id} bị dừng giữa chừng và không tự khôi phục được. Kiểm tra ~/.claude và kho ${record.to.vaultDir}; bản ~/.claude.json trước switch: ${this.#vault.liveStateBackupFile()}`,
-          );
-        } else {
-          this.#journal.complete(record.id);
-          log(
-            `[switch] Lần switch bị dừng giữa chừng (${record.id}) đã được ${outcome === 'completed' ? 'hoàn tất' : 'huỷ, trả về như trước'}.`,
-          );
-        }
-        return { id: record.id, outcome };
+        if (outcome !== 'unresolved') this.#journal.complete(record.id);
+        return { id: record.id, outcome, targetVaultDir: record.to.vaultDir, backupFile: this.#vault.liveStateBackupFile() };
       });
   }
 

@@ -9,6 +9,7 @@ import * as simpleWebAuthn from '@simplewebauthn/server';
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from '@simplewebauthn/server';
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import type { PasskeyCredentialStore } from './passkey-credential-store.ts';
+import { OWNER_STEP_UP_ID, stepUpPurpose } from '../../domain/shared/step-up-purpose.ts';
 
 const RP_NAME = 'Claude Account Dashboard';
 const RP_ID = 'localhost'; // WebAuthn needs a domain; 127.0.0.1 is not a valid RP ID
@@ -78,7 +79,7 @@ export class PasskeyService {
   async registrationOptions({ setupCode, assertion, authenticated }: RegistrationRequest) {
     if (this.#credentials.hasAny()) {
       if (!authenticated) throw new DomainError('PASSKEY_NEEDS_SESSION');
-      await this.verifyAuthentication(assertion, 'add-passkey:owner');
+      await this.verifyAuthentication(assertion, stepUpPurpose('add-passkey', OWNER_STEP_UP_ID));
     } else if (!this.#checkSetupCode(setupCode)) {
       throw new DomainError('SETUP_CODE_INVALID');
     }

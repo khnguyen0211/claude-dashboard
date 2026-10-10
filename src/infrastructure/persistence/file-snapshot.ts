@@ -37,6 +37,6 @@ export class FileSnapshot {
         failures.push(`${file}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
-    if (failures.length) throw new Error(`Không khôi phục được: ${failures.join('; ')}`);
+    if (failures.length) throw new Error(`could not restore: ${failures.join('; ')}`);
   }
 }

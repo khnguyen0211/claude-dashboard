@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseUsageLimits, parseResetTime } from '../../../src/infrastructure/claude-code/usage-text-parser.ts';
-import { summaryLimitsHtml, limitsPanelHtml, limitLabel, timeLeftLabel } from '../../../dashboard/usage-limits-renderer.js';
+import { limitLabel, limitLevel, timeLeftLabel } from '../../../web/shared/account-format.ts';
 
 // Real `claude -p "/usage"` output (Claude Code 2.1.290)
 const SAMPLE = `You are currently using your subscription to power your Claude Code usage
@@ -40,18 +40,12 @@ test('limits without reset time and unknown kinds are kept', () => {
   assert.deepEqual([limits[1].kind, limits[1].scope, limits[1].percent], ['week', 'Opus', 12.5]);
 });
 
-test('renderer: Vietnamese labels, warning level, fallbacks, escaping', () => {
-  const data = { fetchedAt: new Date(NOW).toISOString(), raw: SAMPLE, ...parseUsageLimits(SAMPLE, NOW) };
-  assert.equal(limitLabel(data.limits[1]), 'Tuần · mọi model');
-  const row = summaryLimitsHtml(data);
-  assert.match(row, /Phiên <b>6%<\/b>/);
-  assert.match(row, /lv-warn".*⚠ Tuần <b>94%<\/b>/); // 80–94% warn, ≥95% critical
-  assert.match(summaryLimitsHtml({ limits: [{ kind: 'session', percent: 100 }] }), /lv-critical/);
-  assert.match(limitsPanelHtml(data), /aria-valuenow="94"/);
-  assert.match(summaryLimitsHtml({ error: 'Not logged in', limits: [] }), /Không đọc được hạn mức/);
-  const unknown = limitsPanelHtml({ fetchedAt: data.fetchedAt, limits: [], raw: '<b>new format</b>' });
-  assert.match(unknown, /Không nhận ra định dạng/);
-  assert.doesNotMatch(unknown, /<b>new format/);
+test('how the dashboard reads parsed limits: Vietnamese labels, warning level, time left', () => {
+  const { limits } = parseUsageLimits(SAMPLE, NOW);
+  assert.equal(limitLabel(limits[0]), 'Phiên hiện tại');
+  assert.equal(limitLabel(limits[1]), 'Tuần · mọi model');
+  // 80–94% warn, ≥95% critical
+  assert.deepEqual([limitLevel(6).cls, limitLevel(94).cls, limitLevel(100).cls], ['', 'lv-warn', 'lv-critical']);
   assert.equal(timeLeftLabel('2026-10-06T06:29:00Z', new Date(NOW)), 'còn 4 giờ 29 phút');
   assert.equal(timeLeftLabel('2026-10-07T01:59:00Z', new Date(NOW)), 'còn 23 giờ 59 phút');
 });

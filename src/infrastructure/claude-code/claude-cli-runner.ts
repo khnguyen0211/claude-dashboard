@@ -127,7 +127,7 @@ export class ClaudeCliRunner {
     }
     if (result.is_error) {
       throw new DomainError('CLAUDE_FAILED', {
-        detail: String(result.result || result.subtype || 'Claude báo lỗi').slice(0, MAX_DETAIL_CHARS),
+        detail: String(result.result || result.subtype || '').slice(0, MAX_DETAIL_CHARS),
       });
     }
     return result;

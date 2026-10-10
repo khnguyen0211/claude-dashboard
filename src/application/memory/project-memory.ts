@@ -4,6 +4,7 @@ import { DomainError } from '../../domain/shared/domain-error.ts';
 import type { EventPublisher } from '../ports/event-bus.ts';
 import type { ConfigOwner, ProjectMemoryFiles, ProjectMemoryStatus, ProjectRegistry } from '../ports/project-memory.ts';
 import type { StepUpVerifier } from '../ports/step-up.ts';
+import { stepUpPurpose } from '../../domain/shared/step-up-purpose.ts';
 
 export interface ProjectMemoryDeps {
   readonly files: ProjectMemoryFiles;
@@ -27,7 +28,7 @@ export class ProjectMemory {
   async enable(dir: string, assertion: unknown) {
     const root = this.#d.files.locate(dir);
     const before = this.#d.files.status(root, this.#d.owner());
-    await this.#d.stepUp.verify(assertion, `memory-enable:${before.id}`);
+    await this.#d.stepUp.verify(assertion, stepUpPurpose('memory-enable', before.id));
     const result = this.#d.files.enable(root, this.#d.owner());
     this.#d.registry.add(root);
     this.#d.events.publish({ type: 'ProjectMemoryChanged', projectRoot: root, enabled: true });
@@ -38,7 +39,7 @@ export class ProjectMemory {
     const root = this.#d.files.locate(dir);
     const before = this.#d.files.status(root, this.#d.owner());
     if (!before.enabled) throw new DomainError('PROJECT_MEMORY_NOT_ENABLED'); // refused before asking Windows Hello
-    await this.#d.stepUp.verify(assertion, `memory-disable:${before.id}`);
+    await this.#d.stepUp.verify(assertion, stepUpPurpose('memory-disable', before.id));
     this.#d.files.disable(root);
     this.#d.registry.remove(root);
     this.#d.events.publish({ type: 'ProjectMemoryChanged', projectRoot: root, enabled: false });

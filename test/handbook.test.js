@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { renderMarkdown, renderInline } from '../dashboard/markdown-renderer.js';
+import { renderMarkdown, renderInline } from '../web/handbook/markdown-renderer.ts';
 
 test('markdown never passes raw HTML or unsafe links through', () => {
   const { html } = renderMarkdown('<script>alert(1)</script>\n\n[x](javascript:alert(1)) [ok](https://code.claude.com/docs)');

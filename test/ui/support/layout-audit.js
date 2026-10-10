@@ -3,7 +3,8 @@
 //   1. no horizontal page scroll
 //   2. nothing visible pokes out of the viewport (unless inside a box that scrolls/clips on purpose)
 //   3. the top-level blocks of the page share ONE column (a block wider than its siblings = broken,
-//      e.g. a banner spanning the screen while the content is centred)
+//      e.g. a banner spanning the screen while the content is centred); a component host with
+//      display: contents is looked through, its children are checked as blocks of the column
 //   4. children of a flex/grid row never overlap each other (crowded rows at narrow widths)
 //   5. text never spills out of its own box (overflow visible + content wider than the box)
 //   6. a box that clips (overflow hidden, e.g. rounded lists) never cuts off a child: only a text
@@ -69,8 +70,9 @@ export function auditLayout() {
     if (r.right > vw + TOL || r.left < -TOL) problems.push(`outside the viewport (${Math.round(r.left)}..${Math.round(r.right)} of ${vw}): ${name(el)}`);
   }
 
-  // 3
-  const blocks = [...document.body.children].filter((el) => isVisible(el) && !isOverlay(el) && el.tagName !== 'SCRIPT');
+  // 3 (components render into themselves with display: contents: their children are the real blocks)
+  const unwrap = (els) => els.flatMap((el) => (getComputedStyle(el).display === 'contents' ? unwrap([...el.children]) : [el]));
+  const blocks = unwrap([...document.body.children]).filter((el) => isVisible(el) && !isOverlay(el) && el.tagName !== 'SCRIPT');
   const column = (el) => {
     const r = el.getBoundingClientRect();
     return `${Math.round(r.left)}..${Math.round(r.right)}`;
@@ -80,7 +82,7 @@ export function auditLayout() {
   for (const container of document.querySelectorAll('.page')) {
     if (!isVisible(container)) continue;
     const pr = container.getBoundingClientRect();
-    for (const child of container.children) {
+    for (const child of unwrap([...container.children])) {
       if (!isVisible(child) || isOverlay(child)) continue;
       const r = child.getBoundingClientRect();
       if (r.left < pr.left - TOL || r.right > pr.right + TOL) problems.push(`wider than the page column: ${name(child)}`);

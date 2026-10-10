@@ -6,3 +6,5 @@ accounts.json
 # Throwaway workspaces of test/real-claude (inside a trusted folder, removed after each run)
 .tmp-real-claude/
 test-output/
+# Generated browser bundle (npm run build)
+dashboard/dist/

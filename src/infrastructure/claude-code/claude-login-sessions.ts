@@ -4,12 +4,13 @@
 // into the account's vault. A re-login must end on the same Claude account (`protectVault`).
 import type { ChildProcess } from 'node:child_process';
 import { DomainError } from '../../domain/shared/domain-error.ts';
+import { formatErrorVi } from '../../i18n/format-error.ts';
 import { killProcessTree } from '../os/kill-process-tree.ts';
 import type { ClaudeLogins, LoginStatus, LoginTarget, LoginView } from '../../application/ports/claude-logins.ts';
 import type { ClaudeRunTarget } from './claude-cli-env.ts';
 import type { ClaudeCliRunner } from './claude-cli-runner.ts';
 
-const LOGIN_TIMEOUT_MS = 10 * 60 * 1000;
+const LOGIN_TIMEOUT_MINUTES = 10;
 const LOGOUT_TIMEOUT_MS = 60 * 1000;
 /** No characters a shell or cmd.exe could interpret. */
 const EMAIL_RE = /^[^\s@"'`&|<>^%;$()!]+@[^\s@"'`&|<>^%;$()!]+\.[^\s@"'`&|<>^%;$()!]+$/;
@@ -21,7 +22,7 @@ export type { LoginStatus, LoginView };
 
 /** Snapshot taken before the CLI writes; after a login it accepts the result or restores the vault. */
 export interface VaultProtection {
-  verifyOrRestore(): { ok: true } | { ok: false; reason: string };
+  verifyOrRestore(): { ok: true } | { ok: false; error: DomainError };
 }
 
 export interface ClaudeLoginSessionsOptions {
@@ -69,9 +70,9 @@ export class ClaudeLoginSessions implements ClaudeLogins {
     proc.stdout?.on('data', onData);
     proc.stderr?.on('data', onData);
     const timer = setTimeout(() => {
-      s.error = 'Hết thời gian chờ (10 phút)';
+      s.error = formatErrorVi(new DomainError('LOGIN_TIMEOUT', { minutes: LOGIN_TIMEOUT_MINUTES }));
       killProcessTree(proc);
-    }, LOGIN_TIMEOUT_MS);
+    }, LOGIN_TIMEOUT_MINUTES * 60_000);
     proc.on('close', (code) => {
       clearTimeout(timer);
       if (s.status !== 'waiting') return; // cancelled
@@ -125,7 +126,7 @@ export class ClaudeLoginSessions implements ClaudeLogins {
       const identity = guard ? guard.verifyOrRestore() : { ok: true as const };
       if (!identity.ok) {
         s.status = 'failed';
-        s.error = identity.reason;
+        s.error = formatErrorVi(identity.error);
         return;
       }
       this.#options.afterLogin(account); // else interactive `claude` asks to log in again

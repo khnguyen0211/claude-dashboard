@@ -119,7 +119,7 @@ test('refuses: target without token, unknown live owner, vault of another accoun
     await assert.rejects(moveTo(t, t.B, [t.A, t.B]), { code: 'VAULT_HOLDS_OTHER_ACCOUNT' });
     write(path.join(t.B.vaultDir, '.claude.json'), { oauthAccount: oauth('B') });
     write(t.live.stateFile, { projects: {} });
-    await assert.rejects(moveTo(t, t.B, [t.A, t.B]), { code: 'UNKNOWN_LIVE_ACCOUNT', params: { who: 'một account không rõ' } });
+    await assert.rejects(moveTo(t, t.B, [t.A, t.B]), { code: 'UNKNOWN_LIVE_ACCOUNT', params: { who: '' } });
     assert.deepEqual(read(t.live.credentialsFile), creds('A'), 'nothing moved');
   } finally {
     t.cleanup();

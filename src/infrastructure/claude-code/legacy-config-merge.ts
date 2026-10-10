@@ -2,11 +2,7 @@
 // with its own projects/, history…) into the live ~/.claude, so no conversation, checkpoint, memory,
 // prompt history or folder trust is lost. Nothing is deleted or overwritten unless it is a strict
 // prefix of the incoming data. Junctions inside the old folder (skills, hooks…) are skipped.
-//   projects/<slug>/*.jsonl   transcripts: copy; same id -> keep the longer one if one is a prefix of
-//                             the other, otherwise keep ours and park theirs as *.from-<label>
-//   projects/<slug>/memory    auto memory: mergeMemoryDirs (keeps both on conflict)
-//   file-history, session-env, paste-cache, other files: copy missing, park differing ones
-//   history.jsonl             prompt history: union of lines, sorted by timestamp
+//   projects/, file-history, session-env, paste-cache, history.jsonl: legacy-folder-file-merge.ts
 //   .claude.json              projects map (trust, allowed tools, project MCP) + user MCP servers
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,18 +11,13 @@ import type { LegacyConfigMerge, LegacyMergeResult, LegacyVault } from '../../ap
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import { readJsonOrNull, writeJsonAtomic } from '../persistence/json-file.ts';
 import { pathKey } from '../system/path-key.ts';
-import { mergeMemoryDirs, type MemoryMergeSummary } from './claude-memory-merge.ts';
 import { MERGED_MARKER } from './fs-vault-storage.ts';
+import { emptyFileMergeSummary, mergeHistory, mergeTree, type FileMergeSummary } from './legacy-folder-file-merge.ts';
 
 const MERGED_DIRS = ['projects', 'file-history', 'session-env', 'paste-cache'];
 const MERGED_FILES = ['history.jsonl'];
 
-interface MergeSummary {
-  copied: number;
-  identical: number;
-  replacedWithLonger: number;
-  parked: string[];
-  memory: MemoryMergeSummary[];
+interface MergeSummary extends FileMergeSummary {
   historyLines: number;
   state: { projects: number; trusted: number; mcpServers: number } | null;
 }
@@ -34,75 +25,6 @@ interface MergeSummary {
 interface StateShape {
   projects?: Record<string, { hasTrustDialogAccepted?: boolean }>;
   mcpServers?: Record<string, unknown>;
-}
-
-function copyKeepingTime(src: string, dst: string): void {
-  fs.copyFileSync(src, dst);
-  const { atime, mtime } = fs.statSync(src);
-  fs.utimesSync(dst, atime, mtime); // conversation pickers sort by mtime
-}
-
-function mergeFile(src: string, dst: string, label: string, summary: MergeSummary): void {
-  if (!fs.existsSync(dst)) {
-    copyKeepingTime(src, dst);
-    summary.copied++;
-    return;
-  }
-  const a = fs.readFileSync(src);
-  const b = fs.readFileSync(dst);
-  if (a.equals(b)) {
-    summary.identical++;
-    return;
-  }
-  if (src.endsWith('.jsonl')) {
-    if (a.length > b.length && a.subarray(0, b.length).equals(b)) {
-      copyKeepingTime(src, dst); // ours is older: take theirs
-      summary.replacedWithLonger++;
-      return;
-    }
-    if (b.length > a.length && b.subarray(0, a.length).equals(a)) {
-      summary.identical++;
-      return;
-    }
-  }
-  copyKeepingTime(src, `${dst}.from-${label}`); // diverged: keep both, Claude ignores the parked one
-  summary.parked.push(path.relative(path.dirname(path.dirname(dst)), dst));
-}
-
-function mergeTree(srcDir: string, dstDir: string, label: string, summary: MergeSummary): void {
-  fs.mkdirSync(dstDir, { recursive: true });
-  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
-    const src = path.join(srcDir, entry.name);
-    const dst = path.join(dstDir, entry.name);
-    if (entry.isSymbolicLink()) continue; // junction into ~/.claude itself
-    if (entry.isDirectory()) {
-      if (entry.name === 'memory' && path.basename(path.dirname(srcDir)) === 'projects')
-        summary.memory.push(mergeMemoryDirs([{ dir: src, label }], dst));
-      else mergeTree(src, dst, label, summary);
-    } else if (entry.isFile()) {
-      mergeFile(src, dst, label, summary);
-    }
-  }
-}
-
-/** Prompt history (↑ in the prompt): union of both files, ordered by timestamp. */
-function mergeHistory(srcFile: string, dstFile: string): number {
-  if (!fs.existsSync(srcFile)) return 0;
-  const lines = (f: string) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(Boolean) : []);
-  const have = lines(dstFile);
-  const known = new Set(have);
-  const added = lines(srcFile).filter((l) => !known.has(l));
-  if (!added.length) return 0;
-  const ts = (l: string): number => {
-    try {
-      return Number(JSON.parse(l).timestamp) || 0;
-    } catch {
-      return 0;
-    }
-  };
-  const all = [...have, ...added].map((l, i) => ({ l, i, t: ts(l) })).sort((x, y) => x.t - y.t || x.i - y.i);
-  fs.writeFileSync(dstFile, `${all.map((x) => x.l).join('\n')}\n`);
-  return added.length;
 }
 
 /** Folder trust / per-project settings and user-scope MCP servers from the old state file. */
@@ -144,7 +66,7 @@ export function mergeAccountDataIntoLive({
   live: Pick<ClaudeConfigLocation, 'dir' | 'stateFile'>;
   label: string;
 }): MergeSummary {
-  const summary: MergeSummary = { copied: 0, identical: 0, replacedWithLonger: 0, parked: [], memory: [], historyLines: 0, state: null };
+  const summary: MergeSummary = { ...emptyFileMergeSummary(), historyLines: 0, state: null };
   for (const name of MERGED_DIRS) {
     const src = path.join(vaultDir, name);
     if (fs.existsSync(src) && !fs.lstatSync(src).isSymbolicLink()) mergeTree(src, path.join(live.dir, name), label, summary);

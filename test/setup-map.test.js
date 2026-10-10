@@ -4,13 +4,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { inspectScopeDir, listSyncedSkills } from '../src/infrastructure/claude-code/setup-map/scope-dir-inspector.ts';
-import { buildSetupView, skillCollisions } from '../dashboard/setup-map-view-model.js';
-import { renderSetupView } from '../dashboard/setup-map-renderer.js';
-import { COMPONENTS, MECHANISMS, STAGES } from '../dashboard/claude-component-mechanisms.js';
-import { mechanismCardHtml } from '../dashboard/component-mechanism-card.js';
-import { mechanismExamples } from '../dashboard/mechanism-examples.js';
-import { nodeDetails } from '../dashboard/setup-map-node-details.js';
-import { renderMarkdown } from '../dashboard/markdown-renderer.js';
+import { buildSetupView, skillCollisions } from '../web/handbook/setup-map/setup-map-view-model.ts';
+import { renderSetupView } from '../web/handbook/setup-map/setup-map-renderer.ts';
+import { COMPONENTS, MECHANISMS, STAGES } from '../web/handbook/mechanisms/claude-component-mechanisms.ts';
+import { mechanismCardHtml } from '../web/handbook/mechanisms/component-mechanism-card.ts';
+import { mechanismExamples } from '../web/handbook/mechanisms/mechanism-examples.ts';
+import { nodeDetails } from '../web/handbook/setup-map/setup-map-node-details.ts';
+import { renderMarkdown } from '../web/handbook/markdown-renderer.ts';
 
 const write = (file, text) => {
   fs.mkdirSync(path.dirname(file), { recursive: true });

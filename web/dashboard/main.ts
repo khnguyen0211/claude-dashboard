@@ -1,0 +1,120 @@
+// Entry of the dashboard page (/manage/): creates the ApiClient, the store and the account commands,
+// hands them to the components in index.html, and decides when to reload (Refresh, window focus, a
+// slow timer that never disturbs a popup or a login in progress).
+import { ApiClient } from '../shared/api-client.ts';
+import { createToast } from '../shared/toast.ts';
+import { createAccountCommands } from './account-commands.ts';
+import { AccountList } from './components/account-list.ts';
+import { CompatibilityBanner } from './components/compatibility-banner.ts';
+import { ConnectAccountDialog } from './components/connect-account-dialog.ts';
+import { DeleteAccountDialog } from './components/delete-account-dialog.ts';
+import { ProjectMemoryDialog } from './components/project-memory-dialog.ts';
+import { ProjectMemorySection } from './components/project-memory-section.ts';
+import { SwitchAccountDialog } from './components/switch-account-dialog.ts';
+import { DashboardData } from './dashboard-data.ts';
+import { createDashboardStore, setOpen, workDir } from './dashboard-store.ts';
+import { LoginFlows } from './login-flows.ts';
+
+const REFRESH_MS = 60_000;
+
+function element<T extends Element>(selector: string, type: abstract new () => T): T {
+  const el = document.querySelector(selector);
+  if (!(el instanceof type)) throw new Error(`dashboard page is missing ${selector}`);
+  return el;
+}
+
+const api = new ApiClient();
+const store = createDashboardStore();
+const data = new DashboardData(api, store);
+const toast = createToast(element('#toast', HTMLElement));
+const $cwd = element('#cwd', HTMLInputElement);
+
+const connectDialog = element('connect-account-dialog', ConnectAccountDialog);
+const deleteDialog = element('delete-account-dialog', DeleteAccountDialog);
+const switchDialog = element('switch-account-dialog', SwitchAccountDialog);
+const memoryDialog = element('project-memory-dialog', ProjectMemoryDialog);
+const dialogs = [connectDialog, deleteDialog, switchDialog, memoryDialog];
+
+const reload = (options?: { fresh?: boolean }) => data.loadAccounts(options);
+const logins = new LoginFlows({
+  api,
+  store,
+  toast,
+  onDone: async (id) => {
+    if (!(await connectDialog.onLoginDone(id))) await reload(); // the connect popup takes its own draft over
+  },
+});
+
+const commands = createAccountCommands({
+  api,
+  toast,
+  logins,
+  workDir: () => $cwd.value,
+  reload,
+  openSwitch: (a) => void switchDialog.open(a),
+  openDelete: (a) => void deleteDialog.open(a, store.state.usage.get(a.id)),
+  confirm: (question) => window.confirm(question),
+});
+
+element('compatibility-banner', CompatibilityBanner).init({ store });
+element('account-list', AccountList).init({
+  store,
+  commands,
+  toast,
+  login: {
+    submitCode: (id, code) => void logins.submitCode(id, code).catch((err: Error) => toast(`Lỗi: ${err.message}`)),
+    cancel: (id) => void logins.cancel(id).catch((err: Error) => toast(`Lỗi: ${err.message}`)),
+    dismiss: (id) => logins.dismiss(id),
+  },
+  onConnect: () => void connectDialog.open(),
+});
+element('project-memory-section', ProjectMemorySection).init({
+  store,
+  onEnable: () => void memoryDialog.open('enable'),
+  onDisable: (root) => void memoryDialog.open('disable', root),
+});
+connectDialog.init({
+  api,
+  store,
+  toast,
+  logins,
+  onSaved: (id) => {
+    setOpen(store, id, true); // show the new account expanded
+    void reload();
+  },
+});
+deleteDialog.init({
+  api,
+  toast,
+  onDone: (id) => {
+    setOpen(store, id, false);
+    void reload();
+  },
+});
+switchDialog.init({ api, toast, onDone: () => void reload({ fresh: true }) });
+memoryDialog.init({ api, store, toast, onDone: () => void data.loadProjects() });
+
+// Top bar
+$cwd.value = workDir.load();
+$cwd.addEventListener('change', () => workDir.save($cwd.value));
+element('#refresh', HTMLButtonElement).addEventListener('click', () => {
+  void reload({ fresh: true });
+  void data.loadProjects();
+});
+element('#lock', HTMLButtonElement).addEventListener('click', async () => {
+  await api.lock().catch(() => {});
+  location.href = '/';
+});
+
+// Auto refresh must not wipe what the owner is doing (a login, an open popup)
+const autoLoad = () => {
+  if (logins.hasActive() || dialogs.some((d) => d.isOpen())) return;
+  void reload();
+  void data.loadProjects();
+};
+// Refresh when returning from the terminal window, plus a slow periodic refresh
+window.addEventListener('focus', autoLoad);
+setInterval(autoLoad, REFRESH_MS);
+void reload();
+void data.loadProjects();
+void data.loadCompatibility();

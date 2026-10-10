@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { RecoverPendingSwitch } from '../../../src/application/accounts/switch/recover-pending-switch.ts';
+import { describeRecoveryVi } from '../../../src/i18n/recovery-messages-vi.ts';
 import { TOKEN_MOVE_STEPS, type TokenMoveContext } from '../../../src/application/accounts/switch/token-move.ts';
 import { Account } from '../../../src/domain/account/account.ts';
 import { AclClaudeConfigs } from '../../../src/infrastructure/claude-code/acl-claude-configs.ts';
@@ -99,10 +100,7 @@ test('after a crash at any write, recovery leaves each token in exactly one plac
     try {
       crashingSwitch(t, crashAt);
       const vault = new FileTokenVault({ live: () => t.live });
-      const lines: string[] = [];
-      const [report] = new RecoverPendingSwitch({ configs: t.configs, vault, journal: t.journal, lock: NO_LOCK }).execute((l) =>
-        lines.push(l),
-      );
+      const [report] = new RecoverPendingSwitch({ configs: t.configs, vault, journal: t.journal, lock: NO_LOCK }).execute();
       const state = where(t);
       const expected = crashAt <= 3 ? 'rolled-back' : 'completed';
       assert.equal(report?.outcome, expected, `crash at ${crashAt}`);
@@ -122,20 +120,17 @@ test('never touches anything while another process holds the switch lock; unknow
     crashingSwitch(t, 3);
     const vault = new FileTokenVault({ live: () => t.live });
     const busy = { ...NO_LOCK, holder: () => ({ pid: 1, purpose: 'switch' }) };
-    assert.deepEqual(
-      new RecoverPendingSwitch({ configs: t.configs, vault, journal: t.journal, lock: busy }).execute(() => {}),
-      [],
-    );
+    assert.deepEqual(new RecoverPendingSwitch({ configs: t.configs, vault, journal: t.journal, lock: busy }).execute(), []);
     assert.equal(t.journal.pending().length, 1);
 
     t.journal.begin({ type: 'harness-apply', id: 'h-1', startedAt: '2026-10-10T00:00:00Z' }); // another saga's entry
 
     write(t.live.credentialsFile, creds('Z')); // a token neither side had: not ours to guess about
-    const lines: string[] = [];
-    const reports = new RecoverPendingSwitch({ configs: t.configs, vault, journal: t.journal, lock: NO_LOCK }).execute((l) =>
-      lines.push(l),
+    const reports = new RecoverPendingSwitch({ configs: t.configs, vault, journal: t.journal, lock: NO_LOCK }).execute();
+    assert.deepEqual(
+      reports.map((r) => ({ id: r.id, outcome: r.outcome })),
+      [{ id: 'op-1', outcome: 'unresolved' }],
     );
-    assert.deepEqual(reports, [{ id: 'op-1', outcome: 'unresolved' }]);
     assert.deepEqual(
       t.journal
         .pending()
@@ -144,7 +139,7 @@ test('never touches anything while another process holds the switch lock; unknow
       ['h-1', 'op-1'],
       'kept for a manual check; other operation types are left to their own recovery',
     );
-    assert.match(lines[0] ?? '', /không tự khôi phục được/);
+    assert.match(describeRecoveryVi(reports[0]!), /không tự khôi phục được.*kho /);
   } finally {
     t.cleanup();
   }
