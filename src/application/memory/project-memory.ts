@@ -37,8 +37,8 @@ export class ProjectMemory {
   async disable(dir: string, assertion: unknown): Promise<ProjectMemoryStatus> {
     const root = this.#d.files.locate(dir);
     const before = this.#d.files.status(root, this.#d.owner());
+    if (!before.enabled) throw new DomainError('PROJECT_MEMORY_NOT_ENABLED'); // refused before asking Windows Hello
     await this.#d.stepUp.verify(assertion, `memory-disable:${before.id}`);
-    if (!before.enabled) throw new DomainError('PROJECT_MEMORY_NOT_ENABLED');
     this.#d.files.disable(root);
     this.#d.registry.remove(root);
     this.#d.events.publish({ type: 'ProjectMemoryChanged', projectRoot: root, enabled: false });
@@ -55,7 +55,8 @@ export class ProjectMemory {
       } catch {
         continue;
       }
-      roots.set(root.toLowerCase().replace(/\\/g, '/'), root);
+      const key = root.toLowerCase().replace(/\\/g, '/');
+      if (!roots.has(key)) roots.set(key, root); // first spelling wins: the registry's, as it was enabled
     }
     const enabled: ProjectMemoryStatus[] = [];
     const suggestions: string[] = [];

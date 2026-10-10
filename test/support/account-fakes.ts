@@ -67,6 +67,18 @@ export class FakeConfigs implements ClaudeConfigs {
     this.#loggedIn.delete(dir);
     return this;
   }
+  /** Account uuid logged in to `dir`, or null. */
+  who(dir: string): string | null {
+    return this.#loggedIn.get(dir) ?? null;
+  }
+  /** Every dir -> uuid (snapshots of the fake token vault). */
+  all(): Map<string, string> {
+    return new Map(this.#loggedIn);
+  }
+  restore(state: Map<string, string>) {
+    this.#loggedIn.clear();
+    for (const [dir, uuid] of state) this.#loggedIn.set(dir, uuid);
+  }
   live(): ClaudeConfigLocation {
     return this.#location(LIVE_DIR, null);
   }

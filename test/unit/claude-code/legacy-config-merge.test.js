@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { mergeAccountDataIntoLive } from '../../../src/infrastructure/claude-code/legacy-config-merge.ts';
+import { FsLegacyConfigMerge, mergeAccountDataIntoLive } from '../../../src/infrastructure/claude-code/legacy-config-merge.ts';
+import { FsVaultStorage } from '../../../src/infrastructure/claude-code/fs-vault-storage.ts';
 import { ClaudeConfigLayout } from '../../../src/infrastructure/claude-code/claude-config-layout.ts';
 
 const put = (f, text) => {
@@ -77,6 +78,33 @@ test('never follows junctions inside the old dir (skills/hooks link back to ~/.c
     assert.ok(s.copied > 0);
   } finally {
     try { fs.unlinkSync(path.join(t.vaultDir, 'paste-cache')); } catch { /* not created */ }
+    fs.rmSync(t.home, { recursive: true, force: true });
+  }
+});
+
+test('FsLegacyConfigMerge: merges each old vault once, marks it, and ignores token-only or new vaults', () => {
+  const t = setup();
+  try {
+    const merge = new FsLegacyConfigMerge({ live: () => t.live, now: () => new Date('2026-10-10T00:00:00Z') });
+    const tokenOnly = path.join(t.home, '.claude-b');
+    put(path.join(tokenOnly, '.credentials.json'), '{}');
+    put(path.join(tokenOnly, '.claude.json'), JSON.stringify({ oauthAccount: { accountUuid: 'u' } }));
+    const fresh = path.join(t.home, '.claude-acc-2');
+    new FsVaultStorage({ layout: () => new ClaudeConfigLayout(t.home) }).create(fresh); // created by the dashboard: marked, nothing to merge (B7)
+    assert.deepEqual(
+      [t.vaultDir, tokenOnly, fresh, path.join(t.home, '.claude-missing')].map((d) => merge.hasUnmergedData(d)),
+      [true, false, false, false],
+    );
+
+    const lines = [];
+    const vaults = [t.vaultDir, tokenOnly, fresh].map((vaultDir, i) => ({ accountId: `x${i}`, vaultDir, label: `x${i}` }));
+    const results = merge.mergePending(vaults, (l) => lines.push(l));
+    assert.deepEqual(results.map((r) => r.accountId), ['x0', 'x1'], 'the fresh vault is already marked');
+    assert.equal(lines.length, 1, 'only a merge that moved something is reported');
+    assert.equal(read(path.join(t.live.dir, t.P, 'new.jsonl')), 'n\n');
+    assert.equal(merge.hasUnmergedData(t.vaultDir), false);
+    assert.deepEqual(merge.mergePending(vaults, () => {}), [], 'never twice');
+  } finally {
     fs.rmSync(t.home, { recursive: true, force: true });
   }
 });
