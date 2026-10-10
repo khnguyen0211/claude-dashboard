@@ -123,3 +123,23 @@ pre.limit-raw { white-space: pre-wrap; overflow-wrap: anywhere; background: colo
   .who { gap: 12px; }
   .avatar.lg { width: 52px; height: 52px; font-size: 22px; }
 }
+
+/* ---- Loading: real shapes, faded (loading-ghosts.ts); figures of the last visit: dimmed + "đang cập nhật…" ---- */
+@keyframes ghost-pulse { 50% { opacity: .45; } }
+.ghost-wrap { display: contents; }
+.gauge.is-ghost { animation: none; }
+.gauge.is-ghost .track { stroke: color-mix(in srgb, var(--text) 9%, transparent); animation: ghost-pulse 1.6s ease-in-out infinite; }
+.ghost-value { font-size: 22px; font-weight: 700; color: color-mix(in srgb, var(--text) 25%, transparent); }
+.meter-label .ghost-value { font-size: 12px; }
+.ghost-line { display: inline-block; height: 9px; max-width: 100%; border-radius: 99px; vertical-align: middle; background: color-mix(in srgb, var(--text) 10%, transparent); animation: ghost-pulse 1.6s ease-in-out infinite; }
+.ghost-line.ghost-big { display: block; height: 26px; width: 70%; margin: 6px 0 8px; border-radius: 8px; }
+.meter.is-ghost { animation: ghost-pulse 1.6s ease-in-out infinite; }
+.is-stale { opacity: .55; filter: saturate(.6); transition: opacity .3s, filter .3s; }
+.updating { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.updating-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: ghost-pulse 1s ease-in-out infinite; }
+
+/* ↻ of the active account (limits + token usage), next to "Cập nhật 14:41" */
+.mini-refresh { width: 26px; height: 26px; padding: 0; margin-left: -10px; border-radius: 50%; display: inline-grid; place-items: center; cursor: pointer; border: 1px solid transparent; background: none; color: var(--muted); transition: color .2s, border-color .2s, background .2s; }
+.mini-refresh:hover:not(:disabled) { color: var(--accent); border-color: var(--glass-border); background: var(--glass-strong); }
+.mini-refresh:disabled { cursor: progress; }
+.mini-refresh.is-busy svg { animation: spin .9s linear infinite; }

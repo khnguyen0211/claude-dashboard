@@ -65,6 +65,7 @@ export function composeAppServices({ paths, stepUp, sessionManager, terminal = p
   });
   const commands = new ClaudeCodeCommands({ cli, logins });
   const limits = new UsageLimitsReader({ readUsageText: (account) => commands.readUsageText(account) });
+  const transcripts = new TranscriptUsageReader(); // caches parsed files by (mtime, size)
   const events = new InProcessEventBus();
   const reader = new AccountReader({ accounts, configs, activations });
   const legacy = new FsLegacyConfigMerge({ live: () => configs.live() });
@@ -92,7 +93,7 @@ export function composeAppServices({ paths, stepUp, sessionManager, terminal = p
     queries: new AccountQueries({ reader, accounts }),
     connect: new ConnectAccount({ accounts, reader, configs, vaults, logins, events }),
     sessions: new AccountSessionActions({ reader, logins, cli: commands, terminal, events }),
-    usage: new AccountUsage({ reader, limits, transcripts: new TranscriptUsageReader() }),
+    usage: new AccountUsage({ reader, limits, transcripts }),
     remove: new RemoveAccount({ reader, accounts, activations, vaults, logins, cli: commands, legacy, stepUp, events }),
     startUsageWindow: new StartUsageWindow({ reader, cli: commands, activations, events }),
     switching: new SwitchAccount({
@@ -115,6 +116,15 @@ export function composeAppServices({ paths, stepUp, sessionManager, terminal = p
       events,
     }),
     compatibility: new CompatibilityProbe({ cli, locations: vaultLocations }),
+    /**
+     * Startup, in the background: parse the session logs once (~2s for 500 MB) so the first page load
+     * gets token usage from the cache instead of waiting. Read-only; failures only mean no warm cache.
+     */
+    warmUpTokenUsage: (): Promise<void> =>
+      transcripts.read(configs.live().projectsDir).then(
+        () => undefined,
+        () => undefined,
+      ),
     /** Startup repair: vault logins made before onboarding was marked would ask to log in again. */
     markVaultsOnboarded: () =>
       reader

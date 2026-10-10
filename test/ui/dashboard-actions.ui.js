@@ -120,3 +120,23 @@ test('a duplicate login is refused in the connect popup, and closing it discards
     await ui.close();
   }
 });
+
+test('↻ of the active account: limits read again past the server cache AND token usage, from one button', async () => {
+  sandbox.seed([ACTIVE, READY]);
+  const ui = await dashboard();
+  try {
+    await ui.page.locator('.hero .gauge').first().waitFor();
+    const usageRuns = () => sandbox.claudeCalls().filter((c) => c.args[0] === '-p' && c.args[1] === '/usage').length;
+    const before = usageRuns();
+    const limits = ui.page.waitForRequest((r) => /\/api\/accounts\/a\/limits\?fresh=1$/.test(r.url()));
+    const usage = ui.page.waitForRequest((r) => /\/api\/accounts\/a\/usage$/.test(r.url()));
+    await ui.page.locator('.hero button[data-act="refresh-figures"]').click();
+    await Promise.all([limits, usage]);
+    await ui.page.locator('.hero .updating').waitFor({ state: 'detached' }); // fresh figures in, no longer dimmed
+    assert.equal(usageRuns(), before + 1, 'Claude was asked again (not the 90s cache)');
+    assert.equal(await ui.page.locator('button[data-act="refresh-figures"]').count(), 1, 'one button for both');
+    await ui.check('actions-refresh-figures');
+  } finally {
+    await ui.close();
+  }
+});

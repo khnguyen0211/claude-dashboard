@@ -7,7 +7,7 @@ Dashboard chạy local để quản lý nhiều account Claude Code theo mô hì
 ```powershell
 cd claude-account-dashboard
 npm install        # lần đầu
-npm start          # build giao diện (web/ → dashboard/dist) rồi chạy http://localhost:4317   (đổi port: $env:PORT=5000; npm start)
+npm start          # build giao diện (web/ → dashboard/dist + public/dist) rồi chạy http://localhost:4317   (đổi port: $env:PORT=5000; npm start)
 npm test           # unit + characterization test (node:test; home tạm + `claude` giả, không bao giờ chạy claude thật)
 npm run check      # typecheck + lint + format + luật phân tầng + test + test giao diện: chạy trước mỗi commit
 npm run test:ui    # giao diện trong Edge/Chrome thật (headless), API thật trên sandbox: mọi trạng thái × 4 độ rộng (1920/1366/768/390); ảnh chụp ở test-output/ui/
@@ -24,7 +24,7 @@ Luôn mở bằng `http://localhost:4317`. WebAuthn không chạy với `127.0.0
 | Sửa file trong | Điều gì xảy ra |
 |---|---|
 | `server.js`, `src/` | Server tự restart → trang đang mở tự tải lại khi server lên lại |
-| `web/` | esbuild build lại vào `dashboard/dist/` (vài ms) → trang tự tải lại |
+| `web/` | esbuild build lại vào `dashboard/dist/` + `public/dist/` (vài ms) → trang tự tải lại |
 | `dashboard/`, `public/` (HTML/CSS) | Không cần restart (file đọc từ ổ đĩa mỗi lần) → trang tự tải lại |
 
 - Session sống qua các lần restart: lưu **hash** cookie vào `<data>/dev-sessions.json` (vẫn khoá sau 30 phút idle / 8 giờ). `npm start` vẫn giữ session trong RAM như cũ.
@@ -176,18 +176,20 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
   interfaces/
     http/                         create-request-handler, router (bảng route), controllers/ (accounts, projects, auth, system: chỉ map HTTP ↔ use case), request-body/fields, http-error-mapper
     cli/                          claude-switch-cli (list | emails | switch | pick | doctor, mã thoát), doctor-command
-public/                           Trang chủ (không cần đăng nhập): home.*, theme.css
+public/                           Trang công khai (không cần đăng nhập): home.html + home.css (trang chủ), theme.css (màu, nút), ambient-sky.css (nền trời dùng chung mọi trang: màu theo giờ, aurora; mỗi trang chỉ đặt --sky-strength), icons/; dist/ = bundle trang chủ (sinh ra, không commit)
 dashboard/                        Trang quản lý (chỉ phục vụ khi có session): index.html + accounts-*.css (nền, kính mờ, thẻ, usage, popup); dist/ = bundle do `npm run build` sinh ra (không sửa, không commit)
-web/                              Code giao diện: TypeScript + Lit, esbuild đóng gói vào dashboard/dist (scripts/build-web.mjs). Kiểu DTO lấy từ src/ bằng `import type` (chỉ type, depcruise kiểm tra)
+web/                              Code giao diện MỌI trang: TypeScript (+ Lit cho trang Accounts), esbuild đóng gói: trang Accounts → dashboard/dist (cần session), trang chủ → public/dist (công khai) (scripts/build-web.mjs). Kiểu DTO lấy từ src/ bằng `import type` (chỉ type, depcruise kiểm tra)
   shared/                         api-client (mỗi endpoint một method có kiểu, ApiError), api-types (DTO = type của server), store (Store quan sát được + StoreController cho Lit), light-element (component render vào light DOM, host display: contents), account-format (định dạng plan/giờ/ngày/token, thuần), passkey-step-up, toast, html-escape (esc() cho renderer chuỗi)
+                                  Dùng chung mọi trang: time-of-day (mốc giờ + lời chào: MỘT nguồn cho màu trời), ambient-sky (bộ máy hạt sáng, preset HOME_SKY / PAGE_SKY), pointer-follow (thẻ nghiêng + phát sáng theo chuột), webauthn-browser (kiểu cho thư viện passkey)
+  home/                           Trang chủ: main (nối mọi thứ + vệt sáng theo chuột), home-clock (đồng hồ trượt số), calendar-progress (tuần ISO, % ngày/năm: thuần, có test), passkey-gate (cổng Windows Hello: đăng nhập / đăng ký lần đầu)
   dashboard/                      Trang accounts
     main.ts                       Tạo ApiClient, Store, ActionRegistry; nối component; khi nào tải lại (Làm mới, focus, 60s, không phá popup/đăng nhập đang dở)
     dashboard-store.ts, dashboard-data.ts  State của trang + nạp danh sách, hạn mức, token usage (panel nào cho account nào: theo allowedActions)
+    last-known-figures.ts         Số liệu thật lần trước (localStorage, tối đa 7 ngày): hiện ngay, mờ + "đang cập nhật…", tới khi số mới về. Lần đầu: khung chờ có hình dáng thật (loading-ghosts.ts), không bao giờ có số bịa
     action-registry.ts, account-commands.ts  Nút → lệnh đã đăng ký → hành động của AccountPolicy (nút chỉ hiện khi API cho phép); lệnh lạ là lỗi, không có fallback ngầm
     account-row-view.ts, session-list-view.ts  Luật hiển thị thuần (badge theo state, hàng hồ sơ…), có unit test
     login-flows.ts                Đăng nhập web: poll trạng thái, gửi code (state trong Store)
     components/                   Trang theo thứ tự: <active-account> = thẻ "Đang dùng" (account-hero: vòng đo Phiên/Tuần + <reset-countdown> đếm ngược tới giờ reset Claude báo) → <token-usage-section> → <other-accounts> = lưới thẻ account khác (account-card, mở "Chi tiết") → <project-memory-section>; accounts-view = lớp nền chung của 2 component account; limit-views (vòng đo, thanh đo, danh sách hạn mức), command-button, <compatibility-banner> (chỉ khi switch bị khoá), 4 popup. Giải thích dài để trong ⓘ (tooltip), không chiếm chỗ trên trang
-    ambient-sky.ts                Nền trang: aurora + hạt sáng của trang chủ, nhẹ hơn; màu theo giờ trong ngày (cùng mốc giờ với trang chủ)
 scripts/claude-switch.mjs         Điểm vào CLI: cùng đồ thị use case với server (cùng khoá, cùng journal), xem src/interfaces/cli
 scripts/claude-switch.ps1         Lệnh PowerShell claude-switch <email>: switch cả máy + mở Claude (skip permissions)
 test/                             node:test: logic thuần, filesystem trên home tạm, tiến trình OS thật (không Claude)
@@ -229,7 +231,8 @@ Phân tầng (kiểm tra tự động bằng `npm run depcruise`): `domain` khô
   3. Ở frontend, xin options qua `/api/auth/step-up/options` (`confirmWithPasskey` trong `web/shared/passkey-step-up.ts`, tham khảo `web/dashboard/components/delete-account-dialog.ts`).
 - **Thao tác ghi nhiều file / đụng token:** viết các bước thành `SagaStep` (có `compensate`), chạy bằng `runSaga` với `OperationJournal` (thêm một kiểu record + recovery của riêng nó, như `RecoverPendingSwitch`), và giữ `MachineLockPort` trong lúc chạy.
 - **Phản ứng khi có chuyện xảy ra với account** (vd làm mới gì đó sau switch): subscriber mới trên `EventBus`, không sửa use case.
-- **Ô ứng dụng mới ở trang chủ:** thêm `.app-tile` trong `public/home.html`. Nếu cần khoá, dùng lại flow trong `public/home.js`.
+- **Ô ứng dụng mới ở trang chủ:** thêm `.app-tile data-target="<trang>"` trong `public/home.html`: cổng passkey (`web/home/passkey-gate.ts`) tự áp dụng.
+- **Trang mới có nền trời:** link `/ambient-sky.css`, thêm khối `.bg` (xem đầu file đó), gọi `startAmbientSky(canvas, preset)` từ `web/shared/ambient-sky.ts`; đặt `--sky-strength` cho đậm/nhạt. Màu theo giờ tự đồng bộ với các trang khác.
 - **Chỉ số usage mới:** thêm vào `src/domain/usage/usage-summary.ts` kèm test trong `test/unit/domain/`, rồi render ở `web/dashboard/components/token-usage.ts`.
 - **Giao diện:** mọi khối hiển thị nằm trong khung `.page` (không có khối nào rộng hơn trang). Khối có điều kiện mới (banner, badge, popup, trạng thái lỗi) phải có kịch bản trong `test/ui/`; chạy `npm run test:ui` rồi **xem ảnh** trong `test-output/ui/`. Chỉ hiện thông tin cần cho thao tác; giải thích/nguồn số liệu để trong tooltip ⓘ.
 - Chạy `npm run check` trước khi commit.

@@ -50,3 +50,8 @@
   .pm-row { flex-wrap: wrap; }
   .pm-side { width: 100%; justify-content: space-between; padding-left: 52px; }
 }
+
+/* Loading: faint chart and model lines (loading-ghosts.ts) */
+.usage-ghost { display: grid; gap: 18px; } /* same rhythm as the loaded panel */
+.bar.is-ghost { background: color-mix(in srgb, var(--text) 8%, transparent); animation: ghost-pulse 1.6s ease-in-out infinite; animation-delay: calc(var(--i) * 60ms); }
+.share.is-ghost { animation: ghost-pulse 1.6s ease-in-out infinite; }

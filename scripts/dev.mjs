@@ -4,12 +4,12 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
-import { BUILD_OPTIONS } from './build-web.mjs';
+import { BUILDS } from './build-web.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
-const ctx = await esbuild.context({ ...BUILD_OPTIONS, logLevel: 'info' });
-await ctx.watch(); // first build finishes before the server serves anything
+const contexts = await Promise.all(BUILDS.map((options) => esbuild.context({ ...options, logLevel: 'info' })));
+await Promise.all(contexts.map((ctx) => ctx.watch())); // first builds finish before the server serves anything
 
 const server = spawn(
   process.execPath,
@@ -25,11 +25,11 @@ const server = spawn(
 );
 const stop = () => {
   server.kill();
-  void ctx.dispose();
+  for (const ctx of contexts) void ctx.dispose();
 };
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
 server.on('exit', (code) => {
-  void ctx.dispose();
+  for (const ctx of contexts) void ctx.dispose();
   process.exit(code ?? 0);
 });

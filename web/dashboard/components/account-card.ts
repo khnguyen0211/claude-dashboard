@@ -6,9 +6,11 @@ import { activationLabel, planLabel } from '../../shared/account-format.ts';
 import type { AccountView } from '../../shared/api-types.ts';
 import { avatarLetter, badgeOf, can, displayName, startWindowTitle, subtitle } from '../account-row-view.ts';
 import type { AccountRowContext } from './account-row-context.ts';
+import { staleKey } from '../dashboard-store.ts';
 import { commandButton } from './command-button.ts';
 import { cardMeters, otherLimits } from './limit-views.ts';
 import { loginPanel } from './login-panel.ts';
+import { ghostCardMeters } from './loading-ghosts.ts';
 
 export type { AccountRowContext };
 
@@ -67,7 +69,7 @@ export function accountCard(ctx: AccountRowContext, a: AccountView, index: numbe
       <span class="badge ${badge.cls}" title=${badge.title ?? nothing}>${badge.text}</span>
     </div>
     ${note ? html`<div class="card-note">${note}</div>` : nothing}
-    ${can(a, 'readLimits') ? cardMeters(ctx.state.limits.get(a.id)) : nothing}
+    ${can(a, 'readLimits') ? cardMeters(ctx.state.limits.get(a.id), ctx.state.stale.has(staleKey('limits', a.id))) : nothing}
     <div class="card-actions">
       ${commandButton(ctx, a, 'switch', '⇄ Dùng account này', 'sm primary btn-switch', SWITCH_TITLE)}
       ${commandButton(ctx, a, 'activate', '⚡ Bắt đầu phiên', 'sm btn-activate', startWindowTitle(a))}
@@ -80,18 +82,18 @@ export function accountCard(ctx: AccountRowContext, a: AccountView, index: numbe
   </article>`;
 }
 
-/** First load: two cards' shape, shimmering. */
+/** First load (account list not here yet): two cards' real shape, faded. */
 export const cardSkeletons = html`${[0, 1].map(
   () =>
-    html`<article class="acc-card glass">
+    html`<article class="acc-card glass" aria-hidden="true">
       <div class="card-top">
         <span class="avatar sk"></span>
         <div class="card-name">
-          <div class="sk" style="height:14px;width:60%"></div>
-          <div class="sk" style="height:11px;width:80%;margin-top:6px"></div>
+          <span class="ghost-line" style="width:60%;height:12px"></span>
+          <span class="ghost-line" style="width:80%;margin-top:8px"></span>
         </div>
       </div>
-      <div class="sk" style="height:44px"></div>
-      <div class="sk" style="height:32px;width:70%"></div>
+      ${ghostCardMeters}
+      <div class="card-actions"><span class="ghost-line" style="width:150px;height:30px;border-radius:9px"></span></div>
     </article>`,
 )}`;

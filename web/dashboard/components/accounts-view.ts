@@ -17,6 +17,7 @@ export interface AccountsViewDeps {
   readonly login: LoginPanelActions;
   readonly toast: Toast;
   readonly onConnect: () => void;
+  readonly refreshFigures: (account: AccountView) => Promise<void>;
 }
 
 export abstract class AccountsView extends WiredElement<AccountsViewDeps> {
@@ -40,16 +41,21 @@ export abstract class AccountsView extends WiredElement<AccountsViewDeps> {
       run: (id, account) => void this.#run(id, account),
       toggled: (id, open) => setOpen(d.store, id, open),
       copy: (text) => void this.#copy(text),
+      refreshFigures: (account) => void this.#busy(`refresh:${account.id}`, () => d.refreshFigures(account)),
     });
   }
 
-  async #run(id: AccountCommandId, account: AccountView): Promise<void> {
+  #run(id: AccountCommandId, account: AccountView): Promise<void> {
+    return this.#busy(`${id}:${account.id}`, () => this.deps.commands.run(id, account));
+  }
+
+  /** Runs `work` once at a time per key; its button shows busy meanwhile, a failure becomes a toast. */
+  async #busy(key: string, work: () => Promise<void>): Promise<void> {
     const d = this.deps;
-    const key = `${id}:${account.id}`;
     if (d.store.state.busy.has(key)) return;
     d.store.update(({ busy }) => ({ busy: new Set(busy).add(key) }));
     try {
-      await d.commands.run(id, account);
+      await work();
     } catch (err) {
       d.toast(`Lỗi: ${errorMessage(err)}`);
     } finally {

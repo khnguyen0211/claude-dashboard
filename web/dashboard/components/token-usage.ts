@@ -72,15 +72,8 @@ export function dataRange(u: TokenUsageSummary): string {
   return `Dữ liệu log từ ${formatDate(u.firstActivity)} · hoạt động gần nhất ${formatDateTime(u.lastActivity)}`;
 }
 
-/** `undefined` = still loading. */
-export function tokenUsage(u: TokenUsageState | undefined): TemplateResult {
-  if (!u)
-    return html`<div class="usage-tiles">
-        <div class="sk" style="height:86px"></div>
-        <div class="sk" style="height:86px"></div>
-        <div class="sk" style="height:86px"></div>
-      </div>
-      <div class="sk" style="height:140px"></div>`;
+/** A loaded summary, or why it could not be read. */
+export function tokenUsage(u: TokenUsageState): TemplateResult {
   if ('error' in u) return html`<p class="empty">Lỗi đọc usage: ${u.error}</p>`;
   const w = u.windows;
   return html`<div class="usage-tiles">${tile('Hôm nay', w.today)}${tile('7 ngày', w.last7d)}${tile('30 ngày', w.last30d)}</div>

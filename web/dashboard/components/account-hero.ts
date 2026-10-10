@@ -7,24 +7,53 @@ import type { AccountView } from '../../shared/api-types.ts';
 import { avatarLetter, can, displayName, subtitle } from '../account-row-view.ts';
 import type { AccountRowContext } from './account-row-context.ts';
 import { commandButton } from './command-button.ts';
+import { staleKey } from '../dashboard-store.ts';
 import { extraLimit, gauge, limitsProblem, mainLimits, updatedAt } from './limit-views.ts';
+import { ghostGauges } from './loading-ghosts.ts';
 
-function heroLimits(ctx: AccountRowContext, a: AccountView): { gauges: TemplateResult; foot: TemplateResult | null } {
+function heroLimits(ctx: AccountRowContext, a: AccountView): { gauges: TemplateResult; foot: TemplateResult | null; stale: boolean } {
   const report = ctx.state.limits.get(a.id);
-  if (!can(a, 'readLimits')) return { gauges: html``, foot: null };
-  if (!report)
-    return {
-      gauges: html`<div class="sk gauge-sk"></div>
-        <div class="sk gauge-sk"></div>`,
-      foot: null,
-    };
+  const stale = ctx.state.stale.has(staleKey('limits', a.id));
+  if (!can(a, 'readLimits')) return { gauges: html``, foot: null, stale };
+  if (!report) return { gauges: ghostGauges, foot: null, stale };
   const problem = limitsProblem(report);
-  if (problem) return { gauges: problem, foot: updatedAt(report) };
+  if (problem) return { gauges: problem, foot: updatedAt(report, stale), stale };
   const { session, week, others } = mainLimits(report);
   return {
     gauges: html`${session ? gauge(session) : nothing}${week ? gauge(week) : nothing}`,
-    foot: html`${others.map(extraLimit)}${updatedAt(report)}`,
+    foot: html`${others.map(extraLimit)}${updatedAt(report, stale)}`,
+    stale,
   };
+}
+
+const REFRESH_ICON = html`<svg
+  viewBox="0 0 24 24"
+  width="14"
+  height="14"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2.2"
+  stroke-linecap="round"
+  aria-hidden="true"
+>
+  <path d="M20 11a8 8 0 1 0-2.3 5.7" />
+  <path d="M20 4v7h-7" />
+</svg>`;
+
+/** One small ↻ for the whole active account: limits (past the server cache) and the token usage below. */
+function refreshButton(ctx: AccountRowContext, a: AccountView): TemplateResult {
+  const busy = ctx.state.busy.has(`refresh:${a.id}`);
+  return html`<button
+    class="mini-refresh ${busy ? 'is-busy' : ''}"
+    type="button"
+    data-act="refresh-figures"
+    title="Lấy số liệu mới nhất: hạn mức (/usage) và token usage"
+    aria-label="Làm mới số liệu"
+    ?disabled=${busy}
+    @click=${() => ctx.refreshFigures(a)}
+  >
+    ${REFRESH_ICON}
+  </button>`;
 }
 
 export function accountHero(ctx: AccountRowContext, a: AccountView): TemplateResult {
@@ -39,12 +68,12 @@ export function accountHero(ctx: AccountRowContext, a: AccountView): TemplateRes
         <div class="email">${subtitle(a)}</div>
       </div>
     </div>
-    <div class="hero-limits">${limits.gauges}</div>
+    <div class="hero-limits ${limits.stale ? 'is-stale' : ''}">${limits.gauges}</div>
     <div class="hero-actions">
       ${commandButton(ctx, a, 'run', 'Mở Claude', 'primary')} ${commandButton(ctx, a, 'continue', '↻ Tiếp tục session')}
       ${commandButton(ctx, a, 'logout', 'Đăng xuất', 'ghost')}
     </div>
-    ${limits.foot ? html`<div class="hero-foot">${limits.foot}</div>` : nothing}
+    ${limits.foot ? html`<div class="hero-foot">${limits.foot}${refreshButton(ctx, a)}</div>` : nothing}
   </section>`;
 }
 
@@ -74,8 +103,5 @@ export const heroSkeleton = html`<section class="hero glass" aria-label="Đang t
       <div class="sk" style="height:12px;width:min(200px,100%);margin-top:8px"></div>
     </div>
   </div>
-  <div class="hero-limits">
-    <div class="sk gauge-sk"></div>
-    <div class="sk gauge-sk"></div>
-  </div>
+  <div class="hero-limits">${ghostGauges}</div>
 </section>`;

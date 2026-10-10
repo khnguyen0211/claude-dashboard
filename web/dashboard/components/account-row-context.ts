@@ -12,4 +12,6 @@ export interface AccountRowContext {
   run(id: AccountCommandId, account: AccountView, event: Event): void;
   toggled(id: string, open: boolean): void;
   copy(text: string): void;
+  /** Read the account's figures again now (limits past the server cache + token usage). */
+  refreshFigures(account: AccountView): void;
 }

@@ -4,7 +4,8 @@ import { html, nothing, type TemplateResult } from 'lit';
 import { WiredElement } from '../../shared/light-element.ts';
 import { StoreController } from '../../shared/store.ts';
 import { can } from '../account-row-view.ts';
-import type { DashboardState, DashboardStore } from '../dashboard-store.ts';
+import { staleKey, type DashboardState, type DashboardStore } from '../dashboard-store.ts';
+import { ghostTokenUsage } from './loading-ghosts.ts';
 import { dataRange, tokenUsage } from './token-usage.ts';
 
 const INFO =
@@ -22,11 +23,17 @@ export class TokenUsageSection extends WiredElement<{ readonly store: DashboardS
     const active = state?.accounts?.find((a) => can(a, 'readTokenUsage'));
     if (!state || !active) return nothing;
     const usage = state.usage.get(active.id);
+    const stale = state.stale.has(staleKey('usage', active.id));
     const range = usage && !('error' in usage) ? ` · ${dataRange(usage)}` : '';
     return html`<div class="section-head rise" style="--i:3">
-        <h2>Token usage <span class="info muted" title="${INFO}${range}">ⓘ</span></h2>
+        <h2>
+          Token usage <span class="info muted" title="${INFO}${range}">ⓘ</span>
+          ${stale ? html`<span class="updating"><span class="updating-dot"></span>đang cập nhật…</span>` : nothing}
+        </h2>
       </div>
-      <section class="usage glass rise" style="--i:4" id=${`usage-${active.id}`}>${tokenUsage(usage)}</section>`;
+      <section class="usage glass rise ${stale ? 'is-stale' : ''}" style="--i:4" id=${`usage-${active.id}`}>
+        ${usage ? tokenUsage(usage) : ghostTokenUsage}
+      </section>`;
   }
 }
 

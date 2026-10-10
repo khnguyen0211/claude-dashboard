@@ -2,6 +2,7 @@
 // (expanded rows, working folder) remembered in localStorage. Components render from it.
 import type { AccountView, CompatibilityView, KnownProjects, TokenUsageSummary, UsageLimitsReport } from '../shared/api-types.ts';
 import { Store } from '../shared/store.ts';
+import type { LastKnownFigures } from './last-known-figures.ts';
 
 /** A web login in progress or failed, shown under its account (or in the connect popup). */
 export interface LoginPanelState {
@@ -26,7 +27,14 @@ export interface DashboardState {
   readonly projects: KnownProjects | null;
   readonly projectsError: string | null;
   readonly compatibility: CompatibilityView | null;
+  /**
+   * "limits:<id>" / "usage:<id>": the figure shown is the one from the previous visit (last-known-figures.ts),
+   * a fresh one is on its way. Rendered dimmed with its own time.
+   */
+  readonly stale: ReadonlySet<string>;
 }
+
+export const staleKey = (kind: 'limits' | 'usage', accountId: string): string => `${kind}:${accountId}`;
 
 const OPEN_KEY = 'openAccounts';
 const CWD_KEY = 'cwd';
@@ -49,18 +57,23 @@ export const browserPrefs = {
 
 export type DashboardStore = Store<DashboardState>;
 
-export function createDashboardStore(): DashboardStore {
+/** `lastKnown`: figures of the previous visit, shown (dimmed) until fresh ones arrive. */
+export function createDashboardStore(lastKnown: LastKnownFigures = { limits: {}, usage: {} }): DashboardStore {
   const store = new Store<DashboardState>({
     accounts: null,
     listError: null,
-    limits: new Map(),
-    usage: new Map(),
+    limits: new Map(Object.entries(lastKnown.limits)),
+    usage: new Map(Object.entries(lastKnown.usage)),
     logins: new Map(),
     openIds: new Set(browserPrefs.get<string[]>(OPEN_KEY, [])),
     busy: new Set(),
     projects: null,
     projectsError: null,
     compatibility: null,
+    stale: new Set([
+      ...Object.keys(lastKnown.limits).map((id) => staleKey('limits', id)),
+      ...Object.keys(lastKnown.usage).map((id) => staleKey('usage', id)),
+    ]),
   });
   let lastOpen = store.state.openIds;
   store.subscribe(({ openIds }) => {

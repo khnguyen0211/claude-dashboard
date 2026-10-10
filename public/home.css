@@ -1,17 +1,4 @@
-/* Home page (public). Base tokens come from /theme.css; the background palette follows the
-   time of day (body[data-period] = dawn | day | dusk | night), set by home-clock.js. */
-
-/* ---- Palettes: 4 aurora colours + particle colour (r,g,b) ---- */
-body { --c1: #8ec5ff; --c2: #9be8d1; --c3: #ffb48a; --c4: #c9b8ff; --particle: 90,110,150; --blob-alpha: .55; }
-body[data-period="dawn"] { --c1: #ffb38a; --c2: #ff8fab; --c3: #c3a6ff; --c4: #ffd27a; --particle: 180,110,90; }
-body[data-period="dusk"] { --c1: #ff9a62; --c2: #e46aa8; --c3: #8f7cf0; --c4: #ffc46b; --particle: 150,90,110; }
-body[data-period="night"] { --c1: #3b4a8f; --c2: #6b4fc2; --c3: #2a7f9e; --c4: #c96442; --particle: 110,120,180; }
-@media (prefers-color-scheme: dark) {
-  body { --blob-alpha: .32; --particle: 225,225,255; }
-  body[data-period="dawn"] { --particle: 255,215,195; }
-  body[data-period="dusk"] { --particle: 255,205,225; }
-  body[data-period="night"] { --blob-alpha: .42; --particle: 205,215,255; }
-}
+/* Home page (public). Base tokens come from /theme.css, the sky from /ambient-sky.css. */
 
 body {
   margin: 0;
@@ -25,19 +12,7 @@ body {
   overflow-x: hidden;
 }
 
-/* ---- Animated background ---- */
-.bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.aurora { position: absolute; inset: -20%; filter: blur(70px) saturate(130%); opacity: var(--blob-alpha); transition: opacity 2s; }
-.blob { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; transition: background 3s ease; will-change: transform; }
-.b1 { background: radial-gradient(circle, var(--c1), transparent 65%); top: -6%; left: -4%; animation: drift1 26s ease-in-out infinite alternate; }
-.b2 { background: radial-gradient(circle, var(--c2), transparent 65%); top: 8%; right: -10%; animation: drift2 32s ease-in-out infinite alternate; }
-.b3 { background: radial-gradient(circle, var(--c3), transparent 65%); bottom: -14%; left: 18%; animation: drift3 29s ease-in-out infinite alternate; }
-.b4 { background: radial-gradient(circle, var(--c4), transparent 65%); bottom: 4%; right: 12%; width: 32vmax; height: 32vmax; animation: drift4 23s ease-in-out infinite alternate; }
-@keyframes drift1 { to { transform: translate(18vw, 12vh) scale(1.15); } }
-@keyframes drift2 { to { transform: translate(-16vw, 18vh) scale(.9); } }
-@keyframes drift3 { to { transform: translate(14vw, -14vh) scale(1.2); } }
-@keyframes drift4 { to { transform: translate(-20vw, -10vh) scale(1.1); } }
-#sky { position: absolute; inset: 0; }
+/* ---- Background: the shared sky (/ambient-sky.css) at full strength + a spotlight following the cursor ---- */
 .spotlight { position: absolute; inset: 0; background: radial-gradient(520px circle at var(--sx, 50%) var(--sy, 30%), color-mix(in srgb, var(--accent) 11%, transparent), transparent 62%); }
 
 /* ---- Layout + entrance ---- */
@@ -157,6 +132,6 @@ body {
 
 /* Respect "reduce motion": no drifting, sliding or tilting */
 @media (prefers-reduced-motion: reduce) {
-  .blob, .period-icon, .colon, .hero, .app-tile, .num.in, .num.out, .gate[open], .gate-icon.busy { animation: none !important; }
+  .period-icon, .colon, .hero, .app-tile, .num.in, .num.out, .gate[open], .gate-icon.busy { animation: none !important; }
   .app-tile, .app-icon, .app-arrow, .second-fill, .stat-bar i { transition: none; }
 }

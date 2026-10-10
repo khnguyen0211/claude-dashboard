@@ -14,9 +14,10 @@ import { ProjectMemoryDialog } from './components/project-memory-dialog.ts';
 import { ProjectMemorySection } from './components/project-memory-section.ts';
 import { SwitchAccountDialog } from './components/switch-account-dialog.ts';
 import { TokenUsageSection } from './components/token-usage-section.ts';
-import { startAmbientSky } from './ambient-sky.ts';
+import { PAGE_SKY, startAmbientSky } from '../shared/ambient-sky.ts';
 import { DashboardData } from './dashboard-data.ts';
 import { createDashboardStore, setOpen, workDir } from './dashboard-store.ts';
+import { LastKnownFiguresCache } from './last-known-figures.ts';
 import { LoginFlows } from './login-flows.ts';
 
 const REFRESH_MS = 60_000;
@@ -28,8 +29,9 @@ function element<T extends Element>(selector: string, type: abstract new () => T
 }
 
 const api = new ApiClient();
-const store = createDashboardStore();
-const data = new DashboardData(api, store);
+const lastKnown = new LastKnownFiguresCache();
+const store = createDashboardStore(lastKnown.load()); // previous visit's figures: on screen at once, dimmed
+const data = new DashboardData(api, store, lastKnown);
 const toast = createToast(element('#toast', HTMLElement));
 const $cwd = element('#cwd', HTMLInputElement);
 
@@ -62,7 +64,7 @@ const commands = createAccountCommands({
 
 element('compatibility-banner', CompatibilityBanner).init({ store });
 element('token-usage-section', TokenUsageSection).init({ store });
-startAmbientSky(element('#sky', HTMLCanvasElement));
+startAmbientSky(element('#sky', HTMLCanvasElement), PAGE_SKY);
 const accountsDeps: AccountsViewDeps = {
   store,
   commands,
@@ -73,6 +75,7 @@ const accountsDeps: AccountsViewDeps = {
     dismiss: (id) => logins.dismiss(id),
   },
   onConnect: () => void connectDialog.open(),
+  refreshFigures: (account) => data.refreshFigures(account),
 };
 element('active-account', ActiveAccount).init(accountsDeps);
 element('other-accounts', OtherAccounts).init(accountsDeps);

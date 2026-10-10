@@ -22,24 +22,8 @@ code { font: 12px ui-monospace, "Cascadia Code", Consolas, monospace; background
 .muted { color: var(--muted); }
 .empty { color: var(--muted); font-size: 13px; margin: 0; }
 
-/* ---- Ambient background: drifting aurora + calm particles (the home page, lighter) ---- */
-body { --c1: #8ec5ff; --c2: #9be8d1; --c3: #ffb48a; --c4: #c9b8ff; --particle: 90,110,150; --blob-alpha: .27; }
-body[data-period="dawn"] { --c1: #ffb38a; --c2: #ff8fab; --c3: #c3a6ff; --c4: #ffd27a; }
-body[data-period="dusk"] { --c1: #ff9a62; --c2: #e46aa8; --c3: #8f7cf0; --c4: #ffc46b; }
-body[data-period="night"] { --c1: #3b4a8f; --c2: #6b4fc2; --c3: #2a7f9e; --c4: #c96442; }
-@media (prefers-color-scheme: dark) { body { --blob-alpha: .17; --particle: 225,225,255; } }
-.bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.aurora { position: absolute; inset: -20%; filter: blur(80px) saturate(130%); opacity: var(--blob-alpha); }
-.blob { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; will-change: transform; }
-.b1 { background: radial-gradient(circle, var(--c1), transparent 65%); top: -6%; left: -4%; animation: drift1 30s ease-in-out infinite alternate; }
-.b2 { background: radial-gradient(circle, var(--c2), transparent 65%); top: 8%; right: -10%; animation: drift2 36s ease-in-out infinite alternate; }
-.b3 { background: radial-gradient(circle, var(--c3), transparent 65%); bottom: -14%; left: 18%; animation: drift3 33s ease-in-out infinite alternate; }
-.b4 { background: radial-gradient(circle, var(--c4), transparent 65%); bottom: 4%; right: 12%; width: 32vmax; height: 32vmax; animation: drift4 27s ease-in-out infinite alternate; }
-@keyframes drift1 { to { transform: translate(18vw, 12vh) scale(1.15); } }
-@keyframes drift2 { to { transform: translate(-16vw, 18vh) scale(.9); } }
-@keyframes drift3 { to { transform: translate(14vw, -14vh) scale(1.2); } }
-@keyframes drift4 { to { transform: translate(-20vw, -10vh) scale(1.1); } }
-#sky { position: absolute; inset: 0; opacity: .6; }
+/* ---- Background: the shared sky (/ambient-sky.css), calmer behind the data ---- */
+body { --sky-strength: .5; --sky-particles: .6; }
 
 /* ---- The page column: every visible block lives inside it (overlays do not) ---- */
 .page { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 20px 16px 64px; display: flex; flex-direction: column; gap: 22px; }

@@ -1,17 +1,16 @@
-// Bundles the browser code in web/ (TypeScript + Lit) into dashboard/dist/ with esbuild (plan 02 D2).
+// Bundles the browser code in web/ (TypeScript + Lit) with esbuild (plan 02 D2): the account page into
+// dashboard/dist/ (served under /manage/, session only), the home page into public/dist/ (public).
 //   node scripts/build-web.mjs           one build (npm start / test:ui run it first)
 //   node scripts/build-web.mjs --watch   rebuild on every change (npm run dev)
-// dashboard/dist/ is generated: never edit it, never commit it.
+// dashboard/dist/ and public/dist/ are generated: never edit them, never commit them.
 import path from 'node:path';
 import * as esbuild from 'esbuild';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
 /** @type {import('esbuild').BuildOptions} */
-export const BUILD_OPTIONS = {
+const COMMON = {
   absWorkingDir: ROOT,
-  entryPoints: { dashboard: 'web/dashboard/main.ts' },
-  outdir: 'dashboard/dist',
   bundle: true,
   format: 'esm',
   target: 'es2022',
@@ -20,11 +19,16 @@ export const BUILD_OPTIONS = {
   logLevel: 'warning',
 };
 
+/** One build per output folder: a page's bundle must be served from where its HTML is allowed. */
+export const BUILDS = [
+  { ...COMMON, entryPoints: { dashboard: 'web/dashboard/main.ts' }, outdir: 'dashboard/dist' },
+  { ...COMMON, entryPoints: { home: 'web/home/main.ts' }, outdir: 'public/dist' },
+];
+
 if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {
   if (process.argv.includes('--watch')) {
-    const ctx = await esbuild.context({ ...BUILD_OPTIONS, logLevel: 'info' });
-    await ctx.watch();
+    for (const options of BUILDS) await (await esbuild.context({ ...options, logLevel: 'info' })).watch();
   } else {
-    await esbuild.build(BUILD_OPTIONS);
+    await Promise.all(BUILDS.map((options) => esbuild.build(options)));
   }
 }

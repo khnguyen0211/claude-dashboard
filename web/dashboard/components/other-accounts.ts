@@ -5,7 +5,7 @@ import type { DashboardState } from '../dashboard-store.ts';
 import { accountCard, cardSkeletons } from './account-card.ts';
 import type { AccountRowContext } from './account-row-context.ts';
 import { AccountsView } from './accounts-view.ts';
-import { followPointer } from './card-pointer-glow.ts';
+import { followPointer } from '../../shared/pointer-follow.ts';
 
 export class OtherAccounts extends AccountsView {
   #following = false;

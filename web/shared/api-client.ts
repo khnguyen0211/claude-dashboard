@@ -101,7 +101,14 @@ export class ApiClient {
   disableProjectMemory = (path: string, assertion: unknown) =>
     this.request<ProjectMemoryStatus>('/api/projects/disable', { path, assertion });
 
-  // Passkey and system
+  // Passkey gate of the home page (public routes)
+  authStatus = () => this.request<{ registered: boolean; authenticated: boolean }>('/api/auth/status');
+  loginOptions = () => this.request<unknown>('/api/auth/login/options', {});
+  loginVerify = (assertion: unknown) => this.request<{ ok: true }>('/api/auth/login/verify', assertion);
+  registerOptions = (setupCode: string) => this.request<unknown>('/api/auth/register/options', { setupCode });
+  registerVerify = (attestation: unknown) => this.request<{ ok: true }>('/api/auth/register/verify', attestation);
+
+  // Step-up and system
   stepUpOptions = (action: string, targetId: string) => this.request<unknown>('/api/auth/step-up/options', { action, accountId: targetId });
   lock = () => this.request<{ ok: true }>('/api/auth/logout', {});
   compatibility = () => this.request<CompatibilityView>('/api/system/compatibility');

@@ -46,3 +46,18 @@ test('dedupes the repeated lines Claude Code writes per content block (incl. sub
 test('returns no entries for a missing projects dir', async () => {
   assert.deepEqual(await scanUsageEntries(path.join(os.tmpdir(), 'does-not-exist-' + Date.now())), []);
 });
+
+test('concurrent reads of one folder share a single run (startup warm-up + first page load)', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'usage-share-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'proj'));
+    fs.writeFileSync(path.join(dir, 'proj', 'a.jsonl'), line());
+    const reader = new TranscriptUsageReader();
+    const [first, second] = [reader.read(dir), reader.read(dir)];
+    assert.equal(first, second, 'same promise while the first read runs');
+    assert.equal((await first).length, 1);
+    assert.notEqual(reader.read(dir), first, 'a later read starts a new run (cached files are not parsed again)');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -401,6 +401,8 @@ Ví dụ dùng để thử: *quản lý nhiều bộ harness (skills, hooks, rul
 - 10/10/2026: giao diện trang Accounts làm lại theo `mockups/account-management-v1.html` (thẻ "Đang dùng", lưới thẻ, token usage; chỉ hiện thông tin cần, giải thích để trong ⓘ). Banner tương thích chỉ hiện khi switch bị khoá.
 - 10/10/2026: **gỡ hẳn Sổ tay** (trang, nội dung `handbook/*.md`, API `/api/handbook`, sơ đồ setup + `COMPONENT_KINDS` ở server, test) theo yêu cầu owner: sẽ làm lại theo plan mới. Bản cũ ở commit `9cb195c`.
 
+- 10/10/2026: trang chủ chuyển sang TypeScript (`web/home/`, build `public/dist/`); nền trời, mốc giờ, hiệu ứng thẻ theo chuột, API passkey dùng chung (`web/shared/`, `public/ambient-sky.css`) thay cho 2 bản riêng.
+
 ### Việc còn mở (sau Phase 5)
 - VS Code extension chưa đặt `claudeCode.initialPermissionMode` (Phase 0); test cửa sổ tương tác đã bỏ (Phase 0).
 - Strategy theo OS (§3.5) chưa tách: `process.platform` còn trong `os/kill-process-tree.ts`, `os/process-terminator.ts`.

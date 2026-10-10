@@ -4,6 +4,7 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { clockTime, limitLabel, limitLevel, resetLabel } from '../../shared/account-format.ts';
 import type { UsageLimit, UsageLimitsReport } from '../../shared/api-types.ts';
+import { ghostCardMeters } from './loading-ghosts.ts';
 import './reset-countdown.ts';
 
 const RING = 2 * Math.PI * 52;
@@ -89,11 +90,15 @@ export function extraLimit(l: UsageLimit): TemplateResult {
   >`;
 }
 
-/** When the figures were read (their source, Claude Code's /usage, is in the tooltip). */
-export const updatedAt = (report: UsageLimitsReport) =>
-  html`<span title="Số liệu từ lệnh /usage của Claude Code (của Anthropic, gồm cả claude.ai và máy khác)"
-    >Cập nhật ${clockTime(new Date(report.fetchedAt))}</span
-  >`;
+const SOURCE = 'Số liệu từ lệnh /usage của Claude Code (của Anthropic, gồm cả claude.ai và máy khác)';
+
+/** When the figures were read (their source is in the tooltip); `stale` = shown from the last visit, fresh ones on the way. */
+export function updatedAt(report: UsageLimitsReport, stale = false): TemplateResult {
+  const at = clockTime(new Date(report.fetchedAt));
+  return stale
+    ? html`<span class="updating" title=${SOURCE}><span class="updating-dot"></span>Số liệu lúc ${at} · đang cập nhật…</span>`
+    : html`<span title=${SOURCE}>Cập nhật ${at}</span>`;
+}
 
 /** Why there are no figures: Claude's error, or a /usage format this dashboard does not recognise (then Claude's own text). */
 export function limitsProblem(report: UsageLimitsReport): TemplateResult | null {
@@ -105,17 +110,18 @@ export function limitsProblem(report: UsageLimitsReport): TemplateResult | null 
   </div>`;
 }
 
-/** Card: session + week meters (loading skeleton, or the problem). */
-export function cardMeters(report: UsageLimitsReport | undefined): TemplateResult {
-  if (!report)
-    return html`<div class="card-meters">
-      <div class="sk" style="height:40px"></div>
-      <div class="sk" style="height:40px"></div>
-    </div>`;
+/** Card: session + week meters (empty ghosts while loading, dimmed when from the last visit, or the problem). */
+export function cardMeters(report: UsageLimitsReport | undefined, stale = false): TemplateResult {
+  if (!report) return ghostCardMeters;
   const problem = limitsProblem(report);
   if (problem) return problem;
   const { session, week } = mainLimits(report);
-  return html`<div class="card-meters">${session ? meterBlock(session) : nothing}${week ? meterBlock(week) : nothing}</div>`;
+  return html`<div
+    class="card-meters ${stale ? 'is-stale' : ''}"
+    title=${stale ? `Số liệu lúc ${clockTime(new Date(report.fetchedAt))}, đang cập nhật…` : nothing}
+  >
+    ${session ? meterBlock(session) : nothing}${week ? meterBlock(week) : nothing}
+  </div>`;
 }
 
 /** Card details: the limits the meters above do not show (e.g. "Tuần · Opus"). */

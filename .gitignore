@@ -8,3 +8,4 @@ accounts.json
 test-output/
 # Generated browser bundle (npm run build)
 dashboard/dist/
+public/dist/

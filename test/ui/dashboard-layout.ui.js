@@ -156,6 +156,61 @@ test('first load: skeletons while the account list is on its way', async () => {
   });
 });
 
+/** Limits and token usage requests left unanswered: the page shows what it has while they are on their way. */
+const holdFigures = (ui) => ui.page.route(/\/api\/accounts\/[^/]+\/(limits|usage)/, () => {});
+
+test('figures on their way, first visit: real shapes, faded (rings, meters, chart), never a made-up number', async () => {
+  sandbox.seed([ACCOUNTS.active, ACCOUNTS.ready]);
+  await atEveryWidth('figures-loading', async (ui) => {
+    await holdFigures(ui);
+    await ui.page.goto(`${base}/manage/`);
+    await ui.page.locator('.hero .gauge.is-ghost').first().waitFor();
+    await ui.page.locator('.usage .bar.is-ghost').first().waitFor();
+    await ui.page.locator('.acc-card .card-meters .meter.is-ghost').first().waitFor();
+    assert.equal(await ui.page.locator('.hero .gauge-pct').count(), 0, 'no percent shown before Claude answers');
+  });
+});
+
+/** What the browser kept from the previous visit (web/dashboard/last-known-figures.ts). */
+function lastVisit() {
+  const at = new Date(Date.now() - 20 * 60_000).toISOString();
+  const limits = (session, week) => ({
+    fetchedAt: at,
+    raw: 'Current session …',
+    note: '',
+    limits: [
+      { label: 'Current session', kind: 'session', scope: null, percent: session, resetsText: null, resetsAt: new Date(Date.now() + 3 * 3600_000).toISOString() },
+      { label: 'Current week (all models)', kind: 'week', scope: 'all models', percent: week, resetsText: null, resetsAt: new Date(Date.now() + 3 * 86_400_000).toISOString() },
+    ],
+  });
+  const totals = (n) => ({ input: n, output: n, cacheWrite: 0, cacheRead: n * 10, excludingCacheRead: n * 2, apiResponses: 3, sessions: 1 });
+  const usage = {
+    generatedAt: Date.now() - 20 * 60_000,
+    firstActivity: Date.now() - 5 * 86_400_000,
+    lastActivity: Date.now() - 20 * 60_000,
+    windows: { today: totals(20_000), last7d: totals(80_000), last30d: totals(90_000) },
+    daily: Array.from({ length: 14 }, (_, i) => ({ ...totals(i * 3000), date: new Date(Date.now() - (13 - i) * 86_400_000).toISOString().slice(0, 10) })),
+    byModel7d: [{ ...totals(50_000), model: 'claude-opus-4' }],
+  };
+  return { 'lastKnownFigures.v1': { limits: { a: limits(40, 85), b: limits(5, 30) }, usage: { a: usage }, savedAt: Date.now() } };
+}
+
+test("figures on their way, later visit: the previous visit's real figures, dimmed, with their time and 'đang cập nhật…'", async () => {
+  sandbox.seed([ACCOUNTS.active, ACCOUNTS.ready]);
+  await atEveryWidth(
+    'figures-stale',
+    async (ui) => {
+      await holdFigures(ui);
+      await ui.page.goto(`${base}/manage/`);
+      await ui.page.locator('.hero-limits.is-stale .gauge').first().waitFor();
+      await ui.page.locator('.hero .updating', { hasText: 'đang cập nhật' }).waitFor();
+      await ui.page.locator('.usage.is-stale .tile').first().waitFor();
+      await ui.page.locator('.acc-card .card-meters.is-stale').first().waitFor();
+    },
+    { localStorage: lastVisit() },
+  );
+});
+
 test('empty: nothing connected, ~/.claude logged out', async () => {
   sandbox.seed([]);
   await atEveryWidth('empty', (ui) => loadDashboard(ui));
