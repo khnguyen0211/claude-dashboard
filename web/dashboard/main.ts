@@ -4,13 +4,17 @@
 import { ApiClient } from '../shared/api-client.ts';
 import { createToast } from '../shared/toast.ts';
 import { createAccountCommands } from './account-commands.ts';
-import { AccountList } from './components/account-list.ts';
+import type { AccountsViewDeps } from './components/accounts-view.ts';
+import { ActiveAccount } from './components/active-account.ts';
+import { OtherAccounts } from './components/other-accounts.ts';
 import { CompatibilityBanner } from './components/compatibility-banner.ts';
 import { ConnectAccountDialog } from './components/connect-account-dialog.ts';
 import { DeleteAccountDialog } from './components/delete-account-dialog.ts';
 import { ProjectMemoryDialog } from './components/project-memory-dialog.ts';
 import { ProjectMemorySection } from './components/project-memory-section.ts';
 import { SwitchAccountDialog } from './components/switch-account-dialog.ts';
+import { TokenUsageSection } from './components/token-usage-section.ts';
+import { startAmbientSky } from './ambient-sky.ts';
 import { DashboardData } from './dashboard-data.ts';
 import { createDashboardStore, setOpen, workDir } from './dashboard-store.ts';
 import { LoginFlows } from './login-flows.ts';
@@ -57,7 +61,9 @@ const commands = createAccountCommands({
 });
 
 element('compatibility-banner', CompatibilityBanner).init({ store });
-element('account-list', AccountList).init({
+element('token-usage-section', TokenUsageSection).init({ store });
+startAmbientSky(element('#sky', HTMLCanvasElement));
+const accountsDeps: AccountsViewDeps = {
   store,
   commands,
   toast,
@@ -67,7 +73,9 @@ element('account-list', AccountList).init({
     dismiss: (id) => logins.dismiss(id),
   },
   onConnect: () => void connectDialog.open(),
-});
+};
+element('active-account', ActiveAccount).init(accountsDeps);
+element('other-accounts', OtherAccounts).init(accountsDeps);
 element('project-memory-section', ProjectMemorySection).init({
   store,
   onEnable: () => void memoryDialog.open('enable'),
@@ -97,7 +105,11 @@ memoryDialog.init({ api, store, toast, onDone: () => void data.loadProjects() })
 // Top bar
 $cwd.value = workDir.load();
 $cwd.addEventListener('change', () => workDir.save($cwd.value));
-element('#refresh', HTMLButtonElement).addEventListener('click', () => {
+const $refresh = element('#refresh', HTMLButtonElement);
+$refresh.addEventListener('click', () => {
+  $refresh.classList.remove('spin');
+  void $refresh.offsetWidth; // restart the spin animation
+  $refresh.classList.add('spin');
   void reload({ fresh: true });
   void data.loadProjects();
 });

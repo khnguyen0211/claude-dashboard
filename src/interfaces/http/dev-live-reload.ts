@@ -14,12 +14,7 @@ const CLIENT_SCRIPT = `<script>
     if (boot && boot !== e.data) location.reload(); // server restarted with new code
     boot = e.data;
   });
-  events.addEventListener('change', (e) => {
-    const { area } = JSON.parse(e.data);
-    // Handbook pages can refresh their content in place (keeps an open editor intact)
-    if (area === 'handbook' && typeof window.__devHandbookChanged === 'function') return window.__devHandbookChanged();
-    location.reload();
-  });
+  events.addEventListener('change', () => location.reload());
 })();
 </script>`;
 
@@ -39,7 +34,7 @@ export class DevLiveReload {
     req.on('close', () => this.#clients.delete(res));
   }
 
-  /** Tells open pages that files of `area` (dashboard, public, handbook) changed. */
+  /** Tells open pages that files of `area` (dashboard, public) changed. */
   notifyChanged(area: string): void {
     for (const res of this.#clients) res.write(`event: change\ndata: ${JSON.stringify({ area })}\n\n`);
   }

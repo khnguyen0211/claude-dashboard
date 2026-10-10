@@ -10,11 +10,9 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 /** @type {import('esbuild').BuildOptions} */
 export const BUILD_OPTIONS = {
   absWorkingDir: ROOT,
-  entryPoints: { dashboard: 'web/dashboard/main.ts', handbook: 'web/handbook/main.ts' },
+  entryPoints: { dashboard: 'web/dashboard/main.ts' },
   outdir: 'dashboard/dist',
   bundle: true,
-  splitting: true, // handbook widgets load on demand (own chunks)
-  chunkNames: 'chunks/[name]-[hash]',
   format: 'esm',
   target: 'es2022',
   sourcemap: 'linked',

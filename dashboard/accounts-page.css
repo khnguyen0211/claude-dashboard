@@ -1,0 +1,113 @@
+/* Accounts page (/manage/): page frame, ambient background, glass surfaces, top bar, buttons, banner,
+   toast, skeletons. Visual language of the home page (mockups/account-management-v1.html).
+   Base tokens come from /theme.css. */
+:root {
+  --radius-lg: 18px;
+  --radius-sm: 12px;
+  --danger: #c0392b;
+  --glass: color-mix(in srgb, var(--surface) 72%, transparent);
+  --glass-strong: color-mix(in srgb, var(--surface) 86%, transparent);
+  --glass-border: color-mix(in srgb, var(--border) 85%, transparent);
+  --shadow: 0 10px 30px -18px rgb(0 0 0 / .35);
+  --accent-2: #ffb36b; /* second stop of the accent gradients */
+}
+@media (prefers-color-scheme: dark) { :root { --danger: #ef6b5b; } }
+
+body {
+  margin: 0; min-height: 100vh; color: var(--text); background: var(--bg); overflow-x: hidden;
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+h1, h2, h3 { margin: 0; letter-spacing: -.01em; }
+code { font: 12px ui-monospace, "Cascadia Code", Consolas, monospace; background: color-mix(in srgb, var(--text) 8%, transparent); padding: 1px 6px; border-radius: 6px; }
+.muted { color: var(--muted); }
+.empty { color: var(--muted); font-size: 13px; margin: 0; }
+
+/* ---- Ambient background: drifting aurora + calm particles (the home page, lighter) ---- */
+body { --c1: #8ec5ff; --c2: #9be8d1; --c3: #ffb48a; --c4: #c9b8ff; --particle: 90,110,150; --blob-alpha: .27; }
+body[data-period="dawn"] { --c1: #ffb38a; --c2: #ff8fab; --c3: #c3a6ff; --c4: #ffd27a; }
+body[data-period="dusk"] { --c1: #ff9a62; --c2: #e46aa8; --c3: #8f7cf0; --c4: #ffc46b; }
+body[data-period="night"] { --c1: #3b4a8f; --c2: #6b4fc2; --c3: #2a7f9e; --c4: #c96442; }
+@media (prefers-color-scheme: dark) { body { --blob-alpha: .17; --particle: 225,225,255; } }
+.bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.aurora { position: absolute; inset: -20%; filter: blur(80px) saturate(130%); opacity: var(--blob-alpha); }
+.blob { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; will-change: transform; }
+.b1 { background: radial-gradient(circle, var(--c1), transparent 65%); top: -6%; left: -4%; animation: drift1 30s ease-in-out infinite alternate; }
+.b2 { background: radial-gradient(circle, var(--c2), transparent 65%); top: 8%; right: -10%; animation: drift2 36s ease-in-out infinite alternate; }
+.b3 { background: radial-gradient(circle, var(--c3), transparent 65%); bottom: -14%; left: 18%; animation: drift3 33s ease-in-out infinite alternate; }
+.b4 { background: radial-gradient(circle, var(--c4), transparent 65%); bottom: 4%; right: 12%; width: 32vmax; height: 32vmax; animation: drift4 27s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(18vw, 12vh) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-16vw, 18vh) scale(.9); } }
+@keyframes drift3 { to { transform: translate(14vw, -14vh) scale(1.2); } }
+@keyframes drift4 { to { transform: translate(-20vw, -10vh) scale(1.1); } }
+#sky { position: absolute; inset: 0; opacity: .6; }
+
+/* ---- The page column: every visible block lives inside it (overlays do not) ---- */
+.page { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 20px 16px 64px; display: flex; flex-direction: column; gap: 22px; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
+.rise { animation: rise .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.glass {
+  background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius-lg); box-shadow: var(--shadow);
+  backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* ---- Top bar ---- */
+.topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.home-link { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); text-decoration: none; font-size: 13px; padding: 6px 12px 6px 6px; border-radius: 999px; }
+.home-link:hover { color: var(--text); background: var(--glass); }
+.logo { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, var(--accent-2))); box-shadow: 0 6px 14px -6px var(--accent); }
+.topbar-spacer { flex: 1; }
+.cwd { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; border-radius: 999px; min-width: 0; }
+.cwd svg { flex: none; color: var(--muted); }
+.cwd input { border: 0; background: transparent; outline: none; width: min(280px, 40vw); padding: 5px 4px; font-size: 13px; }
+.icon-btn { flex: none; width: 36px; height: 36px; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; border: 1px solid var(--glass-border); background: var(--glass); color: var(--muted); backdrop-filter: blur(12px); transition: color .2s, border-color .2s; }
+.icon-btn:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+.icon-btn.spin svg { animation: spin .8s linear; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- Buttons (theme.css base, restyled for glass) ---- */
+.btn { border-radius: 10px; padding: 8px 14px; border: 1px solid var(--glass-border); background: var(--glass-strong); font-weight: 550; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform .15s, border-color .2s, box-shadow .2s, filter .2s; }
+.btn:hover { background: var(--glass-strong); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn:disabled { cursor: not-allowed; opacity: .6; }
+.btn.primary { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--accent-2))); box-shadow: 0 8px 18px -10px var(--accent); }
+.btn.primary:hover { filter: brightness(1.06); box-shadow: 0 10px 24px -10px var(--accent); }
+.btn.ghost { background: transparent; }
+.btn.danger { color: #fff; border-color: transparent; background: var(--danger); }
+.btn.danger-ghost { color: var(--danger); background: transparent; border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+.btn.danger-ghost:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.btn.sm { padding: 6px 11px; font-size: 13px; border-radius: 9px; }
+
+/* ---- Section heads ---- */
+.section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.section-head h2 { font-size: 17px; }
+.section-head h2 { display: flex; align-items: center; gap: 8px; }
+.count { font-size: 12px; font-weight: 650; padding: 1px 9px; border-radius: 999px; color: var(--muted); background: color-mix(in srgb, var(--text) 8%, transparent); }
+.info { cursor: help; font-size: 13px; font-weight: 400; }
+
+/* ---- Claude Code compatibility banner ---- */
+/* Only when the switch is locked (a warning-only report shows nothing) */
+.compat-banner { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-left: 3px solid var(--warn); }
+.compat-banner strong { display: block; color: var(--warn); }
+.compat-banner ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+.compat-banner li { overflow-wrap: anywhere; }
+
+/* ---- Toast, skeleton ---- */
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 20; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 10px 18px; border-radius: 999px; background: var(--glass-strong); border: 1px solid var(--glass-border); backdrop-filter: blur(14px); box-shadow: var(--shadow); transition: opacity .25s, transform .25s; max-width: calc(100vw - 32px); white-space: pre-line; font-size: 13px; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.sk { border-radius: 8px; background: linear-gradient(90deg, color-mix(in srgb, var(--text) 7%, transparent) 25%, color-mix(in srgb, var(--text) 14%, transparent) 50%, color-mix(in srgb, var(--text) 7%, transparent) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+@media (max-width: 720px) {
+  .cwd { order: 5; flex-basis: 100%; }
+}
+@media (max-width: 480px) {
+  .home-text { display: none; } /* the logo alone links home: the top bar stays on one line */
+  .home-link { padding: 4px; }
+}
+@media (max-width: 720px) {
+  .cwd input { width: 100%; }
+}
+/* Respect "reduce motion": no drifting, rising, filling or tilting (final states only) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -7,6 +7,10 @@ import { WiredElement } from '../../shared/light-element.ts';
 import { StoreController } from '../../shared/store.ts';
 import type { DashboardState, DashboardStore } from '../dashboard-store.ts';
 
+const FOLDER_ICON = html`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+</svg>`;
+
 export interface ProjectMemorySectionDeps {
   readonly store: DashboardStore;
   readonly onEnable: () => void;
@@ -33,33 +37,38 @@ export class ProjectMemorySection extends WiredElement<ProjectMemorySectionDeps>
 
   #row(p: ProjectMemoryStatus): TemplateResult {
     return html`<div class="pm-row">
+      <span class="folder" aria-hidden="true">${FOLDER_ICON}</span>
       <div class="pm-main">
-        <div class="acc-name">${folderName(p.root)} ${p.isGitRepo ? html`<span class="tag">git</span>` : nothing}</div>
-        <div class="acc-sub">${p.root}</div>
+        <div class="pm-name">${folderName(p.root)} ${p.isGitRepo ? html`<span class="tag">git</span>` : nothing}</div>
+        <div class="pm-path">${p.root}</div>
         <div class="chips">${trustChips(p.accounts)}</div>
       </div>
-      <span class="muted pm-count">${p.sharedMemoryFiles} memory</span>
-      <button class="btn" data-pm-disable=${p.root} @click=${() => this.deps.onDisable(p.root)}>Tắt</button>
+      <span class="pm-side"
+        >${p.sharedMemoryFiles} memory
+        <button class="btn sm" data-pm-disable=${p.root} @click=${() => this.deps.onDisable(p.root)}>Tắt</button></span
+      >
     </div>`;
   }
 
   protected override render(): TemplateResult | typeof nothing {
     const state = this.#view?.state;
     if (!state) return nothing;
-    let list: TemplateResult | typeof nothing = nothing;
-    if (state.projectsError) list = html`<p class="empty list-empty">Lỗi: ${state.projectsError}</p>`;
+    let list: TemplateResult = html`<div class="sk" style="height:56px;margin:8px"></div>`;
+    if (state.projectsError) list = html`<p class="empty">Lỗi: ${state.projectsError}</p>`;
     else if (state.projects?.enabled.length) list = html`${state.projects.enabled.map((p) => this.#row(p))}`;
-    else if (state.projects) list = html`<p class="empty list-empty">Chưa có dự án nào. Mỗi account đang dùng memory riêng.</p>`;
-    return html`<div class="list-head">
-        <div>
-          <h2 class="section-title">Memory dùng chung theo dự án</h2>
-          <span class="muted"
-            >Mọi account dùng chung <code>&lt;dự án&gt;/.claude/memory</code> — áp dụng cho cmd, PowerShell, VS Code…</span
+    else if (state.projects) list = html`<p class="empty">Chưa có dự án nào. Mỗi account đang dùng memory riêng.</p>`;
+    return html`<div class="section-head rise" style="--i:7">
+        <h2>
+          Memory dùng chung theo dự án
+          <span
+            class="info muted"
+            title="Mọi account dùng chung <dự án>/.claude/memory (cmd, PowerShell, VS Code…) thay vì memory riêng từng account."
+            >ⓘ</span
           >
-        </div>
-        <button id="pm-add" class="btn primary" @click=${() => this.deps.onEnable()}>+ Bật cho dự án</button>
+        </h2>
+        <button id="pm-add" class="btn sm" type="button" @click=${() => this.deps.onEnable()}>＋ Bật cho dự án</button>
       </div>
-      <div id="pm-list" class="acc-list">${list}</div>`;
+      <section id="pm-list" class="projects glass rise" style="--i:8">${list}</section>`;
   }
 }
 

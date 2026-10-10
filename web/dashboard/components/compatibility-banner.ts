@@ -1,6 +1,6 @@
-// <compatibility-banner>: shown when Claude Code on this machine does not match what the switch
-// assumes. Locked switch = warning style + "Switch đang bị khoá"; warnings only (e.g. a newer,
-// unverified Claude Code version) = a quieter note. Nothing when all is well.
+// <compatibility-banner>: shown only when the switch is LOCKED because Claude Code no longer stores
+// tokens the way the switch assumes (it would lose them). Warnings that change nothing for the owner
+// (e.g. a Claude Code version newer than the one verified) are not shown here: `claude-switch doctor`.
 import { html, nothing, type TemplateResult } from 'lit';
 import { WiredElement } from '../../shared/light-element.ts';
 import { StoreController } from '../../shared/store.ts';
@@ -15,13 +15,16 @@ export class CompatibilityBanner extends WiredElement<{ readonly store: Dashboar
 
   protected override render(): TemplateResult | typeof nothing {
     const report = this.#view?.state.compatibility;
-    if (!report?.issues.length) return nothing;
-    const title = report.switchAllowed ? 'Lưu ý về Claude Code' : 'Switch đang bị khoá để tránh mất token';
-    return html`<div id="compat-banner" class="compat-banner ${report.switchAllowed ? '' : 'is-blocked'}" role="status">
-      <strong>${title}</strong>
-      <ul>
-        ${report.issues.map((i) => html`<li>${i.message}</li>`)}
-      </ul>
+    const blocking = report?.issues.filter((i) => i.blocking) ?? [];
+    if (!blocking.length) return nothing;
+    return html`<div id="compat-banner" class="compat-banner glass rise is-blocked" style="--i:1" role="status">
+      <span aria-hidden="true">⚠</span>
+      <div>
+        <strong>Switch đang bị khoá để tránh mất token</strong>
+        <ul>
+          ${blocking.map((i) => html`<li>${i.message}</li>`)}
+        </ul>
+      </div>
     </div>`;
   }
 }

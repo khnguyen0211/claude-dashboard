@@ -4,12 +4,13 @@
 // Why: a banner that only appears when Claude Code updates once shipped spanning the whole screen,
 // because no test ever rendered it. Every conditional block must be rendered here at least once.
 import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Sandbox } from '../support/sandbox.js';
 import { WIDTHS, launchBrowser, openPage } from './support/ui-browser.js';
 
-process.env.FAKE_CLAUDE_VERSION = '9.9.9 (Claude Code)'; // newer than verified: the warning banner shows
+process.env.FAKE_CLAUDE_VERSION = '9.9.9 (Claude Code)'; // newer than verified: a warning only, NO banner (owner: noise)
 process.env.FAKE_CLAUDE_USAGE = [
   'Current session: 48% used · resets 1:50pm (Asia/Ho_Chi_Minh)',
   'Current week (all models): 91% used · resets Oct 14, 9am (Asia/Ho_Chi_Minh)',
@@ -90,11 +91,21 @@ async function atEveryWidth(label, scenario, options = {}) {
   if (failures.length) throw new Error(failures.join('\n'));
 }
 
-test('typical: active + ready account, version warning banner, limits, shared memory project', async () => {
+test('typical: active + ready account, limits, shared memory project; a version warning shows no banner', async () => {
   sandbox.seed([ACCOUNTS.active, ACCOUNTS.ready]);
   seedTranscripts();
   await enableProjectMemory('claude-custom');
-  await atEveryWidth('typical', (ui) => loadDashboard(ui));
+  await atEveryWidth('typical', async (ui) => {
+    await loadDashboard(ui);
+    await ui.page.locator('.hero .gauge').first().waitFor();
+    assert.equal(await ui.page.locator('#compat-banner').count(), 0, 'warning-only report: no banner');
+  });
+});
+
+test('light theme (Windows set to light): same layout, readable glass', async () => {
+  sandbox.seed([ACCOUNTS.active, ACCOUNTS.ready, ACCOUNTS.mismatch]);
+  seedTranscripts();
+  await atEveryWidth('light', (ui) => loadDashboard(ui), { ...expanded(['b']), colorScheme: 'light' });
 });
 
 test('every account state expanded, long names, switch blocked banner', async () => {
@@ -104,7 +115,10 @@ test('every account state expanded, long names, switch blocked banner', async ()
   await enableProjectMemory('a-project-with-a-rather-long-folder-name-to-check-wrapping');
   await atEveryWidth(
     'all-states',
-    (ui) => loadDashboard(ui),
+    async (ui) => {
+      await loadDashboard(ui);
+      await ui.page.locator('#compat-banner', { hasText: 'Switch đang bị khoá' }).waitFor(); // the switch IS locked
+    },
     expanded(Object.values(ACCOUNTS).map((a) => a.id)),
   );
 });
@@ -112,6 +126,34 @@ test('every account state expanded, long names, switch blocked banner', async ()
 test('many accounts', async () => {
   sandbox.seed([ACCOUNTS.active, ...Array.from({ length: 9 }, (_, i) => ({ id: `m${i}`, uuid: `uuid-m${i}`, email: `account.${i}@example.com` }))]);
   await atEveryWidth('many', (ui) => loadDashboard(ui));
+});
+
+test('no active account: ~/.claude logged out, saved accounts waiting in their vaults', async () => {
+  sandbox.seed([ACCOUNTS.ready, ACCOUNTS.disconnected]);
+  await atEveryWidth('no-active', (ui) => loadDashboard(ui), expanded(['b']));
+});
+
+test('limits unreadable: Claude answers /usage with an error (hero and cards say so)', async () => {
+  // Own ids: the server caches successful limits per account id for 90s (earlier scenarios used a, b)
+  sandbox.seed([
+    { id: 'la', uuid: 'uuid-la', email: 'active.fail@x.com', active: true },
+    { id: 'lb', uuid: 'uuid-lb', email: 'ready.fail@x.com' },
+  ]);
+  process.env.FAKE_CLAUDE_FAIL = '1';
+  try {
+    await atEveryWidth('limits-error', (ui) => loadDashboard(ui), expanded(['lb']));
+  } finally {
+    delete process.env.FAKE_CLAUDE_FAIL;
+  }
+});
+
+test('first load: skeletons while the account list is on its way', async () => {
+  sandbox.seed([ACCOUNTS.active, ACCOUNTS.ready]);
+  await atEveryWidth('loading', async (ui) => {
+    await ui.page.route('**/api/accounts', () => {}); // never answered: the page stays in its loading state
+    await ui.page.goto(`${base}/manage/`);
+    await ui.page.locator('.hero .sk').first().waitFor();
+  });
 });
 
 test('empty: nothing connected, ~/.claude logged out', async () => {
@@ -142,11 +184,11 @@ test('dialogs: connect, switch (sessions to close), delete, project memory', asy
       await ui.page.locator('#connect-dialog[open]').waitFor();
     },
     switch: async (ui) => {
-      await ui.page.locator('details[data-id="c"] .btn-switch').click();
+      await ui.page.locator('.acc-card[data-id="c"] .btn-switch').click();
       await ui.page.locator('#switch-dialog[open] #sw-sessions li').first().waitFor();
     },
     delete: async (ui) => {
-      await ui.page.locator('details[data-id="c"] .acc-body button[data-act="delete"]').click();
+      await ui.page.locator('.acc-card[data-id="c"] button[data-act="delete"]').click();
       await ui.page.locator('#sensitive-dialog[open]').waitFor();
       await ui.page.locator('#sa-delete-dir').check();
     },

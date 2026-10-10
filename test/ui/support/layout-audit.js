@@ -127,7 +127,7 @@ export function auditLayout() {
   // 7
   for (const el of all) {
     if (!el.matches('button, .btn, [role="button"]')) continue;
-    // Card-like buttons (app tiles, setup-map boxes) hold block content: several lines are the design
+    // Card-like buttons (app tiles) hold block content: several lines are the design
     if ([...el.children].some((c) => !getComputedStyle(c).display.startsWith('inline'))) continue;
     const st = getComputedStyle(el);
     const line = parseFloat(st.lineHeight) || parseFloat(st.fontSize) * 1.3;

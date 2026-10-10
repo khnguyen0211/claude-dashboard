@@ -17,11 +17,11 @@ test('DomainError carries code, params and details; the message is the code', ()
 });
 
 test('DomainError.is narrows by code', () => {
-  const err: unknown = new DomainError('PAGE_EXISTS');
+  const err: unknown = new DomainError('ACCOUNT_ALREADY_SAVED');
   assert.equal(DomainError.is(err), true);
-  assert.equal(DomainError.is(err, 'PAGE_EXISTS'), true);
-  assert.equal(DomainError.is(err, 'PAGE_NOT_FOUND'), false);
-  assert.equal(DomainError.is(new Error('PAGE_EXISTS')), false);
+  assert.equal(DomainError.is(err, 'ACCOUNT_ALREADY_SAVED'), true);
+  assert.equal(DomainError.is(err, 'ACCOUNT_NOT_FOUND'), false);
+  assert.equal(DomainError.is(new Error('ACCOUNT_ALREADY_SAVED')), false);
 });
 
 test('Vietnamese messages, with the cause formatted for codes that explain another failure', () => {
@@ -67,8 +67,12 @@ test('toErrorResponse: status + message + code + details; unexpected errors -> 5
   assert.match(conflict.body.error, /session Claude Code mới/);
   assert.deepEqual(logged, [], 'expected errors are not logged');
 
-  const forged = toErrorResponse(new DomainError('PAGE_EXISTS', {}, { details: { error: 'x', code: 'y' } }), log);
-  assert.deepEqual([forged.body.error, forged.body.code], ['Trang đã tồn tại', 'PAGE_EXISTS'], 'details cannot override error/code');
+  const forged = toErrorResponse(new DomainError('NOT_A_DRAFT', {}, { details: { error: 'x', code: 'y' } }), log);
+  assert.deepEqual(
+    [forged.body.error, forged.body.code],
+    [formatErrorVi(new DomainError('NOT_A_DRAFT')), 'NOT_A_DRAFT'],
+    'details cannot override error/code',
+  );
 
   const bug = new TypeError("Cannot read properties of undefined (reading 'x')");
   assert.deepEqual(toErrorResponse(bug, log), { status: 500, body: { error: INTERNAL_ERROR_VI, code: 'INTERNAL' } });

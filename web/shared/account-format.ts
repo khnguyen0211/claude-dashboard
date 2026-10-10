@@ -66,6 +66,17 @@ export function timeLeftLabel(iso: string | null | undefined, now = new Date()):
   return `còn ${mins} phút`;
 }
 
+/** Live countdown to a reset Claude reported: "03:11:59", "3 ngày 21:59:59"; "" once it is reached. */
+export function countdownLabel(iso: string | null | undefined, now = new Date()): string {
+  if (!iso) return '';
+  let s = Math.round((new Date(iso).getTime() - now.getTime()) / 1000);
+  if (s <= 0) return '';
+  const days = Math.floor(s / 86_400);
+  s %= 86_400;
+  const clock = `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+  return days ? `${days} ngày ${clock}` : clock;
+}
+
 /** "Phiên hiện tại", "Tuần · mọi model", "Tuần · Opus"… (unknown labels stay as Claude wrote them). */
 export function limitLabel(l: Pick<UsageLimit, 'kind' | 'scope' | 'label'>): string {
   const scope = l.scope && (/^all models$/i.test(l.scope) ? 'mọi model' : l.scope);

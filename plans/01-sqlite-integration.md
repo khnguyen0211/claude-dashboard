@@ -1,5 +1,7 @@
 # Plan 01 — Tích hợp SQLite (1 file `data/app.db`)
 
+> **Lưu ý (10/10/2026):** plan này dựa trên trang Sổ tay cũ (`handbook/`, `dashboard/handbook-app.js`, sơ đồ setup), đã bị gỡ để làm lại. Phần "Ghi chú" gắn với Sổ tay cần viết lại theo plan Sổ tay mới.
+
 > [!WARNING]
 > Viết trước mô hình "một account cho cả máy" (06/10/2026). Schema bảng `accounts` dưới đây (`config_dir NULL = ~/.claude`) đã **lỗi thời**: dùng schema ở `plans/02-clean-code-refactor.md` §3.3 (vault, không lưu account đang dùng). SQLite nằm ngoài phạm vi plan 02.
 

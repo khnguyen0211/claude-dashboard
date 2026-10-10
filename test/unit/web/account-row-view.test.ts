@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { allowedActions } from '../../../src/domain/account/account-policy.ts';
 import type { AccountState } from '../../../src/domain/account/account-state.ts';
 import type { AccountView } from '../../../src/application/accounts/account-reader.ts';
-import { activationLabel, formatTokens, planLabel, resetLabel } from '../../../web/shared/account-format.ts';
+import { activationLabel, countdownLabel, formatTokens, planLabel, resetLabel } from '../../../web/shared/account-format.ts';
 import { activeSummary, badgeOf, profileRows, stateText, subtitle } from '../../../web/dashboard/account-row-view.ts';
 import { ActionRegistry, type AccountCommandId } from '../../../web/dashboard/action-registry.ts';
 import { sessionRows } from '../../../web/dashboard/session-list-view.ts';
@@ -114,4 +114,12 @@ test('switch popup: readable kind, session name, folder; the session the dashboa
       { title: 'Cầu nối Claude in Chrome', where: 'claude --chrome-native-host', isAncestor: true },
     ],
   );
+});
+
+test('countdown to a reset Claude reported: clock under a day, days beyond, nothing once reached', () => {
+  const now = new Date('2026-10-10T10:00:00Z');
+  assert.equal(countdownLabel('2026-10-10T13:11:59Z', now), '03:11:59');
+  assert.equal(countdownLabel('2026-10-14T07:59:59Z', now), '3 ngày 21:59:59');
+  assert.equal(countdownLabel('2026-10-10T09:59:00Z', now), '');
+  assert.equal(countdownLabel(null, now), '');
 });

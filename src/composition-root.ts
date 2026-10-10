@@ -6,13 +6,10 @@ import type { ClaudeSessionManager } from './application/ports/claude-session-ma
 import type { StepUpVerifier } from './application/ports/step-up.ts';
 import type { TerminalLauncher } from './application/ports/terminal-launcher.ts';
 import { composeAppServices } from './composition/app-services.ts';
-import { composeSetupMapSources } from './composition/setup-map-sources.ts';
 import { startupRecovery } from './composition/startup.ts';
 import { PasskeyCredentialStore } from './infrastructure/auth/passkey-credential-store.ts';
 import { PasskeyService, type WebAuthnLibrary } from './infrastructure/auth/passkey-service.ts';
 import { SessionStore } from './infrastructure/auth/session-store.ts';
-import { readSetupMap } from './infrastructure/claude-code/setup-map/setup-map-reader.ts';
-import { HandbookPageStore } from './infrastructure/persistence/handbook-page-store.ts';
 import { resolveAppPaths, type AppPaths } from './infrastructure/system/app-paths.ts';
 import { watchFrontendFiles } from './infrastructure/web/frontend-file-watcher.ts';
 import { DiskStaticFiles } from './infrastructure/web/static-file-server.ts';
@@ -78,7 +75,6 @@ export function composeServer({
     accounts: app,
     projectMemory: app,
     system: app,
-    handbook: { pages: new HandbookPageStore(paths.handbookDir), setupMap: () => readSetupMap(composeSetupMapSources(app)) },
     ...(devReload ? { devReload } : {}),
   });
 
@@ -91,7 +87,7 @@ export function composeServer({
       app.connect.discardAll(); // drafts left from an unfinished "connect account" popup
       app.markVaultsOnboarded(); // vault logins made before onboarding was marked
       if (devReload) {
-        watchFrontendFiles({ dashboard: paths.dashboardDir, public: paths.publicDir, handbook: paths.handbookDir }, (areas) => {
+        watchFrontendFiles({ dashboard: paths.dashboardDir, public: paths.publicDir }, (areas) => {
           for (const area of areas) devReload.notifyChanged(area);
           log(`[dev] file thay đổi (${areas.join(', ')}) → cập nhật trang đang mở`);
         });

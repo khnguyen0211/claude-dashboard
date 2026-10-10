@@ -32,8 +32,9 @@ export async function launchBrowser() {
  * A page that remembers what went wrong while it was used.
  * `allowHttpErrors`: URL substrings whose 4xx/5xx answers are part of the scenario.
  */
-export async function openPage(browser, { width = 1366, height = 768, allowHttpErrors = [], localStorage: stored = {} } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, colorScheme: 'dark', locale: 'vi-VN' });
+export async function openPage(browser, { width = 1366, height = 768, allowHttpErrors = [], localStorage: stored = {}, colorScheme = 'dark' } = {}) {
+  // Reduced motion: entrance/fill animations show their final state at once, so every screenshot is the settled page
+  const context = await browser.newContext({ viewport: { width, height }, colorScheme, locale: 'vi-VN', reducedMotion: 'reduce' });
   const page = await context.newPage();
   const errors = [];
   page.on('console', (msg) => {

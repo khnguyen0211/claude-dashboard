@@ -1,0 +1,50 @@
+/* Accounts page popups: connect, switch, delete, project memory. Glass, like the home passkey popup. */
+.modal { width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; border: 1px solid var(--glass-border); border-radius: 20px; padding: 22px; color: var(--text); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .55); }
+.modal[open] { animation: pop .28s cubic-bezier(.2, .9, .3, 1.2) both; }
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+.modal::backdrop { background: rgb(0 0 0 / .4); backdrop-filter: blur(5px); }
+.modal h2 { font-size: 18px; margin-bottom: 4px; overflow-wrap: anywhere; }
+.meta { color: var(--muted); font-size: 13px; margin: 4px 0 0; overflow-wrap: anywhere; }
+.modal.is-danger { border-color: color-mix(in srgb, var(--danger) 45%, var(--glass-border)); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+.modal-actions .btn { min-width: 90px; }
+.field { display: flex; flex-direction: column; gap: 5px; margin-top: 14px; font-size: 13px; font-weight: 550; }
+.field input { font-weight: 400; }
+.login-form { display: flex; gap: 8px; flex-wrap: wrap; }
+.login-form input { flex: 1 1 200px; min-width: 0; }
+.dialog-status { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.dialog-status:empty { display: none; }
+.dialog-status.ok { color: var(--ok); }
+.dialog-status.error { color: var(--warn); }
+
+/* Connect */
+.connect-login { margin-top: 16px; padding: 12px 14px; background: color-mix(in srgb, var(--text) 5%, transparent); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 8px; }
+.connect-login-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.slot:empty { display: none; }
+
+/* Profile lists inside popups */
+.sa-info { margin-top: 12px; padding: 12px 14px; background: color-mix(in srgb, var(--text) 5%, transparent); border-radius: var(--radius-sm); }
+.sa-info:empty { display: none; }
+.profile { margin: 0; display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); gap: 4px 12px; font-size: 13px; }
+.profile dt { color: var(--muted); overflow-wrap: anywhere; }
+.profile dd { margin: 0; word-break: break-all; font-weight: 500; }
+
+/* Switch */
+.sw-summary { margin: 14px 0 8px; font-size: 13px; }
+.session-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 280px; overflow: auto; }
+.session-list li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--text) 5%, transparent); }
+.session-title { font-size: 13px; font-weight: 600; }
+.session-title .badge { margin-left: 6px; font-size: 11px; padding: 1px 8px; }
+.session-where { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; background: none; padding: 0; }
+
+/* Delete */
+.check-row { display: flex; gap: 8px; align-items: flex-start; margin-top: 14px; font-size: 13px; cursor: pointer; }
+.check-row input { margin-top: 3px; padding: 0; }
+.check-row code { overflow-wrap: anywhere; }
+.sa-warning { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.check-row:has(#sa-delete-dir:checked) span, .check-row:has(#sa-delete-dir:checked) + .sa-warning { color: var(--danger); font-weight: 600; }
+
+/* Project memory */
+#pm-preview .chips { margin-top: 10px; }
+.pm-notes { margin: 10px 0 0; padding-left: 18px; font-size: 12px; color: var(--muted); }
+.pm-notes code { overflow-wrap: anywhere; }

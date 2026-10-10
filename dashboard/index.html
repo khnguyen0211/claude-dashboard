@@ -4,44 +4,48 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Claude Accounts</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23c96442'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="/icons/claude-management.svg">
   <link rel="stylesheet" href="/theme.css">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="accounts-page.css">
+  <link rel="stylesheet" href="accounts-cards.css">
+  <link rel="stylesheet" href="accounts-usage.css">
+  <link rel="stylesheet" href="accounts-dialogs.css">
 </head>
-<body>
+<body data-period="day">
+  <!-- Ambient background (the home page's, calmer): aurora + particles; colours follow the time of day -->
+  <div class="bg" aria-hidden="true" data-decorative>
+    <div class="aurora"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
+    <canvas id="sky"></canvas>
+  </div>
+
   <!-- One column for every visible block: a new block can never be wider than the page -->
   <div class="page">
-    <header class="topbar">
-      <div>
-        <h1>Claude Accounts</h1>
-        <p class="sub">Trạng thái đăng nhập, hạn mức (<code>/usage</code>) &amp; token usage theo log cục bộ</p>
-      </div>
-      <div class="topbar-actions">
-        <label class="cwd">
-          <span>Thư mục làm việc</span>
-          <input id="cwd" type="text" placeholder="Mặc định: thư mục home" spellcheck="false">
-        </label>
-        <a class="btn" href="handbook.html" title="Claude Code vận hành thế nào + tips cá nhân">Sổ tay Claude</a>
-        <button id="refresh" class="btn">Làm mới</button>
-        <button id="lock" class="btn" title="Khóa và quay về trang chủ">Khóa</button>
-      </div>
+    <header class="topbar rise" style="--i:0">
+      <a class="home-link" href="/" title="Về trang chủ">
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9l3 2.5L7 14M12.5 14H17"/></svg></span>
+        <span class="home-text">← Trang chủ</span>
+      </a>
+      <span class="topbar-spacer"></span>
+      <label class="cwd glass" title="Thư mục làm việc: Mở Claude / Tiếp tục session mở terminal ở đây">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <input id="cwd" type="text" placeholder="Thư mục làm việc (mặc định: home)" spellcheck="false" aria-label="Thư mục làm việc">
+      </label>
+      <button id="refresh" class="icon-btn" type="button" title="Làm mới (đọc lại /usage)" aria-label="Làm mới">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+      </button>
+      <button id="lock" class="icon-btn" type="button" title="Khoá và về trang chủ" aria-label="Khoá">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      </button>
     </header>
 
     <compatibility-banner></compatibility-banner>
 
-    <section class="list-wrap">
-      <account-list></account-list>
-    </section>
+    <!-- The account the whole machine uses, its token usage, then every other account -->
+    <active-account></active-account>
+    <token-usage-section></token-usage-section>
+    <other-accounts></other-accounts>
 
-    <section class="list-wrap section">
-      <project-memory-section></project-memory-section>
-    </section>
-
-    <footer class="note">
-      Hạn mức = kết quả lệnh <code>/usage</code> của Claude Code (số của Anthropic, gồm cả claude.ai và máy khác; không tốn token).
-      Token usage = tổng số token API trả về, đọc từ log Claude Code (<code>projects/**/*.jsonl</code>) <b>trên máy này</b>,
-      không gồm claude.ai hay máy khác; Claude Code tự xoá log cũ (~30 ngày).
-    </footer>
+    <project-memory-section></project-memory-section>
   </div>
 
   <!-- Popups: rendered by their components (web/dashboard/components/) -->

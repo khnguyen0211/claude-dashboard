@@ -7,7 +7,7 @@ import { isIgnoredChange, watchFrontendFiles } from '../../../src/infrastructure
 
 test('editor noise is ignored: dotfiles, backups, atomic-write temp files', () => {
   for (const f of ['.app.js.swp', 'sub/.hidden', 'app.js~', 'page.md.1234.tmp']) assert.equal(isIgnoredChange(f), true, f);
-  for (const f of ['app.js', 'sub\\styles.css', 'handbook/01-a.md']) assert.equal(isIgnoredChange(f), false, f);
+  for (const f of ['app.js', 'sub\\styles.css', 'public/home.css']) assert.equal(isIgnoredChange(f), false, f);
   assert.equal(isIgnoredChange(null), false);
 });
 

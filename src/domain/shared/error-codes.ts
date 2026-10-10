@@ -74,14 +74,6 @@ export interface ErrorParams {
   SETTINGS_FILE_INVALID: { file: string };
   PROJECT_MEMORY_NOT_ENABLED: None;
 
-  // Handbook
-  INVALID_PAGE_ID: None;
-  PAGE_NOT_FOUND: None;
-  INVALID_PAGE_CONTENT: None;
-  INVALID_PAGE_TITLE: None;
-  PAGE_EXISTS: None;
-  PAGE_VERSION_CONFLICT: None;
-
   // Passkey (Windows Hello)
   PASSKEY_NEEDS_SESSION: None;
   SETUP_CODE_INVALID: None;

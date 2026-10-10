@@ -1,0 +1,125 @@
+/* Accounts page: the active-account hero (gauges, countdown), the other accounts' cards (meters,
+   details), the web-login box and limit lists. */
+
+/* ---- Hero: the account the whole machine uses ---- */
+.hero { position: relative; overflow: hidden; padding: 22px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 28px; align-items: center; }
+.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(600px circle at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%); }
+.hero::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 70%, transparent), transparent 40%, transparent 70%, color-mix(in srgb, var(--ok) 50%, transparent)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.hero > * { position: relative; }
+.hero.is-empty { grid-template-columns: minmax(0, 1fr); }
+.hero.is-empty .avatar.lg { background: linear-gradient(135deg, #7b8794, #4b5563); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px color-mix(in srgb, var(--warn) 60%, transparent); }
+.who { display: flex; gap: 16px; align-items: center; min-width: 0; }
+.who-text { min-width: 0; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--ok); }
+.eyebrow.warn { color: var(--warn); }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); animation: ping 2s ease-out infinite; }
+@keyframes ping { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 70%, transparent); } 70%, to { box-shadow: 0 0 0 8px transparent; } }
+.hero h2 { margin-top: 2px; font-size: clamp(20px, 3vw, 26px); line-height: 1.25; overflow-wrap: anywhere; }
+.hero .email { color: var(--muted); overflow-wrap: anywhere; }
+.hero-actions { grid-column: 1; display: flex; gap: 8px; flex-wrap: wrap; }
+.hero-limits { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 18px; justify-content: center; }
+.hero-limits .empty { max-width: 340px; padding: 12px 14px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--warn) 8%, transparent); border: 1px dashed color-mix(in srgb, var(--warn) 45%, transparent); overflow-wrap: anywhere; }
+.hero-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--glass-border); padding-top: 12px; }
+.extra-limit { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.extra-limit b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* ---- Avatars and plan pill ---- */
+.avatar { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 17px; color: #fff; background: linear-gradient(135deg, #7b8794, #4b5563); }
+.avatar.lg { width: 64px; height: 64px; font-size: 26px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px color-mix(in srgb, var(--ok) 70%, transparent), 0 12px 26px -10px var(--accent); }
+.avatar.sk { background: color-mix(in srgb, var(--text) 10%, transparent); box-shadow: none; } /* loading: no colour yet */
+.plan { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 1px 8px; border-radius: 999px; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); vertical-align: 2px; margin-left: 4px; white-space: nowrap; }
+
+/* ---- Ring gauge (percent and arc animate from 0 with registered custom properties) ---- */
+@property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --n { syntax: "<integer>"; inherits: true; initial-value: 0; }
+.gauge { width: 132px; text-align: center; --p: var(--pct); --n: var(--pct-int); /* --pct-int: rounded, counters need integers */ animation: gauge-fill 1.4s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes gauge-fill { from { --p: 0; --n: 0; } }
+.gauge-ring { position: relative; width: 120px; height: 120px; margin: 0 auto; }
+.gauge svg { width: 120px; height: 120px; display: block; transform: rotate(-90deg); }
+.gauge .track { stroke: color-mix(in srgb, var(--text) 10%, transparent); }
+.gauge .arc { stroke-dasharray: 326.73; stroke-dashoffset: calc(326.73 * (1 - var(--p) / 100)); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 45%, transparent)); }
+.gauge-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.gauge-pct { font-size: 26px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; counter-reset: pct var(--n); }
+.gauge-pct::before { content: counter(pct) "%"; }
+.gauge-name { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.gauge-reset { margin-top: 8px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gauge-reset b { color: var(--text); font-weight: 600; }
+.gauge.lv-warn .gauge-pct { color: var(--warn); }
+.gauge.lv-critical .gauge-pct { color: var(--danger); }
+.gauge.lv-warn .arc { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--warn) 45%, transparent)); }
+.gauge.lv-critical .arc { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--danger) 45%, transparent)); }
+.gauge-sk { width: 120px; height: 120px; border-radius: 50%; }
+
+/* ---- Meters (bars): card limits, extra limits ---- */
+.meter { height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--text) 9%, transparent); overflow: hidden; }
+.meter > span { display: block; height: 100%; width: var(--pct); border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, transparent), var(--accent)); animation: meter-fill 1.2s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes meter-fill { from { width: 0; } }
+.lv-warn .meter > span, .meter.lv-warn > span { background: linear-gradient(90deg, color-mix(in srgb, var(--warn) 50%, transparent), var(--warn)); }
+.lv-critical .meter > span, .meter.lv-critical > span { background: linear-gradient(90deg, color-mix(in srgb, var(--danger) 50%, transparent), var(--danger)); }
+.meter.mini { display: inline-block; width: 70px; height: 5px; vertical-align: middle; }
+
+/* ---- Other accounts: card grid ---- */
+.acc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; perspective: 900px; align-items: start; }
+.acc-grid > .empty { grid-column: 1 / -1; padding: 18px; text-align: center; }
+.acc-card { position: relative; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 12px; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s, border-color .2s, box-shadow .25s; }
+.acc-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s; background: radial-gradient(260px circle at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%); }
+.acc-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--accent) 60%, transparent); }
+.acc-card:hover::before { opacity: 1; }
+.acc-card > * { position: relative; }
+.card-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.card-name { flex: 1; min-width: 0; }
+.card-name b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-name > span { display: block; color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge { flex: none; font-size: 11.5px; font-weight: 650; padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.badge.ok { color: var(--ok); }
+.badge.warn { color: var(--warn); }
+.card-meters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+.meter-label { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.meter-label b { color: var(--text); font-variant-numeric: tabular-nums; }
+.lv-warn .meter-label b { color: var(--warn); }
+.lv-critical .meter-label b { color: var(--danger); }
+.meter-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+.card-note { font-size: 13px; color: var(--muted); padding: 10px 12px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--warn) 8%, transparent); border: 1px dashed color-mix(in srgb, var(--warn) 45%, transparent); }
+.card-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.more { margin-left: auto; cursor: pointer; border: 0; background: none; color: var(--muted); font-size: 12.5px; padding: 4px 2px; display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
+.more:hover { color: var(--text); }
+.more svg { transition: transform .25s; }
+.acc-card.is-open .more svg { transform: rotate(180deg); }
+.card-details { border-top: 1px dashed var(--glass-border); padding-top: 12px; display: flex; flex-direction: column; gap: 12px; animation: rise .35s ease both; }
+.kv { display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); gap: 6px 14px; font-size: 13px; margin: 0; }
+.kv dt { color: var(--muted); overflow-wrap: anywhere; }
+.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.path { display: flex; gap: 6px; align-items: center; }
+.path code { min-width: 0; overflow-wrap: anywhere; }
+.copy { flex: none; cursor: pointer; border: 0; background: none; color: var(--muted); padding: 2px 4px; border-radius: 6px; font-size: 14px; }
+.copy:hover { color: var(--accent); }
+.danger-row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+/* ---- Other limits (card details) + Claude's raw /usage when its format is not recognised ---- */
+.limit-list { display: grid; gap: 10px; }
+pre.limit-raw { white-space: pre-wrap; overflow-wrap: anywhere; background: color-mix(in srgb, var(--text) 6%, transparent); border-radius: 10px; padding: 10px 12px; margin: 6px 0 0; font: 12px/1.5 ui-monospace, Consolas, monospace; color: var(--text); }
+
+/* ---- Web login box (under a card, or in the connect popup) ---- */
+.login-box { padding: 12px 14px; border: 1px dashed var(--accent); border-radius: var(--radius-sm); font-size: 13px; background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.login-box p { margin: 6px 0; color: var(--muted); }
+.login-box a { color: var(--accent); }
+.login-box.error { border-color: var(--warn); color: var(--warn); background: color-mix(in srgb, var(--warn) 6%, transparent); }
+.login-box .actions { display: flex; gap: 8px; margin-top: 8px; }
+.code-row { display: flex; flex-direction: column; gap: 6px; color: var(--muted); }
+.code-row span { display: flex; gap: 8px; }
+.code-row input { flex: 1; min-width: 0; }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-limits { grid-column: 1; grid-row: auto; }
+}
+@media (max-width: 720px) {
+  .acc-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  .hero { padding: 18px 16px; }
+  .hero-limits { gap: 4px; }
+  .gauge { width: 124px; }
+  .who { gap: 12px; }
+  .avatar.lg { width: 52px; height: 52px; font-size: 22px; }
+}

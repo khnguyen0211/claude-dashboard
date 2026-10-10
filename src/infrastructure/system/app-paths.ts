@@ -1,5 +1,5 @@
 // Where the dashboard keeps its files.
-// - Code and pages live in the app folder (appRoot): public/, dashboard/, handbook/, node_modules/.
+// - Code and pages live in the app folder (appRoot): public/, dashboard/, node_modules/.
 // - Machine-specific state (accounts.json, passkeys, activations…) lives OUTSIDE the source tree,
 //   in the OS per-user app-data folder (plan 02 D3): it is personal, must not sync to OneDrive
 //   with the code, and OneDrive file locks made atomic renames fail (N3).
@@ -18,7 +18,6 @@ export interface AppPaths {
   readonly accountsFile: string;
   readonly publicDir: string;
   readonly dashboardDir: string;
-  readonly handbookDir: string;
   readonly webauthnBundleDir: string;
   /** True when CAD_DATA_DIR / CAD_ACCOUNTS_FILE chose the state location (no legacy migration then). */
   readonly overridden: boolean;
@@ -47,7 +46,6 @@ export function resolveAppPaths(
     accountsFile: env.CAD_ACCOUNTS_FILE || path.join(dataDir, 'accounts.json'),
     publicDir: path.join(appRoot, 'public'),
     dashboardDir: path.join(appRoot, 'dashboard'),
-    handbookDir: path.join(appRoot, 'handbook'),
     webauthnBundleDir: path.join(appRoot, 'node_modules', '@simplewebauthn', 'browser', 'dist', 'bundle'),
     overridden: Boolean(env.CAD_DATA_DIR || env.CAD_ACCOUNTS_FILE),
   };

@@ -102,13 +102,6 @@ export const ERROR_MESSAGES_VI: MessageTable = {
   SETTINGS_FILE_INVALID: ({ file }) => `File không phải JSON hợp lệ, không sửa để tránh mất dữ liệu: ${file}`,
   PROJECT_MEMORY_NOT_ENABLED: () => 'Dự án này chưa bật memory dùng chung.',
 
-  INVALID_PAGE_ID: () => 'Tên trang không hợp lệ',
-  PAGE_NOT_FOUND: () => 'Không tìm thấy trang',
-  INVALID_PAGE_CONTENT: () => 'Nội dung trang quá dài hoặc không hợp lệ',
-  INVALID_PAGE_TITLE: () => 'Nhập tiêu đề (tối đa 120 ký tự)',
-  PAGE_EXISTS: () => 'Trang đã tồn tại',
-  PAGE_VERSION_CONFLICT: () => 'Trang đã được sửa ở nơi khác sau khi bạn mở. Hãy tải lại trang rồi sửa tiếp.',
-
   PASSKEY_NEEDS_SESSION: () => 'Đã có passkey. Hãy xác thực trước khi thêm thiết bị mới.',
   SETUP_CODE_INVALID: () => 'Mã setup không đúng (xem console của server).',
   PASSKEY_REGISTRATION_FAILED: () => 'Đăng ký passkey thất bại',
