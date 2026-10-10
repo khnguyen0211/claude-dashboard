@@ -12,6 +12,7 @@ import { AclClaudeConfigs } from '../../../src/infrastructure/claude-code/acl-cl
 import { ClaudeConfigLayout } from '../../../src/infrastructure/claude-code/claude-config-layout.ts';
 import { FileTokenVault, type TokenVaultIo } from '../../../src/infrastructure/claude-code/file-token-vault.ts';
 import { JsonOperationJournal } from '../../../src/infrastructure/persistence/json-operation-journal.ts';
+import type { SwitchRecord } from '../../../src/application/ports/operation-journal.ts';
 
 const write = (f: string, data: unknown) => {
   fs.mkdirSync(path.dirname(f), { recursive: true });
@@ -67,7 +68,7 @@ function crashingSwitch(t: ReturnType<typeof setup>, crashAt: number) {
     target: { account: t.B, vault: t.layout.vault(t.B.vaultDir) },
     current: { account: t.A, vault: t.layout.vault(t.A.vaultDir) },
   };
-  t.journal.begin({
+  t.journal.begin<SwitchRecord>({
     type: 'switch',
     id: 'op-1',
     startedAt: '2026-10-10T00:00:00Z',
@@ -127,13 +128,22 @@ test('never touches anything while another process holds the switch lock; unknow
     );
     assert.equal(t.journal.pending().length, 1);
 
+    t.journal.begin({ type: 'harness-apply', id: 'h-1', startedAt: '2026-10-10T00:00:00Z' }); // another saga's entry
+
     write(t.live.credentialsFile, creds('Z')); // a token neither side had: not ours to guess about
     const lines: string[] = [];
     const reports = new RecoverPendingSwitch({ configs: t.configs, vault, journal: t.journal, lock: NO_LOCK }).execute((l) =>
       lines.push(l),
     );
     assert.deepEqual(reports, [{ id: 'op-1', outcome: 'unresolved' }]);
-    assert.equal(t.journal.pending().length, 1, 'kept for a manual check');
+    assert.deepEqual(
+      t.journal
+        .pending()
+        .map((r) => r.id)
+        .sort(),
+      ['h-1', 'op-1'],
+      'kept for a manual check; other operation types are left to their own recovery',
+    );
     assert.match(lines[0] ?? '', /không tự khôi phục được/);
   } finally {
     t.cleanup();

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { SwitchRecord } from '../../../src/application/ports/operation-journal.ts';
+import type { OperationRecord, SwitchRecord } from '../../../src/application/ports/operation-journal.ts';
 import { Account } from '../../../src/domain/account/account.ts';
 import { ClaudeConfigLayout } from '../../../src/infrastructure/claude-code/claude-config-layout.ts';
 import { JsonAccountRepository } from '../../../src/infrastructure/persistence/json-account-repository.ts';
@@ -100,15 +100,24 @@ test('JsonOperationJournal: begin / step / complete, oldest first, survives a ne
   );
 });
 
-test('JsonOperationJournal: unreadable entries are skipped; ids cannot escape the folder', (t) => {
+test('JsonOperationJournal: any operation type is kept; unreadable entries skipped; ids cannot escape', (t) => {
   const dir = tempDir(t);
   const journal = new JsonOperationJournal(dir);
   fs.writeFileSync(path.join(dir, 'broken.json'), '{');
-  fs.writeFileSync(path.join(dir, 'other.json'), JSON.stringify({ type: 'something-else' }));
+  fs.writeFileSync(path.join(dir, 'no-steps.json'), JSON.stringify({ type: 'switch', id: 'no-steps' }));
   journal.begin(record('ok', '2026-10-10T00:00:00Z'));
+  journal.begin<OperationRecord & { harness: string }>({
+    type: 'harness-apply',
+    id: 'h-1',
+    startedAt: '2026-10-10T01:00:00Z',
+    harness: 'x',
+  });
   assert.deepEqual(
-    journal.pending().map((r) => r.id),
-    ['ok'],
+    journal.pending().map((r) => [r.type, r.id]),
+    [
+      ['switch', 'ok'],
+      ['harness-apply', 'h-1'],
+    ],
   );
   assert.throws(() => journal.begin(record('../x', 'now')), /invalid operation id/);
 });

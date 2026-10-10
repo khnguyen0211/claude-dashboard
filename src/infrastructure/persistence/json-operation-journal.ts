@@ -2,7 +2,7 @@
 // Records hold fingerprints and paths only (no token). Unreadable entries are skipped, not fatal.
 import fs from 'node:fs';
 import path from 'node:path';
-import type { OperationJournal, SwitchRecord } from '../../application/ports/operation-journal.ts';
+import type { OperationJournal, OperationRecord } from '../../application/ports/operation-journal.ts';
 import { readJsonOrNull, writeJsonAtomic } from './json-file.ts';
 
 const SAFE_ID = /^[A-Za-z0-9-]{1,64}$/;
@@ -14,7 +14,7 @@ export class JsonOperationJournal implements OperationJournal {
     this.#dir = dir;
   }
 
-  begin(record: Omit<SwitchRecord, 'steps'>): void {
+  begin<R extends OperationRecord>(record: Omit<R, 'steps'>): void {
     writeJsonAtomic(this.#file(record.id), { ...record, steps: [] });
   }
 
@@ -27,7 +27,7 @@ export class JsonOperationJournal implements OperationJournal {
     fs.rmSync(this.#file(id), { force: true });
   }
 
-  pending(): SwitchRecord[] {
+  pending(): OperationRecord[] {
     let names: string[];
     try {
       names = fs.readdirSync(this.#dir).filter((n) => n.endsWith('.json'));
@@ -36,14 +36,14 @@ export class JsonOperationJournal implements OperationJournal {
     }
     return names
       .map((n) => this.#read(n.slice(0, -'.json'.length)))
-      .filter((r): r is SwitchRecord => r !== null)
+      .filter((r): r is OperationRecord => r !== null)
       .sort((a, b) => a.startedAt.localeCompare(b.startedAt));
   }
 
-  #read(id: string): SwitchRecord | null {
+  #read(id: string): OperationRecord | null {
     if (!SAFE_ID.test(id)) return null;
-    const record = readJsonOrNull(this.#file(id)) as SwitchRecord | null;
-    return record?.type === 'switch' && Array.isArray(record.steps) ? record : null;
+    const record = readJsonOrNull(this.#file(id)) as OperationRecord | null;
+    return typeof record?.type === 'string' && typeof record.startedAt === 'string' && Array.isArray(record.steps) ? record : null;
   }
 
   #file(id: string): string {

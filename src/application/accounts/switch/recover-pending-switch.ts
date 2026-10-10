@@ -7,7 +7,7 @@
 // Never runs while another process holds the switch lock (that switch is alive, not crashed).
 import type { ClaudeConfigs } from '../../ports/claude-configs.ts';
 import type { MachineLockPort } from '../../ports/machine-lock.ts';
-import type { OperationJournal, SwitchRecord } from '../../ports/operation-journal.ts';
+import { isSwitchRecord, type OperationJournal, type SwitchRecord } from '../../ports/operation-journal.ts';
 import type { TokenVault } from '../../ports/token-vault.ts';
 
 export type RecoveryOutcome = 'completed' | 'rolled-back' | 'unresolved';
@@ -42,20 +42,23 @@ export class RecoverPendingSwitch {
 
   execute(log: (line: string) => void): RecoveryReport[] {
     if (this.#lock.holder()) return []; // a switch is running right now
-    return this.#journal.pending().map((record) => {
-      const outcome = this.#recover(record);
-      if (outcome === 'unresolved') {
-        log(
-          `[switch] Lần switch ${record.id} bị dừng giữa chừng và không tự khôi phục được. Kiểm tra ~/.claude và kho ${record.to.vaultDir}; bản ~/.claude.json trước switch: ${this.#vault.liveStateBackupFile()}`,
-        );
-      } else {
-        this.#journal.complete(record.id);
-        log(
-          `[switch] Lần switch bị dừng giữa chừng (${record.id}) đã được ${outcome === 'completed' ? 'hoàn tất' : 'huỷ, trả về như trước'}.`,
-        );
-      }
-      return { id: record.id, outcome };
-    });
+    return this.#journal
+      .pending()
+      .filter(isSwitchRecord)
+      .map((record) => {
+        const outcome = this.#recover(record);
+        if (outcome === 'unresolved') {
+          log(
+            `[switch] Lần switch ${record.id} bị dừng giữa chừng và không tự khôi phục được. Kiểm tra ~/.claude và kho ${record.to.vaultDir}; bản ~/.claude.json trước switch: ${this.#vault.liveStateBackupFile()}`,
+          );
+        } else {
+          this.#journal.complete(record.id);
+          log(
+            `[switch] Lần switch bị dừng giữa chừng (${record.id}) đã được ${outcome === 'completed' ? 'hoàn tất' : 'huỷ, trả về như trước'}.`,
+          );
+        }
+        return { id: record.id, outcome };
+      });
   }
 
   #recover(record: SwitchRecord): RecoveryOutcome {

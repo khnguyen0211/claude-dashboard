@@ -14,7 +14,7 @@ import type { ClaudeSession, ClaudeSessionManager } from '../../ports/claude-ses
 import type { EventPublisher } from '../../ports/event-bus.ts';
 import type { LegacyConfigMerge } from '../../ports/legacy-config-merge.ts';
 import type { MachineLockPort } from '../../ports/machine-lock.ts';
-import type { OperationJournal } from '../../ports/operation-journal.ts';
+import type { OperationJournal, SwitchRecord } from '../../ports/operation-journal.ts';
 import type { TokenVault } from '../../ports/token-vault.ts';
 import type { AccountReader } from '../account-reader.ts';
 import { planSwitch } from './switch-preconditions.ts';
@@ -118,7 +118,7 @@ export class SwitchAccount {
 
     const current = plan.current ? { account: plan.current, vault: configs.vault(plan.current.vaultDir) } : null;
     const id = this.#d.newId?.() ?? globalThis.crypto.randomUUID();
-    journal.begin({
+    journal.begin<SwitchRecord>({
       type: 'switch',
       id,
       startedAt: (this.#d.now?.() ?? new Date()).toISOString(),

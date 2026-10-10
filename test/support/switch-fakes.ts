@@ -3,7 +3,7 @@
 import type { ClaudeConfigLocation } from '../../src/application/ports/claude-config-location.ts';
 import type { ClaudeSession, ClaudeSessionManager } from '../../src/application/ports/claude-session-manager.ts';
 import type { LockHolder, MachineLockPort } from '../../src/application/ports/machine-lock.ts';
-import type { OperationJournal, SwitchRecord } from '../../src/application/ports/operation-journal.ts';
+import type { OperationJournal, OperationRecord } from '../../src/application/ports/operation-journal.ts';
 import type { TokenVault } from '../../src/application/ports/token-vault.ts';
 import { DomainError } from '../../src/domain/shared/domain-error.ts';
 import { LIVE_DIR, type FakeConfigs } from './account-fakes.ts';
@@ -59,9 +59,9 @@ export class FakeTokenVault implements TokenVault {
 }
 
 export class MemoryJournal implements OperationJournal {
-  readonly records = new Map<string, SwitchRecord>();
+  readonly records = new Map<string, OperationRecord>();
   readonly completed: string[] = [];
-  begin(record: Omit<SwitchRecord, 'steps'>) {
+  begin<R extends OperationRecord>(record: Omit<R, 'steps'>) {
     this.records.set(record.id, { ...record, steps: [] });
   }
   step(id: string, step: string) {
