@@ -1,0 +1,153 @@
+// Layout rules every page must keep in every state and at every width (runs inside the browser via
+// page.evaluate, so it must be self-contained). Returns human-readable problems; [] = clean.
+//   1. no horizontal page scroll
+//   2. nothing visible pokes out of the viewport (unless inside a box that scrolls/clips on purpose)
+//   3. the top-level blocks of the page share ONE column (a block wider than its siblings = broken,
+//      e.g. a banner spanning the screen while the content is centred)
+//   4. children of a flex/grid row never overlap each other (crowded rows at narrow widths)
+//   5. text never spills out of its own box (overflow visible + content wider than the box)
+//   6. a box that clips (overflow hidden, e.g. rounded lists) never cuts off a child: only a text
+//      ellipsis or a scrolling box may hide content on purpose
+//   7. buttons keep their label on one line
+//   8. text is never squeezed into a sliver (more than 3 lines in a box narrower than 140px)
+//   9. text cut with an ellipsis still shows something readable (at least 120px of it)
+// Overlays (open dialogs, toasts, fixed/absolute elements) are checked against the viewport only.
+// Layers marked `data-decorative` (animated backgrounds drawn larger than the screen) are skipped.
+export function auditLayout() {
+  const problems = [];
+  const vw = document.documentElement.clientWidth;
+  const TOL = 1;
+
+  const name = (el) => {
+    let s = el.tagName.toLowerCase();
+    if (el.id) s += `#${el.id}`;
+    const cls = [...el.classList].slice(0, 2).join('.');
+    if (cls) s += `.${cls}`;
+    const text = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    return text ? `${s} "${text}"` : s;
+  };
+  const isVisible = (el) => {
+    if (el.closest('[hidden]') || el.closest('dialog:not([open])') || el.closest('[data-decorative]')) return false;
+    const st = getComputedStyle(el);
+    if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+  /** Inside a box that scrolls horizontally, or a text ellipsis: hiding content there is the design. */
+  const clippedByAncestor = (el) => {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const st = getComputedStyle(p);
+      if (st.overflowX === 'auto' || st.overflowX === 'scroll' || st.textOverflow === 'ellipsis') return true;
+    }
+    return false;
+  };
+  /** Nearest ancestor that cuts off what pokes out of it (overflow hidden/clip). */
+  const clippingAncestor = (el) => {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const ox = getComputedStyle(p).overflowX;
+      if (ox === 'hidden' || ox === 'clip') return p;
+    }
+    return null;
+  };
+  const isOverlay = (el) => {
+    const pos = getComputedStyle(el).position;
+    return pos === 'fixed' || pos === 'absolute' || el.tagName === 'DIALOG';
+  };
+
+  // 1
+  const sw = document.documentElement.scrollWidth;
+  if (sw > vw + TOL) problems.push(`horizontal scroll: page is ${sw}px wide in a ${vw}px viewport`);
+
+  const all = [...document.body.querySelectorAll('*')].filter(
+    (el) => !['SCRIPT', 'STYLE', 'TEMPLATE', 'DATALIST', 'OPTION', 'BR'].includes(el.tagName) && isVisible(el),
+  );
+
+  // 2
+  for (const el of all) {
+    if (clippedByAncestor(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.right > vw + TOL || r.left < -TOL) problems.push(`outside the viewport (${Math.round(r.left)}..${Math.round(r.right)} of ${vw}): ${name(el)}`);
+  }
+
+  // 3
+  const blocks = [...document.body.children].filter((el) => isVisible(el) && !isOverlay(el) && el.tagName !== 'SCRIPT');
+  const column = (el) => {
+    const r = el.getBoundingClientRect();
+    return `${Math.round(r.left)}..${Math.round(r.right)}`;
+  };
+  const columns = new Set(blocks.map(column));
+  if (columns.size > 1) problems.push(`top-level blocks are not one column: ${blocks.map((b) => `${name(b)} [${column(b)}]`).join(' | ')}`);
+  for (const container of document.querySelectorAll('.page')) {
+    if (!isVisible(container)) continue;
+    const pr = container.getBoundingClientRect();
+    for (const child of container.children) {
+      if (!isVisible(child) || isOverlay(child)) continue;
+      const r = child.getBoundingClientRect();
+      if (r.left < pr.left - TOL || r.right > pr.right + TOL) problems.push(`wider than the page column: ${name(child)}`);
+    }
+  }
+
+  // 4
+  for (const el of all) {
+    const d = getComputedStyle(el).display;
+    if (!d.includes('flex') && !d.includes('grid')) continue;
+    const kids = [...el.children].filter((k) => isVisible(k) && !isOverlay(k));
+    for (let i = 0; i < kids.length; i++) {
+      const a = kids[i].getBoundingClientRect();
+      for (let j = i + 1; j < kids.length; j++) {
+        const b = kids[j].getBoundingClientRect();
+        const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (w > TOL && h > TOL) problems.push(`overlapping: ${name(kids[i])} and ${name(kids[j])} in ${name(el)}`);
+      }
+    }
+  }
+
+  // 5
+  for (const el of all) {
+    const st = getComputedStyle(el);
+    if (st.overflowX !== 'visible' || st.display === 'inline' || st.display === 'contents') continue;
+    if (['INPUT', 'TEXTAREA', 'SELECT', 'svg', 'SVG', 'IMG', 'CANVAS'].includes(el.tagName) || el instanceof SVGElement) continue;
+    if (el.scrollWidth > el.clientWidth + TOL && el.clientWidth > 0 && !clippedByAncestor(el)) {
+      problems.push(`content wider than its box (${el.scrollWidth} > ${el.clientWidth}): ${name(el)}`);
+    }
+  }
+  // 6
+  for (const el of all) {
+    if (clippedByAncestor(el) || getComputedStyle(el).textOverflow === 'ellipsis') continue;
+    const box = clippingAncestor(el);
+    if (!box || getComputedStyle(box).textOverflow === 'ellipsis') continue;
+    const r = el.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    if (r.right > b.right + TOL || r.left < b.left - TOL) problems.push(`cut off by ${name(box)}: ${name(el)}`);
+  }
+
+  // 7
+  for (const el of all) {
+    if (!el.matches('button, .btn, [role="button"]')) continue;
+    // Card-like buttons (app tiles, setup-map boxes) hold block content: several lines are the design
+    if ([...el.children].some((c) => !getComputedStyle(c).display.startsWith('inline'))) continue;
+    const st = getComputedStyle(el);
+    const line = parseFloat(st.lineHeight) || parseFloat(st.fontSize) * 1.3;
+    const content = el.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom);
+    if (content > line * 1.5) problems.push(`button label wraps: ${name(el)}`);
+  }
+
+  // 8
+  for (const el of all) {
+    const ownText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 0);
+    const width = el.getBoundingClientRect().width; // clientWidth is 0 for inline elements
+    if (!ownText || width >= 140) continue;
+    // Count the lines the text really takes (a grid/flex item can be stretched taller than its text)
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const lines = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size;
+    if (lines > 3) problems.push(`text squeezed into ${Math.round(width)}px (${lines} lines): ${name(el)}`);
+  }
+  // 9
+  for (const el of all) {
+    if (getComputedStyle(el).textOverflow !== 'ellipsis' || el.scrollWidth <= el.clientWidth + TOL) continue;
+    if (el.clientWidth < 120) problems.push(`ellipsis leaves only ${el.clientWidth}px of text: ${name(el)}`);
+  }
+  return [...new Set(problems)];
+}

@@ -1,0 +1,171 @@
+// The dashboard (/manage/) in a real browser, on the real server and API (sandbox home + fake
+// `claude`), in every state the owner can meet, at every width: layout rules (layout-audit.js),
+// no console error, no failed request. Screenshots land in test-output/ui/ for a human look.
+// Why: a banner that only appears when Claude Code updates once shipped spanning the whole screen,
+// because no test ever rendered it. Every conditional block must be rendered here at least once.
+import { test, before, after } from 'node:test';
+import fs from 'node:fs';
+import path from 'node:path';
+import { Sandbox } from '../support/sandbox.js';
+import { WIDTHS, launchBrowser, openPage } from './support/ui-browser.js';
+
+process.env.FAKE_CLAUDE_VERSION = '9.9.9 (Claude Code)'; // newer than verified: the warning banner shows
+process.env.FAKE_CLAUDE_USAGE = [
+  'Current session: 48% used · resets 1:50pm (Asia/Ho_Chi_Minh)',
+  'Current week (all models): 91% used · resets Oct 14, 9am (Asia/Ho_Chi_Minh)',
+  'Current week (Opus): 12% used · resets Oct 14, 9am (Asia/Ho_Chi_Minh)',
+].join('\n');
+
+const sandbox = new Sandbox().activate();
+const { startTestServer, fakeSessionManager, claudeProcess } = await import('../support/test-server.js');
+let app;
+let browser;
+let base;
+
+before(async () => {
+  app = await startTestServer({ sessionManager: fakeSessionManager([claudeProcess(4100), claudeProcess(4200), claudeProcess(4300)]) });
+  base = `http://localhost:${app.port}`;
+  browser = await launchBrowser();
+});
+after(async () => {
+  await browser?.close();
+  await app.close();
+  sandbox.dispose();
+});
+
+const LONG = 'nguyen.van.a.very.long.email.address.for.testing.layout@a-really-long-company-domain.example.com';
+const ACCOUNTS = {
+  active: { id: 'a', uuid: 'uuid-a', email: 'khnguyen.learning@gmail.com', active: true },
+  ready: { id: 'b', uuid: 'uuid-b', email: 'pnknguyen0211@gmail.com' },
+  long: { id: 'c', uuid: 'uuid-c-with-a-very-long-display-name-that-keeps-going-and-going', email: LONG },
+  disconnected: { id: 'd', uuid: 'uuid-d', email: 'logged.out@x.com', loggedIn: false },
+  mismatch: { id: 'e', uuid: 'uuid-e', email: 'expected@x.com', loginAs: 'uuid-z', loginEmail: 'someone.else@x.com' },
+};
+
+/** Token usage in the live config, so the usage panel of the active account has numbers. */
+function seedTranscripts() {
+  const dir = path.join(sandbox.live.dir, 'projects', 'C--work-demo');
+  fs.mkdirSync(dir, { recursive: true });
+  const line = (i) =>
+    JSON.stringify({
+      type: 'assistant',
+      timestamp: new Date(Date.now() - i * 3_600_000).toISOString(),
+      sessionId: 's1',
+      requestId: `req_${i}`,
+      message: { id: `msg_${i}`, model: i % 2 ? 'claude-opus-4' : 'claude-sonnet-4', usage: { input_tokens: 1200, output_tokens: 3400, cache_read_input_tokens: 56000 } },
+    });
+  fs.writeFileSync(path.join(dir, 's1.jsonl'), Array.from({ length: 40 }, (_, i) => line(i)).join('\n'));
+}
+
+/** A project with shared memory enabled through the real API (step-up accepted by the fake auth). */
+async function enableProjectMemory(name) {
+  const dir = path.join(sandbox.root, 'work', name);
+  fs.mkdirSync(path.join(dir, '.git'), { recursive: true });
+  const r = await app.post('/api/projects/enable', { path: dir, assertion: { ok: true } });
+  if (r.status !== 200) throw new Error(`enable project memory: ${r.status} ${JSON.stringify(r.body)}`);
+}
+
+async function loadDashboard(ui) {
+  await ui.page.goto(`${base}/manage/`);
+  await ui.page.waitForLoadState('networkidle');
+}
+
+/** Rows expanded the way the app remembers them (localStorage "openAccounts"). */
+const expanded = (ids) => ({ localStorage: { openAccounts: ids } });
+
+/** Runs `scenario` at every width; collects every failure before failing. */
+async function atEveryWidth(label, scenario, options = {}) {
+  const failures = [];
+  for (const size of WIDTHS) {
+    const ui = await openPage(browser, { ...size, ...options });
+    try {
+      await scenario(ui);
+      await ui.check(`${label}-${size.name}`);
+    } catch (err) {
+      failures.push(err.message);
+    } finally {
+      await ui.close();
+    }
+  }
+  if (failures.length) throw new Error(failures.join('\n'));
+}
+
+test('typical: active + ready account, version warning banner, limits, shared memory project', async () => {
+  sandbox.seed([ACCOUNTS.active, ACCOUNTS.ready]);
+  seedTranscripts();
+  await enableProjectMemory('claude-custom');
+  await atEveryWidth('typical', (ui) => loadDashboard(ui));
+});
+
+test('every account state expanded, long names, switch blocked banner', async () => {
+  sandbox.seed(Object.values(ACCOUNTS));
+  seedTranscripts();
+  sandbox.writeFile(sandbox.vault('b').credentialsFile, { somethingNew: true }); // blocks the switch
+  await enableProjectMemory('a-project-with-a-rather-long-folder-name-to-check-wrapping');
+  await atEveryWidth(
+    'all-states',
+    (ui) => loadDashboard(ui),
+    expanded(Object.values(ACCOUNTS).map((a) => a.id)),
+  );
+});
+
+test('many accounts', async () => {
+  sandbox.seed([ACCOUNTS.active, ...Array.from({ length: 9 }, (_, i) => ({ id: `m${i}`, uuid: `uuid-m${i}`, email: `account.${i}@example.com` }))]);
+  await atEveryWidth('many', (ui) => loadDashboard(ui));
+});
+
+test('empty: nothing connected, ~/.claude logged out', async () => {
+  sandbox.seed([]);
+  await atEveryWidth('empty', (ui) => loadDashboard(ui));
+});
+
+test('server unreachable: the list says so instead of breaking', async () => {
+  sandbox.seed([ACCOUNTS.active]);
+  await atEveryWidth(
+    'server-error',
+    async (ui) => {
+      await ui.page.route('**/api/**', (route) => route.abort('connectionrefused'));
+      await ui.page.goto(`${base}/manage/`);
+      await ui.page.getByText('Không kết nối được server').waitFor();
+      ui.errors.length = 0; // the refused requests are the scenario
+    },
+  );
+});
+
+test('dialogs: connect, switch (sessions to close), delete, project memory', async () => {
+  sandbox.seed([ACCOUNTS.active, ACCOUNTS.ready, ACCOUNTS.long]);
+  const project = path.join(sandbox.root, 'work', 'dialog-project');
+  fs.mkdirSync(path.join(project, '.git'), { recursive: true });
+  const open = {
+    connect: async (ui) => {
+      await ui.page.locator('#connect').click();
+      await ui.page.locator('#connect-dialog[open]').waitFor();
+    },
+    switch: async (ui) => {
+      await ui.page.locator('details[data-id="c"] .btn-switch').click();
+      await ui.page.locator('#switch-dialog[open] #sw-sessions li').first().waitFor();
+    },
+    delete: async (ui) => {
+      await ui.page.locator('details[data-id="c"] .acc-body button[data-act="delete"]').click();
+      await ui.page.locator('#sensitive-dialog[open]').waitFor();
+      await ui.page.locator('#sa-delete-dir').check();
+    },
+    memory: async (ui) => {
+      await ui.page.locator('#pm-add').click();
+      await ui.page.locator('#pm-path').fill(project);
+      await ui.page.locator('#pm-check').click();
+      await ui.page.locator('#pm-preview:not(:empty)').waitFor();
+    },
+  };
+  for (const [name, openDialog] of Object.entries(open)) {
+    await atEveryWidth(
+      `dialog-${name}`,
+      async (ui) => {
+        await loadDashboard(ui);
+        await openDialog(ui);
+        await ui.page.waitForLoadState('networkidle');
+      },
+      expanded(['c']),
+    );
+  }
+});

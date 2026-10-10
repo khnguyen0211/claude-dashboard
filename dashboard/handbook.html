@@ -11,37 +11,39 @@
   <link rel="stylesheet" href="setup-map.css">
 </head>
 <body class="hb-body">
-  <header class="topbar hb-topbar">
-    <div>
-      <a class="hb-back" href="./">← Claude Accounts</a>
-      <h1>Sổ tay Claude Code</h1>
-      <p class="sub">Claude Code vận hành thế nào: cấu hình chung, theo dự án, nhiều account — và tips của tôi</p>
-    </div>
-    <div class="topbar-actions">
-      <button id="hb-new" class="btn">+ Trang mới</button>
-    </div>
-  </header>
-
-  <div class="hb-layout">
-    <nav class="hb-nav" aria-label="Các trang">
-      <ol id="hb-pages" class="hb-pages"></ol>
-      <div id="hb-toc" class="hb-toc"></div>
-    </nav>
-
-    <main class="hb-main">
-      <div class="hb-toolbar" id="hb-toolbar" hidden>
-        <span class="muted" id="hb-file"></span>
-        <span class="spacer"></span>
-        <button id="hb-edit" class="btn">Sửa</button>
-        <button id="hb-cancel" class="btn" hidden>Hủy</button>
-        <button id="hb-save" class="btn primary" hidden>Lưu <span class="muted kbd">Ctrl+S</span></button>
+  <div class="page page-wide">
+    <header class="topbar hb-topbar">
+      <div>
+        <a class="hb-back" href="./">← Claude Accounts</a>
+        <h1>Sổ tay Claude Code</h1>
+        <p class="sub">Claude Code vận hành thế nào: cấu hình chung, theo dự án, nhiều account — và tips của tôi</p>
       </div>
-      <article id="hb-article" class="md"></article>
-      <div id="hb-editor" class="hb-editor" hidden>
-        <textarea id="hb-source" spellcheck="false" aria-label="Nội dung Markdown"></textarea>
-        <div id="hb-preview" class="md hb-preview" aria-label="Xem trước"></div>
+      <div class="topbar-actions">
+        <button id="hb-new" class="btn">+ Trang mới</button>
       </div>
-    </main>
+    </header>
+
+    <div class="hb-layout">
+      <nav class="hb-nav" aria-label="Các trang">
+        <ol id="hb-pages" class="hb-pages"></ol>
+        <div id="hb-toc" class="hb-toc"></div>
+      </nav>
+
+      <main class="hb-main">
+        <div class="hb-toolbar" id="hb-toolbar" hidden>
+          <span class="muted" id="hb-file"></span>
+          <span class="spacer"></span>
+          <button id="hb-edit" class="btn">Sửa</button>
+          <button id="hb-cancel" class="btn" hidden>Hủy</button>
+          <button id="hb-save" class="btn primary" hidden>Lưu <span class="muted kbd">Ctrl+S</span></button>
+        </div>
+        <article id="hb-article" class="md"></article>
+        <div id="hb-editor" class="hb-editor" hidden>
+          <textarea id="hb-source" spellcheck="false" aria-label="Nội dung Markdown"></textarea>
+          <div id="hb-preview" class="md hb-preview" aria-label="Xem trước"></div>
+        </div>
+      </main>
+    </div>
   </div>
 
   <dialog id="hb-new-dialog" class="modal" aria-labelledby="hb-new-title">

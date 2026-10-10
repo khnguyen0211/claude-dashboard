@@ -4,7 +4,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['node_modules/', 'dashboard/dist/', '.tmp-real-claude/', 'coverage/'] },
+  { ignores: ['node_modules/', 'dashboard/dist/', '.tmp-real-claude/', 'coverage/', 'test-output/'] },
   {
     files: ['**/*.{js,mjs,ts}'],
     extends: [js.configs.recommended],
@@ -17,7 +17,9 @@ export default tseslint.config(
     },
   },
   // Server, CLI, tests: Node
-  { files: ['server.js', 'lib/**', 'src/**', 'scripts/**', 'test/**', '*.config.js'], languageOptions: { globals: globals.node } },
+  { files: ['server.js', 'src/**', 'scripts/**', 'test/**', '*.config.js'], languageOptions: { globals: globals.node } },
+  // UI tests: Node, plus code that runs inside the browser page (page.evaluate)
+  { files: ['test/ui/**'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   // Pages: browser
   { files: ['dashboard/**', 'public/**', 'web/**'], languageOptions: { globals: { ...globals.browser, SimpleWebAuthnBrowser: 'readonly' } } },
   // TypeScript: only erasable syntax (Node strips types), type-only imports marked as such

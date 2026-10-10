@@ -99,13 +99,15 @@ export function renderAccountItem(a, { open, loginPanelHtml }) {
         <span class="chev" aria-hidden="true"></span>
         <span class="acc-avatar" aria-hidden="true">${avatarLetter(a)}</span>
         <span class="acc-main">
-          <span class="acc-name">${titleHtml(a)}</span>
+          <span class="acc-name" title="${esc(a.displayName || a.email || '')}">${titleHtml(a)}</span>
           <span class="acc-sub">${esc(sub)}</span>
         </span>
-        <span class="acc-usage" id="lim-sum-${a.id}">${a.connected ? summaryLimitsHtml(null) : ''}</span>
-        ${switchButton(a)}
-        ${startWindowButton(a)}
-        ${badge(a)}
+        <span class="acc-row-side">
+          <span class="acc-usage" id="lim-sum-${a.id}">${a.connected ? summaryLimitsHtml(null) : ''}</span>
+          ${switchButton(a)}
+          ${startWindowButton(a)}
+          ${badge(a)}
+        </span>
       </summary>
       <div class="acc-body">
         ${profileRows(a)}

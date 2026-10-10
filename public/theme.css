@@ -33,7 +33,7 @@
 [hidden] { display: none !important; } /* components set display:grid/flex; the hidden attribute must still win */
 
 input { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; }
-.btn { font: inherit; cursor: pointer; border-radius: 8px; padding: 7px 14px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.btn { font: inherit; cursor: pointer; border-radius: 8px; padding: 7px 14px; white-space: nowrap; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
 a.btn { display: inline-block; text-decoration: none; }
 .btn:hover { background: var(--surface-2); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }

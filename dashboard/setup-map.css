@@ -148,7 +148,7 @@ body.sm-lock-scroll { overflow: hidden; }
 .mech-filter-hint { font-size: 13px; margin: 8px 0 !important; min-height: 1em; }
 .mech-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
 .mech-table { width: 100%; min-width: 860px; border-collapse: collapse; font-size: 13px; line-height: 1.45; }
-.mech-table thead th { background: var(--surface-2); font-size: 12.5px; text-align: left; vertical-align: bottom; padding: 8px 10px; white-space: nowrap; }
+.mech-table thead th { background: var(--surface-2); font-size: 12.5px; text-align: left; vertical-align: bottom; padding: 8px 10px; }
 .mech-stage-n { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; background: var(--text); color: var(--bg); font-size: 10.5px; }
 .mech-table td, .mech-table tbody th { padding: 8px 10px; border-top: 1px solid var(--border); vertical-align: top; text-align: left; }
 .mech-table tbody th { width: 190px; font-weight: 600; box-shadow: inset 4px 0 0 var(--mc); background: color-mix(in srgb, var(--mc) 7%, var(--surface)); }
@@ -157,7 +157,7 @@ body.sm-lock-scroll { overflow: hidden; }
 .mech-row { cursor: pointer; transition: opacity .15s; }
 .mech-row:hover td.is-active, .mech-row.is-open td.is-active { background: color-mix(in srgb, var(--mc) 8%, transparent); }
 .mech-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.mech-row td.is-active { color: var(--text); }
+.mech-row td.is-active { color: var(--text); min-width: 150px; } /* text columns get the room, "—" columns stay narrow */
 .mech-row td.is-idle { color: var(--border); text-align: center; }
 .mech-row.is-faded { opacity: .22; }
 .mech-detail td { background: var(--bg); padding: 10px 12px 14px; }

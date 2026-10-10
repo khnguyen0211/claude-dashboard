@@ -11,7 +11,11 @@ h2 { margin: 0; font-size: 17px; }
 h3 { margin: 20px 0 8px; font-size: 13px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
 
-.topbar { max-width: 1000px; margin: 0 auto 20px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end; }
+/* The page column: every visible block lives inside it (overlays — dialogs, toast — do not) */
+.page { max-width: 1000px; margin: 0 auto; }
+.page-wide { max-width: 1240px; }
+
+.topbar { margin: 0 0 20px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-end; }
 .sub { margin: 2px 0 0; color: var(--muted); }
 .topbar-actions { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
 .cwd { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
@@ -19,9 +23,9 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
 
 /* Collapsible account list */
 .muted { color: var(--muted); }
-.list-wrap { max-width: 1000px; margin: 0 auto; }
-.list-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; }
-.acc-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.list-wrap { min-width: 0; }
+.list-head { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; }
+.acc-list { container-type: inline-size; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
 .acc + .acc { border-top: 1px solid var(--border); }
 .acc-row { list-style: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; user-select: none; }
 .acc-row::-webkit-details-marker { display: none; }
@@ -32,6 +36,20 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
 .acc-avatar { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 700; background: var(--surface-2); color: var(--accent); }
 .acc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .acc-name { font-weight: 600; }
+/* Collapsed row: one line per text, full name in the details (and the tooltip) */
+.acc-row .acc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acc-row-side { flex: none; display: flex; align-items: center; gap: 8px; }
+.acc-row-side .acc-usage { margin-right: 6px; }
+.acc-row-side .acc-usage:empty { display: none; }
+/* Narrow list: limits, row buttons and badge go to a second line under the name
+   (indent = chevron 10 + gap 12 + avatar 34 + gap 12). Measured on the list, not the window. */
+@container (max-width: 860px) {
+  .acc-row { flex-wrap: wrap; row-gap: 8px; }
+  .acc-row-side { flex: 1 1 100%; flex-wrap: wrap; padding-left: 68px; }
+}
+@container (max-width: 600px) {
+  .acc-row-side .acc-usage { display: none; }
+}
 .acc-sub { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tag { font-size: 11px; font-weight: 500; color: var(--muted); border: 1px solid var(--border); border-radius: 6px; padding: 0 6px; margin-left: 4px; }
 .acc-usage { display: flex; gap: 14px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -39,7 +57,6 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
 .acc-body { padding: 4px 16px 18px 64px; border-top: 1px dashed var(--border); }
 .acc-body .profile { margin-top: 12px; }
 @media (max-width: 640px) {
-  .acc-usage { display: none; }
   .acc-body { padding-left: 16px; }
 }
 
@@ -68,8 +85,8 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; backgrou
 .active-email { color: var(--ok); }
 .warn-text { color: var(--warn); }
 .badge.active { color: #fff; background: var(--ok); border-color: var(--ok); letter-spacing: .02em; }
-.profile { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 13px; }
-.profile dt { color: var(--muted); }
+.profile { margin: 12px 0 0; display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); gap: 2px 12px; font-size: 13px; }
+.profile dt { color: var(--muted); overflow-wrap: anywhere; } /* labels may be emails: never wider than 40% */
 .profile dd { margin: 0; word-break: break-all; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
@@ -90,7 +107,7 @@ th:first-child, td:first-child { text-align: left; }
 th { color: var(--muted); font-weight: 500; }
 .empty { color: var(--muted); font-size: 13px; }
 
-.note { max-width: 1000px; margin: 20px auto 0; color: var(--muted); font-size: 12px; }
+.note { margin: 20px 0 0; color: var(--muted); font-size: 12px; }
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: calc(100vw - 32px); white-space: pre-line; }
 .toast.show { opacity: 1; }
 
@@ -148,6 +165,11 @@ th { color: var(--muted); font-weight: 500; }
 .pm-row + .pm-row { border-top: 1px solid var(--border); }
 .pm-main { flex: 1; min-width: 0; }
 .pm-main .acc-sub { overflow-wrap: anywhere; white-space: normal; }
+/* After the base rules on purpose: same specificity, so order decides */
+@container (max-width: 600px) {
+  .pm-row { flex-wrap: wrap; }
+  .pm-main { flex-basis: 100%; }
+}
 .pm-count { font-size: 12px; white-space: nowrap; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .chip { font-size: 11px; border: 1px solid currentColor; border-radius: 999px; padding: 1px 8px; }

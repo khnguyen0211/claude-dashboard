@@ -9,7 +9,8 @@ cd claude-account-dashboard
 npm install        # lần đầu
 npm start          # http://localhost:4317   (đổi port: $env:PORT=5000; npm start)
 npm test           # unit + characterization test (node:test; home tạm + `claude` giả, không bao giờ chạy claude thật)
-npm run check      # typecheck + lint + format + luật phân tầng + test: chạy trước mỗi commit
+npm run check      # typecheck + lint + format + luật phân tầng + test + test giao diện: chạy trước mỗi commit
+npm run test:ui    # giao diện trong Edge/Chrome thật (headless), API thật trên sandbox: mọi trạng thái × 4 độ rộng (1920/1366/768/390); ảnh chụp ở test-output/ui/
 npm run test:real-claude   # test với Claude Code THẬT: mở/đóng session; kịch bản tạo file abcd → đọc → ghi → đọc → xoá → mở google.com phải chạy KHÔNG hỏi quyền (permission_denials rỗng). Chỉ đụng tiến trình test tự mở; tốn vài cent (Haiku)
 npm run dev        # chế độ phát triển: tự restart + tự tải lại trang (xem bên dưới)
 ```
@@ -223,6 +224,7 @@ test/unit/                        Unit test cho src/ (TypeScript), xếp theo kh
 test/characterization/           Ghi lại hành vi hiện tại của mọi API + CLI (lưới an toàn cho refactor)
 test/support/                     Sandbox (home/data tạm, chặn home thật), `claude` giả đặt đầu PATH, server test
 test/real-claude/                 Test với Claude Code thật (`npm run test:real-claude`)
+test/ui/                          Test giao diện trong trình duyệt thật: layout-audit.js (luật bố cục: không cuộn ngang, một cột, không chồng/cắt/ép chữ, nút không xuống dòng), kịch bản từng trang + từng trạng thái
 ```
 
 Luồng request: `request-guard` → `/api/*` qua `Router` (`/api/auth/*` public, còn lại cần session; lỗi → `http-error-mapper`) | `/manage/*` (cần session) | `public/`.
@@ -259,6 +261,7 @@ Phân tầng (kiểm tra tự động bằng `npm run depcruise`): `domain` khô
 - **Ô ứng dụng mới ở trang chủ:** thêm `.app-tile` trong `public/home.html`. Nếu cần khoá, dùng lại flow trong `public/home.js`.
 - **Chỉ số usage mới:** thêm vào `src/domain/usage/usage-summary.ts` kèm test trong `test/unit/domain/`, rồi render ở `usage-panel-renderer.js`.
 - **Trang sổ tay mới:** thêm file `handbook/NN-ten.md` (tiêu đề = dòng `# ` đầu tiên), hoặc bấm **+ Trang mới**. Cú pháp Markdown mới: thêm vào `dashboard/markdown-renderer.js` kèm test trong `test/handbook.test.js` (luật trang: `src/domain/handbook/handbook-page.ts`).
+- **Giao diện:** mọi khối hiển thị nằm trong khung `.page` (không có khối nào rộng hơn trang). Khối có điều kiện mới (banner, badge, popup, trạng thái lỗi) phải có kịch bản trong `test/ui/`; chạy `npm run test:ui` rồi **xem ảnh** trong `test-output/ui/`. Hàng account co giãn theo bề rộng danh sách (container query), không theo cửa sổ.
 - Chạy `npm run check` trước khi commit.
 
 ## Dữ liệu trên máy

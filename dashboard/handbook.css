@@ -1,9 +1,8 @@
 /* Handbook page — layout + Markdown typography. Theme tokens live in /theme.css */
-.hb-topbar { max-width: 1240px; }
 .hb-back { color: var(--muted); text-decoration: none; font-size: 13px; }
 .hb-back:hover { color: var(--accent); }
 
-.hb-layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: start; }
+.hb-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: start; }
 .hb-nav { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; font-size: 13px; }
 .hb-pages { list-style: none; margin: 0; padding: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .hb-pages:empty { display: none; }
@@ -49,6 +48,10 @@
 .md-code code { background: none; padding: 0; font-size: inherit; white-space: pre; }
 .md-code[data-lang]::before { content: attr(data-lang); position: absolute; top: 4px; right: 10px; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .md-table { overflow-x: auto; margin: 10px 0; }
+/* Narrow screens: the table scrolls sideways instead of squeezing every cell to a word per line */
+.md-table table { min-width: 640px; }
+/* `anywhere` (from .md) would let a cell shrink to one letter and starve its column; break-word keeps words whole when sizing */
+.md-table th, .md-table td { overflow-wrap: break-word; min-width: 10.5em; } /* no column starved by a wordy neighbour */
 .md table { font-size: 13.5px; font-variant-numeric: normal; }
 .md th, .md td { text-align: left; vertical-align: top; padding: 7px 10px; }
 .md th { background: var(--surface-2); color: var(--text); font-weight: 600; }
