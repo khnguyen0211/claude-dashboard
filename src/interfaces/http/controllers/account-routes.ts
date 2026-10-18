@@ -18,7 +18,7 @@ export interface AccountRouteDeps {
     AccountSessionActions,
     'startLogin' | 'submitLoginCode' | 'loginStatus' | 'cancelLogin' | 'logout' | 'openTerminal'
   >;
-  readonly usage: Pick<AccountUsage, 'limits' | 'tokenUsage'>;
+  readonly usage: Pick<AccountUsage, 'limits' | 'tokenUsage' | 'lastKnownLimits'>;
   readonly remove: Pick<RemoveAccount, 'execute'>;
   readonly startUsageWindow: Pick<StartUsageWindow, 'execute'>;
   readonly switching: Pick<SwitchAccount, 'preview' | 'execute'>;
@@ -50,6 +50,8 @@ export function registerAccountRoutes(router: Router, d: AccountRouteDeps): void
     })
 
     // Limits from Claude Code's own /usage (`?fresh=1` bypasses the short cache); token usage (active only)
+    // The last real /usage figures of every account (shown dimmed while fresh ones load)
+    .get('/api/accounts/limits/latest', () => ok(d.usage.lastKnownLimits()))
     .get('/api/accounts/:id/limits', async (ctx) =>
       ok(await d.usage.limits(ctx.params.id as string, { fresh: ctx.query.get('fresh') === '1' })),
     )

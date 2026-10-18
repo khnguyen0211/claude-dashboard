@@ -1,6 +1,5 @@
-// The SAME contract tests run against the JSON stores and their SQLite replacements (plan 04 T0.3–T0.6):
-// green on both = the storage can change without the use cases noticing (Liskov). Then SQLite-only
-// behaviour: settings, audit log, a fresh install starting empty.
+// Contract tests of the app.db stores (plan 04 T0.3–T0.6; they ran on the JSON stores too until those were
+// removed in T0.12), then SQLite-only behaviour: settings, audit log, a fresh install starting empty.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,9 +10,6 @@ import type { ActivationRepository } from '../../../src/application/ports/activa
 import type { ProjectRegistry } from '../../../src/application/ports/project-memory.ts';
 import { Account } from '../../../src/domain/account/account.ts';
 import { ClaudeConfigLayout } from '../../../src/infrastructure/claude-code/claude-config-layout.ts';
-import { JsonAccountRepository } from '../../../src/infrastructure/persistence/json-account-repository.ts';
-import { JsonActivationRepository } from '../../../src/infrastructure/persistence/json-activation-repository.ts';
-import { JsonProjectRegistry } from '../../../src/infrastructure/persistence/json-project-registry.ts';
 import { MIGRATIONS } from '../../../src/infrastructure/persistence/sqlite/migrations.ts';
 import { SqliteAccountRepository } from '../../../src/infrastructure/persistence/sqlite/sqlite-account-repository.ts';
 import { SqliteActivationRepository } from '../../../src/infrastructure/persistence/sqlite/sqlite-activation-repository.ts';
@@ -51,11 +47,6 @@ const profile = (uuid: string) => ({
 });
 
 const STORES = {
-  json: (s: ReturnType<typeof sandbox>) => ({
-    accounts: () => new JsonAccountRepository(s.dataFile('accounts.json'), () => s.layout),
-    activations: () => new JsonActivationRepository(s.dataFile('session-activations.json')),
-    registry: () => new JsonProjectRegistry(s.dataFile('shared-memory-projects.json')),
-  }),
   sqlite: (s: ReturnType<typeof sandbox>) => ({
     accounts: () => new SqliteAccountRepository(s.db(), () => s.layout),
     activations: () => new SqliteActivationRepository(s.db()),
@@ -67,7 +58,6 @@ for (const [kind, stores] of Object.entries(STORES)) {
   test(`[${kind}] AccountRepository: insert order, update in place, drafts, profile, createdAt, remove`, (t) => {
     const s = sandbox(t);
     const repo: AccountRepository = stores(s).accounts();
-    const existing = repo.findAll().map((a) => a.id); // JSON starts with a legacy "a" slot, SQLite empty
     repo.save(
       new Account({ id: 'b', vaultDir: path.join(s.home, '.claude-b'), profile: profile('u-b'), createdAt: '2026-10-18T01:00:00.000Z' }),
     );
@@ -77,7 +67,7 @@ for (const [kind, stores] of Object.entries(STORES)) {
 
     assert.deepEqual(
       repo.findAll().map((a) => a.id),
-      [...existing, 'b', 'acc-1', 'x'],
+      ['b', 'acc-1', 'x'],
       'updating keeps the position',
     );
     const b = repo.findById('b');

@@ -17,26 +17,28 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
   composition-root.ts             Server: auth + HTTP trên đồ thị ứng dụng; test thay passkey/session/terminal bằng bản giả
   composition/
     app-services.ts               Nơi DUY NHẤT tạo và nối use case + adapter (DI thủ công), dùng chung cho server và CLI
-    startup.ts                    Lúc khởi động: migrate dữ liệu (D3) + khôi phục switch bị dừng giữa chừng
+    startup.ts                    Lúc khởi động: migrate dữ liệu (D3) → chuyển JSON vào app.db (một lần) → khôi phục switch bị dừng giữa chừng → dọn lịch sử /usage cũ
   domain/                         Thuần, không I/O
     account/                      Account (entity, snapshot hồ sơ), account-state (draft/active/ready/disconnected/mismatch, tính chứ không lưu), account-policy (thao tác nào được phép ở trạng thái nào)
     shared/                       error-codes (mã lỗi + kiểu tham số), domain-error, text (stripDiacritics)
     usage/usage-summary.ts        Tổng hợp token usage: hôm nay / 7d / 30d / theo ngày / theo model
+    settings/app-settings.ts      Cài đặt của chủ máy + giá trị hợp lệ (bảng: thêm cài đặt = một dòng)
   application/                    Use case (chỉ phụ thuộc domain + ports)
-    ports/                        Interface mà use case cần: AccountRepository, ClaudeConfigs, VaultStorage, TokenVault, ClaudeLogins, ClaudeCli, ClaudeSessionManager, OperationJournal, MachineLockPort, LegacyConfigMerge, StepUpVerifier, EventBus, ProjectMemoryFiles…
+    ports/                        Interface mà use case cần: AccountRepository, ClaudeConfigs, VaultStorage, TokenVault, ClaudeLogins, ClaudeCli, ClaudeSessionManager, OperationJournal, MachineLockPort, LegacyConfigMerge, StepUpVerifier, EventBus, ProjectMemoryFiles, UsageLimitHistory, AppSettings…
     accounts/
       account-reader.ts           Account + dữ kiện từ file Claude Code → state, allowedActions, view trả cho API (không bao giờ có token); ai đang sở hữu ~/.claude
       account-queries.ts          Danh sách (đang dùng đầu tiên), trạng thái 1 account; danh sách / email / tìm kiếm cho CLI
       connect-account.ts          Popup kết nối: nháp → Lưu (chống trùng) / Huỷ
       account-session-actions.ts  Đăng nhập web, đăng xuất, mở terminal
-      account-usage.ts            Hạn mức (/usage), token usage (chỉ account đang dùng)
+      account-usage.ts            Hạn mức (/usage, mỗi lần đọc thành công được lưu lịch sử), số /usage lần trước, token usage (chỉ account đang dùng)
       remove-account.ts           Xoá: policy → dữ liệu cũ chưa gộp → Windows Hello "delete:<id>" → xoá
       start-usage-window.ts       "Bắt đầu phiên" (một lần chạy mỗi account)
       switch/                     SwitchAccount (tương thích → khoá → đóng session đã xác nhận → gộp dữ liệu cũ → chuyển token), điều kiện trước (planSwitch), các bước saga (token-move), RecoverPendingSwitch
     operations/saga-runner.ts     Chạy saga: từng bước ghi journal, lỗi thì bù trừ ngược
     events/in-process-event-bus.ts  EventBus đồng bộ; subscriber lỗi không làm hỏng use case
     memory/project-memory.ts      Memory dùng chung theo dự án: trạng thái, bật/tắt (Windows Hello), danh sách
-  i18n/                           Câu tiếng Việt: lỗi (thiếu mã = lỗi biên dịch), kiểm tra tương thích; ASCII cho CLI
+    settings/manage-settings.ts   Đọc / đổi cài đặt (kiểm hết trước khi lưu)
+  i18n/                           Câu tiếng Việt: lỗi (thiếu mã = lỗi biên dịch), kiểm tra tương thích, khôi phục switch, chuyển JSON → app.db; ASCII cho CLI
   infrastructure/                 Tầng duy nhất được đụng fs / child_process / os
     claude-code/                  Lớp cách ly Claude Code (ACL): MỌI hiểu biết về file/lệnh/định dạng của Claude Code
       claude-config-layout.ts     Tên file: ~/.claude + ~/.claude.json (live) và kho CLAUDE_CONFIG_DIR; thư mục nào được xoá
@@ -62,11 +64,12 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
       vault-onboarding.ts         Đánh dấu onboarding trong kho sau `claude auth login`
     os/                           Danh sách tiến trình (Windows CIM / POSIX ps), cây tiến trình, kế hoạch đóng, taskkill, cửa sổ console
     auth/                         SessionStore, PasskeyCredentialStore, PasskeyService (WebAuthn tiêm vào)
-    persistence/                  json-file (atomic), app-data-file, file-snapshot, legacy-app-data-migration, json-account-repository, json-activation-repository, json-operation-journal, json-project-registry, jsonl-audit-log
+    persistence/                  json-file (atomic), app-data-file, file-snapshot, legacy-app-data-migration, json-operation-journal (journal switch: cố ý vẫn là file), vault-paths
+      sqlite/                     app.db: sqlite-database (nơi DUY NHẤT import node:sqlite: PRAGMA, migration, transaction), migrations (schema theo version), Sqlite* repository (account, activation, usage-limit-history, audit-log, memory-share-registry, app-settings), json-to-sqlite-import + legacy-json-state (chuyển JSON cũ một lần)
     system/                       app-paths, home-dir (CAD_HOME), machine-lock, switch-lock, path-key
     web/                          DiskStaticFiles (file tĩnh), watcher file giao diện (dev)
   interfaces/
-    http/                         create-request-handler, router (bảng route), controllers/ (accounts, projects, auth, system: chỉ map HTTP ↔ use case), request-body/fields, http-error-mapper
+    http/                         create-request-handler, router (bảng route), controllers/ (accounts, projects, auth, system, settings: chỉ map HTTP ↔ use case), request-body/fields, http-error-mapper
     cli/                          claude-switch-cli (list | emails | switch | pick | doctor, mã thoát), doctor-command
 public/                           Trang công khai (không cần đăng nhập): home.html + home.css (trang chủ), theme.css (màu, nút), ambient-sky.css (nền trời dùng chung mọi trang: màu theo giờ, aurora; mỗi trang chỉ đặt --sky-strength), icons/; dist/ = bundle trang chủ (sinh ra, không commit)
 dashboard/                        Trang quản lý (chỉ phục vụ khi có session): index.html + accounts-*.css (nền, kính mờ, thẻ, usage, popup); dist/ = bundle do `npm run build` sinh ra (không sửa, không commit)

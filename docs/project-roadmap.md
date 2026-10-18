@@ -15,6 +15,7 @@ _Cập nhật: 18/10/2026._
 | 10/10/2026 | Tài liệu cho agent: `AGENTS.md`, `docs/`, `.claude/rules/`, test luật dự án |
 | 10/10/2026 | Kiểm chứng agent tuân luật: hook chặn cứng (luật 1, 8, commit, check khi dừng), eval với Claude thật, rà lịch sử phiên (`docs/agent-evals.md`) |
 | 18/10/2026 | Dọn code chết (quét bằng TypeScript language service: export / member / file / CSS / mã lỗi / route không ai dùng); hợp đồng API `AccountView` bỏ `isActive`, `identityMismatch`, `everConnected`, `loggedIn`, `configDirExists` (dùng `state`, `accountUuid`); `connected` giữ cho popup kết nối (draft) |
+| 18/10/2026 | **Plan 04 Phase 0 (SQLite)**: `app.db` thay `accounts.json`, `session-activations.json`, `shared-memory-projects.json`, `audit.jsonl` (chuyển một lần, đã thử trên bản copy dữ liệu thật: 2/2 account, 2/2 activation, 13/13 audit khớp); lịch sử `/usage` (`GET /api/accounts/limits/latest`), cài đặt (`/api/settings`); UI giống hệt (so pixel) |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 | Việc | Ghi chú |
@@ -23,7 +24,6 @@ _Cập nhật: 18/10/2026._
 | **Project management + SQLite** | Quyết định đã chốt (`docs/decisions.md` #34–39). Backend: `plans/04-backend-architecture-and-tasks.md` (44 task, chờ review). UI: `mockups/project-management-v2.html` (chủ dự án đang review) |
 | **Sổ tay Claude Code mới** | Chờ plan của chủ dự án (bản cũ: commit `9cb195c`) |
 | **Design system** | Gom mọi màu / bo góc / chuyển động thành token, trang mẫu UI, đổi "vibe" ở một chỗ (bước đầu đã làm: `public/ambient-sky.css`, `web/shared/`) |
-| SQLite | Thay bằng Phase 0 của `plans/03-project-management.md` (`plans/01-sqlite-integration.md` lỗi thời) |
 
 ## Việc dở / nợ kỹ thuật
 - Eval agent: chạy lại khi đổi luật / model; kịch bản B có điểm yếu đã biết ở `docs/agent-evals.md` (mỗi kịch bản 1–2 lượt mỗi model là ít để kết luận chắc).

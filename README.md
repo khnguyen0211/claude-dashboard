@@ -111,15 +111,13 @@ Hạn mức **chỉ** lấy từ `/usage`, không bao giờ suy ra từ log (log
 
 Trạng thái của dashboard nằm **ngoài thư mục code** (không đồng bộ lên OneDrive cùng code), gọi tắt là `<data>`: Windows `%LOCALAPPDATA%\claude-account-dashboard`, macOS `~/Library/Application Support/claude-account-dashboard`, Linux `$XDG_STATE_HOME/claude-account-dashboard`. Server in đường dẫn này lúc khởi động. Bản cũ để ở `<app>/data/` + `<app>/accounts.json`: lần chạy đầu (server hoặc `claude-switch`) tự chuyển sang, kiểm tra từng byte rồi mới xoá bản cũ; file trùng tên mà khác nội dung thì giữ cả hai và in cảnh báo.
 
-- `<data>/accounts.json`: danh sách account (`id`, `configDir`, snapshot hồ sơ). Do dashboard tự quản lý; đọc lại khi file đổi (mtime), không cần restart.
+- `<data>/app.db` (SQLite, kèm `app.db-wal`, `app.db-shm`): danh sách account (snapshot hồ sơ, ngày kết nối), lần "Bắt đầu phiên" gần nhất, lịch sử số `/usage` (30 ngày, chỉ khi số đổi), nhật ký thao tác nhạy cảm (switch, kết nối, đăng xuất, xoá, bật/tắt memory dự án; không có token), các dự án bật memory dùng chung, cài đặt (`/api/settings`). Server và `claude-switch` dùng chung file này. File hỏng hoặc do bản dashboard mới hơn tạo → báo lỗi, không bao giờ tạo file mới đè lên.
+- Chuyển từ JSON (một lần, tự động lúc server hoặc `claude-switch` khởi động): `accounts.json`, `session-activations.json`, `shared-memory-projects.json`, `audit.jsonl` được chép vào `app.db`, kiểm tra lại từng bản ghi, rồi **đổi tên** thành `*.imported-into-app-db.*` (không xoá; xoá tay khi yên tâm). `accounts.json` hỏng → dừng khởi động, không ghi gì. Bảng đã có dữ liệu thì không gộp, chỉ in cảnh báo.
 - `<data>/account-switch.lock`: chỉ tồn tại trong lúc switch (pid + mục đích). Tiến trình giữ khoá đã chết thì khoá tự bị thu hồi.
 - `<data>/operations/`: journal của switch đang chạy (mỗi lần một file, chỉ fingerprint + đường dẫn). Bình thường rỗng; còn file nghĩa là có lần switch bị tắt ngang mà chưa khôi phục tự động được.
-- `<data>/audit.jsonl`: nhật ký thao tác nhạy cảm (switch, kết nối, đăng xuất, xoá, bật/tắt memory dự án), mỗi dòng một sự kiện kèm giờ + pid. Không có token.
-- `CAD_DATA_DIR` / `CAD_ACCOUNTS_FILE`: đổi chỗ lưu `<data>` / `accounts.json` (test, bản copy `PORT=4399`); khi đặt thì không migrate gì.
+- `CAD_DATA_DIR` / `CAD_ACCOUNTS_FILE`: đổi chỗ lưu `<data>` (gồm `app.db`) / chỗ tìm `accounts.json` cũ để chuyển vào DB (test, bản copy `PORT=4399`); khi đặt thì không chuyển thư mục cũ trong `<app>/`.
 - `CAD_HOME`: home tạm thay cho `~` (test): `~/.claude`, `~/.claude.json`, các kho `~/.claude-<id>` đều nằm trong đó, và `claude` do app mở cũng dùng home này.
-- `<data>/passkeys.json`: public key passkey. File hỏng → dashboard báo lỗi, không bao giờ coi là "chưa có passkey".
-- `<data>/shared-memory-projects.json`: các dự án đã bật memory dùng chung qua dashboard.
-- `<data>/session-activations.json`: giờ bấm Activate thành công lần cuối của từng account.
+- `<data>/passkeys.json`: public key passkey (cố ý **không** vào `app.db`: cổng đăng nhập không phụ thuộc DB). File hỏng → dashboard báo lỗi, không bao giờ coi là "chưa có passkey".
 - `<data>/logs/server.log` + `server.err.log`: output console của server khi chạy ngầm bằng autostart (mã setup passkey, cảnh báo khôi phục switch); lần chạy trước ở `*.prev.log`.
 - `~/.claude` + `~/.claude.json`: config **duy nhất** mọi session dùng, chứa token của account đang dùng.
 - Kho token `~/.claude-<id>` (account cũ `a` không có `configDir` → `~/.claude-a`): `.credentials.json` + `.claude.json` (hồ sơ, `hasCompletedOnboarding`) khi account **không** dùng. Dashboard chạy `/usage` và Activate bằng kho này. Thư mục account kiểu cũ (có `projects/`, junction…) được gộp vào `~/.claude` ở lần switch đầu, sau đó chỉ còn là kho.

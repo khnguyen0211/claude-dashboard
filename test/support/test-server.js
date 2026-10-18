@@ -56,7 +56,13 @@ export async function startTestServer({ auth = fakeAuth(), sessionManager = fake
   const stepUp = { verify: (assertion, purpose) => auth.verifyStepUp(assertion, purpose) };
   // The real wiring (composition root) with fakes only where the machine would be touched
   const app = composeServer({ port, log: () => {}, overrides: { auth, stepUp, sessionManager, terminal } });
-  app.start();
+  try {
+    app.start();
+  } catch (err) {
+    app.stop(); // a refused startup must not leave the port or app.db open
+    await new Promise((resolve) => server.close(resolve));
+    throw err;
+  }
   server.on('request', app.handleRequest);
 
   /** → { status, headers, body } (body parsed when JSON). `rawBody` sends a string as is (malformed JSON tests). */
@@ -85,7 +91,7 @@ export async function startTestServer({ auth = fakeAuth(), sessionManager = fake
     port, auth, sessionManager, terminals, request,
     get: (p, opts) => request('GET', p, undefined, opts),
     post: (p, body = {}, opts) => request('POST', p, body, opts),
-    close: () => new Promise((resolve) => server.close(resolve)),
+    close: () => new Promise((resolve) => server.close(() => { app.stop(); resolve(); })),
   };
 }
 

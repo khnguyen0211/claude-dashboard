@@ -5,9 +5,9 @@ import type { DomainEvent } from '../../../application/ports/event-bus.ts';
 import type { SqliteDatabase } from './sqlite-database.ts';
 
 /** The account an event is about, for filtering (the full event stays in `payload`). */
-function accountOf(event: DomainEvent): string | null {
-  if ('accountId' in event) return event.accountId;
-  return event.type === 'AccountSwitched' ? event.to : null;
+export function auditAccountOf(event: { readonly type: string; readonly accountId?: unknown; readonly to?: unknown }): string | null {
+  if (typeof event.accountId === 'string') return event.accountId;
+  return event.type === 'AccountSwitched' && typeof event.to === 'string' ? event.to : null;
 }
 
 export class SqliteAuditLog {
@@ -23,7 +23,13 @@ export class SqliteAuditLog {
     try {
       this.#db.run(
         'INSERT INTO audit_events (at, pid, type, account_id, project_id, payload) VALUES ($at, $pid, $type, $account, NULL, $payload)',
-        { at: this.#now().toISOString(), pid: process.pid, type: event.type, account: accountOf(event), payload: JSON.stringify(event) },
+        {
+          at: this.#now().toISOString(),
+          pid: process.pid,
+          type: event.type,
+          account: auditAccountOf(event),
+          payload: JSON.stringify(event),
+        },
       );
     } catch (err) {
       console.warn(`[audit] could not record ${event.type}: ${err instanceof Error ? err.message : String(err)}`);

@@ -52,7 +52,9 @@ $env:CAD_HOME="$sb\home"; $env:CAD_DATA_DIR="$sb\data"; $env:CAD_ACCOUNTS_FILE="
 npm start        # hoặc: node scripts/claude-switch.mjs doctor
 ```
 - `CAD_HOME`: home tạm (`~/.claude`, kho `~/.claude-<id>` và mọi `claude` app mở đều dùng home này).
-- `CAD_DATA_DIR` / `CAD_ACCOUNTS_FILE`: chỗ lưu dữ liệu app; khi đặt thì không migrate gì.
+- `CAD_DATA_DIR` / `CAD_ACCOUNTS_FILE`: chỗ lưu dữ liệu app (`app.db` nằm trong `CAD_DATA_DIR`) / `accounts.json` cũ
+  để chuyển vào DB; khi đặt thì không chuyển thư mục cũ trong `<app>/`. Thử chuyển dữ liệu thật: **copy** các file JSON
+  vào `$sb\data` (không bao giờ trỏ thẳng vào `%LOCALAPPDATA%`), chạy `claude-switch list` với 3 biến trên.
 - Test tự động đã làm việc này (`test/support/sandbox.js`, `claude` giả trong `test/support/`).
 - Đọc log token usage thật (chỉ đọc, không ghi) là chấp nhận được để đo hiệu năng; chạy `claude` thật thì không.
 

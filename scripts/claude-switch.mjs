@@ -31,19 +31,23 @@ async function main(args) {
   const paths = resolveAppPaths();
   // The CLI never runs a step-up action (delete, project memory): those stay on the dashboard
   const app = composeAppServices({ paths, stepUp: { verify: async () => { throw new DomainError('STEP_UP_REQUIRED'); } } });
-  startupRecovery(paths, app, say); // data migration + crashed switch, before anything reads state
-  const keyPolicy = () => {
-    const policy = AccountScopedKeyPolicy.load();
-    return { checkedAt: policy.checkedAt, claudeCodeVersion: policy.claudeCodeVersion, unclassified: policy.unclassifiedCandidates(readState(currentLayout().live())) };
-  };
-  return runClaudeSwitch(args, app, {
-    say,
-    out: (line) => console.log(line),
-    confirm,
-    pickConversation: (dir) => pickLatestConversation(currentLayout().live().projectsDir, dir),
-    doctor: () => runDoctor({ compatibility: app.compatibility, keyPolicy, print: say }),
-    cwd: process.cwd(),
-  });
+  try {
+    startupRecovery(paths, app, say); // data migration, JSON → app.db, crashed switch: before anything reads state
+    const keyPolicy = () => {
+      const policy = AccountScopedKeyPolicy.load();
+      return { checkedAt: policy.checkedAt, claudeCodeVersion: policy.claudeCodeVersion, unclassified: policy.unclassifiedCandidates(readState(currentLayout().live())) };
+    };
+    return await runClaudeSwitch(args, app, {
+      say,
+      out: (line) => console.log(line),
+      confirm,
+      pickConversation: (dir) => pickLatestConversation(currentLayout().live().projectsDir, dir),
+      doctor: () => runDoctor({ compatibility: app.compatibility, keyPolicy, print: say }),
+      cwd: process.cwd(),
+    });
+  } finally {
+    app.dispose();
+  }
 }
 
 main(process.argv.slice(2)).then(

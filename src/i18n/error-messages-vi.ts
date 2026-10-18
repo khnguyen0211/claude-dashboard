@@ -46,6 +46,8 @@ export const ERROR_MESSAGES_VI: MessageTable = {
     problem === 'newer-schema'
       ? `Cơ sở dữ liệu ${file} do phiên bản dashboard mới hơn tạo. Cập nhật code dashboard (git pull) rồi chạy lại.`
       : `Không mở được cơ sở dữ liệu của dashboard (${file}). Không có gì bị ghi đè; xem log server, khôi phục file rồi chạy lại.`,
+  APP_DB_IMPORT_FAILED: ({ file }) =>
+    `Chuyển ${file} vào cơ sở dữ liệu không khớp khi kiểm tra lại nên đã huỷ, file vẫn giữ nguyên. Xem log server.`,
   SETTING_INVALID: ({ key }) => `Giá trị cài đặt "${key}" không hợp lệ.`,
 
   ACCOUNT_NOT_FOUND: () => 'Account không tồn tại',

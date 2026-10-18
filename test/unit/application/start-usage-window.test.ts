@@ -1,12 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { StartUsageWindow } from '../../../src/application/accounts/start-usage-window.ts';
 import type { ClaudeCli } from '../../../src/application/ports/claude-cli.ts';
 import { DomainError } from '../../../src/domain/shared/domain-error.ts';
-import { JsonActivationRepository } from '../../../src/infrastructure/persistence/json-activation-repository.ts';
 import { twoAccounts } from '../../support/account-fakes.ts';
 
 const at = new Date('2026-10-10T03:00:00Z');
@@ -69,22 +65,4 @@ test('a failure records nothing, frees the account, and still says the window ma
   assert.deepEqual(t.events.events, [{ type: 'UsageWindowStarted', accountId: 'b', succeeded: false }]);
   fail = false;
   assert.equal((await t.useCase.execute('b')).reply, 'r');
-});
-
-test('JsonActivationRepository: atomic file, forget, a broken file reads as empty', () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cad-act-'));
-  try {
-    const file = path.join(dir, 'session-activations.json');
-    const repo = new JsonActivationRepository(file);
-    assert.equal(repo.get('a'), null);
-    repo.record('a', { at: 'x', model: 'm', reply: 'r' });
-    repo.record('b', { at: 'y', model: 'm', reply: 'r' });
-    repo.forget('a');
-    repo.forget('missing');
-    assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { b: { at: 'y', model: 'm', reply: 'r' } });
-    fs.writeFileSync(file, '{broken');
-    assert.equal(repo.get('b'), null);
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
 });

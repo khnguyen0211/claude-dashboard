@@ -35,7 +35,7 @@ test('list: refreshes the stored profile snapshot from the live profile', async 
   state.oauthAccount.displayName = 'Renamed';
   sandbox.writeFile(sandbox.live.stateFile, state);
   await app.get('/api/accounts');
-  assert.equal(readJson(sandbox.accountsFile)[0].profile.displayName, 'Renamed');
+  assert.equal(sandbox.savedAccounts()[0].profile.displayName, 'Renamed');
 });
 
 test('list: a logged-out account stays (snapshot), a vault holding another account is a mismatch', async () => {
@@ -74,7 +74,7 @@ test('draft lifecycle: create -> commit refused before login -> login -> commit 
   const committed = await app.post('/api/accounts/acc-1/commit');
   assert.equal(committed.status, 200);
   assert.equal(committed.body.email, 'n@x.com');
-  assert.equal(readJson(sandbox.accountsFile).find((d) => d.id === 'acc-1').draft, undefined);
+  assert.equal(sandbox.savedAccounts().find((d) => d.id === 'acc-1').draft, false);
   assert.equal((await app.get('/api/accounts')).body.some((a) => a.id === 'acc-1'), true);
   assert.match((await app.post('/api/accounts/acc-1/commit')).body.error, /đã được lưu/);
   const login = sandbox.claudeCalls().find((c) => c.args[0] === 'auth');
@@ -93,7 +93,7 @@ test('draft of an account already in the dashboard cannot be committed; discard 
 
   assert.deepEqual((await app.post(`/api/accounts/${id}/discard`)).body, { ok: true });
   assert.equal(fs.existsSync(sandbox.vault(id).dir), false);
-  assert.equal(readJson(sandbox.accountsFile).some((d) => d.id === id), false);
+  assert.equal(sandbox.savedAccounts().some((d) => d.id === id), false);
   assert.match((await app.post('/api/accounts/b/discard')).body.error, /Chỉ hủy được account nháp/);
 });
 
@@ -121,13 +121,14 @@ test('login is refused for the active account, a ready one and a malformed email
   assert.deepEqual((await app.post('/api/accounts/c/login/cancel')).body, { status: 'idle' });
 });
 
-// Phase 2 (D3): a broken accounts.json used to throw a raw SyntaxError; now a clear error, file untouched
-test('a broken accounts.json is reported (APP_DATA_FILE_INVALID) and never overwritten', async () => {
-  sandbox.seed([A]);
+// Phase 2 (D3): a broken accounts.json used to throw a raw SyntaxError; now a clear error, file untouched.
+// Plan 04 (app.db): accounts.json is only read by the one-time import at startup, so a broken one stops the
+// startup (instead of failing each request) and is never overwritten or renamed.
+test('a broken legacy accounts.json stops the startup (APP_DATA_FILE_INVALID) and is never overwritten', async () => {
+  sandbox.reset(); // empty app.db: the import would run
   sandbox.writeFile(sandbox.accountsFile, '[{"id": "a",');
-  const r = await app.get('/api/accounts');
-  assert.deepEqual([r.status, r.body.code], [500, 'APP_DATA_FILE_INVALID']);
-  assert.match(r.body.error, /File dữ liệu của dashboard bị hỏng/);
-  assert.equal((await app.post('/api/accounts')).status, 500, 'no draft written over it');
+  await assert.rejects(startTestServer(), { code: 'APP_DATA_FILE_INVALID', params: { file: sandbox.accountsFile } });
   assert.equal(fs.readFileSync(sandbox.accountsFile, 'utf8'), '[{"id": "a",');
+  assert.deepEqual(sandbox.savedAccounts(), [], 'nothing imported');
+  fs.rmSync(sandbox.accountsFile);
 });

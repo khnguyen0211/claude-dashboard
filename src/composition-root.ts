@@ -40,6 +40,8 @@ export interface ServerApp {
   readonly handleRequest: RequestHandler;
   /** Startup work with side effects: data migration, crashed-switch recovery, setup code, repairs, dev watcher. */
   start(): void;
+  /** Releases app.db (tests; the process exit releases it otherwise). */
+  stop(): void;
 }
 
 export function composeServer({
@@ -75,6 +77,7 @@ export function composeServer({
     accounts: app,
     projectMemory: app,
     system: app,
+    settings: app,
     ...(devReload ? { devReload } : {}),
   });
 
@@ -82,7 +85,7 @@ export function composeServer({
     paths,
     handleRequest,
     start() {
-      startupRecovery(paths, app, log); // data migration + crashed switch, before anything reads state
+      startupRecovery(paths, app, log); // data migration, JSON → app.db, crashed switch: before anything reads state
       passkeys.start();
       app.connect.discardAll(); // drafts left from an unfinished "connect account" popup
       app.markVaultsOnboarded(); // vault logins made before onboarding was marked
@@ -93,6 +96,9 @@ export function composeServer({
           log(`[dev] file thay đổi (${areas.join(', ')}) → cập nhật trang đang mở`);
         });
       }
+    },
+    stop() {
+      app.dispose();
     },
   };
 }

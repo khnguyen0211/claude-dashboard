@@ -4,7 +4,9 @@
 > Sản phẩm, quyết định: `plans/03-project-management.md` §6 + `docs/decisions.md` #34–39 (chủ dự án chấp nhận hết).
 > Phạm vi: **backend + DB**. Giao diện chờ chủ dự án review mockup (`mockups/project-management-v2.html`); plan này chỉ
 > định nghĩa **hợp đồng API** cho giao diện dùng sau.
-> Trạng thái: **chờ review**. Chưa triển khai.
+> Trạng thái: **Phase 0 xong** (18/10/2026, lô A + B). Khác plan một chút: số `/usage` lần trước là
+> `AccountUsage.lastKnownLimits()` (không phải `AccountQueries`); các store JSON bị gỡ, phần đọc file cũ cho bước chuyển
+> nằm ở `sqlite/legacy-json-state.ts`; cài đặt có use case `ManageSettings`. Tiếp theo: lô C (Phase 1).
 
 ## 0. Tóm tắt
 - 3 bounded context: **accounts** (đã có, chỉ đổi kho lưu), **projects** (mới), **conversations** (mới, đọc transcript).

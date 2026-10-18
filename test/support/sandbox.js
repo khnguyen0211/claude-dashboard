@@ -1,11 +1,18 @@
-// Test sandbox: a temp home (CAD_HOME), data dir and accounts.json, plus the fake `claude` first
-// on PATH. Must be created BEFORE the app modules are imported (they read CAD_DATA_DIR /
+// Test sandbox: a temp home (CAD_HOME), data dir (app.db) and legacy accounts.json path, plus the fake
+// `claude` first on PATH. Accounts are seeded straight into app.db through the app's own repository; the
+// server under test keeps the same file open (WAL), so reset() empties the tables instead of deleting it.
+// Must be created BEFORE the app modules are imported (they read CAD_DATA_DIR /
 // CAD_ACCOUNTS_FILE at import), so test files import the app with `await import(...)` afterwards.
 // Guard: refuses to run if the sandbox could resolve to the owner's real home.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Account } from '../../src/domain/account/account.ts';
+import { ClaudeConfigLayout } from '../../src/infrastructure/claude-code/claude-config-layout.ts';
+import { MIGRATIONS } from '../../src/infrastructure/persistence/sqlite/migrations.ts';
+import { SqliteAccountRepository } from '../../src/infrastructure/persistence/sqlite/sqlite-account-repository.ts';
+import { SqliteDatabase } from '../../src/infrastructure/persistence/sqlite/sqlite-database.ts';
 
 const SUPPORT_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const FAKE_CLAUDE_BIN = path.join(SUPPORT_DIR, 'fake-claude-bin');
@@ -20,7 +27,11 @@ export const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 export const creds = (uuid) => ({ claudeAiOauth: { accessToken: `at-${uuid}`, refreshToken: `rt-${uuid}`, subscriptionType: 'pro', rateLimitTier: 'default_claude_pro' } });
 export const oauthAccount = (uuid, email) => ({ accountUuid: uuid, emailAddress: email, displayName: `Name ${uuid}`, organizationName: 'Org' });
 
+const DB_FILES = new Set(['app.db', 'app.db-wal', 'app.db-shm']);
+
 export class Sandbox {
+  #db = null;
+
   constructor() {
     this.root = fs.mkdtempSync(path.join(os.tmpdir(), 'cad-sandbox-'));
     this.home = path.join(this.root, 'home');
@@ -29,6 +40,22 @@ export class Sandbox {
     this.claudeLog = path.join(this.root, 'fake-claude.log');
     if (path.resolve(this.home).toLowerCase() === path.resolve(os.homedir()).toLowerCase()) throw new Error('sandbox home is the real home');
     fs.mkdirSync(this.home, { recursive: true });
+  }
+
+  /** This sandbox's app.db (the same file the app under test uses). */
+  db() {
+    this.#db ??= SqliteDatabase.open(path.join(this.dataDir, 'app.db'), MIGRATIONS);
+    return this.#db;
+  }
+
+  /** The app's account repository on this sandbox. */
+  accounts() {
+    return new SqliteAccountRepository(this.db(), () => new ClaudeConfigLayout(this.home));
+  }
+
+  /** Saved accounts (drafts included) as the app stores them, in stored order. */
+  savedAccounts() {
+    return this.accounts().findAll();
   }
 
   /** Env for the app (in this process or a child): sandbox paths + fake claude first on PATH. */
@@ -66,11 +93,11 @@ export class Sandbox {
    */
   seed(accounts, { liveExtra = {} } = {}) {
     this.reset();
-    const defs = [];
+    const repo = this.accounts();
     let liveState = { ...liveExtra };
     for (const a of accounts) {
       const snapshot = a.snapshot === false ? undefined : { accountUuid: a.uuid, email: a.email, displayName: `Name ${a.uuid}`, organizationName: 'Org', subscriptionType: 'pro', rateLimitTier: 'default_claude_pro' };
-      defs.push({ id: a.id, configDir: `~/.claude-${a.id}`, ...(a.draft ? { draft: true } : {}), ...(snapshot ? { profile: snapshot } : {}) });
+      repo.save(new Account({ id: a.id, vaultDir: this.vault(a.id).dir, draft: Boolean(a.draft), profile: snapshot ?? null }));
       const loggedIn = a.loggedIn !== false;
       if (a.active) {
         if (loggedIn) write(this.live.credentialsFile, creds(a.uuid));
@@ -82,15 +109,21 @@ export class Sandbox {
       }
     }
     write(this.live.stateFile, liveState);
-    write(this.accountsFile, defs);
   }
 
-  /** Empty home, data dir, accounts file and fake-claude log (keeps the folders). */
+  /** Empty home, data dir (app.db: every table emptied, the open file kept), legacy files, fake-claude log. */
   reset() {
-    for (const dir of [this.home, this.dataDir]) {
-      fs.rmSync(dir, { recursive: true, force: true });
-      fs.mkdirSync(dir, { recursive: true });
+    fs.rmSync(this.home, { recursive: true, force: true });
+    fs.mkdirSync(this.home, { recursive: true });
+    fs.mkdirSync(this.dataDir, { recursive: true });
+    for (const name of fs.readdirSync(this.dataDir)) {
+      if (!DB_FILES.has(name)) fs.rmSync(path.join(this.dataDir, name), { recursive: true, force: true });
     }
+    const db = this.db();
+    db.run('PRAGMA foreign_keys = OFF');
+    const tables = db.all("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'");
+    for (const { name } of tables) db.run(`DELETE FROM "${name}"`);
+    db.run('PRAGMA foreign_keys = ON');
     fs.rmSync(this.accountsFile, { force: true });
     fs.rmSync(this.claudeLog, { force: true });
   }
@@ -106,6 +139,7 @@ export class Sandbox {
   }
 
   dispose() {
+    this.#db?.close();
     fs.rmSync(this.root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 }

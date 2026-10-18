@@ -30,7 +30,7 @@ test('delete: refused for the active account, needs a step-up bound to delete:<i
   assert.deepEqual(ok.body, { ok: true, deletedDir: true });
   assert.equal(app.auth.stepUps.at(-1), 'delete:b');
   assert.equal(fs.existsSync(sandbox.vault('b').dir), false);
-  assert.deepEqual(readJson(sandbox.accountsFile).map((d) => d.id), ['a']);
+  assert.deepEqual(sandbox.savedAccounts().map((d) => d.id), ['a']);
   assert.deepEqual(sandbox.claudeCalls().map((c) => c.args), [['auth', 'logout']]); // best-effort logout first
 });
 
@@ -62,6 +62,34 @@ test('limits: parsed from /usage, cached, ?fresh=1 re-reads, errors are returned
   } finally {
     delete process.env.FAKE_CLAUDE_FAIL;
   }
+});
+
+// Plan 04 T0.8: every successful /usage reading is remembered in app.db; errors are not figures
+test('limits/latest: the last real /usage figures of each account, errors never stored', async () => {
+  sandbox.seed([A, { ...B, id: 'lim' }]);
+  assert.deepEqual((await app.get('/api/accounts/limits/latest')).body, {});
+  process.env.FAKE_CLAUDE_USAGE = 'Current session: 6% used · resets 1:29pm (UTC)';
+  const read = (await app.get('/api/accounts/lim/limits?fresh=1')).body;
+  process.env.FAKE_CLAUDE_FAIL = '1';
+  try {
+    await app.get('/api/accounts/lim/limits?fresh=1');
+  } finally {
+    delete process.env.FAKE_CLAUDE_FAIL;
+    delete process.env.FAKE_CLAUDE_USAGE;
+  }
+  const latest = (await app.get('/api/accounts/limits/latest')).body;
+  assert.deepEqual(Object.keys(latest), ['lim']);
+  assert.equal(latest.lim.fetchedAt, read.fetchedAt, 'the successful reading, not the failed one after it');
+  assert.deepEqual(latest.lim.limits, read.limits);
+});
+
+test('settings: defaults, a valid change is saved, an invalid one is refused and saves nothing', async () => {
+  assert.deepEqual((await app.get('/api/settings')).body, { terminal: 'powershell' });
+  assert.deepEqual((await app.post('/api/settings', { terminal: 'windows-terminal' })).body, { terminal: 'windows-terminal' });
+  const bad = await app.post('/api/settings', { terminal: 'powershell', colour: 'red' });
+  assert.deepEqual([bad.status, bad.body.code], [400, 'SETTING_INVALID']);
+  assert.deepEqual((await app.get('/api/settings')).body, { terminal: 'windows-terminal' }, 'nothing applied');
+  assert.equal((await app.post('/api/settings', { terminal: 'cmd' })).body.code, 'SETTING_INVALID');
 });
 
 test('usage: only for the active account, summed from ~/.claude/projects transcripts', async () => {

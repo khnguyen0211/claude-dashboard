@@ -28,7 +28,7 @@ lưu** (`src/domain/account/account-state.ts`): "đang dùng" = `accountUuid` đ
 Mỗi account trả về kèm `state` + `allowedActions`; giao diện và CLI chỉ hiển thị theo đó.
 
 Use case không biết ai phản ứng: phát sự kiện (`AccountSwitched`, `AccountRemoved`, `UsageWindowStarted`…)
-lên `EventBus`; xoá cache hạn mức và ghi audit log (`<data>/audit.jsonl`) là subscriber đăng ký ở
+lên `EventBus`; xoá cache hạn mức và ghi audit log (bảng `audit_events` trong `app.db`) là subscriber đăng ký ở
 `app-services.ts`.
 
 Luồng request: `request-guard` (chặn Host/Origin lạ, POST phải JSON) → `/api/*` qua `Router` dạng bảng
@@ -56,10 +56,19 @@ của Claude Code: `ClaudeConfigLayout`, `CredentialsFile`, `StateFile`, `Accoun
 `CompatibilityProbe`, quản lý session/tiến trình. Claude Code đổi định dạng → chỉ sửa ở đây; probe báo trước.
 
 ## 5. Dữ liệu
-- Trạng thái của app (`accounts.json`, passkey, journal, audit…) ở `%LOCALAPPDATA%\claude-account-dashboard`
-  (ngoài OneDrive), mọi ghi file đều atomic; file hỏng → lỗi rõ ràng, không bao giờ coi là rỗng.
-- Danh sách chi tiết các file: `README.md` § "Dữ liệu trên máy".
-- Dự kiến SQLite sau này: chỉ thay adapter repository (port đã có).
+- Trạng thái của app ở `%LOCALAPPDATA%\claude-account-dashboard` (ngoài OneDrive). Danh sách chi tiết: `README.md`
+  § "Dữ liệu trên máy". File hỏng → lỗi rõ ràng, không bao giờ coi là rỗng.
+- **SQLite `app.db`** (plan 04 Phase 0): account, activation, lịch sử `/usage`, audit, cài đặt, memory dùng chung (sau này:
+  project, lịch sử mở, conversation). `node:sqlite` (không thêm thư viện), chỉ được import trong
+  `src/infrastructure/persistence/sqlite/sqlite-database.ts` (depcruise). WAL: server + CLI cùng mở; schema theo
+  `PRAGMA user_version` (`migrations.ts`: chỉ thêm bước, không sửa bước cũ); schema mới hơn code → `APP_DB_UNAVAILABLE`.
+  Port không đổi: mỗi bảng một adapter `Sqlite*` thay cho adapter JSON cũ (test hợp đồng chung đã chạy trên cả hai).
+- **Cố ý vẫn là file**: journal switch (`operations/`), khoá switch, `passkeys.json`: phục hồi token và cổng đăng nhập
+  phải chạy được cả khi DB không mở được (quyết định #35). Ghi file đều atomic.
+- Chuyển JSON → DB một lần lúc khởi động (`json-to-sqlite-import.ts`, chạy trong `composition/startup.ts`): một
+  transaction, đọc lại so khớp, rồi đổi tên file cũ (không xoá).
+- Test: `test/support/sandbox.js` seed thẳng vào `app.db` bằng repository của app; `reset()` xoá dòng (server đang
+  mở file, Windows khoá file đang mở).
 
 ## 6. Giao diện (`web/`)
 - TypeScript, esbuild đóng gói: trang Accounts → `dashboard/dist/` (cần session), trang chủ → `public/dist/`.

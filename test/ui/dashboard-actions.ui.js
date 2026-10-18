@@ -91,7 +91,7 @@ test('connect popup: web login of a new account, then Lưu adds it expanded', as
     await toast(ui, 'Đã thêm new@x.com');
     const added = ui.page.locator('.acc-card.is-open', { hasText: 'new@x.com' });
     await added.waitFor();
-    assert.equal(readJson(sandbox.accountsFile).filter((a) => !a.draft).length, 2);
+    assert.equal(sandbox.savedAccounts().filter((a) => !a.draft).length, 2);
   } finally {
     delete process.env.FAKE_CLAUDE_LOGIN_AS;
     await ui.close();
@@ -111,7 +111,7 @@ test('a duplicate login is refused in the connect popup, and closing it discards
     await ui.page.waitForFunction(() => !document.querySelector('#connect-dialog[open]'));
     await ui.page.waitForLoadState('networkidle');
     assert.deepEqual(
-      readJson(sandbox.accountsFile).map((a) => a.id),
+      sandbox.savedAccounts().map((a) => a.id),
       ['a'],
       'draft discarded',
     );
