@@ -19,7 +19,10 @@
     "format": "prettier --write --no-error-on-unmatched-pattern \"src/**/*.ts\" \"test/**/*.ts\" \"web/**/*.{ts,css}\"",
     "format:check": "prettier --check --no-error-on-unmatched-pattern \"src/**/*.ts\" \"test/**/*.ts\" \"web/**/*.{ts,css}\"",
     "depcruise": "depcruise server.js src web scripts dashboard public --config .dependency-cruiser.cjs",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run depcruise && npm test && npm run test:ui"
+    "check:fast": "npm run typecheck && npm run lint && npm run format:check && npm run depcruise && npm test",
+    "check": "npm run check:fast && npm run test:ui",
+    "agent:eval": "node test/agent-evals/run.mjs",
+    "agent:audit": "node test/agent-evals/audit-transcripts.mjs"
   },
   "engines": {
     "node": ">=24"

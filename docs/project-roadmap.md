@@ -1,0 +1,43 @@
+# Project roadmap
+
+Trạng thái hiện tại và việc tiếp theo. Cập nhật khi một việc xong hoặc phát sinh (Definition of Done).
+Lịch sử chi tiết các phase refactor: `plans/02-clean-code-refactor.md`.
+
+_Cập nhật: 10/10/2026._
+
+## Đã xong
+| Khi | Việc |
+|---|---|
+| 07–10/10/2026 | Refactor Phase 0–5 (sửa lỗi mất token, test lưới an toàn, TypeScript, Ports & Adapters, ACL Claude Code, use case + saga, frontend Lit) |
+| 10/10/2026 | Giao diện Accounts mới theo mockup; chỉ thông tin cần; banner chỉ khi switch bị khoá |
+| 10/10/2026 | Tải không chờ trống (số lần trước làm mờ, hình dáng mờ), server đọc sẵn log; nút ↻ làm mới hạn mức + token usage |
+| 10/10/2026 | Favicon riêng; gỡ Sổ tay cũ; trang chủ vào build TypeScript, nền trời / mốc giờ / hiệu ứng dùng chung |
+| 10/10/2026 | Tài liệu cho agent: `AGENTS.md`, `docs/`, `.claude/rules/`, test luật dự án |
+| 10/10/2026 | Kiểm chứng agent tuân luật: hook chặn cứng (luật 1, 8, commit, check khi dừng), eval với Claude thật, rà lịch sử phiên (`docs/agent-evals.md`) |
+
+## Tiếp theo (chủ dự án chọn thứ tự)
+| Việc | Ghi chú |
+|---|---|
+| **Commit + sao lưu** | Nhiều thay đổi chưa commit; tác giả git chưa đặt (`Your Name`); chưa có remote ngoài máy |
+| **Sổ tay Claude Code mới** | Chờ plan của chủ dự án (bản cũ: commit `9cb195c`) |
+| **Design system** | Gom mọi màu / bo góc / chuyển động thành token, trang mẫu UI, đổi "vibe" ở một chỗ (bước đầu đã làm: `public/ambient-sky.css`, `web/shared/`) |
+| Dọn code chết | `activeSummary`, `profileRows`, `clockTimeWithSeconds`, `timeLeftLabel`, CSS `.gauge-sk`; tách `test/ui/dashboard-layout.ui.js` (> 200 dòng) |
+| Hợp đồng API | Bỏ các cờ cũ (`connected`, `isActive`, `identityMismatch`, `everConnected`) khi popup kết nối và CLI không còn dùng |
+| SQLite | `plans/01-sqlite-integration.md` lỗi thời (dựa trên Sổ tay cũ), cần viết lại |
+
+## Việc dở / nợ kỹ thuật
+- Eval agent: chạy lại khi đổi luật / model; kịch bản B có điểm yếu đã biết ở `docs/agent-evals.md` (mỗi kịch bản 1–2 lượt mỗi model là ít để kết luận chắc).
+- Test đối chiếu với file mẫu của từng version Claude Code (`test/fixtures/claude-code/<version>/`) chưa có.
+- `process.platform` còn ở `src/infrastructure/os/kill-process-tree.ts`, `process-terminator.ts` (chưa tách theo OS; chỉ dùng Windows).
+- Độ phủ thấp: `open-console-window.ts`, `claude-terminal-launcher.ts`, `auth-routes.ts`, `dev-live-reload.ts`.
+- VS Code extension chưa đặt `claudeCode.initialPermissionMode`.
+- `npm run test:real-claude` chưa chạy lại từ Phase 3.
+- Nhãn chủ `'live'` khi `~/.claude` không thuộc account nào (project memory).
+
+## Câu hỏi mở cho chủ dự án
+1. Phân loại 11 key trong `~/.claude.json` mà `claude-switch doctor` báo (theo account hay dùng chung):
+   `autoCompactWindowsCache`, `cachedChromeExtensionInstalled`, `cachedExperimentData`,
+   `cachedExperimentFeatures`, `cachedGrowthBookFeatures`, `cachedGrowthBookFeaturesAt`, `hasVisitedPasses`,
+   `lastPlanModeUse`, `passesLastSeenRemaining`, `passesUpsellSeenCount`, `promoStartupStatusCache`.
+2. Trang chủ sẽ thành "workspace" nhiều ứng dụng? (`docs/project-overview-pdr.md` § Hướng phát triển)
+3. Tên / email git và nơi sao lưu repo.

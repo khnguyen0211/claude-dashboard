@@ -403,6 +403,8 @@ Ví dụ dùng để thử: *quản lý nhiều bộ harness (skills, hooks, rul
 
 - 10/10/2026: trang chủ chuyển sang TypeScript (`web/home/`, build `public/dist/`); nền trời, mốc giờ, hiệu ứng thẻ theo chuột, API passkey dùng chung (`web/shared/`, `public/ambient-sky.css`) thay cho 2 bản riêng.
 
+- 10/10/2026: tài liệu cho agent: `AGENTS.md` (nguồn duy nhất, `CLAUDE.md` import), `docs/` (tầm nhìn, thiết kế, kiến trúc, chuẩn code, quyết định, lộ trình, vận hành), `.claude/rules/` theo đường dẫn, `test/unit/project/` kiểm luật. Từ nay trạng thái và việc dở theo dõi ở `docs/project-roadmap.md`.
+
 ### Việc còn mở (sau Phase 5)
 - VS Code extension chưa đặt `claudeCode.initialPermissionMode` (Phase 0); test cửa sổ tương tác đã bỏ (Phase 0).
 - Strategy theo OS (§3.5) chưa tách: `process.platform` còn trong `os/kill-process-tree.ts`, `os/process-terminator.ts`.

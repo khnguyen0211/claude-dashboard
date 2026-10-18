@@ -17,44 +17,34 @@ npm run dev        # chế độ phát triển: tự restart + tự tải lại 
 
 Luôn mở bằng `http://localhost:4317`. WebAuthn không chạy với `127.0.0.1`, server tự redirect.
 
-### Chế độ dev (`npm run dev`)
+**Tự chạy ngầm khi đăng nhập Windows** (không cửa sổ terminal, tự mở Brave): `powershell -ExecutionPolicy Bypass -File scripts\autostart\install-autostart.ps1`. Chi tiết, tắt, gỡ: `docs/deployment-guide.md` § "Tự chạy khi đăng nhập Windows".
 
-`scripts/dev.mjs`: esbuild watch cho `web/` + server chạy dưới `node --watch` (không cần nodemon), một lệnh, một terminal:
-
-| Sửa file trong | Điều gì xảy ra |
-|---|---|
-| `server.js`, `src/` | Server tự restart → trang đang mở tự tải lại khi server lên lại |
-| `web/` | esbuild build lại vào `dashboard/dist/` + `public/dist/` (vài ms) → trang tự tải lại |
-| `dashboard/`, `public/` (HTML/CSS) | Không cần restart (file đọc từ ổ đĩa mỗi lần) → trang tự tải lại |
-
-- Session sống qua các lần restart: lưu **hash** cookie vào `<data>/dev-sessions.json` (vẫn khoá sau 30 phút idle / 8 giờ). `npm start` vẫn giữ session trong RAM như cũ.
-- Restart sẽ dừng các tiến trình `claude auth login` đang chạy dở (đăng nhập lại từ popup).
-- Live reload chỉ có ở `npm run dev`: `npm start` không chèn script, không mở `/__dev/events`.
+Chế độ phát triển, chạy thử an toàn trên sandbox, xử lý sự cố: `docs/deployment-guide.md`.
 
 ## Tính năng
 
 ### Trang chủ + khoá passkey
 
 - `/` là trang chủ công khai. Click **Claude Management** → Windows Hello (PIN) → `/manage/`.
-- Trang chủ có đồng hồ giờ:phút:giây (chữ số trượt khi đổi), lời chào + nền aurora đổi tông theo giờ trong ngày, lớp hạt sáng phản ứng với chuột, ô ứng dụng nghiêng 3D. Tự tắt chuyển động khi Windows bật "giảm chuyển động" và tạm dừng khi tab bị ẩn (`public/home-clock.js`, `public/home-effects.js`).
+- Trang chủ có đồng hồ giờ:phút:giây (chữ số trượt khi đổi), lời chào + nền trời đổi màu theo giờ trong ngày (dùng chung với trang Accounts), hạt sáng phản ứng với chuột, ô ứng dụng nghiêng 3D. Tự tắt chuyển động khi Windows bật "giảm chuyển động".
 - **Lần đầu:** chưa có passkey → nhập **mã setup 6 số** in trong console khi `npm start` → Windows Hello tạo passkey. Sai 5 lần → mã đổi.
 - Session: cookie HttpOnly + SameSite=Strict, lưu trong RAM. Tự khoá khi idle 30 phút, tối đa 8 giờ, hoặc khi restart server. Nút **Khoá** để khoá ngay.
 - Mất passkey (vd cài lại Windows): xoá `<data>/passkeys.json`, restart → đăng ký lại bằng mã setup mới.
 
-### Danh sách account
+### Trang Accounts (`/manage/`)
 
-- **Hạn mức** từ `/usage` của Claude Code: hàng thu gọn hiện `Phiên X% · giờ reset` và `Tuần Y% · giờ reset`; chi tiết có thanh tiến độ, giờ reset + thời gian còn lại, nguyên văn `/usage`. ≥80% màu cảnh báo ⚠, ≥95% màu đỏ ⛔.
+Thứ tự: **Đang dùng → Token usage → Account khác → Memory dùng chung**. Giải thích, nguồn số liệu để trong ⓘ (rê chuột).
 
-- Chỉ hiện account **đã kết nối Claude** (đang hoặc từng kết nối). Không có tên tự đặt.
-- Tiêu đề: `Claude · PLAN · Tên` (vd `Claude PRO · Pham Nguyen`, Max hiện `MAX 5x`/`MAX 20x`).
-- **Một account cho cả máy** (xem mục *Switch account* bên dưới): đúng một account mang nhãn **● ĐANG DÙNG**, nằm đầu danh sách, hàng được tô xanh; dòng trên danh sách ghi `Đang dùng: <email>`.
-  - **Đang dùng**: Mở Claude · Tiếp tục session (resume conversation có trả lời gần nhất) · Đăng xuất. Luôn mở với `--dangerously-skip-permissions`. Không xoá được.
-  - **Sẵn sàng** (account khác, đã đăng nhập): **⇄ Dùng account này** (cả trên hàng thu gọn) · Đăng xuất · Xoá. Bấm switch: popup liệt kê **mọi tiến trình Claude Code** sẽ bị đóng → **Đóng hết & chuyển** → đóng → đổi token. Có session mới mở trong lúc xem thì server từ chối (409) và hiện danh sách mới. Không cần Windows Hello.
-- **Mất kết nối** (token hết hạn / đã đăng xuất): hiện bằng snapshot hồ sơ lần cuối → Kết nối lại · Xoá.
-- **Kết nối lại** phải đăng nhập đúng account cũ (cùng `accountUuid`). Chọn nhầm account khác thì kho token được khôi phục nguyên trạng và báo lỗi. Kho đã lỡ chứa account khác hiện nhãn **Sai account** (không switch được).
-- **+ Kết nối account** → popup → Đăng nhập Claude → kiểm tra Tên/Email/Gói → **Lưu**. Lưu chỉ mở khi đã kết nối. Account trùng (cùng `accountUuid`) bị chặn.
-- **⚡ Bắt đầu phiên** (trước đây tên *Activate*; ngay trên hàng thu gọn, chỉ account **không** dùng và đang kết nối): gửi `Hi` bằng `claude -p` để **bắt đầu phiên usage của account ngay bây giờ**, giúp dùng luân phiên nhiều account. Rẻ và không để lại dấu vết: Haiku, không tool/MCP/skill/setting user, `--no-session-persistence` (không tạo transcript nên `claude --resume`/`claude-switch` không thấy), chạy trong thư mục temp. Ghi lại giờ activate lần cuối vào `<data>/session-activations.json` (hiện trong chi tiết account). **Không** suy ra giờ reset.
-- **Xoá** → popup hiện lại thông tin → tuỳ chọn xoá luôn thư mục config → **bắt buộc Windows Hello**. Challenge gắn với `delete:<accountId>`, dùng một lần. Không xoá được account đang dùng.
+- **Thẻ "Đang dùng cho cả máy"**: account có token trong `~/.claude`. Hai vòng đo **Phiên / Tuần** từ `/usage` (≥80% vàng, ≥95% đỏ), đếm ngược tới giờ reset Claude báo, hạn mức khác (vd Opus) ở chân thẻ. Nút **Mở Claude** · **Tiếp tục session** · **Đăng xuất** (luôn `--dangerously-skip-permissions`). Nút **↻** cạnh "Cập nhật HH:MM" lấy lại ngay hạn mức (bỏ qua cache) và token usage.
+- **Token usage** của account đang dùng: hôm nay / 7 ngày / 30 ngày, biểu đồ 14 ngày, tỷ lệ theo model.
+- **Account khác** (lưới thẻ): trạng thái **Sẵn sàng / Mất kết nối / Sai account**, 2 thanh đo Phiên / Tuần.
+  - **⇄ Dùng account này**: popup liệt kê **mọi tiến trình Claude Code** sẽ bị đóng → **Đóng hết & chuyển**. Có session mới trong lúc xem thì server từ chối (409) và hiện danh sách mới. Không cần Windows Hello.
+  - **⚡ Bắt đầu phiên**: gửi `Hi` bằng `claude -p` (Haiku, không tool/MCP, không tạo transcript, chạy trong thư mục temp) để phiên usage 5 giờ của account bắt đầu ngay. Chỉ ghi lại giờ bấm; **không** suy ra giờ reset.
+  - **Kết nối lại** (mất kết nối / sai account): phải đăng nhập đúng account cũ (cùng `accountUuid`); chọn nhầm thì kho token được khôi phục nguyên trạng.
+  - **Chi tiết**: kho token (nút copy), lần bắt đầu phiên gần nhất, hạn mức khác, **Đăng xuất**, **Xoá** (bắt buộc Windows Hello, gắn với `delete:<id>`; tuỳ chọn xoá luôn kho token).
+- **+ Kết nối account** → đăng nhập Claude → kiểm tra Tên/Email/Gói → **Lưu**. Account trùng bị chặn.
+- **Lúc tải:** số liệu thật của lần trước hiện ngay ở dạng mờ kèm "đang cập nhật…"; lần đầu là hình dáng mờ. Không bao giờ có số giả. Số mới về thì số **chạy** từ số cũ sang (vd 6% → 60%), vòng đo và thanh trượt theo (tắt khi Windows bật "giảm chuyển động").
+- Banner chỉ xuất hiện khi switch **bị khoá** để tránh mất token.
 
 ### Switch account: một account cho cả máy (`claude-switch`)
 
@@ -113,129 +103,9 @@ Nguyên tắc: chỉ hiển thị số liệu **lấy trực tiếp** từ Claud
 | "Đang kết nối" | Có token trong `.credentials.json` | Chỉ kiểm tra trên máy, không hỏi Anthropic token còn hiệu lực |
 | Token usage | Tổng `usage` mà API trả về, trong log `~/.claude/projects/**/*.jsonl` | Số đúng. **Toàn máy, mọi account** (log dùng chung, Claude Code không ghi account nào gửi), nên chỉ hiện ở account đang dùng. Không gồm claude.ai / máy khác. Log bị Claude Code xoá sau ~30 ngày |
 | Số lớn ở ô usage | Input + Output + Cache write (không tính Cache read) | Tổng dùng để hiển thị, **không phải** chỉ số hạn mức của Anthropic |
-| Hạn mức phiên / tuần (% + giờ reset) | Lệnh `/usage` của Claude Code (`claude -p "/usage"`, 0 token) | Cao: số của Anthropic, gồm claude.ai + máy khác. Dashboard chỉ đổi định dạng (giờ địa phương, "còn X giờ"). Cache ~90s; **Làm mới** đọc lại ngay |
+| Hạn mức phiên / tuần (% + giờ reset) | Lệnh `/usage` của Claude Code (`claude -p "/usage"`, 0 token) | Cao: số của Anthropic, gồm claude.ai + máy khác. Dashboard chỉ đổi định dạng (giờ địa phương, "còn X giờ"). Cache ~90s; nút **↻** đọc lại ngay |
 
 Hạn mức **chỉ** lấy từ `/usage`, không bao giờ suy ra từ log (log không thấy usage trên claude.ai hay máy khác). `/usage` trả về chữ, được tách thành số trong `src/infrastructure/claude-code/usage-text-parser.ts`; nếu Claude Code đổi định dạng, dashboard hiện nguyên văn thay vì số sai.
-
-## Kiến trúc
-
-```
-server.js                         Đọc dòng lệnh, gọi composition root, listen
-src/                              Kiến trúc Ports & Adapters (plan 02 §3): TypeScript chạy thẳng bằng Node 24
-  composition-root.ts             Server: auth + HTTP trên đồ thị ứng dụng; test thay passkey/session/terminal bằng bản giả
-  composition/
-    app-services.ts               Nơi DUY NHẤT tạo và nối use case + adapter (DI thủ công), dùng chung cho server và CLI
-    startup.ts                    Lúc khởi động: migrate dữ liệu (D3) + khôi phục switch bị dừng giữa chừng
-  domain/                         Thuần, không I/O
-    account/                      Account (entity, snapshot hồ sơ), account-state (draft/active/ready/disconnected/mismatch, tính chứ không lưu), account-policy (thao tác nào được phép ở trạng thái nào)
-    shared/                       error-codes (mã lỗi + kiểu tham số), domain-error, text (stripDiacritics)
-    usage/usage-summary.ts        Tổng hợp token usage: hôm nay / 7d / 30d / theo ngày / theo model
-  application/                    Use case (chỉ phụ thuộc domain + ports)
-    ports/                        Interface mà use case cần: AccountRepository, ClaudeConfigs, VaultStorage, TokenVault, ClaudeLogins, ClaudeCli, ClaudeSessionManager, OperationJournal, MachineLockPort, LegacyConfigMerge, StepUpVerifier, EventBus, ProjectMemoryFiles…
-    accounts/
-      account-reader.ts           Account + dữ kiện từ file Claude Code → state, allowedActions, view trả cho API (không bao giờ có token)
-      account-queries.ts          Danh sách (đang dùng đầu tiên), trạng thái 1 account, tìm theo email (CLI)
-      connect-account.ts          Popup kết nối: nháp → Lưu (chống trùng) / Huỷ
-      account-session-actions.ts  Đăng nhập web, đăng xuất, mở terminal
-      account-usage.ts            Hạn mức (/usage), token usage (chỉ account đang dùng)
-      remove-account.ts           Xoá: policy → dữ liệu cũ chưa gộp → Windows Hello "delete:<id>" → xoá
-      start-usage-window.ts       "Bắt đầu phiên" (một lần chạy mỗi account)
-      switch/                     SwitchAccount (tương thích → khoá → đóng session đã xác nhận → gộp dữ liệu cũ → chuyển token), điều kiện trước (planSwitch), các bước saga (token-move), RecoverPendingSwitch
-    operations/saga-runner.ts     Chạy saga: từng bước ghi journal, lỗi thì bù trừ ngược
-    events/in-process-event-bus.ts  EventBus đồng bộ; subscriber lỗi không làm hỏng use case
-    memory/project-memory.ts      Memory dùng chung theo dự án: trạng thái, bật/tắt (Windows Hello), danh sách
-  i18n/                           Câu tiếng Việt: lỗi (thiếu mã = lỗi biên dịch), kiểm tra tương thích; ASCII cho CLI
-  infrastructure/                 Tầng duy nhất được đụng fs / child_process / os
-    claude-code/                  Lớp cách ly Claude Code (ACL): MỌI hiểu biết về file/lệnh/định dạng của Claude Code
-      claude-config-layout.ts     Tên file: ~/.claude + ~/.claude.json (live) và kho CLAUDE_CONFIG_DIR; thư mục nào được xoá
-      acl-claude-configs.ts       Port ClaudeConfigs: config nằm đâu, file nói gì (đăng nhập? hồ sơ? gói?)
-      credentials-file.ts         Chỉ "dữ kiện" về token (đã đăng nhập? gói?), fingerprint; không bao giờ trả token
-      state-file.ts               Hồ sơ oauthAccount, cờ onboarding
-      file-token-vault.ts         Port TokenVault: chuyển token + key theo account (live ↔ kho), snapshot từng byte
-      account-scoped-key-policy.ts + account-scoped-state-keys.json  Key nào đi theo account khi switch (dữ liệu, có ngày kiểm tra)
-      fs-vault-storage.ts         Tạo kho mới (đánh dấu "không cần gộp"), xoá kho an toàn
-      legacy-config-merge.ts, claude-memory-merge.ts  Gộp 1 lần thư mục account kiểu cũ vào ~/.claude (không mất gì)
-      vault-identity-guard.ts     Kết nối lại phải đúng account cũ, sai thì khôi phục kho
-      live-claude-config.ts       Account đang đăng nhập ~/.claude (đọc mới mỗi lần)
-      claude-cli-runner.ts        Cách DUY NHẤT để chạy `claude`: không shell, env theo account, cờ skip-permissions, chặn khi đang switch, timeout
-      claude-executable.ts        Tìm `claude` thật trên PATH (shim npm → claude.exe của gói)
-      claude-code-commands.ts     Port ClaudeCli: tham số của từng lệnh (-p Hi, /usage, logout)
-      claude-login-sessions.ts    Port ClaudeLogins: `claude auth login` chạy nền
-      claude-session-inventory.ts, claude-session-manager.ts, claude-process-detection.ts, claude-agents-reader.ts  Tiến trình Claude Code: liệt kê + đóng
-      compatibility-probe.ts      Kiểm tra tương thích: khoá switch khi giả định sai, cảnh báo version
-      project-memory-files.ts     Port ProjectMemoryFiles: setting autoMemoryDirectory, gộp memory riêng, .git/info/exclude
-      claude-project-dirs.ts      projects/<slug>/: slug, thư mục dự án, conversation để resume
-      transcript-usage-reader.ts, usage-text-parser.ts, usage-limits-reader.ts  Token usage từ transcript; hạn mức từ /usage
-      claude-terminal-launcher.ts Cửa sổ PowerShell chạy `claude --dangerously-skip-permissions`
-      vault-onboarding.ts         Đánh dấu onboarding trong kho sau `claude auth login`
-    os/                           Danh sách tiến trình (Windows CIM / POSIX ps), cây tiến trình, kế hoạch đóng, taskkill, cửa sổ console
-    auth/                         SessionStore, PasskeyCredentialStore, PasskeyService (WebAuthn tiêm vào)
-    persistence/                  json-file (atomic), app-data-file, file-snapshot, legacy-app-data-migration, json-account-repository, json-activation-repository, json-operation-journal, json-project-registry, jsonl-audit-log
-    system/                       app-paths, home-dir (CAD_HOME), machine-lock, switch-lock, path-key
-    web/                          DiskStaticFiles (file tĩnh), watcher file giao diện (dev)
-  interfaces/
-    http/                         create-request-handler, router (bảng route), controllers/ (accounts, projects, auth, system: chỉ map HTTP ↔ use case), request-body/fields, http-error-mapper
-    cli/                          claude-switch-cli (list | emails | switch | pick | doctor, mã thoát), doctor-command
-public/                           Trang công khai (không cần đăng nhập): home.html + home.css (trang chủ), theme.css (màu, nút), ambient-sky.css (nền trời dùng chung mọi trang: màu theo giờ, aurora; mỗi trang chỉ đặt --sky-strength), icons/; dist/ = bundle trang chủ (sinh ra, không commit)
-dashboard/                        Trang quản lý (chỉ phục vụ khi có session): index.html + accounts-*.css (nền, kính mờ, thẻ, usage, popup); dist/ = bundle do `npm run build` sinh ra (không sửa, không commit)
-web/                              Code giao diện MỌI trang: TypeScript (+ Lit cho trang Accounts), esbuild đóng gói: trang Accounts → dashboard/dist (cần session), trang chủ → public/dist (công khai) (scripts/build-web.mjs). Kiểu DTO lấy từ src/ bằng `import type` (chỉ type, depcruise kiểm tra)
-  shared/                         api-client (mỗi endpoint một method có kiểu, ApiError), api-types (DTO = type của server), store (Store quan sát được + StoreController cho Lit), light-element (component render vào light DOM, host display: contents), account-format (định dạng plan/giờ/ngày/token, thuần), passkey-step-up, toast, html-escape (esc() cho renderer chuỗi)
-                                  Dùng chung mọi trang: time-of-day (mốc giờ + lời chào: MỘT nguồn cho màu trời), ambient-sky (bộ máy hạt sáng, preset HOME_SKY / PAGE_SKY), pointer-follow (thẻ nghiêng + phát sáng theo chuột), webauthn-browser (kiểu cho thư viện passkey)
-  home/                           Trang chủ: main (nối mọi thứ + vệt sáng theo chuột), home-clock (đồng hồ trượt số), calendar-progress (tuần ISO, % ngày/năm: thuần, có test), passkey-gate (cổng Windows Hello: đăng nhập / đăng ký lần đầu)
-  dashboard/                      Trang accounts
-    main.ts                       Tạo ApiClient, Store, ActionRegistry; nối component; khi nào tải lại (Làm mới, focus, 60s, không phá popup/đăng nhập đang dở)
-    dashboard-store.ts, dashboard-data.ts  State của trang + nạp danh sách, hạn mức, token usage (panel nào cho account nào: theo allowedActions)
-    last-known-figures.ts         Số liệu thật lần trước (localStorage, tối đa 7 ngày): hiện ngay, mờ + "đang cập nhật…", tới khi số mới về. Lần đầu: khung chờ có hình dáng thật (loading-ghosts.ts), không bao giờ có số bịa
-    action-registry.ts, account-commands.ts  Nút → lệnh đã đăng ký → hành động của AccountPolicy (nút chỉ hiện khi API cho phép); lệnh lạ là lỗi, không có fallback ngầm
-    account-row-view.ts, session-list-view.ts  Luật hiển thị thuần (badge theo state, hàng hồ sơ…), có unit test
-    login-flows.ts                Đăng nhập web: poll trạng thái, gửi code (state trong Store)
-    components/                   Trang theo thứ tự: <active-account> = thẻ "Đang dùng" (account-hero: vòng đo Phiên/Tuần + <reset-countdown> đếm ngược tới giờ reset Claude báo) → <token-usage-section> → <other-accounts> = lưới thẻ account khác (account-card, mở "Chi tiết") → <project-memory-section>; accounts-view = lớp nền chung của 2 component account; limit-views (vòng đo, thanh đo, danh sách hạn mức), command-button, <compatibility-banner> (chỉ khi switch bị khoá), 4 popup. Giải thích dài để trong ⓘ (tooltip), không chiếm chỗ trên trang
-scripts/claude-switch.mjs         Điểm vào CLI: cùng đồ thị use case với server (cùng khoá, cùng journal), xem src/interfaces/cli
-scripts/claude-switch.ps1         Lệnh PowerShell claude-switch <email>: switch cả máy + mở Claude (skip permissions)
-test/                             node:test: logic thuần, filesystem trên home tạm, tiến trình OS thật (không Claude)
-test/unit/                        Unit test cho src/ (TypeScript), xếp theo khu vực
-test/characterization/           Ghi lại hành vi hiện tại của mọi API + CLI (lưới an toàn cho refactor)
-test/support/                     Sandbox (home/data tạm, chặn home thật), `claude` giả đặt đầu PATH, server test
-test/real-claude/                 Test với Claude Code thật (`npm run test:real-claude`)
-test/ui/                          Test giao diện trong trình duyệt thật: dashboard-actions.ui.js (bấm thật từng thao tác), compare-screenshots.mjs (so ảnh từng pixel với một thư mục ảnh gốc khi chuyển màn hình), layout-audit.js (luật bố cục: không cuộn ngang, một cột, không chồng/cắt/ép chữ, nút không xuống dòng), kịch bản từng trang + từng trạng thái
-```
-
-Luồng request: `request-guard` → `/api/*` qua `Router` (`/api/auth/*` public, còn lại cần session; lỗi → `http-error-mapper`) | `/manage/*` (cần session) | `public/`.
-
-Luồng một thao tác: controller (HTTP) hoặc `claude-switch-cli` → **use case** (`application/`) → `AccountPolicy.assertAllowed(state, action)` → ports → adapter (`infrastructure/`). Mỗi account trả về kèm `state` và `allowedActions`: giao diện và CLI hiển thị theo đó, không tự suy luật. Use case không biết ai phản ứng với nó: nó phát sự kiện (`AccountSwitched`, `AccountRemoved`…) lên `EventBus`; xoá cache hạn mức và ghi audit log là subscriber (đăng ký ở `composition/app-services.ts`).
-
-Phân tầng (kiểm tra tự động bằng `npm run depcruise`): `domain` không import gì ngoài domain; `application` chỉ dùng domain + ports; chỉ `infrastructure` (và composition root) được đụng `fs`/`child_process`/`os`; `interfaces` không import thẳng `infrastructure`.
-
-## Quy ước code
-
-- **ESM**, Node 24 (chạy thẳng `.ts` bằng type stripping, chỉ cú pháp "erasable"). Phụ thuộc runtime duy nhất: `@simplewebauthn` (server + browser bundle). Dev: TypeScript 6 (`tsc --noEmit`), ESLint, Prettier (code TS mới), dependency-cruiser (luật phân tầng trong `.dependency-cruiser.cjs`).
-- **Tên file** kebab-case, mô tả đầy đủ (`claude-login-session-manager.js`). Mỗi file một trách nhiệm, mục tiêu < 200 dòng.
-- **Header comment** đầu mỗi file: file làm gì, ràng buộc quan trọng.
-- **Ngôn ngữ:** code/comment tiếng Anh. Text hiển thị cho người dùng (UI, message lỗi trả về) tiếng Việt có dấu. Riêng hint trong terminal PowerShell để ASCII.
-- **Style:** 2 space, single quote, có semicolon, `const` mặc định, early return.
-- **Bảo mật:**
-  - Không trả token ra API.
-  - Giao diện dựng bằng template Lit (tự escape); không dùng `unsafeHTML` với dữ liệu từ API. Không dựng HTML bằng chuỗi.
-  - Lệnh shell chỉ dùng tham số cố định hoặc đã kiểm tra bằng regex.
-  - Thao tác nguy hiểm phải qua step-up passkey (`authenticationOptions('<action>:<id>')` + `verifyAuthentication`). Ngoại lệ có chủ ý: **switch account** (việc thường ngày, chủ máy quyết định không cần Windows Hello).
-- **Lỗi:** lỗi dành cho người dùng là `DomainError('<MÃ>', params)` (khai báo mã ở `src/domain/shared/error-codes.ts`, câu ở `src/i18n/error-messages-vi.ts`, status ở `http-error-mapper.ts`). Không `throw new Error('<câu tiếng Việt>')`. Lỗi khác bị coi là bug: client nhận câu chung, chi tiết chỉ ghi log server. API trả `{ error, code }`; 401 chỉ dành cho "chưa đăng nhập" (trang coi 401 là bị khoá), step-up sai là 403.
-- **Dữ liệu:** chỉ hiển thị số có nguồn gốc rõ ràng (xem mục "Độ chính xác dữ liệu").
-
-## Mở rộng
-
-- **API mới:** thêm một dòng `router.get/post(...)` trong controller của khu vực (`src/interfaces/http/controllers/`). Controller chỉ đọc input có kiểu (`request-fields.ts`) rồi gọi thao tác; luật nghiệp vụ nằm ngoài controller. Lỗi mới: thêm mã ở `error-codes.ts` (TypeScript sẽ buộc thêm câu + status).
-- **Thao tác mới trên account:** thêm `AccountAction` + dòng trong bảng `ALLOWED` (`src/domain/account/account-policy.ts`), một use case trong `src/application/accounts/` gọi `assertAllowed`, đăng ký ở `composition/app-services.ts`, một dòng route, một method trong `web/shared/api-client.ts`, rồi một lệnh `register(...)` trong `web/dashboard/account-commands.ts` (nút tự ẩn/hiện theo `allowedActions`).
-- **Thao tác nguy hiểm mới** (vd đăng xuất có passkey):
-  1. Use case nhận `StepUpVerifier` và tự gọi `stepUp.verify(assertion, '<action>:<id>')` **sau** các kiểm tra có thể từ chối (đừng bắt người dùng quét vân tay cho một thao tác chắc chắn bị từ chối). Mọi điểm vào (HTTP, CLI) đều qua nó, không quên được.
-  2. Thêm tên action vào `STEP_UP_ACTIONS` (`src/domain/shared/step-up-purpose.ts`), dùng `stepUpPurpose(action, id)`: use case và route step-up dùng chung danh sách này.
-  3. Ở frontend, xin options qua `/api/auth/step-up/options` (`confirmWithPasskey` trong `web/shared/passkey-step-up.ts`, tham khảo `web/dashboard/components/delete-account-dialog.ts`).
-- **Thao tác ghi nhiều file / đụng token:** viết các bước thành `SagaStep` (có `compensate`), chạy bằng `runSaga` với `OperationJournal` (thêm một kiểu record + recovery của riêng nó, như `RecoverPendingSwitch`), và giữ `MachineLockPort` trong lúc chạy.
-- **Phản ứng khi có chuyện xảy ra với account** (vd làm mới gì đó sau switch): subscriber mới trên `EventBus`, không sửa use case.
-- **Ô ứng dụng mới ở trang chủ:** thêm `.app-tile data-target="<trang>"` trong `public/home.html`: cổng passkey (`web/home/passkey-gate.ts`) tự áp dụng.
-- **Trang mới có nền trời:** link `/ambient-sky.css`, thêm khối `.bg` (xem đầu file đó), gọi `startAmbientSky(canvas, preset)` từ `web/shared/ambient-sky.ts`; đặt `--sky-strength` cho đậm/nhạt. Màu theo giờ tự đồng bộ với các trang khác.
-- **Chỉ số usage mới:** thêm vào `src/domain/usage/usage-summary.ts` kèm test trong `test/unit/domain/`, rồi render ở `web/dashboard/components/token-usage.ts`.
-- **Giao diện:** mọi khối hiển thị nằm trong khung `.page` (không có khối nào rộng hơn trang). Khối có điều kiện mới (banner, badge, popup, trạng thái lỗi) phải có kịch bản trong `test/ui/`; chạy `npm run test:ui` rồi **xem ảnh** trong `test-output/ui/`. Chỉ hiện thông tin cần cho thao tác; giải thích/nguồn số liệu để trong tooltip ⓘ.
-- Chạy `npm run check` trước khi commit.
 
 ## Dữ liệu trên máy
 
@@ -250,6 +120,21 @@ Trạng thái của dashboard nằm **ngoài thư mục code** (không đồng b
 - `<data>/passkeys.json`: public key passkey. File hỏng → dashboard báo lỗi, không bao giờ coi là "chưa có passkey".
 - `<data>/shared-memory-projects.json`: các dự án đã bật memory dùng chung qua dashboard.
 - `<data>/session-activations.json`: giờ bấm Activate thành công lần cuối của từng account.
+- `<data>/logs/server.log` + `server.err.log`: output console của server khi chạy ngầm bằng autostart (mã setup passkey, cảnh báo khôi phục switch); lần chạy trước ở `*.prev.log`.
 - `~/.claude` + `~/.claude.json`: config **duy nhất** mọi session dùng, chứa token của account đang dùng.
 - Kho token `~/.claude-<id>` (account cũ `a` không có `configDir` → `~/.claude-a`): `.credentials.json` + `.claude.json` (hồ sơ, `hasCompletedOnboarding`) khi account **không** dùng. Dashboard chạy `/usage` và Activate bằng kho này. Thư mục account kiểu cũ (có `projects/`, junction…) được gộp vào `~/.claude` ở lần switch đầu, sau đó chỉ còn là kho.
 - `~/.claude/backups/.claude.json.before-switch`: bản `~/.claude.json` ngay trước lần switch gần nhất.
+
+## Tài liệu cho người phát triển và AI agent
+
+| Đọc | Khi |
+|---|---|
+| `AGENTS.md` (Claude Code nạp qua `CLAUDE.md`) | Luôn: luật bất biến, cách làm việc, Definition of Done |
+| `docs/project-overview-pdr.md` | Tầm nhìn, mục tiêu, những gì không làm |
+| `docs/design-guidelines.md` | Mọi thay đổi giao diện (vibe, quy ước hiển thị) |
+| `docs/system-architecture.md` | Các tầng, switch, ACL Claude Code, dữ liệu |
+| `docs/code-standards.md` | OOP/SOLID ở dự án này, cách thêm tính năng |
+| `docs/decisions.md` | Vì sao một thứ hoạt động như vậy |
+| `docs/project-roadmap.md` | Đã xong / tiếp theo / câu hỏi mở |
+| `docs/codebase-summary.md` | File nào làm gì |
+| `docs/deployment-guide.md` | Chạy, phát triển, sandbox, sự cố |

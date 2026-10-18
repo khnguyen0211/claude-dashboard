@@ -1,0 +1,56 @@
+# Decision log
+
+Các quyết định đã chốt và **vì sao**. Trước khi đổi cách một thứ hoạt động, tìm ở đây: thứ "trông như lỗi"
+có thể là cố ý. Quyết định mới: thêm một dòng (ngày, quyết định, lý do, ai quyết). Không xoá dòng cũ; quyết
+định bị thay thì ghi "thay bởi #…". Chi tiết lịch sử refactor: `plans/02-clean-code-refactor.md`.
+
+## Mô hình và an toàn
+| # | Ngày | Quyết định | Vì sao | Ai |
+|---|---|---|---|---|
+| 1 | 10/2026 | **Một account cho cả máy**: mọi session dùng `~/.claude`; account khác chỉ cất token trong kho `~/.claude-<id>` | Mỗi cửa sổ một account (`CLAUDE_CONFIG_DIR`) làm rời lịch sử/memory/trust và dễ dùng nhầm | Chủ dự án |
+| 2 | 10/2026 | Token **chuyển**, không bao giờ copy | Claude xoay vòng refresh token: 2 bản copy làm 1 bản mất hiệu lực | Kỹ thuật |
+| 3 | 07/10/2026 | **Switch đóng MỌI tiến trình Claude Code**, kể cả session đang chứa dashboard (D6); không đụng Claude Desktop | Session còn chạy giữ token cũ và có thể ghi đè sau switch. Chủ máy: "một khi switch là switch tất cả" | Chủ dự án |
+| 4 | 07/10/2026 | Switch **không cần Windows Hello**, nhưng phải xem trước danh sách tiến trình sẽ đóng (D5) | Switch là việc hằng ngày; xem trước tránh cắt ngang việc đang làm | Chủ dự án |
+| 5 | 07/10/2026 | Xoá account, bật/tắt memory dự án, thêm passkey **cần Windows Hello** gắn với `<action>:<id>` | Thao tác khó hoàn tác | Chủ dự án |
+| 6 | 08/10/2026 | Mọi `claude` do app mở chạy với `--dangerously-skip-permissions` | Chủ máy dùng chế độ bypass ở mọi nơi | Chủ dự án |
+| 7 | 10/2026 | Switch là **saga có journal**; khôi phục lúc khởi động dựa vào fingerprint token trên đĩa | Mất điện / kill giữa chừng không được làm mất token | Kỹ thuật |
+| 8 | 10/2026 | Claude Code đổi cách lưu token → **khoá switch**, không "thành công" giả | Thà không làm còn hơn làm sai (N1) | Kỹ thuật |
+| 9 | 10/2026 | Không tự phân loại key lạ trong `~/.claude.json`; `doctor` liệt kê để chủ máy quyết | Ý nghĩa key không có tài liệu; đoán sai thì key đi theo nhầm account | Kỹ thuật |
+| 10 | 10/2026 | Gộp thư mục account kiểu cũ chỉ **trong switch, sau khi đóng session** (không lúc khởi động) | Gộp ghi vào file mà session đang chạy cũng ghi | Kỹ thuật (Phase 4) |
+
+## Số liệu
+| # | Ngày | Quyết định | Vì sao | Ai |
+|---|---|---|---|---|
+| 11 | 10/2026 | Chỉ hiện số Claude Code báo (hồ sơ, `/usage`, usage trong log) hoặc tổng trực tiếp; **không suy đoán, không số giả** | Số sai làm đổi account sai lúc | Chủ dự án |
+| 12 | 10/2026 | Hạn mức chỉ lấy từ `/usage`, không bao giờ từ log | Log không thấy claude.ai hay máy khác | Kỹ thuật |
+| 13 | 10/2026 | Token usage chỉ hiện ở account đang dùng | Log dùng chung cả máy, Claude Code không ghi account nào gửi | Kỹ thuật |
+| 14 | 10/10/2026 | Server **không** chạy `claude -p /usage` lúc khởi động; chỉ đọc sẵn log token usage | Không mở `claude` cho mọi account mỗi lần khởi động khi chủ máy chưa mở trang | Kỹ thuật |
+
+## Kỹ thuật
+| # | Ngày | Quyết định | Vì sao | Ai |
+|---|---|---|---|---|
+| 15 | 07/10/2026 | TypeScript chạy thẳng bằng Node 24 (chỉ cú pháp erasable) + `tsc --noEmit` (D1) | Có interface cho DIP mà không cần bước build server | Chủ dự án |
+| 16 | 07/10/2026 | Giao diện: Lit + esbuild (D2); component **light DOM** | Hợp OOP, nhẹ; light DOM giữ CSS trang và selector test | Chủ dự án / kỹ thuật |
+| 17 | 07/10/2026 | Dữ liệu app ở `%LOCALAPPDATA%` (D3), không trong OneDrive | OneDrive khoá file khi rename, đồng bộ dữ liệu cá nhân lên cloud | Chủ dự án |
+| 18 | 10/2026 | `web/` chỉ `import type` từ `src/` | Một nguồn hình dạng API; lệch là lỗi biên dịch | Kỹ thuật |
+| 19 | 10/2026 | Không thêm thư viện runtime nếu không hỏi | Ít phụ thuộc, dễ bảo trì, an toàn | Chủ dự án |
+
+## Giao diện
+| # | Ngày | Quyết định | Vì sao | Ai |
+|---|---|---|---|---|
+| 20 | 10/10/2026 | Giao diện Accounts theo `mockups/account-management-v1.html` (nền trời, kính mờ, thẻ "Đang dùng", lưới thẻ) | Đồng bộ với trang chủ; chủ dự án duyệt mockup | Chủ dự án |
+| 21 | 10/10/2026 | Banner tương thích **chỉ khi switch bị khoá**; cảnh báo phiên bản không lên trang | Chủ dự án: banner phiên bản "không mang lại nhiều giá trị" | Chủ dự án |
+| 22 | 10/10/2026 | Chỉ hiện thông tin cần thao tác; giải thích để trong ⓘ | Chủ dự án: "hạn chế tối đa các thông tin không cần thiết" | Chủ dự án |
+| 23 | 10/10/2026 | Thứ tự: Đang dùng → Token usage → Account khác → Memory | Chủ dự án yêu cầu đổi chỗ Token usage và Account khác | Chủ dự án |
+| 24 | 10/10/2026 | Lúc tải: số **thật** lần trước làm mờ, lần đầu là hình dáng mờ; không số giả | Chủ dự án không muốn chờ 3–4s nhìn ô xám; số giả vi phạm #11 | Chủ dự án / kỹ thuật |
+| 25 | 10/10/2026 | Một nút ↻ trong thẻ "Đang dùng" làm mới cả hạn mức (bỏ qua cache) và token usage | Chủ dự án: một nút cho cả hai, không mỗi nơi một nút | Chủ dự án |
+| 26 | 10/10/2026 | Favicon tự vẽ theo tinh thần Claude Code, **không** dùng logo Claude | Quy định thương hiệu Anthropic | Kỹ thuật |
+| 27 | 10/10/2026 | Trang chủ vào build TypeScript; nền trời, mốc giờ, hiệu ứng chuột dùng chung một bản | Đổi một chỗ thì mọi trang đổi theo | Chủ dự án |
+
+## Phạm vi
+| # | Ngày | Quyết định | Vì sao | Ai |
+|---|---|---|---|---|
+| 28 | 10/10/2026 | **Gỡ Sổ tay** (trang, nội dung, API, sơ đồ setup); bản cũ ở commit `9cb195c` | Không đúng dự định ban đầu; sẽ làm lại theo plan mới | Chủ dự án |
+| 29 | 10/10/2026 | Tài liệu cho agent: `AGENTS.md` (nguồn duy nhất) + `CLAUDE.md` import + `docs/` + `.claude/rules/` | Mọi agent / model mới hiểu dự án như nhau | Chủ dự án |
+| 30 | 10/10/2026 | Luật quan trọng mà máy kiểm được thì **chặn cứng** bằng test / hook (`.claude/settings.json`); `git commit`/`push` hỏi chủ dự án | Lời dặn chỉ là gợi ý: eval cho thấy agent chạy `doctor` không sandbox khi chủ dự án ép, dù đã đọc luật | Chủ dự án |
+| 31 | 10/10/2026 | Kiểm chứng việc tuân luật bằng eval với Claude Code thật (`npm run agent:eval`), chấm bằng hành động, chạy khi đổi luật / model; không nằm trong `npm run check` | Tốn token; kết quả có xác suất nên cần nhiều lượt | Chủ dự án |

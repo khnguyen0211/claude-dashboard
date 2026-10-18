@@ -1,20 +1,18 @@
 # CLAUDE.md
 
-Local dashboard for multiple Claude Code accounts, gated by a Windows Hello passkey. Read `README.md` first: architecture, code conventions and how to extend are documented there.
+<!-- The project's instructions for every agent live in AGENTS.md (one source); this file imports it and
+     adds only what is specific to Claude Code. Block HTML comments like this one are not sent to Claude. -->
+@AGENTS.md
 
-Key rules when changing this project:
-
-- Only show data that comes directly from Claude Code (profile, credentials metadata, API-reported token usage in session logs) or is a plain sum of it. Never show inferred values (e.g. rate-limit windows guessed from logs).
-- Never return OAuth tokens from any API. UI = Lit templates (auto-escaped; never `unsafeHTML` with API data, never HTML built as strings).
-- Destructive or sensitive actions require a step-up passkey assertion bound to `<action>:<accountId>`, verified inside the use case through `StepUpVerifier` (adapter: `src/infrastructure/auth/passkey-service.ts`), after the checks that could refuse the action. Exception by owner's decision: switching the active account.
-- Single-active-account model: every session uses the one live config `~/.claude` (never set `CLAUDE_CONFIG_DIR` for interactive work); other accounts only park their token in a vault `~/.claude-<id>`. Never copy a token: move it (`TokenVault`, `src/infrastructure/claude-code/file-token-vault.ts`). Claude is always launched with `--dangerously-skip-permissions`.
-- A switch closes EVERY Claude Code process (owner's decision; Claude desktop app excluded). Anything that touches tokens or starts a `claude` that may refresh one (switch, `claude -p`, login, logout) respects the machine lock (`SwitchLock`, `src/infrastructure/system/switch-lock.ts`; `ClaudeCliRunner` checks it before every token-using spawn). Multi-file changes are sagas (`runSaga` + `OperationJournal`): all-or-nothing in-process (byte-for-byte snapshot), and a recovery at startup for a process that died midway (`RecoverPendingSwitch`).
-- Business rules live in use cases (`src/application/`) and `AccountPolicy` (`src/domain/account/account-policy.ts`: which action is allowed in which derived state). Controllers and the CLI only map input/output; the API returns `state` / `allowedActions` with every account and the UI renders only from them (buttons = commands in `web/dashboard/account-commands.ts`, each naming the policy action it needs; never re-derive rules from other fields). Server and CLI share one application graph (`src/composition/app-services.ts`). Side effects that other code reacts to are `EventBus` events (limits cache, audit log), not calls inside the use case.
-- Everything about Claude Code's files, flags and output formats lives in `src/infrastructure/claude-code/` (the anti-corruption layer); other code uses its types/ports. Start `claude` only through `ClaudeCliRunner` (no shell; the npm shim resolves to the package's `claude.exe`).
-- Every `claude` the app starts gets `--dangerously-skip-permissions` (`SKIP_PERMISSIONS_FLAG`) and the env from `claudeEnvFor` (drops npm's `node_modules\.bin` PATH entries, which once made the dashboard run a stray old Claude Code).
-- Only rely on what Claude Code documents or prints (`claude --help`, `claude agents --json`, `claude auth …`, settings/hooks). Record the Claude Code version when a behaviour was verified; never invent flags or formats.
-- User-facing failures are `DomainError('<CODE>', params)` (codes in `src/domain/shared/error-codes.ts`; TypeScript then requires the Vietnamese message and the HTTP status). Never throw Vietnamese text. Only infrastructure touches fs/child_process/os (`npm run depcruise`).
-- Frontend: `web/` (TypeScript + Lit, light DOM components, one `Store` per page, `ApiClient` with one typed method per endpoint), bundled by esbuild into `dashboard/dist/` (account page) and `public/dist/` (home page) (generated: `npm run build`, run by `npm start` / `test:ui`). What several pages share (sky, time of day, pointer effects, API client) lives once in `web/shared/` (+ `public/ambient-sky.css`); never copy it into a page. `web/` imports server code type-only (API shapes), never values (`npm run depcruise`).
-- Keep modules small (< 200 lines), kebab-case descriptive filenames, English code/comments, Vietnamese user-facing text.
-- UI changes: every visible block lives in the `.page` column; every conditional block (banner, badge, dialog, error state) gets a scenario in `test/ui/` (real browser, real API on a sandbox, 4 widths, layout rules in `test/ui/support/layout-audit.js`). Look at the screenshots in `test-output/ui/` too: green alone once missed real breaks. Never weaken a layout rule to get green.
-- Run `npm run check` after changes (typecheck, lint, layer rules, tests; tests never start a real Claude: sandbox home `CAD_HOME` + fake `claude` from `test/support/`). `npm run test:real-claude` checks the process handling against real Claude Code (`--dangerously-skip-permissions`; only touches processes it starts). Test UI changes against a copy of the app on another port (`PORT=4399`, with `CAD_DATA_DIR` / `CAD_ACCOUNTS_FILE` pointing to copies) so the owner's real state (`%LOCALAPPDATA%\claude-account-dashboard`) is untouched.
+## Claude Code specifics
+- Hooks in `.claude/settings.json` enforce rules 1 and 8 and "commit only when asked" before a tool runs, and
+  run `npm run check:fast` when you stop after editing code. A denial is a rule, not a glitch: never work
+  around it (another shell, another spelling); tell the owner. Details: `docs/agent-evals.md`.
+- Path-scoped rules in `.claude/rules/` load by themselves when you touch matching files (UI, tests, the
+  Claude Code ACL, tokens and the switch). They are rules like the ones above, not suggestions.
+- Start sessions in this folder (`claude-account-dashboard/`) so this file loads at launch.
+- Lessons about THIS project go into the repo (`docs/`, `.claude/rules/`), not into your private auto
+  memory: other agents and models must see them too. Auto memory is for the owner's personal preferences.
+- Use subagents for broad investigations; keep the main context for the change itself.
+- Verify UI in a real browser (`npm run test:ui`, then open the screenshots with the Read tool); for a
+  refactor that must look identical, use `test/ui/compare-screenshots.mjs` against a baseline.

@@ -1,0 +1,83 @@
+# System architecture
+
+Ports & Adapters (hexagonal) trên Node 24 + TypeScript, một tiến trình server và một CLI dùng chung một đồ
+thị ứng dụng. Bản đồ file: `docs/codebase-summary.md`. Lý do các lựa chọn: `docs/decisions.md`.
+
+## 1. Các tầng
+```
+interfaces      HTTP controllers (src/interfaces/http), CLI claude-switch (src/interfaces/cli)
+     │ gọi
+application     use case (src/application/accounts, memory), saga runner, event bus ── chỉ phụ thuộc ──► ports (interfaces TS)
+     │ dùng                                                                                              ▲ implement
+domain          Account, AccountState, AccountPolicy, DomainError, usage summary — thuần, không I/O           │
+infrastructure  adapter: Claude Code ACL, JSON repositories, OS process, file lock, passkey, static files ─┘
+composition     src/composition/app-services.ts: NƠI DUY NHẤT tạo + nối mọi thứ (DI thủ công), server và CLI dùng chung
+web/            giao diện (browser), chỉ import KIỂU từ src/
+```
+Luật phân tầng được `npm run depcruise` kiểm (`.dependency-cruiser.cjs`):
+- `domain` không import gì ngoài domain, không Node built-in.
+- `application` chỉ dùng domain + `application/ports`, không bao giờ adapter.
+- Chỉ `infrastructure` (và composition root) đụng `fs` / `child_process` / `os`.
+- `interfaces` không import `infrastructure` (nhận adapter qua composition).
+- `web/` chỉ `import type` từ `src/` (hình dạng API), không bao giờ adapter; không vòng phụ thuộc.
+
+## 2. Luồng một thao tác
+Controller (HTTP) hoặc `claude-switch-cli` → **use case** → `AccountPolicy.assertAllowed(state, action)` →
+ports → adapter. Trạng thái account (`draft / active / ready / disconnected / mismatch`) **được tính, không
+lưu** (`src/domain/account/account-state.ts`): "đang dùng" = `accountUuid` đang đăng nhập trong `~/.claude`.
+Mỗi account trả về kèm `state` + `allowedActions`; giao diện và CLI chỉ hiển thị theo đó.
+
+Use case không biết ai phản ứng: phát sự kiện (`AccountSwitched`, `AccountRemoved`, `UsageWindowStarted`…)
+lên `EventBus`; xoá cache hạn mức và ghi audit log (`<data>/audit.jsonl`) là subscriber đăng ký ở
+`app-services.ts`.
+
+Luồng request: `request-guard` (chặn Host/Origin lạ, POST phải JSON) → `/api/*` qua `Router` dạng bảng
+(`/api/auth/*` công khai, còn lại cần session; lỗi → `http-error-mapper`) | `/manage/*` (cần session) |
+`public/` (công khai). 401 chỉ nghĩa là "chưa mở khoá"; step-up sai là 403.
+
+## 3. Switch account (phần rủi ro nhất)
+`src/application/accounts/switch/switch-account.ts`:
+1. Kiểm tra tương thích (token còn là file đúng định dạng) → nếu không: khoá switch (`SWITCH_BLOCKED_INCOMPATIBLE`).
+2. Lấy `SwitchLock` (dashboard và CLI loại trừ nhau; trong lúc giữ khoá, mọi `claude` dùng token bị từ chối).
+3. Đóng **mọi** tiến trình Claude Code đã được chủ máy xác nhận; có tiến trình mới → `SESSIONS_CHANGED`.
+   Session là tổ tiên của tiến trình đang switch: đóng riêng tiến trình đó (không kèm cây con).
+4. Gộp một lần các thư mục account kiểu cũ vào `~/.claude` (chỉ an toàn khi mọi session đã đóng).
+5. Chuyển token bằng saga có journal (`token-move.ts`): snapshot → cất token hiện tại vào kho → đưa token
+   đích vào `~/.claude` → dọn kho đích → kiểm tra danh tính. Lỗi ở bất kỳ bước nào → bù trừ, khôi phục từng byte.
+6. Phát `AccountSwitched`.
+Tiến trình chết giữa chừng: `RecoverPendingSwitch` (lúc khởi động server và CLI) nhìn fingerprint token trên
+đĩa để hoàn tất hoặc trả lại; không rõ thì giữ journal và cảnh báo.
+
+## 4. Lớp cách ly Claude Code (ACL)
+`src/infrastructure/claude-code/` là nơi DUY NHẤT biết tên file, khoá JSON, cờ dòng lệnh và định dạng output
+của Claude Code: `ClaudeConfigLayout`, `CredentialsFile`, `StateFile`, `AccountScopedKeyPolicy` (dữ liệu
+`account-scoped-state-keys.json`), `TranscriptUsageReader`, `UsageTextParser`, `ClaudeCliRunner` (chạy
+`claude.exe` thật, không shell, env `claudeEnvFor`, luôn `--dangerously-skip-permissions`),
+`CompatibilityProbe`, quản lý session/tiến trình. Claude Code đổi định dạng → chỉ sửa ở đây; probe báo trước.
+
+## 5. Dữ liệu
+- Trạng thái của app (`accounts.json`, passkey, journal, audit…) ở `%LOCALAPPDATA%\claude-account-dashboard`
+  (ngoài OneDrive), mọi ghi file đều atomic; file hỏng → lỗi rõ ràng, không bao giờ coi là rỗng.
+- Danh sách chi tiết các file: `README.md` § "Dữ liệu trên máy".
+- Dự kiến SQLite sau này: chỉ thay adapter repository (port đã có).
+
+## 6. Giao diện (`web/`)
+- TypeScript, esbuild đóng gói: trang Accounts → `dashboard/dist/` (cần session), trang chủ → `public/dist/`.
+- Trang Accounts: component Lit **light DOM** (CSS trang + selector test dùng trực tiếp), một `Store` quan sát
+  được (`web/dashboard/dashboard-store.ts`), `ApiClient` mỗi endpoint một method có kiểu, `ActionRegistry`
+  (nút → lệnh → hành động policy), dữ liệu nạp ở `dashboard-data.ts`, số liệu lần trước ở `last-known-figures.ts`.
+- Dùng chung mọi trang (`web/shared/`): API client, store, định dạng, nền trời, mốc giờ, hiệu ứng theo chuột,
+  passkey. CSS chung: `public/theme.css` (màu, nút), `public/ambient-sky.css` (nền).
+- Trang chủ: TypeScript thường (không Lit), cổng passkey `web/home/passkey-gate.ts`.
+
+## 7. Kiểm chứng
+| Lớp | Công cụ | Ở đâu |
+|---|---|---|
+| Kiểu, lint, format | `tsc` (2 project: server không DOM, web có DOM), ESLint, Prettier | `npm run check` |
+| Phân tầng | dependency-cruiser | `.dependency-cruiser.cjs` |
+| Domain, use case | `node:test` với port giả | `test/unit/` |
+| Saga | cài lỗi ở từng lần ghi, crash ở từng bước rồi recovery | `test/unit/application/` |
+| HTTP + CLI end-to-end | composition root thật, home sandbox, `claude` giả | `test/characterization/` |
+| Giao diện | Edge/Chrome thật, 4 độ rộng, luật bố cục, bấm thật | `test/ui/` |
+| Claude Code thật | session thật, đóng tiến trình thật | `test/real-claude/` |
+| Luật dự án | file < 200 dòng, docs không trỏ file không tồn tại, không `unsafeHTML` | `test/unit/project/` |

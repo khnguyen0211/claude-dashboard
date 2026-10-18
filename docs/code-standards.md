@@ -1,0 +1,76 @@
+# Code standards
+
+Cách viết code ở dự án này. Luật bất biến ở `AGENTS.md`; kiến trúc ở `docs/system-architecture.md`.
+Mục nào có ✔ được máy kiểm trong `npm run check`.
+
+## 1. Ngôn ngữ và style
+- ESM; Node 24 chạy thẳng `.ts`, chỉ cú pháp **erasable**: không `enum` (dùng union chuỗi) ✔, không
+  `constructor(private x)` ✔, không `namespace`; `import type` cho mọi import chỉ dùng kiểu ✔.
+- `tsc` strict + `noUncheckedIndexedAccess` ✔; hai project: server (`tsconfig.json`, không DOM) và
+  `web/tsconfig.json` (có DOM).
+- Prettier ✔ (2 space, single quote, có semicolon); ESLint ✔ (`eqeqeq`, `prefer-const`, không biến thừa).
+- Tên file kebab-case, mô tả đầy đủ (`claude-login-sessions.ts`); mỗi file một trách nhiệm, **< 200 dòng** ✔.
+- Mỗi file mở đầu bằng comment: file làm gì, ràng buộc quan trọng, vì sao (nếu không hiển nhiên).
+- Code, comment, commit: tiếng Anh. Chữ người dùng thấy (UI, lỗi, tài liệu): tiếng Việt có dấu
+  (CLI in ASCII vì console PowerShell 5.1).
+
+## 2. OOP / SOLID ở dự án này
+| Nguyên tắc | Ở đây là gì | Ví dụ |
+|---|---|---|
+| **S** — một lý do để đổi | Use case = một class, một việc; adapter = một nguồn I/O; pure view-model tách khỏi template | `SwitchAccount`, `RemoveAccount`; `account-row-view.ts` vs `account-card.ts` |
+| **O** — thêm, không sửa | Thêm loại vào registry / bảng thay vì thêm `if` | `ALLOWED` trong `AccountPolicy`, `ActionRegistry`, `STEP_UP_ACTIONS`, bảng route, preset nền trời |
+| **L** — thay thế được | Fake trong test implement đúng port; không có "account giả" thiếu trường | `test/support/*-fakes.ts` |
+| **I** — interface nhỏ | Port chỉ có cái use case cần; nhận `Pick<…>` thay vì object béo | `ClaudeConfigLocation`, `Pick<SwitchAccount, 'preview' \| 'execute'>` |
+| **D** — phụ thuộc trừu tượng | Use case nhận port qua constructor; chỉ composition root biết adapter ✔ (depcruise) | `src/composition/app-services.ts` |
+
+Thêm:
+- **Trạng thái được tính, không lưu** khi có thể (trạng thái account, "đang dùng").
+- **Không trạng thái toàn cục ẩn**: cache, khoá, phiên là field của instance tạo ở composition root.
+- **Field private `#x`**, `readonly` mặc định; dependency gom vào một object `deps`.
+- **Pattern đang dùng**: Repository, Saga + Journal, Policy table, Command registry, Observer (EventBus),
+  Decorator/cache trong adapter, Strategy (preset), Composition Root.
+- Đơn giản trước: không thêm lớp trừu tượng khi chưa có lần dùng thứ hai.
+
+## 3. Lỗi
+- Lỗi cho người dùng: `DomainError('<CODE>', params)`. Thêm mã ở `src/domain/shared/error-codes.ts` →
+  TypeScript bắt buộc thêm câu tiếng Việt (`src/i18n/error-messages-vi.ts`) và HTTP status
+  (`http-error-mapper.ts`) ✔. Không bao giờ `throw new Error('<câu tiếng Việt>')`.
+- Lỗi khác là bug: client nhận câu chung, chi tiết chỉ ở log server.
+- File dữ liệu của app hỏng → lỗi rõ ràng, không bao giờ coi là rỗng (sẽ bị ghi đè, mất dữ liệu).
+
+## 4. Bảo mật
+- Không trả token ra API; adapter token chỉ trả "dữ kiện" và fingerprint.
+- Giao diện: template Lit, không `unsafeHTML` ✔, không dựng HTML từ chuỗi dữ liệu.
+- Tham số dòng lệnh: cố định hoặc đã kiểm tra regex; không shell.
+- Thao tác nguy hiểm: step-up passkey trong use case (xem §6).
+
+## 5. Test
+- Bug: viết test tái hiện (đỏ) trước, sửa sau. Không xoá/nới test để xanh.
+- Use case: test với port giả; saga: cài lỗi từng lần ghi; HTTP/CLI: characterization; UI: kịch bản trong
+  `test/ui/` cho mọi trạng thái có điều kiện, và **xem ảnh chụp**.
+- Không test nào đụng home thật hay chạy Claude thật (trừ `test/real-claude/`).
+
+## 6. Thêm tính năng (Adding things)
+- **API mới:** một dòng `router.get/post(...)` trong controller của khu vực
+  (`src/interfaces/http/controllers/`). Controller chỉ đọc input có kiểu (`request-fields.ts`) rồi gọi use case.
+- **Thao tác mới trên account:** `AccountAction` + dòng trong `ALLOWED`
+  (`src/domain/account/account-policy.ts`) → use case trong `src/application/accounts/` gọi `assertAllowed`
+  → đăng ký ở `src/composition/app-services.ts` → route → method trong `web/shared/api-client.ts` →
+  `register(...)` trong `web/dashboard/account-commands.ts` (nút tự ẩn/hiện theo `allowedActions`).
+- **Thao tác nguy hiểm mới:** use case nhận `StepUpVerifier`, gọi `stepUp.verify(assertion,
+  stepUpPurpose(action, id))` **sau** các kiểm tra có thể từ chối; thêm tên vào `STEP_UP_ACTIONS`
+  (`src/domain/shared/step-up-purpose.ts`); giao diện dùng `confirmWithPasskey` (`web/shared/passkey-step-up.ts`).
+- **Ghi nhiều file / đụng token:** các bước là `SagaStep` (có `compensate`), chạy bằng `runSaga` + `OperationJournal`
+  (một kiểu record + recovery riêng), giữ `SwitchLock`.
+- **Phản ứng khi có chuyện với account:** subscriber trên `EventBus`, không sửa use case.
+- **Chỉ số usage mới:** `src/domain/usage/usage-summary.ts` + test → render ở `web/dashboard/components/token-usage.ts`.
+- **Hiểu biết mới về Claude Code:** chỉ trong `src/infrastructure/claude-code/`, ghi version đã kiểm.
+- **Khối giao diện mới:** theo `docs/design-guidelines.md`; component trong `web/<trang>/components/`, luật
+  thuần trong `*-view.ts` có unit test; kịch bản trong `test/ui/`.
+- **Ô ứng dụng mới ở trang chủ:** `.app-tile data-target="<trang>"` trong `public/home.html` (cổng passkey tự áp dụng).
+- **Trang mới có nền trời:** link `/ambient-sky.css`, khối `.bg`, `startAmbientSky(canvas, preset)`, đặt `--sky-strength`.
+
+## 7. Git
+Conventional Commits tiếng Anh (`feat(ui): …`, `fix(switch): …`, `refactor(…)`), nêu lý do khi đổi hành vi
+hoặc đổi test characterization. Commit chỉ khi chủ dự án yêu cầu. Thay đổi trong thư mục `.claude/` không
+dùng type `chore` hay `docs` (quy ước của chủ dự án).

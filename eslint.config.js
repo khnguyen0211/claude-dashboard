@@ -17,7 +17,7 @@ export default tseslint.config(
     },
   },
   // Server, CLI, tests: Node
-  { files: ['server.js', 'src/**', 'scripts/**', 'test/**', '*.config.js'], languageOptions: { globals: globals.node } },
+  { files: ['server.js', 'src/**', 'scripts/**', 'test/**', '.claude/hooks/**', '*.config.js'], languageOptions: { globals: globals.node } },
   // UI tests: Node, plus code that runs inside the browser page (page.evaluate)
   { files: ['test/ui/**'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   // Pages: browser
