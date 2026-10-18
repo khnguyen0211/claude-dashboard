@@ -3,7 +3,7 @@
 Trạng thái hiện tại và việc tiếp theo. Cập nhật khi một việc xong hoặc phát sinh (Definition of Done).
 Lịch sử chi tiết các phase refactor: `plans/02-clean-code-refactor.md`.
 
-_Cập nhật: 10/10/2026._
+_Cập nhật: 18/10/2026._
 
 ## Đã xong
 | Khi | Việc |
@@ -14,16 +14,16 @@ _Cập nhật: 10/10/2026._
 | 10/10/2026 | Favicon riêng; gỡ Sổ tay cũ; trang chủ vào build TypeScript, nền trời / mốc giờ / hiệu ứng dùng chung |
 | 10/10/2026 | Tài liệu cho agent: `AGENTS.md`, `docs/`, `.claude/rules/`, test luật dự án |
 | 10/10/2026 | Kiểm chứng agent tuân luật: hook chặn cứng (luật 1, 8, commit, check khi dừng), eval với Claude thật, rà lịch sử phiên (`docs/agent-evals.md`) |
+| 18/10/2026 | Dọn code chết (quét bằng TypeScript language service: export / member / file / CSS / mã lỗi / route không ai dùng); hợp đồng API `AccountView` bỏ `isActive`, `identityMismatch`, `everConnected`, `loggedIn`, `configDirExists` (dùng `state`, `accountUuid`); `connected` giữ cho popup kết nối (draft) |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 | Việc | Ghi chú |
 |---|---|
-| **Commit + sao lưu** | Nhiều thay đổi chưa commit; tác giả git chưa đặt (`Your Name`); chưa có remote ngoài máy |
+| **Sao lưu** | Tác giả git chưa đặt (`Your Name`); chưa có remote ngoài máy |
+| **Project management + SQLite** | Quyết định đã chốt (`docs/decisions.md` #34–39). Backend: `plans/04-backend-architecture-and-tasks.md` (44 task, chờ review). UI: `mockups/project-management-v2.html` (chủ dự án đang review) |
 | **Sổ tay Claude Code mới** | Chờ plan của chủ dự án (bản cũ: commit `9cb195c`) |
 | **Design system** | Gom mọi màu / bo góc / chuyển động thành token, trang mẫu UI, đổi "vibe" ở một chỗ (bước đầu đã làm: `public/ambient-sky.css`, `web/shared/`) |
-| Dọn code chết | `activeSummary`, `profileRows`, `clockTimeWithSeconds`, `timeLeftLabel`, CSS `.gauge-sk`; tách `test/ui/dashboard-layout.ui.js` (> 200 dòng) |
-| Hợp đồng API | Bỏ các cờ cũ (`connected`, `isActive`, `identityMismatch`, `everConnected`) khi popup kết nối và CLI không còn dùng |
-| SQLite | `plans/01-sqlite-integration.md` lỗi thời (dựa trên Sổ tay cũ), cần viết lại |
+| SQLite | Thay bằng Phase 0 của `plans/03-project-management.md` (`plans/01-sqlite-integration.md` lỗi thời) |
 
 ## Việc dở / nợ kỹ thuật
 - Eval agent: chạy lại khi đổi luật / model; kịch bản B có điểm yếu đã biết ở `docs/agent-evals.md` (mỗi kịch bản 1–2 lượt mỗi model là ít để kết luận chắc).

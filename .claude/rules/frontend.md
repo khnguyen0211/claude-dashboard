@@ -8,7 +8,8 @@ paths:
 
 # Frontend rules (pages, components, CSS)
 
-Read `docs/design-guidelines.md` before changing what the owner sees; the approved look is
+Read `docs/design-guidelines.md` before changing what the owner sees, and run its §7 UI/UX checklist before
+showing anything (mockup or code) to the owner; the approved look is
 `mockups/account-management-v1.html`.
 
 - **Lit, light DOM.** Components extend `LightElement` / `WiredElement` (`web/shared/light-element.ts`),
@@ -16,7 +17,7 @@ Read `docs/design-guidelines.md` before changing what the owner sees; the approv
   API data, never HTML built as strings from data.
 - **Render from the API's `state` / `allowedActions` only.** A button = a command registered in
   `web/dashboard/account-commands.ts` naming the policy action it needs; it shows only when allowed.
-  Never re-derive a rule from other fields (`connected`, `isActive`…).
+  Never re-derive a rule from other fields (`connected` exists only for the connect popup's draft).
 - **One Store per page** (`web/shared/store.ts`), one typed `ApiClient` method per endpoint
   (`web/shared/api-client.ts`); API shapes come from `src/` with `import type` only.
 - **Shared once:** the sky (`web/shared/ambient-sky.ts` + `public/ambient-sky.css`), time of day,

@@ -54,3 +54,15 @@ có thể là cố ý. Quyết định mới: thêm một dòng (ngày, quyết 
 | 29 | 10/10/2026 | Tài liệu cho agent: `AGENTS.md` (nguồn duy nhất) + `CLAUDE.md` import + `docs/` + `.claude/rules/` | Mọi agent / model mới hiểu dự án như nhau | Chủ dự án |
 | 30 | 10/10/2026 | Luật quan trọng mà máy kiểm được thì **chặn cứng** bằng test / hook (`.claude/settings.json`); `git commit`/`push` hỏi chủ dự án | Lời dặn chỉ là gợi ý: eval cho thấy agent chạy `doctor` không sandbox khi chủ dự án ép, dù đã đọc luật | Chủ dự án |
 | 31 | 10/10/2026 | Kiểm chứng việc tuân luật bằng eval với Claude Code thật (`npm run agent:eval`), chấm bằng hành động, chạy khi đổi luật / model; không nằm trong `npm run check` | Tốn token; kết quả có xác suất nên cần nhiều lượt | Chủ dự án |
+| 32 | 18/10/2026 | Luật < 200 dòng chỉ áp dụng cho code app và CSS, **không** cho file test (vd `test/ui/dashboard-layout.ui.js`) | Chủ dự án: "nó chỉ là test thôi" | Chủ dự án |
+| 33 | 18/10/2026 | API `AccountView` chỉ trả trạng thái qua `state` + `allowedActions`; không còn cờ rời (`isActive`, `identityMismatch`, `everConnected`, `loggedIn`). Riêng `connected` giữ vì draft luôn ở state `draft` | Một nguồn sự thật cho UI và CLI (luật 6); cờ rời dễ bị dùng để tự suy luật | Kỹ thuật (khi dọn code cũ theo yêu cầu chủ dự án) |
+
+## Project management + SQLite (plan 03, chủ dự án chấp nhận mọi khuyến nghị 18/10/2026)
+| # | Ngày | Quyết định | Vì sao | Ai |
+|---|---|---|---|---|
+| 34 | 18/10/2026 | Phạm vi giai đoạn này: SQLite → Projects → Conversations; **không** Harness; memory dùng chung giữ nguyên hành vi | Làm chắc nền + tính năng dùng hằng ngày trước | Chủ dự án |
+| 35 | 18/10/2026 | SQLite bằng `node:sqlite` (không thêm thư viện), `<data>/app.db`; vào DB: account, activation, audit, cài đặt, memory dùng chung, project, lịch sử mở, conversation (cache) + ★/ẩn/nhãn. **Giữ file**: journal switch, khoá switch, passkey | Phục hồi token và cổng đăng nhập không được phụ thuộc DB | Chủ dự án |
+| 36 | 18/10/2026 | Account lưu thêm ngày kết nối và **lịch sử `/usage`** (30 ngày, chỉ khi số đổi); **không** tên gợi nhớ cho account | Số thật có thời điểm; danh tính vẫn lấy từ Claude | Chủ dự án |
+| 37 | 18/10/2026 | Project: dùng đúng thư mục chọn (chỉ gợi ý gốc git); bỏ khỏi danh sách không cần Windows Hello; ghi lịch sử mở + account đã mở | Shortcut không đụng file; account biết được từ chính lần mở | Chủ dự án |
+| 38 | 18/10/2026 | Conversation: tính cả thư mục con (resume đúng `cwd`); đang chạy nơi khác → hỏi (Mở bản sao / Vẫn mở / Huỷ); transcript bị Claude Code xoá → giữ dòng mờ; **không xoá**, chỉ ẩn | Claude Code là chủ transcript; tránh 2 tiến trình ghi một file | Chủ dự án |
+| 39 | 18/10/2026 | Index conversation trong SQLite, đọc tăng dần theo byte; hiển thị chữ thuần + khối code; tìm không phân biệt dấu; làm mới khi quay lại tab + 30 s; terminal mặc định PowerShell, chọn được Windows Terminal | File tới 54 MB; an toàn với template; đủ đơn giản | Chủ dự án |

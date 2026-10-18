@@ -51,6 +51,24 @@ bảng quản trị doanh nghiệp.
 Tiếng Việt, ngắn, nói việc cần làm ("Kết nối lại và chọn đúng account."). Lỗi nói rõ chuyện gì xảy ra và
 làm gì tiếp; không lộ chi tiết kỹ thuật (chi tiết ở log server).
 
+## 7. Checklist UI/UX — bắt buộc trước khi đưa chủ dự án xem (mockup hoặc code)
+Rút từ review mockup Projects v1 (18/10/2026). Chủ dự án không muốn phải nhắc lại các lỗi này. Mục ✔ đo được bằng
+script/test, còn lại tự kiểm bằng mắt trên ảnh chụp 4 độ rộng, sáng và tối.
+
+| # | Kiểm | Cách đo |
+|---|---|---|
+| 1 | **Thẳng hàng**: phần tử lặp (thẻ, dòng) cùng cấu trúc; thẻ cùng hàng cao bằng nhau, nút hành động dính đáy và thẳng hàng ngang | ✔ đáy khối nút của các thẻ cùng hàng bằng nhau |
+| 2 | **Không rớt dòng**: nút, chip, pill, tab, nav luôn một dòng; thông tin phụ một dòng, cắt bằng … (đường dẫn giữ phần cuối) | ✔ chiều cao / số dòng của chip, nút |
+| 3 | **Không chồng nhau, không tràn ngang**: phần tử cùng hàng không đè lên nhau; thanh trên cùng một hàng; không cuộn ngang | ✔ giao nhau của hộp; `scrollWidth` |
+| 4 | **Thứ chính ở tầm mắt**: nội dung để thao tác (vd danh sách conversation) nằm trong màn hình đầu ở 1366×768; header/tiêu đề gọn, không chiếm giữa màn hình | ✔ toạ độ khối chính < 40% chiều cao |
+| 5 | **Ít chữ**: mỗi thông tin trả lời "chủ máy làm gì với nó"; một dòng thay vì hai; chi tiết để ở màn chi tiết / ⓘ; nhãn ngắn (vd "Lần cuối 16:05", không kèm tiêu đề conversation) | mắt |
+| 6 | **Dữ liệu có thật**: mỗi ô dữ liệu trên mockup có dòng trong bảng nguồn dữ liệu của plan (nguồn, phase, chi phí). Không có nguồn hoặc chưa tới phase thì không vẽ | bảng trong plan |
+| 7 | **Đồng bộ mọi trang**: cùng token màu, bo góc, chuyển động (`--ease`, thời lượng, `rise` khi vào trang, hover nâng + phát sáng theo chuột); không phát minh hiệu ứng riêng cho một trang | mắt + token |
+| 8 | **Mọi trạng thái**: trống, đang tải, lỗi, thư mục mất, rất nhiều dữ liệu, chữ rất dài, điện thoại | ảnh chụp |
+| 9 | **Cảm ứng**: nút chính không chỉ hiện khi rê chuột | mắt |
+
+Luật đo mới phải được chứng minh **đỏ** trên bản lỗi trước khi tin (như `test/ui/support/layout-audit.js`).
+
 ## Đổi vibe sau này
 Hiện màu nằm ở `public/theme.css` + `public/ambient-sky.css`, còn vài màu riêng trong CSS/TS của trang.
 Bước "design system" (`docs/project-roadmap.md`) sẽ gom toàn bộ thành token để đổi vibe ở một chỗ.

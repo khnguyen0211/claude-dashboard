@@ -53,7 +53,9 @@ Vision, users, non-goals: `docs/project-overview-pdr.md`.
 ## Definition of Done
 1. `npm run check` is green (typecheck, lint, format, layer rules, unit + characterization tests, UI
    tests in a real browser at 4 widths) — show the result, don't just claim it.
-2. UI change: every new conditional state has a scenario in `test/ui/`, and you **looked at the
+2. UI change (mockup or code): passes the UI/UX checklist in `docs/design-guidelines.md` §7 (alignment, no
+   wrapping/overlap, main content above the fold, little text, every field backed by real data, same motion
+   on every page); every new conditional state has a scenario in `test/ui/`, and you **looked at the
    screenshots** in `test-output/ui/` (green alone once missed real breaks).
 3. Behaviour that only a real environment shows (motion, hot reload, real `claude`): checked by running
    it on a sandbox and reported as evidence.
