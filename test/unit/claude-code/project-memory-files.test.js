@@ -8,6 +8,7 @@ import { projectSlug as claudeProjectSlug, projectDirsFor } from '../../../src/i
 
 const accountProjectDir = (configDir, root) => projectDirsFor(path.join(configDir, 'projects'), root)[0] ?? null;
 import { mergeMemoryDirs, countMemoryFiles } from '../../../src/infrastructure/claude-code/claude-memory-merge.ts';
+import { homeDir } from '../../../src/infrastructure/system/home-dir.ts';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'pm-'));
 const write = (dir, name, text) => {
@@ -44,9 +45,11 @@ test('finds an account project dir case-insensitively', () => {
   }
 });
 
+// The app's home (CAD_HOME in a sandboxed shell), the one the code compares with.
 test('rejects home, drive roots and relative paths as projects', () => {
-  assert.throws(() => assertUsableProjectDir(os.homedir()), { code: 'PROJECT_DIR_IS_HOME' });
-  assert.throws(() => assertUsableProjectDir(path.parse(os.homedir()).root), { code: 'PROJECT_DIR_IS_DRIVE_ROOT' });
+  fs.mkdirSync(homeDir(), { recursive: true }); // a sandbox home may not exist yet (no-op for the real one)
+  assert.throws(() => assertUsableProjectDir(homeDir()), { code: 'PROJECT_DIR_IS_HOME' });
+  assert.throws(() => assertUsableProjectDir(path.parse(homeDir()).root), { code: 'PROJECT_DIR_IS_DRIVE_ROOT' });
   assert.throws(() => assertUsableProjectDir('relative/dir'), { code: 'PROJECT_PATH_NOT_ABSOLUTE' });
 });
 
