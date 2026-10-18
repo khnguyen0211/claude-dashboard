@@ -52,7 +52,6 @@ export const ERROR_MESSAGES_VI: MessageTable = {
   LEGACY_DATA_NOT_MERGED: ({ vaultDir }) =>
     `Kho ${vaultDir} còn dữ liệu cũ (conversation, lịch sử) chưa gộp vào ~/.claude. Chuyển account một lần (switch) để gộp, rồi xoá kho.`,
   ACCOUNT_NOT_CONNECTED: () => 'Account chưa kết nối Claude.',
-  ACTIVE_ACCOUNT_HAS_NO_VAULT: () => 'Account đang dùng nằm ở ~/.claude, không cần tạo thư mục.',
   ACCOUNT_QUERY_AMBIGUOUS: ({ query, known }) => `"${query}" khớp nhiều account: ${known}`,
   ACCOUNT_QUERY_NO_MATCH: ({ query, known }) => `Không có account "${query}". Có: ${known}`,
   ACTION_NOT_ALLOWED: ({ action, state }) => `Không thể ${ACTION_LABELS[action] ?? action} khi account ${STATE_LABELS[state] ?? state}.`,

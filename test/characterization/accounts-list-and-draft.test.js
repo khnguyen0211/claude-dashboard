@@ -19,12 +19,11 @@ test('list: active first, drafts and never-connected accounts hidden, no token i
   sandbox.seed([B, A, { id: 'acc-9', draft: true }, { id: 'n', snapshot: false }]);
   const { status, body } = await app.get('/api/accounts');
   assert.equal(status, 200);
-  assert.deepEqual(body.map((a) => [a.id, a.isActive, a.connected]), [['a', true, true], ['b', false, true]]);
+  assert.deepEqual(body.map((a) => [a.id, a.state, a.connected]), [['a', 'active', true], ['b', 'ready', true]]);
   assert.equal(JSON.stringify(body).includes('rt-') || JSON.stringify(body).includes('at-uuid'), false);
   const b = body[1];
   assert.equal(b.email, 'b@x.com');
   assert.equal(b.subscriptionType, 'pro');
-  assert.equal(b.identityMismatch, false);
   assert.equal(b.lastActivation, null);
   assert.equal(b.vaultDir, sandbox.vault('b').dir);
   assert.equal(body[0].configDir, sandbox.live.dir); // active account resolves to ~/.claude
@@ -39,12 +38,12 @@ test('list: refreshes the stored profile snapshot from the live profile', async 
   assert.equal(readJson(sandbox.accountsFile)[0].profile.displayName, 'Renamed');
 });
 
-test('list: a logged-out account stays (snapshot), a vault holding another account is identityMismatch', async () => {
+test('list: a logged-out account stays (snapshot), a vault holding another account is a mismatch', async () => {
   sandbox.seed([A, { ...B, loggedIn: false }, { id: 'c', uuid: 'uuid-c', email: 'c@x.com', loginAs: 'uuid-z', loginEmail: 'z@x.com' }]);
   const { body } = await app.get('/api/accounts');
   const byId = Object.fromEntries(body.map((a) => [a.id, a]));
-  assert.deepEqual([byId.b.connected, byId.b.loggedIn, byId.b.email], [false, false, 'b@x.com']);
-  assert.deepEqual([byId.c.connected, byId.c.identityMismatch, byId.c.email], [false, true, 'c@x.com']);
+  assert.deepEqual([byId.b.connected, byId.b.state, byId.b.email], [false, 'disconnected', 'b@x.com']);
+  assert.deepEqual([byId.c.connected, byId.c.state, byId.c.email], [false, 'mismatch', 'c@x.com']);
 });
 
 test('unknown account -> 404, unknown endpoint -> 404', async () => {

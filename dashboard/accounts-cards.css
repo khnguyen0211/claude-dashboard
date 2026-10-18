@@ -50,7 +50,6 @@
 .gauge.lv-critical .gauge-pct { color: var(--danger); }
 .gauge.lv-warn .arc { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--warn) 45%, transparent)); }
 .gauge.lv-critical .arc { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--danger) 45%, transparent)); }
-.gauge-sk { width: 120px; height: 120px; border-radius: 50%; }
 
 /* ---- Meters (bars): card limits, extra limits ---- */
 .meter { height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--text) 9%, transparent); overflow: hidden; }

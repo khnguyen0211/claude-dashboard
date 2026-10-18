@@ -40,7 +40,7 @@ const OPEN_KEY = 'openAccounts';
 const CWD_KEY = 'cwd';
 
 /** localStorage that never throws (private windows, blocked storage). */
-export const browserPrefs = {
+const browserPrefs = {
   get<T>(key: string, fallback: T): T {
     try {
       return (JSON.parse(localStorage.getItem(key) ?? 'null') as T | null) ?? fallback;

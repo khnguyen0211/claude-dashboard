@@ -4,7 +4,7 @@
 import { html, type TemplateResult } from 'lit';
 
 /** An empty ring with its real name ("Phiên", "Tuần"). */
-export function ghostGauge(name: string): TemplateResult {
+function ghostGauge(name: string): TemplateResult {
   return html`<div class="gauge is-ghost" aria-hidden="true">
     <div class="gauge-ring">
       <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="10"></circle></svg>

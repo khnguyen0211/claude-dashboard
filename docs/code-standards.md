@@ -26,7 +26,8 @@ Mục nào có ✔ được máy kiểm trong `npm run check`.
 Thêm:
 - **Trạng thái được tính, không lưu** khi có thể (trạng thái account, "đang dùng").
 - **Không trạng thái toàn cục ẩn**: cache, khoá, phiên là field của instance tạo ở composition root.
-- **Field private `#x`**, `readonly` mặc định; dependency gom vào một object `deps`.
+- **Field private `#x`**, `readonly` mặc định. Use case: `export interface <Tên>Deps` + `readonly #deps` (một kiểu cho mọi use case, vd `SwitchAccount`); adapter đơn giản có thể nhận tham số trực tiếp.
+- **Composition root chỉ nối dây**, không chứa luật (vd "account nào sở hữu `~/.claude`" nằm ở `AccountReader.configOwner`). Interface (HTTP, CLI) không đọc `AccountReader` để tự lọc: gọi query/use case.
 - **Pattern đang dùng**: Repository, Saga + Journal, Policy table, Command registry, Observer (EventBus),
   Decorator/cache trong adapter, Strategy (preset), Composition Root.
 - Đơn giản trước: không thêm lớp trừu tượng khi chưa có lần dùng thứ hai.

@@ -71,7 +71,7 @@ export function gauge(l: UsageLimit): TemplateResult {
 }
 
 /** One labelled bar: name, percent, reset. */
-export function meterBlock(l: UsageLimit, label = shortName(l)): TemplateResult {
+function meterBlock(l: UsageLimit, label = shortName(l)): TemplateResult {
   const lv = limitLevel(l.percent);
   const pct = Math.max(0, Math.min(100, l.percent));
   return html`<div class=${lv.cls} title="${limitLabel(l)}: ${l.percent}% đã dùng">

@@ -22,7 +22,7 @@ const localSettingsFile = (root: string) => path.join(root, '.claude', 'settings
 /** Claude Code requires an absolute path; forward slashes keep the JSON readable. */
 const settingValue = (root: string) => sharedMemoryDir(root).replace(/\\/g, '/');
 /** Stable short id of a project root (binds a passkey step-up to one project). */
-export const projectId = (root: string) => crypto.createHash('sha256').update(pathKey(root)).digest('hex').slice(0, 16);
+const projectId = (root: string) => crypto.createHash('sha256').update(pathKey(root)).digest('hex').slice(0, 16);
 
 function readSettings(file: string): Record<string, unknown> {
   try {

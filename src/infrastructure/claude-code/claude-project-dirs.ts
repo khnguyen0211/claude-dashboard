@@ -33,7 +33,7 @@ export function projectDirsFor(projectsDir: string, folder: string): string[] {
 }
 
 /** True when the transcript holds an assistant message (read in chunks, stops at the first hit). */
-export function hasAssistantReply(file: string): boolean {
+function hasAssistantReply(file: string): boolean {
   const buf = Buffer.alloc(READ_CHUNK);
   let fd: number | undefined;
   try {

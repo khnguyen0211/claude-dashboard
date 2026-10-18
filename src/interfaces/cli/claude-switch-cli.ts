@@ -7,15 +7,13 @@
 // `switch` lists the processes it will close first and asks on a terminal; without one it needs --yes.
 // Exit codes: 0 ok, 1 error, 2 usage, 3 cancelled, 4 sessions changed meanwhile.
 import type { AccountQueries } from '../../application/accounts/account-queries.ts';
-import type { AccountReader } from '../../application/accounts/account-reader.ts';
 import type { SwitchAccount } from '../../application/accounts/switch/switch-account.ts';
 import type { ClaudeSession } from '../../application/ports/claude-session-manager.ts';
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import { formatErrorAscii } from '../../i18n/format-error.ts';
 
 export interface ClaudeSwitchApp {
-  readonly reader: AccountReader;
-  readonly queries: Pick<AccountQueries, 'find'>;
+  readonly queries: Pick<AccountQueries, 'find' | 'saved' | 'savedEmails'>;
   readonly switching: Pick<SwitchAccount, 'preview' | 'execute'>;
 }
 
@@ -38,14 +36,11 @@ const STATE_TEXT: Readonly<Record<string, string>> = {
 };
 
 function list(app: ClaudeSwitchApp, io: CliIo): number {
-  const views = app.reader
-    .entries()
-    .filter((e) => !e.account.draft)
-    .map((e) => app.reader.view(e));
-  if (!views.some((v) => v.isActive)) io.say('(no active account: ~/.claude is logged out or not in the dashboard)');
+  const views = app.queries.saved();
+  if (!views.some((v) => v.state === 'active')) io.say('(no active account: ~/.claude is logged out or not in the dashboard)');
   for (const v of views)
     io.say(
-      `${v.isActive ? '*' : ' '} ${String(v.email || v.id).padEnd(34)} ${STATE_TEXT[v.state] ?? 'logged out (reconnect on dashboard)'}`,
+      `${v.state === 'active' ? '*' : ' '} ${String(v.email || v.id).padEnd(34)} ${STATE_TEXT[v.state] ?? 'logged out (reconnect on dashboard)'}`,
     );
   return 0;
 }
@@ -90,7 +85,7 @@ export async function runClaudeSwitch([cmd, ...rest]: readonly string[], app: Cl
     case 'list':
       return list(app, io);
     case 'emails':
-      for (const e of app.reader.entries()) if (!e.account.draft && e.account.profile?.email) io.out(e.account.profile.email);
+      for (const email of app.queries.savedEmails()) io.out(email);
       return 0;
     case 'switch':
       return switchCommand(app, rest, io);

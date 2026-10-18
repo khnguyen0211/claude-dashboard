@@ -17,7 +17,6 @@ export interface ConfigReport {
   readonly profile: ClaudeProfile | null;
   readonly subscriptionType: string | null;
   readonly rateLimitTier: string | null;
-  readonly dirExists: boolean;
 }
 
 export interface ClaudeConfigs {

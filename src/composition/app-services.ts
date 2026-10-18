@@ -13,7 +13,6 @@ import { SwitchAccount } from '../application/accounts/switch/switch-account.ts'
 import { InProcessEventBus } from '../application/events/in-process-event-bus.ts';
 import { ProjectMemory } from '../application/memory/project-memory.ts';
 import type { ClaudeSessionManager } from '../application/ports/claude-session-manager.ts';
-import type { ConfigOwner } from '../application/ports/project-memory.ts';
 import type { StepUpVerifier } from '../application/ports/step-up.ts';
 import type { TerminalLauncher } from '../application/ports/terminal-launcher.ts';
 import { AclClaudeConfigs } from '../infrastructure/claude-code/acl-claude-configs.ts';
@@ -47,8 +46,6 @@ export interface AppServiceOptions {
   readonly terminal?: TerminalLauncher;
 }
 
-export type AppServices = ReturnType<typeof composeAppServices>;
-
 export function composeAppServices({ paths, stepUp, sessionManager, terminal = powerShellTerminalLauncher }: AppServiceOptions) {
   const file = (name: string) => path.join(paths.dataDir, name);
   const configs = new AclClaudeConfigs();
@@ -80,16 +77,7 @@ export function composeAppServices({ paths, stepUp, sessionManager, terminal = p
     events.subscribe(type, (e) => limits.invalidate(e.accountId));
   events.subscribeAll((e) => (e.type === 'UsageWindowStarted' ? undefined : audit.record(e)));
 
-  const owner = (): ConfigOwner => {
-    const identity = configs.liveIdentity();
-    const active = identity ? accounts.findAll().find((a) => !a.draft && a.accountUuid === identity.accountUuid) : undefined;
-    return { id: active?.id ?? 'live', email: identity?.email ?? null };
-  };
-
   return {
-    events,
-    reader,
-    owner,
     queries: new AccountQueries({ reader, accounts }),
     connect: new ConnectAccount({ accounts, reader, configs, vaults, logins, events }),
     sessions: new AccountSessionActions({ reader, logins, cli: commands, terminal, events }),
@@ -111,7 +99,7 @@ export function composeAppServices({ paths, stepUp, sessionManager, terminal = p
     projectMemory: new ProjectMemory({
       files: new FsProjectMemoryFiles(currentLayout),
       registry: new JsonProjectRegistry(file('shared-memory-projects.json')),
-      owner,
+      owner: () => reader.configOwner(),
       stepUp,
       events,
     }),

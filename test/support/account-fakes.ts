@@ -100,7 +100,6 @@ export class FakeConfigs implements ClaudeConfigs {
       profile: p && { accountUuid: p.accountUuid, email: p.email, displayName: p.displayName, organizationName: null },
       subscriptionType: uuid ? 'max' : null,
       rateLimitTier: null,
-      dirExists: true,
     };
   }
   #location(dir: string, envConfigDir: string | null): ClaudeConfigLocation {

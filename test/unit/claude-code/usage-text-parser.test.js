@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseUsageLimits, parseResetTime } from '../../../src/infrastructure/claude-code/usage-text-parser.ts';
-import { limitLabel, limitLevel, timeLeftLabel } from '../../../web/shared/account-format.ts';
+import { limitLabel, limitLevel } from '../../../web/shared/account-format.ts';
 
 // Real `claude -p "/usage"` output (Claude Code 2.1.290)
 const SAMPLE = `You are currently using your subscription to power your Claude Code usage
@@ -40,12 +40,10 @@ test('limits without reset time and unknown kinds are kept', () => {
   assert.deepEqual([limits[1].kind, limits[1].scope, limits[1].percent], ['week', 'Opus', 12.5]);
 });
 
-test('how the dashboard reads parsed limits: Vietnamese labels, warning level, time left', () => {
+test('how the dashboard reads parsed limits: Vietnamese labels, warning level', () => {
   const { limits } = parseUsageLimits(SAMPLE, NOW);
   assert.equal(limitLabel(limits[0]), 'Phiên hiện tại');
   assert.equal(limitLabel(limits[1]), 'Tuần · mọi model');
   // 80–94% warn, ≥95% critical
   assert.deepEqual([limitLevel(6).cls, limitLevel(94).cls, limitLevel(100).cls], ['', 'lv-warn', 'lv-critical']);
-  assert.equal(timeLeftLabel('2026-10-06T06:29:00Z', new Date(NOW)), 'còn 4 giờ 29 phút');
-  assert.equal(timeLeftLabel('2026-10-07T01:59:00Z', new Date(NOW)), 'còn 23 giờ 59 phút');
 });

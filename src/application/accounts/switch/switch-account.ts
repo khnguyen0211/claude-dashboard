@@ -49,18 +49,18 @@ export interface SwitchPreview {
 }
 
 export class SwitchAccount {
-  readonly #d: SwitchAccountDeps;
+  readonly #deps: SwitchAccountDeps;
 
   constructor(deps: SwitchAccountDeps) {
-    this.#d = deps;
+    this.#deps = deps;
   }
 
   /** What a switch would close. Read-only. */
   async preview(accountId: string): Promise<SwitchPreview> {
     const entry = this.#savedEntry(accountId);
     if (entry.state === 'active') return { targetId: accountId, alreadyActive: true, sessions: [] };
-    this.#d.assertTokensMovable(); // say so before the owner confirms closing sessions
-    return { targetId: accountId, alreadyActive: false, sessions: await this.#d.sessions.list() };
+    this.#deps.assertTokensMovable(); // say so before the owner confirms closing sessions
+    return { targetId: accountId, alreadyActive: false, sessions: await this.#deps.sessions.list() };
   }
 
   /** `confirmedPids` = what the owner saw in the preview; null = close whatever runs (CLI --yes). */
@@ -70,12 +70,12 @@ export class SwitchAccount {
   ): Promise<SwitchResult> {
     const entry = this.#savedEntry(accountId);
     if (entry.state === 'active') return { changed: false, from: accountId, to: accountId, stopped: 0 };
-    this.#d.assertTokensMovable();
-    const handle = this.#d.lock.acquire(`switch to ${accountId}`);
+    this.#deps.assertTokensMovable();
+    const handle = this.#deps.lock.acquire(`switch to ${accountId}`);
     try {
       const stopped = await this.#stopSessions(confirmedPids, log);
-      const saved = this.#d.reader.entries().filter((e) => !e.account.draft);
-      this.#d.legacy.mergePending(
+      const saved = this.#deps.reader.entries().filter((e) => !e.account.draft);
+      this.#deps.legacy.mergePending(
         saved.map((e) => ({ accountId: e.account.id, vaultDir: e.account.vaultDir, label: e.account.label })),
         log,
       );
@@ -90,26 +90,26 @@ export class SwitchAccount {
   }
 
   #savedEntry(accountId: string) {
-    const entry = this.#d.reader.entry(accountId);
+    const entry = this.#deps.reader.entry(accountId);
     if (entry.account.draft) throw new DomainError('ACCOUNT_NOT_FOUND');
     return entry;
   }
 
   async #stopSessions(confirmedPids: readonly number[] | null, log: (line: string) => void): Promise<number> {
-    const sessions = await this.#d.sessions.list();
+    const sessions = await this.#deps.sessions.list();
     if (confirmedPids) {
       const confirmed = new Set(confirmedPids);
       if (sessions.some((s) => !confirmed.has(s.pid))) throw new DomainError('SESSIONS_CHANGED', {}, { details: { sessions } });
     }
     if (!sessions.length) return 0;
     log(`Closing ${sessions.length} Claude Code process(es)...`);
-    await this.#d.sessions.stop(sessions);
+    await this.#deps.sessions.stop(sessions);
     return sessions.length;
   }
 
   async #moveTokens(accountId: string, saved: Parameters<typeof planSwitch>[3], stopped: number): Promise<SwitchResult> {
-    const { configs, vault, journal, events } = this.#d;
-    const entry = this.#d.reader.entry(accountId); // fresh facts: the sessions are gone now
+    const { configs, vault, journal, events } = this.#deps;
+    const entry = this.#deps.reader.entry(accountId); // fresh facts: the sessions are gone now
     const live = configs.live();
     const target = { account: entry.account, vault: configs.vault(entry.account.vaultDir) };
     const plan = planSwitch(vault, target, live, saved);
@@ -117,11 +117,11 @@ export class SwitchAccount {
     assertAllowed(entry.state, 'switch'); // ready: checked after the specific token errors above
 
     const current = plan.current ? { account: plan.current, vault: configs.vault(plan.current.vaultDir) } : null;
-    const id = this.#d.newId?.() ?? globalThis.crypto.randomUUID();
+    const id = this.#deps.newId?.() ?? globalThis.crypto.randomUUID();
     journal.begin<SwitchRecord>({
       type: 'switch',
       id,
-      startedAt: (this.#d.now?.() ?? new Date()).toISOString(),
+      startedAt: (this.#deps.now?.() ?? new Date()).toISOString(),
       from: current
         ? { accountId: current.account.id, vaultDir: current.account.vaultDir, fingerprint: vault.fingerprint(live) ?? '' }
         : null,

@@ -22,56 +22,49 @@ export interface RecoveryReport {
   readonly backupFile: string;
 }
 
-export class RecoverPendingSwitch {
-  readonly #configs: ClaudeConfigs;
-  readonly #vault: TokenVault;
-  readonly #journal: OperationJournal;
-  readonly #lock: MachineLockPort;
+export interface RecoverPendingSwitchDeps {
+  readonly configs: ClaudeConfigs;
+  readonly vault: TokenVault;
+  readonly journal: OperationJournal;
+  readonly lock: MachineLockPort;
+}
 
-  constructor({
-    configs,
-    vault,
-    journal,
-    lock,
-  }: {
-    configs: ClaudeConfigs;
-    vault: TokenVault;
-    journal: OperationJournal;
-    lock: MachineLockPort;
-  }) {
-    this.#configs = configs;
-    this.#vault = vault;
-    this.#journal = journal;
-    this.#lock = lock;
+export class RecoverPendingSwitch {
+  readonly #deps: RecoverPendingSwitchDeps;
+
+  constructor(deps: RecoverPendingSwitchDeps) {
+    this.#deps = deps;
   }
 
   execute(): RecoveryReport[] {
-    if (this.#lock.holder()) return []; // a switch is running right now
-    return this.#journal
+    const { lock, journal, vault } = this.#deps;
+    if (lock.holder()) return []; // a switch is running right now
+    return journal
       .pending()
       .filter(isSwitchRecord)
       .map((record) => {
         const outcome = this.#recover(record);
-        if (outcome !== 'unresolved') this.#journal.complete(record.id);
-        return { id: record.id, outcome, targetVaultDir: record.to.vaultDir, backupFile: this.#vault.liveStateBackupFile() };
+        if (outcome !== 'unresolved') journal.complete(record.id);
+        return { id: record.id, outcome, targetVaultDir: record.to.vaultDir, backupFile: vault.liveStateBackupFile() };
       });
   }
 
   #recover(record: SwitchRecord): RecoveryOutcome {
-    const live = this.#configs.live();
-    const toVault = this.#configs.vault(record.to.vaultDir);
-    const liveFp = this.#vault.fingerprint(live);
+    const { configs, vault } = this.#deps;
+    const live = configs.live();
+    const toVault = configs.vault(record.to.vaultDir);
+    const liveFp = vault.fingerprint(live);
     if (liveFp && liveFp === record.to.fingerprint) {
-      const targetUuid = this.#vault.owner(toVault)?.accountUuid; // the target's vault state is never rewritten
-      if (targetUuid && this.#vault.owner(live)?.accountUuid !== targetUuid) this.#vault.bringProfileToLive(toVault);
-      if (this.#vault.fingerprint(toVault) === record.to.fingerprint) this.#vault.removeToken(toVault);
+      const targetUuid = vault.owner(toVault)?.accountUuid; // the target's vault state is never rewritten
+      if (targetUuid && vault.owner(live)?.accountUuid !== targetUuid) vault.bringProfileToLive(toVault);
+      if (vault.fingerprint(toVault) === record.to.fingerprint) vault.removeToken(toVault);
       return 'completed';
     }
     const previousFp = record.from?.fingerprint ?? null;
     if (liveFp === previousFp) {
       if (record.from) {
-        const fromVault = this.#configs.vault(record.from.vaultDir);
-        if (this.#vault.fingerprint(fromVault) === record.from.fingerprint) this.#vault.removeToken(fromVault);
+        const fromVault = configs.vault(record.from.vaultDir);
+        if (vault.fingerprint(fromVault) === record.from.fingerprint) vault.removeToken(fromVault);
       }
       return 'rolled-back';
     }

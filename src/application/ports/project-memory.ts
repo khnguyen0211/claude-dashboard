@@ -30,12 +30,27 @@ export interface ProjectMemoryStatus {
   readonly accounts: readonly ProjectMemoryOwnerView[];
 }
 
+/** What turning shared memory on merged into <project>/.claude/memory from the account's private memory. */
+export interface ProjectMemoryMerge {
+  readonly copied: readonly string[];
+  readonly skippedIdentical: readonly string[];
+  /** Same name, different content: both kept (*.from-<account>.md), for the owner to review. */
+  readonly keptBoth: readonly string[];
+  readonly indexLinesAdded: number;
+}
+
+/** Result of turning shared memory on: the new status plus what was merged. */
+export interface ProjectMemoryEnabled extends ProjectMemoryStatus {
+  readonly merge: ProjectMemoryMerge;
+  readonly gitExcludeUpdated: boolean;
+}
+
 export interface ProjectMemoryFiles {
   /** Project root of a folder (git root or the folder); throws PROJECT_* errors for unusable folders. */
   locate(dir: string): string;
   status(root: string, owner: ConfigOwner): ProjectMemoryStatus;
   /** Merges private memory into the shared folder, sets the setting, keeps it out of git. */
-  enable(root: string, owner: ConfigOwner): { readonly merge: unknown; readonly gitExcludeUpdated: boolean };
+  enable(root: string, owner: ConfigOwner): Pick<ProjectMemoryEnabled, 'merge' | 'gitExcludeUpdated'>;
   /** Removes only the setting; memory files stay. */
   disable(root: string): void;
   /** Folders Claude Code has been launched in (from the live config). */

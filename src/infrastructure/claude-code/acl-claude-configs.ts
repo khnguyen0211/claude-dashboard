@@ -1,5 +1,4 @@
 // ClaudeConfigs (port) over the anti-corruption layer: layout + credentials facts + cached profile.
-import fs from 'node:fs';
 import type { ClaudeConfigLocation, ClaudeIdentity } from '../../application/ports/claude-config-location.ts';
 import type { ClaudeConfigs, ConfigReport } from '../../application/ports/claude-configs.ts';
 import { currentLayout, type ClaudeConfigLayout } from './claude-config-layout.ts';
@@ -38,7 +37,6 @@ export class AclClaudeConfigs implements ClaudeConfigs {
       profile: creds.loggedIn ? readProfile(location) : null,
       subscriptionType: creds.subscriptionType,
       rateLimitTier: creds.rateLimitTier,
-      dirExists: fs.existsSync(location.dir),
     };
   }
 }

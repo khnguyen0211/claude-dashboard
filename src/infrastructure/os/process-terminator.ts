@@ -6,7 +6,7 @@ import type { TerminationStep } from './termination-plan.ts';
 
 const POLL_MS = 200;
 
-export function isProcessAlive(pid: number): boolean {
+function isProcessAlive(pid: number): boolean {
   try {
     process.kill(pid, 0);
     return true;

@@ -25,8 +25,8 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
   application/                    Use case (chỉ phụ thuộc domain + ports)
     ports/                        Interface mà use case cần: AccountRepository, ClaudeConfigs, VaultStorage, TokenVault, ClaudeLogins, ClaudeCli, ClaudeSessionManager, OperationJournal, MachineLockPort, LegacyConfigMerge, StepUpVerifier, EventBus, ProjectMemoryFiles…
     accounts/
-      account-reader.ts           Account + dữ kiện từ file Claude Code → state, allowedActions, view trả cho API (không bao giờ có token)
-      account-queries.ts          Danh sách (đang dùng đầu tiên), trạng thái 1 account, tìm theo email (CLI)
+      account-reader.ts           Account + dữ kiện từ file Claude Code → state, allowedActions, view trả cho API (không bao giờ có token); ai đang sở hữu ~/.claude
+      account-queries.ts          Danh sách (đang dùng đầu tiên), trạng thái 1 account; danh sách / email / tìm kiếm cho CLI
       connect-account.ts          Popup kết nối: nháp → Lưu (chống trùng) / Huỷ
       account-session-actions.ts  Đăng nhập web, đăng xuất, mở terminal
       account-usage.ts            Hạn mức (/usage), token usage (chỉ account đang dùng)

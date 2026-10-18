@@ -95,7 +95,7 @@ test('switch: preview lists running sessions; unconfirmed -> 409; confirmed -> t
   // One-time legacy merge ran on every vault that existed before the switch (a's did not)
   assert.equal(fs.existsSync(path.join(sandbox.vault('b').dir, '.merged-into-live.json')), true, 'legacy merge marker');
   assert.equal(fs.existsSync(path.join(sandbox.vault('a').dir, '.merged-into-live.json')), false);
-  assert.deepEqual((await app.get('/api/accounts')).body.map((a) => [a.id, a.isActive]), [['b', true], ['a', false]]);
+  assert.deepEqual((await app.get('/api/accounts')).body.map((a) => [a.id, a.state]), [['b', 'active'], ['a', 'ready']]);
   assert.equal(fs.existsSync(path.join(sandbox.dataDir, 'account-switch.lock')), false, 'lock released');
   sessionManager.processes = [];
   sessionManager.terminated.length = 0;

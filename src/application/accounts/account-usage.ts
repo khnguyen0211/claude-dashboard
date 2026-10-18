@@ -6,39 +6,32 @@ import { summarizeUsage, type TokenUsageSummary } from '../../domain/usage/usage
 import type { TokenUsageSource, UsageLimitsReport, UsageLimitsSource } from '../ports/usage-sources.ts';
 import type { AccountReader } from './account-reader.ts';
 
+export interface AccountUsageDeps {
+  readonly reader: AccountReader;
+  readonly limits: UsageLimitsSource;
+  readonly transcripts: TokenUsageSource;
+  readonly now?: () => number;
+}
+
 export class AccountUsage {
-  readonly #reader: AccountReader;
-  readonly #limits: UsageLimitsSource;
-  readonly #transcripts: TokenUsageSource;
+  readonly #deps: AccountUsageDeps;
   readonly #now: () => number;
 
-  constructor({
-    reader,
-    limits,
-    transcripts,
-    now = Date.now,
-  }: {
-    reader: AccountReader;
-    limits: UsageLimitsSource;
-    transcripts: TokenUsageSource;
-    now?: () => number;
-  }) {
-    this.#reader = reader;
-    this.#limits = limits;
-    this.#transcripts = transcripts;
-    this.#now = now;
+  constructor(deps: AccountUsageDeps) {
+    this.#deps = deps;
+    this.#now = deps.now ?? Date.now;
   }
 
   /** `fresh` skips the short cache. */
   limits(accountId: string, { fresh }: { fresh: boolean }): Promise<UsageLimitsReport> {
-    const { account, state, location } = this.#reader.entry(accountId);
+    const { account, state, location } = this.#deps.reader.entry(accountId);
     assertAllowed(state, 'readLimits');
-    return this.#limits.read({ id: account.id, envConfigDir: location.envConfigDir }, { fresh });
+    return this.#deps.limits.read({ id: account.id, envConfigDir: location.envConfigDir }, { fresh });
   }
 
   async tokenUsage(accountId: string): Promise<TokenUsageSummary> {
-    const { state, location } = this.#reader.entry(accountId);
+    const { state, location } = this.#deps.reader.entry(accountId);
     assertAllowed(state, 'readTokenUsage');
-    return summarizeUsage(await this.#transcripts.read(location.projectsDir), this.#now());
+    return summarizeUsage(await this.#deps.transcripts.read(location.projectsDir), this.#now());
   }
 }

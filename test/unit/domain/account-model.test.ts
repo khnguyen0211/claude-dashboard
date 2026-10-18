@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Account, sameProfile, type ProfileSnapshot } from '../../../src/domain/account/account.ts';
-import { deriveAccountState, isConnected, type AccountState } from '../../../src/domain/account/account-state.ts';
+import { deriveAccountState, type AccountState } from '../../../src/domain/account/account-state.ts';
 import { allowedActions, assertAllowed, isAllowed, type AccountAction } from '../../../src/domain/account/account-policy.ts';
 import { formatErrorVi } from '../../../src/i18n/format-error.ts';
 
@@ -41,7 +41,6 @@ test('state is derived: draft, active (its uuid is live), ready, disconnected, m
     [saved(null), null, vaultOf('u-q'), 'ready'],
   ];
   for (const [account, live, facts, expected] of cases) assert.equal(deriveAccountState(account, live, facts), expected, expected);
-  assert.deepEqual((['draft', 'active', 'ready', 'disconnected', 'mismatch'] as const).filter(isConnected), ['active', 'ready']);
 });
 
 test('policy mirrors the dashboard: what each state may do', () => {

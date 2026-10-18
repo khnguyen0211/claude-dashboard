@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSessionInventory, findUnconfirmedSessions } from '../../../src/infrastructure/claude-code/claude-session-inventory.ts';
+import { buildSessionInventory } from '../../../src/infrastructure/claude-code/claude-session-inventory.ts';
 
 const CLAUDE = 'C:\\nvm4w\\nodejs\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe';
 const proc = (ProcessId, ParentProcessId, Name = 'claude.exe', CommandLine = `"${CLAUDE}" --dangerously-skip-permissions`) => ({
@@ -35,11 +35,4 @@ test('works from the OS list alone when claude agents is unavailable', () => {
   const sessions = buildSessionInventory({ processes: PROCESSES, agents: [], selfPid: 12 });
   assert.deepEqual(sessions.map((s) => s.pid), [10, 20, 30, 40]);
   assert.equal(sessions[0].cwd, null);
-});
-
-test('sessions missing from the confirmed preview are reported; no preview means no check', () => {
-  const sessions = buildSessionInventory({ processes: PROCESSES, agents: AGENTS, selfPid: 12 });
-  assert.deepEqual(findUnconfirmedSessions(sessions, [10, 20, 30]).map((s) => s.pid), [40]);
-  assert.deepEqual(findUnconfirmedSessions(sessions, [10, 20, 30, 40, 77]), []); // gone since the preview: fine
-  assert.deepEqual(findUnconfirmedSessions(sessions, null), []);
 });

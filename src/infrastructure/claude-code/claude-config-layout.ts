@@ -7,8 +7,8 @@ import path from 'node:path';
 import type { ClaudeConfigLocation } from '../../application/ports/claude-config-location.ts';
 import { homeDir } from '../system/home-dir.ts';
 
-export const CREDENTIALS_FILE_NAME = '.credentials.json';
-export const STATE_FILE_NAME = '.claude.json';
+const CREDENTIALS_FILE_NAME = '.credentials.json';
+const STATE_FILE_NAME = '.claude.json';
 const VAULT_PREFIX = '.claude-';
 
 export class ClaudeConfigLayout {

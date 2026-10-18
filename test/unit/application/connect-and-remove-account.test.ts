@@ -47,7 +47,7 @@ function setup() {
     },
     legacy: { hasUnmergedData: () => unmerged },
     stepUp: {
-      verify: async (assertion, purpose) => {
+      verify: async (_assertion, purpose) => {
         trace.push(`step-up ${purpose}`);
         if (stepUpFails) throw new DomainError('STEP_UP_REQUIRED');
       },

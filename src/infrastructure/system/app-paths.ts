@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const APP_FOLDER_NAME = 'claude-account-dashboard';
+const APP_FOLDER_NAME = 'claude-account-dashboard';
 
 export interface AppPaths {
   readonly appRoot: string;
@@ -24,7 +24,7 @@ export interface AppPaths {
 }
 
 /** The repository folder (this file is src/infrastructure/system/app-paths.ts). */
-export const APP_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const APP_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
 /** OS per-user folder for the dashboard's state. */
 export function defaultDataDir(env: NodeJS.ProcessEnv, platform: NodeJS.Platform, home: string): string {

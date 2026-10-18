@@ -25,7 +25,6 @@ export interface ErrorParams {
   ACTIVE_ACCOUNT_CANNOT_BE_REMOVED: None;
   LEGACY_DATA_NOT_MERGED: { vaultDir: string };
   ACCOUNT_NOT_CONNECTED: None;
-  ACTIVE_ACCOUNT_HAS_NO_VAULT: None;
   ACCOUNT_QUERY_AMBIGUOUS: { query: string; known: string };
   ACCOUNT_QUERY_NO_MATCH: { query: string; known: string };
   ACTION_NOT_ALLOWED: { action: string; state: string };

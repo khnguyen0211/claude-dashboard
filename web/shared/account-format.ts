@@ -20,11 +20,6 @@ export function clockTime(d: Date): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-/** "13:29:05" */
-export function clockTimeWithSeconds(d: Date): string {
-  return `${clockTime(d)}:${pad(d.getSeconds())}`;
-}
-
 /** "05/10/2026" */
 export function formatDate(ts: number | string | Date): string {
   const d = new Date(ts);
@@ -51,19 +46,6 @@ export function resetLabel(iso: string | null | undefined, now = new Date()): st
   if (d.toDateString() === now.toDateString()) return `${clockTime(d)} hôm nay`;
   if (d.toDateString() === new Date(now.getTime() + DAY_MS).toDateString()) return `${clockTime(d)} mai`;
   return `${clockTime(d)} · ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
-}
-
-/** Time left until the reset Claude reported: "còn 4 giờ 20 phút". */
-export function timeLeftLabel(iso: string | null | undefined, now = new Date()): string {
-  if (!iso) return '';
-  const min = Math.round((new Date(iso).getTime() - now.getTime()) / 60_000);
-  if (min <= 0) return 'đã tới giờ reset';
-  const days = Math.floor(min / 1440);
-  const hours = Math.floor((min % 1440) / 60);
-  const mins = min % 60;
-  if (days) return `còn ${days} ngày ${hours} giờ`;
-  if (hours) return `còn ${hours} giờ ${mins} phút`;
-  return `còn ${mins} phút`;
 }
 
 /** Live countdown to a reset Claude reported: "03:11:59", "3 ngày 21:59:59"; "" once it is reached. */

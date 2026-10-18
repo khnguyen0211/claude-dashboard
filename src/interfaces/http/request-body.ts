@@ -5,7 +5,7 @@ import type { IncomingMessage } from 'node:http';
 import { StringDecoder } from 'node:string_decoder';
 import { DomainError } from '../../domain/shared/domain-error.ts';
 
-export const DEFAULT_MAX_BODY_CHARS = 64_000;
+const DEFAULT_MAX_BODY_CHARS = 64_000;
 
 /** Parsed JSON body; an empty body is `{}`. Rejects BODY_TOO_LARGE / INVALID_JSON. */
 export function readJsonBody(req: IncomingMessage, maxChars = DEFAULT_MAX_BODY_CHARS): Promise<unknown> {

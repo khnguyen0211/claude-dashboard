@@ -58,13 +58,3 @@ export async function listClaudeCodeSessions(
   const [processes, { agents, error }] = await Promise.all([listAllProcesses(), readClaudeAgents(cli, homeDir())]);
   return { sessions: buildSessionInventory({ processes, agents, selfPid }), processes, agentsError: error };
 }
-
-/** Sessions running now that the user did not see in the preview (null preview = no check). */
-export function findUnconfirmedSessions(
-  sessions: readonly ClaudeCodeSession[],
-  confirmedPids: readonly number[] | null,
-): ClaudeCodeSession[] {
-  if (!confirmedPids) return [];
-  const confirmed = new Set(confirmedPids.map(Number));
-  return sessions.filter((s) => !confirmed.has(s.pid));
-}

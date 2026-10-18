@@ -5,7 +5,7 @@ import { allowedActions } from '../../../src/domain/account/account-policy.ts';
 import type { AccountState } from '../../../src/domain/account/account-state.ts';
 import type { AccountView } from '../../../src/application/accounts/account-reader.ts';
 import { activationLabel, countdownLabel, formatTokens, planLabel, resetLabel } from '../../../web/shared/account-format.ts';
-import { activeSummary, badgeOf, profileRows, stateText, subtitle } from '../../../web/dashboard/account-row-view.ts';
+import { badgeOf, stateText, subtitle } from '../../../web/dashboard/account-row-view.ts';
 import { ActionRegistry, type AccountCommandId } from '../../../web/dashboard/action-registry.ts';
 import { sessionRows } from '../../../web/dashboard/session-list-view.ts';
 
@@ -14,14 +14,9 @@ function view(state: AccountState, over: Partial<AccountView> = {}): AccountView
     id: 'acc-1',
     state,
     allowedActions: allowedActions(state),
-    isActive: state === 'active',
     configDir: 'C:\\h\\.claude-acc-1',
     vaultDir: 'C:\\h\\.claude-acc-1',
-    configDirExists: true,
-    loggedIn: state === 'active' || state === 'ready',
     connected: state === 'active' || state === 'ready',
-    identityMismatch: state === 'mismatch',
-    everConnected: true,
     accountUuid: 'u-1',
     email: 'a@b.c',
     displayName: 'Pham Nguyen',
@@ -52,7 +47,7 @@ const buttons = (a: AccountView): AccountCommandId[] =>
     registry().isAvailable(id, a),
   );
 
-test('buttons follow allowedActions: same set the old page derived from connected/isActive', () => {
+test('buttons follow allowedActions of each state', () => {
   assert.deepEqual(buttons(view('active')), ['logout', 'run', 'continue']);
   assert.deepEqual(buttons(view('ready')), ['switch', 'activate', 'delete', 'logout']);
   assert.deepEqual(buttons(view('disconnected')), ['delete', 'login-web', 'login-terminal']);
@@ -71,14 +66,9 @@ test('an unknown command is an error, not a silent terminal; a command registers
   assert.throws(() => registry().register('switch', { requires: 'switch', run: async () => {} }), /twice/);
 });
 
-test('profile rows and the summary line', () => {
-  assert.deepEqual(
-    profileRows(view('active')).map(([k]) => k),
-    ['Tên', 'Email', 'Gói', 'Tổ chức', 'Token'],
-  );
+test('the subtitle line', () => {
   assert.equal(subtitle(view('ready')), 'a@b.c', 'personal org ("<email>\'s Organization") left out');
   assert.equal(subtitle(view('ready', { organizationName: 'Hiptech' })), 'a@b.c · Hiptech');
-  assert.equal(activeSummary([view('ready'), view('active', { id: 'x' })]).active?.id, 'x');
 });
 
 test('formats: plan, activation time, reset time, tokens', () => {

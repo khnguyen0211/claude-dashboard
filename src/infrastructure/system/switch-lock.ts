@@ -6,7 +6,7 @@ import type { LockHandle, LockHolder, MachineLockPort } from '../../application/
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import { LockBusyError, MachineLock } from './machine-lock.ts';
 
-export const SWITCH_LOCK_FILE = 'account-switch.lock';
+const SWITCH_LOCK_FILE = 'account-switch.lock';
 
 export class SwitchLock implements MachineLockPort {
   readonly #lock: MachineLock;

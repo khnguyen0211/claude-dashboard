@@ -16,20 +16,20 @@ export interface LoginFlowsDeps {
 }
 
 export class LoginFlows {
-  readonly #d: LoginFlowsDeps;
+  readonly #deps: LoginFlowsDeps;
   readonly #timers = new Map<string, ReturnType<typeof setInterval>>();
 
   constructor(deps: LoginFlowsDeps) {
-    this.#d = deps;
+    this.#deps = deps;
   }
 
   /** True while a login waits for the browser (auto refresh must not disturb it). */
   hasActive(): boolean {
-    return [...this.#d.store.state.logins.values()].some((s) => s.status === 'waiting');
+    return [...this.#deps.store.state.logins.values()].some((s) => s.status === 'waiting');
   }
 
   async start(id: string, email: string | undefined): Promise<void> {
-    const s = await this.#d.api.startLogin(id, email || undefined);
+    const s = await this.#deps.api.startLogin(id, email || undefined);
     this.#set(id, { status: 'waiting', url: s.url ?? null, error: null });
     this.#stopPolling(id);
     this.#timers.set(
@@ -39,13 +39,13 @@ export class LoginFlows {
   }
 
   async submitCode(id: string, code: string): Promise<void> {
-    await this.#d.api.submitLoginCode(id, code);
-    this.#d.toast('Đã gửi code, đang xác thực…');
+    await this.#deps.api.submitLoginCode(id, code);
+    this.#deps.toast('Đã gửi code, đang xác thực…');
   }
 
   async cancel(id: string): Promise<void> {
     try {
-      await this.#d.api.cancelLogin(id);
+      await this.#deps.api.cancelLogin(id);
     } finally {
       this.dismiss(id);
     }
@@ -54,19 +54,19 @@ export class LoginFlows {
   /** Forget a finished or failed login (its panel disappears). */
   dismiss(id: string): void {
     this.#stopPolling(id);
-    this.#d.store.update(({ logins }) => ({ logins: withoutEntry(logins, id) }));
+    this.#deps.store.update(({ logins }) => ({ logins: withoutEntry(logins, id) }));
   }
 
   async #poll(id: string): Promise<void> {
     try {
-      const s = await this.#d.api.loginStatus(id);
+      const s = await this.#deps.api.loginStatus(id);
       if (s.status === 'success') {
         this.dismiss(id);
-        this.#d.toast('Đăng nhập thành công');
-        void this.#d.onDone(id);
+        this.#deps.toast('Đăng nhập thành công');
+        void this.#deps.onDone(id);
       } else if (s.status === 'waiting') {
         const url = s.url ?? null;
-        if (this.#d.store.state.logins.get(id)?.url !== url) this.#set(id, { status: 'waiting', url, error: null });
+        if (this.#deps.store.state.logins.get(id)?.url !== url) this.#set(id, { status: 'waiting', url, error: null });
       } else {
         this.#fail(id, s.error || s.status);
       }
@@ -81,7 +81,7 @@ export class LoginFlows {
   }
 
   #set(id: string, panel: { status: 'waiting' | 'failed'; url: string | null; error: string | null }): void {
-    this.#d.store.update(({ logins }) => ({ logins: withEntry(logins, id, panel) }));
+    this.#deps.store.update(({ logins }) => ({ logins: withEntry(logins, id, panel) }));
   }
 
   #stopPolling(id: string): void {

@@ -1,6 +1,6 @@
 // What an account row shows, decided from the API's `state` and `allowedActions` only (plan 02 §3.3):
 // the UI never re-derives the rules ("connected and not active…"). Pure, unit-tested in Node.
-import { activationLabel, planLabel } from '../shared/account-format.ts';
+import { activationLabel } from '../shared/account-format.ts';
 import type { AccountAction, AccountState, AccountView } from '../shared/api-types.ts';
 
 export const can = (a: Pick<AccountView, 'allowedActions'>, action: AccountAction): boolean => a.allowedActions.includes(action);
@@ -47,28 +47,11 @@ export function subtitle(a: Pick<AccountView, 'email' | 'organizationName'>): st
   return [a.email, org].filter(Boolean).join(' · ');
 }
 
+/** A "label: value" line of the account details (profile block, delete popup). */
 export type ProfileRow = readonly [label: string, value: string];
-
-/** Profile rows of the expanded account (empty values left out). */
-export function profileRows(a: AccountView): ProfileRow[] {
-  const rows: Array<readonly [string, string | null | undefined]> = [
-    ['Tên', a.displayName],
-    ['Email', a.email],
-    ['Gói', planLabel(a)],
-    ['Tổ chức', a.organizationName],
-    a.isActive ? ['Token', `${a.configDir} (đang dùng)`] : ['Kho token', a.vaultDir],
-    ['Bắt đầu phiên lần cuối', activationLabel(a.lastActivation)],
-  ];
-  return rows.filter((r): r is ProfileRow => Boolean(r[1]));
-}
 
 /** Tooltip of "⚡ Bắt đầu phiên" (deliberately not "Activate": that reads as "make it the active account"). */
 export function startWindowTitle(a: Pick<AccountView, 'lastActivation'>): string {
   const last = activationLabel(a.lastActivation);
   return `Gửi "Hi" bằng account này để phiên usage 5 giờ của nó bắt đầu chạy ngay (KHÔNG đổi account đang dùng)${last ? `. Lần cuối: ${last}` : ''}`;
-}
-
-/** Header line: which account the whole machine is using right now. */
-export function activeSummary(accounts: readonly AccountView[]): { active: AccountView | null; total: string } {
-  return { active: accounts.find((a) => a.state === 'active') ?? null, total: `${accounts.length} account đã kết nối` };
 }

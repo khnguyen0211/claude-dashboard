@@ -72,6 +72,11 @@ test('a session that appeared after the preview aborts before anything is stoppe
   assert.deepEqual([t.trace, t.configs.who(LIVE_DIR), t.lock.held], [[], 'u-a', null]);
 });
 
+test('a confirmed session that ended since the preview does not abort the switch', async () => {
+  const t = setup();
+  assert.equal((await t.useCase.execute('b', { confirmedPids: [11, 12, 77] })).stopped, 2);
+});
+
 test('without a confirmation list (CLI --yes) whatever runs is closed', async () => {
   const t = setup();
   assert.equal((await t.useCase.execute('b', { confirmedPids: null })).stopped, 2);

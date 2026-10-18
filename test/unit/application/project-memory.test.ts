@@ -1,5 +1,5 @@
 // ProjectMemory use case over in-memory ports: step-up bound to the project, registry and events,
-// known projects deduplicated by root.
+// known projects deduplicated by project id.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ProjectMemory } from '../../../src/application/memory/project-memory.ts';
@@ -18,7 +18,7 @@ class FakeMemoryFiles implements ProjectMemoryFiles {
   }
   status(root: string, owner: ConfigOwner): ProjectMemoryStatus {
     return {
-      id: `id-${root.slice(-1)}`,
+      id: `id-${root.toLowerCase().split(/[\\/]/).pop()}`, // like the real id (hash of the normalized root)
       root,
       isGitRepo: true,
       enabled: this.enabledRoots.has(root),
@@ -31,7 +31,7 @@ class FakeMemoryFiles implements ProjectMemoryFiles {
   }
   enable(root: string) {
     this.enabledRoots.add(root);
-    return { merge: null, gitExcludeUpdated: true };
+    return { merge: { copied: [], skippedIdentical: [], keptBoth: [], indexLinesAdded: 0 }, gitExcludeUpdated: true };
   }
   disable(root: string) {
     this.enabledRoots.delete(root);

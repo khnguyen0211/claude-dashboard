@@ -31,5 +31,3 @@ export function deriveAccountState(account: Account, liveUuid: string | null, fa
   if (uuid && facts.profileUuid !== uuid) return 'mismatch';
   return 'ready';
 }
-
-export const isConnected = (state: AccountState): boolean => state === 'active' || state === 'ready';
