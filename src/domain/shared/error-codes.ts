@@ -15,6 +15,9 @@ export interface ErrorParams {
 
   // The dashboard's own data files
   APP_DATA_FILE_INVALID: { file: string };
+  /** app.db cannot be opened, is corrupt, or was written by a newer version of the dashboard. */
+  APP_DB_UNAVAILABLE: { file: string; problem: 'cannot-open' | 'newer-schema' };
+  SETTING_INVALID: { key: string };
 
   // Account registry and lifecycle
   ACCOUNT_NOT_FOUND: None;

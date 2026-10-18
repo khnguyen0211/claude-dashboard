@@ -23,8 +23,11 @@ test('account: validated id, immutable updates, label falls back to the id', () 
   assert.equal(draft.label, 'acc-1');
   const withProfile = draft.withProfile(profile('u1'));
   assert.equal(draft.profile, null, 'original unchanged');
-  const committed = withProfile.committed();
+  const committed = withProfile.committed('2026-10-18T10:00:00.000Z');
   assert.deepEqual([committed.draft, committed.accountUuid, committed.label], [false, 'u1', 'u1@x.com']);
+  assert.equal(draft.createdAt, null, 'a draft is not saved yet');
+  assert.equal(committed.createdAt, '2026-10-18T10:00:00.000Z');
+  assert.equal(committed.withProfile(profile('u1')).createdAt, '2026-10-18T10:00:00.000Z', 'kept on profile refresh');
   assert.equal(sameProfile(profile('u1'), profile('u1')), true);
   assert.equal(sameProfile(profile('u1'), { ...profile('u1'), displayName: 'New' }), false);
   assert.equal(sameProfile(null, null), true);

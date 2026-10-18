@@ -42,6 +42,11 @@ export const ERROR_MESSAGES_VI: MessageTable = {
 
   APP_DATA_FILE_INVALID: ({ file }) =>
     `File dữ liệu của dashboard bị hỏng (không phải JSON hợp lệ): ${file}. Sửa hoặc khôi phục file đó rồi thử lại.`,
+  APP_DB_UNAVAILABLE: ({ file, problem }) =>
+    problem === 'newer-schema'
+      ? `Cơ sở dữ liệu ${file} do phiên bản dashboard mới hơn tạo. Cập nhật code dashboard (git pull) rồi chạy lại.`
+      : `Không mở được cơ sở dữ liệu của dashboard (${file}). Không có gì bị ghi đè; xem log server, khôi phục file rồi chạy lại.`,
+  SETTING_INVALID: ({ key }) => `Giá trị cài đặt "${key}" không hợp lệ.`,
 
   ACCOUNT_NOT_FOUND: () => 'Account không tồn tại',
   ACCOUNT_ALREADY_SAVED: () => 'Account đã được lưu',

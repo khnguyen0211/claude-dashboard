@@ -4,7 +4,7 @@
 //   application     domain + application (use cases depend on ports, never on adapters)
 //   infrastructure  the only layer that touches fs / child_process / os
 //   interfaces      HTTP + CLI: application/domain, adapters only through the composition root
-const IO_MODULES = '^(node:)?(fs|fs/promises|child_process|os)$';
+const IO_MODULES = '^(node:)?(fs|fs/promises|child_process|os|sqlite)$';
 
 module.exports = {
   forbidden: [

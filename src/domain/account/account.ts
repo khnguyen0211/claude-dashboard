@@ -24,23 +24,28 @@ export class Account {
   /** Created by the "connect account" popup and not saved yet. */
   readonly draft: boolean;
   readonly profile: ProfileSnapshot | null;
+  /** ISO time it was saved (left the draft state); null for accounts saved before this was recorded. */
+  readonly createdAt: string | null;
 
   constructor({
     id,
     vaultDir,
     draft = false,
     profile = null,
+    createdAt = null,
   }: {
     id: string;
     vaultDir: string;
     draft?: boolean;
     profile?: ProfileSnapshot | null;
+    createdAt?: string | null;
   }) {
     if (!isAccountId(id)) throw new Error(`invalid account id: ${JSON.stringify(id)}`);
     this.id = id;
     this.vaultDir = vaultDir;
     this.draft = draft;
     this.profile = profile;
+    this.createdAt = createdAt;
   }
 
   get accountUuid(): string | null {
@@ -53,12 +58,12 @@ export class Account {
   }
 
   withProfile(profile: ProfileSnapshot): Account {
-    return new Account({ id: this.id, vaultDir: this.vaultDir, draft: this.draft, profile });
+    return new Account({ id: this.id, vaultDir: this.vaultDir, draft: this.draft, profile, createdAt: this.createdAt });
   }
 
-  /** A draft becomes a saved account. */
-  committed(): Account {
-    return new Account({ id: this.id, vaultDir: this.vaultDir, draft: false, profile: this.profile });
+  /** A draft becomes a saved account; `at` = ISO time it was saved. */
+  committed(at: string): Account {
+    return new Account({ id: this.id, vaultDir: this.vaultDir, draft: false, profile: this.profile, createdAt: at });
   }
 }
 

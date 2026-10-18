@@ -16,6 +16,7 @@ export interface ConnectAccountDeps {
   readonly vaults: VaultStorage;
   readonly logins: ClaudeLogins;
   readonly events: EventPublisher;
+  readonly now?: () => Date;
 }
 
 export class ConnectAccount {
@@ -47,7 +48,8 @@ export class ConnectAccount {
     if (!view.connected) throw new DomainError('DRAFT_NOT_CONNECTED');
     const duplicate = reader.entries().some((e) => !e.account.draft && e.account.accountUuid === view.accountUuid);
     if (duplicate) throw new DomainError('DUPLICATE_ACCOUNT', { email: view.email ?? '' });
-    accounts.save(entry.account.withProfile(snapshotOf(view)).committed());
+    const savedAt = (this.#deps.now?.() ?? new Date()).toISOString();
+    accounts.save(entry.account.withProfile(snapshotOf(view)).committed(savedAt));
     events.publish({ type: 'AccountConnected', accountId });
     return reader.view(reader.entry(accountId));
   }

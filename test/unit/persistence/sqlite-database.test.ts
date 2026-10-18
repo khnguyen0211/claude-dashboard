@@ -1,0 +1,103 @@
+// SqliteDatabase on a temp folder: migrations run once, a newer or broken file is refused (never replaced),
+// transactions are all-or-nothing, foreign keys are enforced, the file is released on close (Windows).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { MIGRATIONS } from '../../../src/infrastructure/persistence/sqlite/migrations.ts';
+import { SqliteDatabase, type Migration } from '../../../src/infrastructure/persistence/sqlite/sqlite-database.ts';
+
+type TestContext = { after: (fn: () => void) => void };
+
+function tempDb(t: TestContext): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cad-sqlite-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return path.join(dir, 'nested', 'app.db');
+}
+
+/** Windows locks an open database file: close it BEFORE the temp folder is removed. */
+function openTemp(t: TestContext, steps: readonly Migration[]): SqliteDatabase {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cad-sqlite-'));
+  const db = SqliteDatabase.open(path.join(dir, 'app.db'), steps);
+  t.after(() => {
+    db.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+  return db;
+}
+
+const STEPS: Migration[] = [
+  { version: 1, name: 'one', sql: 'CREATE TABLE a (id TEXT PRIMARY KEY);' },
+  { version: 2, name: 'two', sql: 'CREATE TABLE b (id TEXT PRIMARY KEY, a_id TEXT NOT NULL REFERENCES a(id) ON DELETE CASCADE);' },
+];
+
+test('creates the folder and the file, runs each migration once, keeps data across reopen', (t) => {
+  const file = tempDb(t);
+  const db = SqliteDatabase.open(file, STEPS.slice(0, 1));
+  assert.equal(db.schemaVersion, 1);
+  db.run('INSERT INTO a (id) VALUES ($id)', { id: 'x' });
+  db.close();
+
+  const again = SqliteDatabase.open(file, STEPS); // v2 added later: only v2 runs
+  assert.equal(again.schemaVersion, 2);
+  assert.deepEqual(again.all('SELECT id FROM a'), [{ id: 'x' }]);
+  again.close();
+  again.close(); // twice is fine
+});
+
+test('a database from a newer dashboard is refused, never migrated down or replaced', (t) => {
+  const file = tempDb(t);
+  SqliteDatabase.open(file, STEPS).close();
+  assert.throws(() => SqliteDatabase.open(file, STEPS.slice(0, 1)), {
+    code: 'APP_DB_UNAVAILABLE',
+    params: { file, problem: 'newer-schema' },
+  });
+  const db = SqliteDatabase.open(file, STEPS);
+  assert.equal(db.schemaVersion, 2, 'still the newer schema');
+  db.close();
+});
+
+test('a file that is not a database is refused and left as it was', (t) => {
+  const file = tempDb(t);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, 'this is not sqlite '.repeat(200));
+  assert.throws(() => SqliteDatabase.open(file, STEPS), { code: 'APP_DB_UNAVAILABLE', params: { file, problem: 'cannot-open' } });
+  assert.match(fs.readFileSync(file, 'utf8'), /^this is not sqlite/);
+});
+
+test('transactions are all-or-nothing; nested calls join the outer one', (t) => {
+  const db = openTemp(t, STEPS);
+  assert.throws(() =>
+    db.transaction(() => {
+      db.run('INSERT INTO a (id) VALUES (?)', ['1']);
+      db.transaction(() => db.run('INSERT INTO a (id) VALUES (?)', ['2']));
+      throw new Error('boom');
+    }),
+  );
+  assert.deepEqual(db.all('SELECT id FROM a'), []);
+  db.transaction(() => {
+    db.run('INSERT INTO a (id) VALUES (?)', ['1']);
+    db.transaction(() => db.run('INSERT INTO a (id) VALUES (?)', ['2']));
+  });
+  assert.equal(db.all('SELECT id FROM a').length, 2);
+});
+
+test('foreign keys are enforced (cascade on delete, unknown parent refused)', (t) => {
+  const db = openTemp(t, STEPS);
+  db.run("INSERT INTO a (id) VALUES ('p')");
+  db.run("INSERT INTO b (id, a_id) VALUES ('c', 'p')");
+  assert.throws(() => db.run("INSERT INTO b (id, a_id) VALUES ('d', 'missing')"), /FOREIGN KEY/);
+  db.run("DELETE FROM a WHERE id = 'p'");
+  assert.deepEqual(db.all('SELECT * FROM b'), []);
+});
+
+test('the app schema v1 applies on an empty file and its partial unique index ignores drafts', (t) => {
+  const db = openTemp(t, MIGRATIONS);
+  const tables = db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").map((r) => r.name);
+  assert.deepEqual(tables, ['accounts', 'activations', 'app_settings', 'audit_events', 'memory_shares', 'usage_limit_readings']);
+  const insert = 'INSERT INTO accounts (id, vault_dir, draft, account_uuid, position) VALUES (?, ?, ?, ?, ?)';
+  db.run(insert, ['a', '~/.claude-a', 0, 'u-1', 1]);
+  db.run(insert, ['acc-1', '~/.claude-acc-1', 1, 'u-1', 2]); // a draft logged in as an existing account: allowed
+  assert.throws(() => db.run(insert, ['b', '~/.claude-b', 0, 'u-1', 3]), /UNIQUE/);
+});

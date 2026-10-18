@@ -7,20 +7,14 @@ import { Account, isAccountId, type ProfileSnapshot } from '../../domain/account
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import { readAppDataFile } from './app-data-file.ts';
 import { fileMtimeMs, writeJsonAtomic } from './json-file.ts';
+import type { VaultPaths } from './vault-paths.ts';
 
 interface StoredAccount {
   readonly id: string;
   readonly configDir: string | null;
   readonly draft?: true;
   readonly profile?: ProfileSnapshot;
-}
-
-/** Where vault folders are, as accounts.json writes them. */
-export interface VaultPaths {
-  expandHome(p: string): string;
-  defaultVaultDir(accountId: string): string;
-  /** "~/x" form of a path under home, or the path itself. */
-  collapseHome(p: string): string;
+  readonly createdAt?: string;
 }
 
 /** A fresh install starts with one empty account slot (as before the repository existed). */
@@ -72,6 +66,7 @@ export class JsonAccountRepository implements AccountRepository {
           vaultDir: s.configDir ? paths.expandHome(s.configDir) : paths.defaultVaultDir(s.id),
           draft: Boolean(s.draft),
           profile: s.profile ?? null,
+          createdAt: s.createdAt ?? null,
         }),
     );
     this.#cache = { mtime, accounts };
@@ -85,6 +80,7 @@ export class JsonAccountRepository implements AccountRepository {
       configDir: paths.collapseHome(a.vaultDir),
       ...(a.draft ? { draft: true as const } : {}),
       ...(a.profile ? { profile: a.profile } : {}),
+      ...(a.createdAt ? { createdAt: a.createdAt } : {}),
     }));
     writeJsonAtomic(this.#file, stored);
     this.#cache = { mtime: fileMtimeMs(this.#file), accounts };
