@@ -4,10 +4,12 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { clockTime, limitLabel, limitLevel, resetLabel } from '../../shared/account-format.ts';
 import type { UsageLimit, UsageLimitsReport } from '../../shared/api-types.ts';
+import { countUp } from '../../shared/count-up.ts';
 import { ghostCardMeters } from './loading-ghosts.ts';
 import './reset-countdown.ts';
 
 const RING = 2 * Math.PI * 52;
+const percentText = (n: number) => `${n}%`;
 
 /** The session limit and the first weekly one (what the compact views show). */
 export function mainLimits(report: UsageLimitsReport): { session?: UsageLimit; week?: UsageLimit; others: UsageLimit[] } {
@@ -73,7 +75,7 @@ export function meterBlock(l: UsageLimit, label = shortName(l)): TemplateResult 
   const lv = limitLevel(l.percent);
   const pct = Math.max(0, Math.min(100, l.percent));
   return html`<div class=${lv.cls} title="${limitLabel(l)}: ${l.percent}% đã dùng">
-    <div class="meter-label"><span>${lv.icon ? `${lv.icon} ` : ''}${label}</span><b>${l.percent}%</b></div>
+    <div class="meter-label"><span>${lv.icon ? `${lv.icon} ` : ''}${label}</span><b>${countUp(l.percent, percentText)}</b></div>
     <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${pct} aria-label=${limitLabel(l)}>
       <span style="--pct:${pct}%"></span>
     </div>
@@ -86,7 +88,7 @@ export function extraLimit(l: UsageLimit): TemplateResult {
   const lv = limitLevel(l.percent);
   return html`<span class="extra-limit ${lv.cls}" title=${resetText(l)}
     >${limitLabel(l)} <span class="meter mini ${lv.cls}"><span style="--pct:${Math.max(0, Math.min(100, l.percent))}%"></span></span>
-    <b>${l.percent}%</b></span
+    <b>${countUp(l.percent, percentText)}</b></span
   >`;
 }
 

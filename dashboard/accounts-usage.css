@@ -10,7 +10,7 @@
 .chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
 .chart-head b { color: var(--text); font-size: 14px; }
 .bars { position: relative; height: 140px; display: flex; align-items: flex-end; gap: 6px; padding-top: 8px; }
-.bar { flex: 1; min-width: 0; height: var(--h); min-height: 3px; border-radius: 6px 6px 3px 3px; position: relative; cursor: default; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 75%, transparent), color-mix(in srgb, var(--accent) 22%, transparent)); transform-origin: bottom; animation: grow .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 35ms); }
+.bar { flex: 1; min-width: 0; height: var(--h); min-height: 3px; border-radius: 6px 6px 3px 3px; position: relative; cursor: default; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 75%, transparent), color-mix(in srgb, var(--accent) 22%, transparent)); transform-origin: bottom; animation: grow .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 35ms); transition: height 1.2s cubic-bezier(.2, .8, .2, 1); }
 .bar:hover { filter: brightness(1.2); }
 .bar.today { background: linear-gradient(180deg, var(--accent-2), var(--accent)); box-shadow: 0 0 18px -2px var(--accent); }
 @keyframes grow { from { transform: scaleY(0); } }
@@ -24,7 +24,7 @@
 .model { display: grid; grid-template-columns: minmax(0, 170px) minmax(0, 1fr) auto; gap: 12px; align-items: center; font-size: 13px; }
 .model-name { overflow-wrap: anywhere; }
 .share { height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--text) 8%, transparent); overflow: hidden; }
-.share > span { display: block; height: 100%; width: var(--pct); border-radius: inherit; background: var(--c, var(--accent)); animation: meter-fill 1.2s cubic-bezier(.2, .8, .2, 1) both; }
+.share > span { display: block; height: 100%; width: var(--pct); border-radius: inherit; background: var(--c, var(--accent)); animation: meter-fill 1.2s cubic-bezier(.2, .8, .2, 1) backwards; transition: width 1.2s cubic-bezier(.2, .8, .2, 1); }
 .model-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 
 /* ---- Project-shared memory ---- */

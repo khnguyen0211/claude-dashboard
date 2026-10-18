@@ -30,9 +30,11 @@
 .plan { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 1px 8px; border-radius: 999px; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); vertical-align: 2px; margin-left: 4px; white-space: nowrap; }
 
 /* ---- Ring gauge (percent and arc animate from 0 with registered custom properties) ---- */
+/* Fill mode backwards, not both: once the entrance is over the transition takes new figures from the old
+   value (the last visit's 6% runs up to the fresh 60%) instead of jumping. */
 @property --p { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --n { syntax: "<integer>"; inherits: true; initial-value: 0; }
-.gauge { width: 132px; text-align: center; --p: var(--pct); --n: var(--pct-int); /* --pct-int: rounded, counters need integers */ animation: gauge-fill 1.4s cubic-bezier(.2, .8, .2, 1) both; }
+.gauge { width: 132px; text-align: center; --p: var(--pct); --n: var(--pct-int); /* --pct-int: rounded, counters need integers */ animation: gauge-fill 1.4s cubic-bezier(.2, .8, .2, 1) backwards; transition: --p 1.2s cubic-bezier(.2, .8, .2, 1), --n 1.2s cubic-bezier(.2, .8, .2, 1); }
 @keyframes gauge-fill { from { --p: 0; --n: 0; } }
 .gauge-ring { position: relative; width: 120px; height: 120px; margin: 0 auto; }
 .gauge svg { width: 120px; height: 120px; display: block; transform: rotate(-90deg); }
@@ -52,7 +54,7 @@
 
 /* ---- Meters (bars): card limits, extra limits ---- */
 .meter { height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--text) 9%, transparent); overflow: hidden; }
-.meter > span { display: block; height: 100%; width: var(--pct); border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, transparent), var(--accent)); animation: meter-fill 1.2s cubic-bezier(.2, .8, .2, 1) both; }
+.meter > span { display: block; height: 100%; width: var(--pct); border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, transparent), var(--accent)); animation: meter-fill 1.2s cubic-bezier(.2, .8, .2, 1) backwards; transition: width 1.2s cubic-bezier(.2, .8, .2, 1); }
 @keyframes meter-fill { from { width: 0; } }
 .lv-warn .meter > span, .meter.lv-warn > span { background: linear-gradient(90deg, color-mix(in srgb, var(--warn) 50%, transparent), var(--warn)); }
 .lv-critical .meter > span, .meter.lv-critical > span { background: linear-gradient(90deg, color-mix(in srgb, var(--danger) 50%, transparent), var(--danger)); }
