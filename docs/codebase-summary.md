@@ -71,6 +71,7 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
   interfaces/
     http/                         create-request-handler, router (bảng route), controllers/ (accounts, projects, auth, system, settings: chỉ map HTTP ↔ use case), request-body/fields, http-error-mapper
     cli/                          claude-switch-cli (list | emails | switch | pick | doctor, mã thoát), doctor-command
+database/                         Để review DB (DB thật ở <data>/app.db, không bao giờ trong repo): erd.sql (SINH từ migrations: `npm run db:erd`), erd.html (sơ đồ ERD tương tác: rê chuột xem ý nghĩa cột, liên kết; có cả bảng kế hoạch). Test giữ cả hai khớp schema thật
 public/                           Trang công khai (không cần đăng nhập): home.html + home.css (trang chủ), theme.css (màu, nút), ambient-sky.css (nền trời dùng chung mọi trang: màu theo giờ, aurora; mỗi trang chỉ đặt --sky-strength), icons/; dist/ = bundle trang chủ (sinh ra, không commit)
 dashboard/                        Trang quản lý (chỉ phục vụ khi có session): index.html + accounts-*.css (nền, kính mờ, thẻ, usage, popup); dist/ = bundle do `npm run build` sinh ra (không sửa, không commit)
 web/                              Code giao diện MỌI trang: TypeScript (+ Lit cho trang Accounts), esbuild đóng gói: trang Accounts → dashboard/dist (cần session), trang chủ → public/dist (công khai) (scripts/build-web.mjs). Kiểu DTO lấy từ src/ bằng `import type` (chỉ type, depcruise kiểm tra)
@@ -87,6 +88,7 @@ web/                              Code giao diện MỌI trang: TypeScript (+ Li
     components/                   Trang theo thứ tự: <active-account> = thẻ "Đang dùng" (account-hero: vòng đo Phiên/Tuần + <reset-countdown> đếm ngược tới giờ reset Claude báo) → <token-usage-section> → <other-accounts> = lưới thẻ account khác (account-card, mở "Chi tiết") → <project-memory-section>; accounts-view = lớp nền chung của 2 component account; limit-views (vòng đo, thanh đo, danh sách hạn mức), command-button, <compatibility-banner> (chỉ khi switch bị khoá), 4 popup. Giải thích dài để trong ⓘ (tooltip), không chiếm chỗ trên trang
 scripts/claude-switch.mjs         Điểm vào CLI: cùng đồ thị use case với server (cùng khoá, cùng journal), xem src/interfaces/cli
 scripts/claude-switch.ps1         Lệnh PowerShell claude-switch <email>: switch cả máy + mở Claude (skip permissions)
+scripts/write-erd-sql.mjs         `npm run db:erd`: sinh database/erd.sql từ migrations
 scripts/autostart/                Tự chạy khi đăng nhập Windows (docs/deployment-guide.md): install-autostart.ps1 (cài/gỡ scheduled task), start-dashboard-hidden.ps1 (npm start không cửa sổ qua conhost --headless, log ra <data>/logs, mở Brave), stop-dashboard.ps1
 test/                             node:test: logic thuần, filesystem trên home tạm, tiến trình OS thật (không Claude)
 test/unit/                        Unit test cho src/ (TypeScript), xếp theo khu vực

@@ -63,6 +63,9 @@ Thêm:
   (`src/domain/shared/step-up-purpose.ts`); giao diện dùng `confirmWithPasskey` (`web/shared/passkey-step-up.ts`).
 - **Ghi nhiều file / đụng token:** các bước là `SagaStep` (có `compensate`), chạy bằng `runSaga` + `OperationJournal`
   (một kiểu record + recovery riêng), giữ `SwitchLock`.
+- **Bảng / cột mới trong app.db:** thêm bước mới vào `src/infrastructure/persistence/sqlite/migrations.ts` (không sửa
+  bước cũ) → `npm run db:erd` (sinh lại `database/erd.sql`) → mô tả bảng/cột/khoá ngoại trong khối `#schema` của
+  `database/erd.html` ✔ (`test/unit/project/database-erd.test.ts` đỏ nếu quên). Adapter `Sqlite*` mới chỉ dùng `SqliteDatabase`.
 - **Phản ứng khi có chuyện với account:** subscriber trên `EventBus`, không sửa use case.
 - **Chỉ số usage mới:** `src/domain/usage/usage-summary.ts` + test → render ở `web/dashboard/components/token-usage.ts`.
 - **Hiểu biết mới về Claude Code:** chỉ trong `src/infrastructure/claude-code/`, ghi version đã kiểm.

@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-web.mjs",
+    "db:erd": "node scripts/write-erd-sql.mjs",
     "start": "node --disable-warning=ExperimentalWarning server.js",
     "prestart": "npm run build",
     "dev": "node scripts/dev.mjs",

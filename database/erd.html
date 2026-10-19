@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERD · app.db</title>
+<!--
+  ERD of app.db for review. Static page, open it directly in a browser. The schema data is the JSON block
+  #schema below; test/unit/project/database-erd.test.ts checks it against the real migrations
+  (every live table and column must be described here, planned ones must not exist yet).
+  SQL: database/erd.sql (generated: npm run db:erd). Live file: %LOCALAPPDATA%\claude-account-dashboard\app.db.
+-->
+<style>
+:root {
+  --bg: #f6f5f2; --surface: #ffffff; --text: #1d1c1a; --muted: #6b6862; --border: #e2dfd8;
+  --accent: #c96442; --ok: #2f7d4f; --info: #3d6fd1; --warn: #b26b00;
+  --glass: color-mix(in srgb, var(--surface) 80%, transparent);
+  --line: color-mix(in srgb, var(--text) 28%, transparent);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #1a1918; --surface: #242321; --text: #ece9e3; --muted: #a19d95; --border: #3a3835;
+  --accent: #e07a55; --ok: #5fbf85; --info: #7aa2ff; --warn: #e2a33a; color-scheme: dark;
+}}
+:root[data-theme="dark"] {
+  --bg: #1a1918; --surface: #242321; --text: #ece9e3; --muted: #a19d95; --border: #3a3835;
+  --accent: #e07a55; --ok: #5fbf85; --info: #7aa2ff; --warn: #e2a33a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.mono, code { font: 12px ui-monospace, "Cascadia Code", Consolas, monospace; }
+code { background: color-mix(in srgb, var(--text) 8%, transparent); padding: 1px 5px; border-radius: 5px; }
+.page { max-width: 1240px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 18px; }
+header { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-end; justify-content: space-between; }
+h1 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
+.sub { color: var(--muted); font-size: 13px; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12.5px; }
+.btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); align-items: center; }
+.legend i { display: inline-block; width: 28px; height: 0; border-top: 2px solid var(--line); vertical-align: middle; margin-right: 6px; }
+.legend i.logical { border-top-style: dashed; }
+.legend .chip { display: inline-flex; gap: 6px; align-items: center; }
+
+/* Diagram: three columns of tables; relation lines drawn in an SVG layer under them */
+.board { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 64px; align-items: start; }
+.col { display: grid; gap: 40px; min-width: 0; }
+svg.links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+svg.links path { fill: none; stroke: var(--line); stroke-width: 1.6; transition: stroke .2s, stroke-width .2s, opacity .2s; }
+svg.links path.logical { stroke-dasharray: 5 5; }
+svg.links path.hot { stroke: var(--accent); stroke-width: 2.4; stroke-dashoffset: 0; animation: flow 1s linear infinite; }
+svg.links path.hot:not(.logical) { stroke-dasharray: 8 4; }
+svg.links path.dim { opacity: .12; }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+
+.table { position: relative; z-index: 1; background: var(--glass); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px -20px rgb(0 0 0 / .45); transition: transform .25s var(--ease), border-color .2s, opacity .2s, box-shadow .25s; backdrop-filter: blur(8px); }
+.table.planned { border-style: dashed; }
+.table.hot { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 16px 36px -18px color-mix(in srgb, var(--accent) 60%, transparent); }
+.table.dim { opacity: .28; }
+.thead { padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; cursor: pointer; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.thead b { font-size: 14px; }
+.thead .purpose { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+.tag { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; align-self: center; }
+.tag.v1 { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.tag.plan { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 12px; font-size: 12.5px; cursor: help; transition: background .15s; }
+.row:hover, .row.hot { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.key { font-size: 9.5px; font-weight: 800; color: var(--muted); text-align: center; }
+.key.pk { color: var(--accent); }
+.key.fk { color: var(--info); }
+.key.uk { color: var(--ok); }
+.cname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cname.req::after { content: " *"; color: var(--muted); }
+.ctype { color: var(--muted); font-size: 11px; }
+
+.tip { position: fixed; z-index: 10; max-width: 340px; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 16px 40px -18px rgb(0 0 0 / .55); font-size: 12.5px; pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s var(--ease); }
+.tip.on { opacity: 1; transform: none; }
+.tip b { font-size: 13px; }
+.tip .meta { color: var(--muted); font-size: 11.5px; margin: 2px 0 6px; }
+.tip .ref { margin-top: 6px; color: var(--info); }
+
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; font-size: 13px; color: var(--muted); }
+.notes div { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--glass); }
+.notes b { color: var(--text); }
+
+@media (max-width: 900px) {
+  .board { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .col { gap: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <div>
+      <h1>app.db</h1>
+      <div class="sub">Schema v<span id="version"></span> · file thật: <code>%LOCALAPPDATA%\claude-account-dashboard\app.db</code> · SQL: <code>database/erd.sql</code></div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="toggle-planned" aria-pressed="true">Hiện bảng kế hoạch</button>
+      <button class="btn" id="toggle-theme">Sáng / Tối</button>
+    </div>
+  </header>
+  <div class="legend">
+    <span class="chip"><i></i>Khoá ngoại (FK)</span>
+    <span class="chip"><i class="logical"></i>Liên kết logic (không có FK)</span>
+    <span class="chip"><span class="key pk">PK</span> khoá chính</span>
+    <span class="chip"><span class="key fk">FK</span> khoá ngoại</span>
+    <span class="chip"><span class="key uk">UK</span> duy nhất</span>
+    <span class="chip">* bắt buộc (NOT NULL)</span>
+    <span class="chip"><span class="tag v1">v1</span> đang có</span>
+    <span class="chip"><span class="tag plan">kế hoạch</span> Phase 1–2, chưa tạo</span>
+  </div>
+  <section class="board" id="board">
+    <svg class="links" id="links" aria-hidden="true"></svg>
+  </section>
+  <section class="notes">
+    <div><b>Không bao giờ lưu</b>: OAuth token, nội dung <code>.credentials.json</code>, "account đang dùng" (luôn tính từ <code>~/.claude</code>), nội dung conversation (luôn đọc từ transcript của Claude Code).</div>
+    <div><b>Cố ý vẫn là file</b>: journal switch <code>operations/</code>, khoá <code>account-switch.lock</code>, <code>passkeys.json</code>: phục hồi token và cổng đăng nhập phải chạy được cả khi DB không mở được.</div>
+    <div><b>Rê chuột</b> lên một cột để xem ý nghĩa; lên tên bảng để thấy các bảng liên quan. <b>Bấm</b> tên bảng để giữ nổi bật, bấm lần nữa để bỏ.</div>
+  </section>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script type="application/json" id="schema">
+{
+  "version": 1,
+  "columns": [
+    { "tables": ["accounts", "launches", "conversations"] },
+    { "tables": ["activations", "projects", "conversation_marks"] },
+    { "tables": ["usage_limit_readings", "audit_events", "app_settings", "memory_shares"] }
+  ],
+  "tables": [
+    { "name": "accounts", "since": 1, "purpose": "Account Claude Code đã kết nối với dashboard (và account nháp của popup Kết nối).", "columns": [
+      { "name": "id", "type": "TEXT", "key": "PK", "required": true, "desc": "Mã account trong dashboard: \"a\", \"acc-1\"… Không phải mã của Anthropic." },
+      { "name": "vault_dir", "type": "TEXT", "required": true, "desc": "Kho token khi account KHÔNG dùng, dạng \"~/.claude-<id>\" (không phụ thuộc thư mục home)." },
+      { "name": "draft", "type": "INTEGER 0/1", "required": true, "desc": "1 = nháp của popup Kết nối, chưa Lưu. Nháp còn sót bị huỷ khi server khởi động." },
+      { "name": "account_uuid", "type": "TEXT", "key": "UK", "desc": "accountUuid của Claude (từ oauthAccount). Duy nhất giữa các account đã lưu: không thêm trùng một account." },
+      { "name": "email", "type": "TEXT", "desc": "Email Claude, snapshot lần cuối thấy (để vẫn nhận ra account khi đã đăng xuất)." },
+      { "name": "display_name", "type": "TEXT", "desc": "Tên hiển thị trên Claude (snapshot)." },
+      { "name": "organization_name", "type": "TEXT", "desc": "Tổ chức trên Claude (snapshot)." },
+      { "name": "subscription_type", "type": "TEXT", "desc": "Gói: pro / max… (snapshot từ .credentials.json, không có token)." },
+      { "name": "rate_limit_tier", "type": "TEXT", "desc": "Hạng hạn mức, vd default_claude_max_20x (snapshot)." },
+      { "name": "position", "type": "INTEGER", "required": true, "desc": "Thứ tự lưu (account mới thêm ở cuối)." },
+      { "name": "created_at", "type": "TEXT ISO", "desc": "Lúc account được Lưu (rời trạng thái nháp). Trống với account có trước app.db." }
+    ]},
+    { "name": "activations", "since": 1, "purpose": "Lần \"⚡ Bắt đầu phiên\" thành công gần nhất của mỗi account (một dòng / account).", "columns": [
+      { "name": "account_id", "type": "TEXT", "key": "PK", "fk": "accounts.id", "onDelete": "CASCADE", "required": true, "desc": "Account đã gửi \"Hi\". Xoá account thì dòng này đi theo." },
+      { "name": "at", "type": "TEXT ISO", "required": true, "desc": "Giờ bấm. Không suy ra giờ reset từ đây (chỉ số Claude báo mới được hiện)." },
+      { "name": "model", "type": "TEXT", "required": true, "desc": "Model đã dùng để gửi (Haiku)." },
+      { "name": "reply", "type": "TEXT", "required": true, "desc": "Câu Claude trả lời (hiện trong toast)." }
+    ]},
+    { "name": "usage_limit_readings", "since": 1, "purpose": "Số /usage thật của mỗi account theo thời gian (giữ 30 ngày, chỉ ghi khi số đổi). Mỗi lần đọc = vài dòng cùng read_at.", "columns": [
+      { "name": "id", "type": "INTEGER", "key": "PK", "required": true, "desc": "Tự tăng." },
+      { "name": "account_id", "type": "TEXT", "key": "FK", "fk": "accounts.id", "onDelete": "CASCADE", "required": true, "desc": "Account được đọc hạn mức." },
+      { "name": "read_at", "type": "TEXT ISO", "required": true, "desc": "Lúc Claude Code trả số (fetchedAt). Các hạn mức của cùng một lần đọc có cùng giá trị." },
+      { "name": "kind", "type": "TEXT", "required": true, "desc": "session (phiên 5 giờ) / week (tuần) / other." },
+      { "name": "scope", "type": "TEXT", "desc": "Phạm vi riêng nếu có, vd \"Opus\"; trống = mọi model." },
+      { "name": "label", "type": "TEXT", "required": true, "desc": "Nhãn nguyên văn từ /usage, vd \"Current week (all models)\"." },
+      { "name": "percent", "type": "REAL", "required": true, "desc": "% đã dùng, đúng số Claude báo." },
+      { "name": "resets_text", "type": "TEXT", "desc": "Giờ reset nguyên văn Claude in ra." },
+      { "name": "resets_at", "type": "TEXT ISO", "desc": "Giờ reset đã đổi sang ISO (để đếm ngược)." }
+    ]},
+    { "name": "audit_events", "since": 1, "purpose": "Nhật ký thao tác nhạy cảm: switch, kết nối, đăng xuất, xoá, bật/tắt memory… Không bao giờ có token.", "columns": [
+      { "name": "id", "type": "INTEGER", "key": "PK", "required": true, "desc": "Tự tăng (thứ tự xảy ra)." },
+      { "name": "at", "type": "TEXT ISO", "required": true, "desc": "Lúc xảy ra." },
+      { "name": "pid", "type": "INTEGER", "required": true, "desc": "Tiến trình ghi: server dashboard hay CLI claude-switch." },
+      { "name": "type", "type": "TEXT", "required": true, "desc": "Loại sự kiện: AccountSwitched, AccountRemoved, AccountLoggedOut, AccountConnected, ProjectMemoryChanged…" },
+      { "name": "account_id", "type": "TEXT", "ref": "accounts.id", "desc": "Account liên quan (switch: account đích). Không FK: nhật ký giữ cả khi account đã xoá." },
+      { "name": "project_id", "type": "TEXT", "ref": "projects.id", "desc": "Project liên quan (từ Phase 1). Không FK." },
+      { "name": "payload", "type": "TEXT JSON", "required": true, "desc": "Toàn bộ sự kiện (from/to, số session đã đóng…)." }
+    ]},
+    { "name": "app_settings", "since": 1, "purpose": "Cài đặt của chủ máy (GET/POST /api/settings). Giá trị lạ đọc ra thành mặc định.", "columns": [
+      { "name": "key", "type": "TEXT", "key": "PK", "required": true, "desc": "Tên cài đặt, vd terminal." },
+      { "name": "value", "type": "TEXT JSON", "required": true, "desc": "Giá trị, vd \"powershell\" / \"windows-terminal\"." },
+      { "name": "updated_at", "type": "TEXT ISO", "required": true, "desc": "Lần đổi cuối." }
+    ]},
+    { "name": "memory_shares", "since": 1, "purpose": "Dự án đã bật \"Memory dùng chung\" từ dashboard (để vẫn liệt kê cả thư mục Claude Code chưa từng mở).", "columns": [
+      { "name": "path_key", "type": "TEXT", "key": "PK", "required": true, "desc": "Đường dẫn chuẩn hoá kiểu Windows (chữ thường, dấu /): hai cách viết một thư mục = một dòng." },
+      { "name": "path", "type": "TEXT", "required": true, "desc": "Đường dẫn như lúc bật." },
+      { "name": "enabled_at", "type": "TEXT ISO", "desc": "Lúc bật." }
+    ]},
+    { "name": "projects", "since": 2, "purpose": "Shortcut dự án (Phase 1): tên gợi nhớ + thư mục để mở Claude Code nhanh.", "columns": [
+      { "name": "id", "type": "TEXT", "key": "PK", "required": true, "desc": "\"p-\" + 8 ký tự ngẫu nhiên; không sinh từ tên." },
+      { "name": "name", "type": "TEXT", "required": true, "desc": "Tên gợi nhớ (1–60 ký tự), chỉ để hiển thị, không bao giờ vào dòng lệnh." },
+      { "name": "path", "type": "TEXT", "required": true, "desc": "Thư mục dự án như bạn chọn." },
+      { "name": "path_key", "type": "TEXT", "key": "UK", "required": true, "desc": "Đường dẫn chuẩn hoá: không thêm một thư mục hai lần." },
+      { "name": "color", "type": "TEXT", "required": true, "desc": "Một trong 6 màu cố định." },
+      { "name": "pinned", "type": "INTEGER 0/1", "required": true, "desc": "Ghim lên đầu danh sách." },
+      { "name": "created_at", "type": "TEXT ISO", "required": true, "desc": "Lúc thêm." },
+      { "name": "updated_at", "type": "TEXT ISO", "required": true, "desc": "Lần sửa cuối." }
+    ]},
+    { "name": "launches", "since": 2, "purpose": "Lịch sử mở terminal từ dashboard (Phase 1): \"Lần cuối\", \"mở bằng account nào\".", "columns": [
+      { "name": "id", "type": "INTEGER", "key": "PK", "required": true, "desc": "Tự tăng." },
+      { "name": "project_id", "type": "TEXT", "key": "FK", "fk": "projects.id", "onDelete": "SET NULL", "desc": "Project đã mở. Bỏ project thì giữ lịch sử, cột này thành trống." },
+      { "name": "account_id", "type": "TEXT", "key": "FK", "fk": "accounts.id", "onDelete": "SET NULL", "desc": "Account đang dùng cho cả máy lúc mở." },
+      { "name": "session_id", "type": "TEXT", "ref": "conversations.session_id", "required": true, "desc": "Conversation đã mở: luôn biết trước (session mới: dashboard truyền --session-id; tiếp tục: --resume <id>)." },
+      { "name": "mode", "type": "TEXT", "required": true, "desc": "new / continue / resume / fork." },
+      { "name": "cwd", "type": "TEXT", "required": true, "desc": "Thư mục terminal mở ở đó." },
+      { "name": "launched_at", "type": "TEXT ISO", "required": true, "desc": "Lúc mở." }
+    ]},
+    { "name": "conversations", "since": 3, "purpose": "Index các conversation đọc từ transcript của Claude Code (Phase 2). Chỉ là cache: xoá đi thì dựng lại được.", "columns": [
+      { "name": "session_id", "type": "TEXT", "key": "PK", "required": true, "desc": "sessionId = tên file <id>.jsonl của Claude Code." },
+      { "name": "file_path", "type": "TEXT", "required": true, "desc": "Transcript trong ~/.claude/projects/<slug>/." },
+      { "name": "cwd", "type": "TEXT", "ref": "projects.path", "desc": "Thư mục conversation mở ở đó (resume đúng chỗ). Thuộc project có path chứa cwd (sâu nhất)." },
+      { "name": "cwd_key", "type": "TEXT", "desc": "cwd chuẩn hoá để so với projects.path_key." },
+      { "name": "file_size", "type": "INTEGER", "required": true, "desc": "Kích thước lần index cuối." },
+      { "name": "file_mtime", "type": "REAL", "required": true, "desc": "Giờ sửa file lần index cuối." },
+      { "name": "indexed_bytes", "type": "INTEGER", "required": true, "desc": "Đã đọc tới byte nào: lần sau chỉ đọc phần mới ghi thêm." },
+      { "name": "format", "type": "TEXT", "required": true, "desc": "known / unknown: Claude Code đổi định dạng thì không hiện số sai." },
+      { "name": "cc_version", "type": "TEXT", "desc": "Phiên bản Claude Code đã ghi file." },
+      { "name": "git_branch", "type": "TEXT", "desc": "Nhánh git lúc chat." },
+      { "name": "custom_title", "type": "TEXT", "desc": "Tên bạn đặt (/rename, --name): ưu tiên 1." },
+      { "name": "ai_title", "type": "TEXT", "desc": "Tên Claude Code tự đặt: ưu tiên 2." },
+      { "name": "first_prompt", "type": "TEXT", "desc": "Prompt đầu (tìm kiếm, tiêu đề dự phòng)." },
+      { "name": "last_prompt", "type": "TEXT", "desc": "Prompt cuối." },
+      { "name": "search_text", "type": "TEXT", "required": true, "desc": "Tiêu đề + prompt, chữ thường, bỏ dấu: tìm không phân biệt dấu." },
+      { "name": "started_at", "type": "TEXT ISO", "desc": "Dòng đầu." },
+      { "name": "last_activity_at", "type": "TEXT ISO", "desc": "Dòng cuối: \"Lần cuối\" của project." },
+      { "name": "user_turns", "type": "INTEGER", "required": true, "desc": "Số lượt bạn gửi." },
+      { "name": "assistant_turns", "type": "INTEGER", "required": true, "desc": "Số lượt Claude trả lời (0 = chưa có trả lời, không chọn cho Tiếp tục)." },
+      { "name": "input_tokens", "type": "INTEGER", "required": true, "desc": "Tổng token vào (API báo)." },
+      { "name": "output_tokens", "type": "INTEGER", "required": true, "desc": "Tổng token ra." },
+      { "name": "cache_write_tokens", "type": "INTEGER", "required": true, "desc": "Token ghi cache." },
+      { "name": "cache_read_tokens", "type": "INTEGER", "required": true, "desc": "Token đọc cache." },
+      { "name": "models", "type": "TEXT JSON", "required": true, "desc": "Các model đã dùng." },
+      { "name": "gone_at", "type": "TEXT ISO", "desc": "Lúc phát hiện transcript đã bị Claude Code xoá (~30 ngày): dòng giữ lại, mờ." }
+    ]},
+    { "name": "conversation_marks", "since": 3, "purpose": "Dữ liệu riêng của bạn về một conversation (Phase 2): Claude Code không có chỗ cho nó.", "columns": [
+      { "name": "session_id", "type": "TEXT", "key": "PK", "ref": "conversations.session_id", "required": true, "desc": "Conversation được đánh dấu. Không FK: index có thể dựng lại mà ★ vẫn còn." },
+      { "name": "starred", "type": "INTEGER 0/1", "required": true, "desc": "★ đánh dấu." },
+      { "name": "hidden", "type": "INTEGER 0/1", "required": true, "desc": "Ẩn khỏi danh sách (không xoá gì của Claude Code)." },
+      { "name": "label", "type": "TEXT", "desc": "Nhãn riêng (≤ 80 ký tự)." },
+      { "name": "updated_at", "type": "TEXT ISO", "required": true, "desc": "Lần đổi cuối." }
+    ]}
+  ]
+}
+</script>
+
+<script>
+// Renders the diagram from #schema with DOM APIs only (textContent: no HTML built from strings).
+const schema = JSON.parse(document.getElementById('schema').textContent);
+const board = document.getElementById('board');
+const svg = document.getElementById('links');
+const tip = document.getElementById('tip');
+const byName = new Map(schema.tables.map((t) => [t.name, t]));
+const isPlanned = (t) => t.since > schema.version;
+document.getElementById('version').textContent = schema.version;
+
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+
+// Relations: FK columns (solid) and logical references (dashed)
+const links = [];
+for (const t of schema.tables) for (const c of t.columns) {
+  const target = c.fk || c.ref;
+  if (!target) continue;
+  const [table, column] = target.split('.');
+  links.push({ from: t.name, fromCol: c.name, to: table, toCol: column, logical: !c.fk, onDelete: c.onDelete });
+}
+
+const rows = new Map(); // "table.column" -> row element
+const cards = new Map();
+for (const group of schema.columns) {
+  const col = el('div', 'col');
+  for (const name of group.tables) {
+    const t = byName.get(name);
+    const card = el('article', `table${isPlanned(t) ? ' planned' : ''}`);
+    card.dataset.table = name;
+    const head = el('div', 'thead');
+    head.append(el('b', '', t.name), el('span', `tag ${isPlanned(t) ? 'plan' : 'v1'}`, isPlanned(t) ? `kế hoạch · v${t.since}` : `v${t.since}`), el('span', 'purpose', t.purpose));
+    card.append(head);
+    for (const c of t.columns) {
+      const row = el('div', 'row');
+      row.dataset.key = `${name}.${c.name}`;
+      const key = c.key || (c.fk ? 'FK' : '');
+      row.append(el('span', `key ${key.toLowerCase()}`, key), el('span', `cname mono${c.required ? ' req' : ''}`, c.name), el('span', 'ctype mono', c.type));
+      row.addEventListener('mouseenter', (e) => showColumn(t, c, row, e));
+      row.addEventListener('mousemove', moveTip);
+      row.addEventListener('mouseleave', clearHot);
+      card.append(row);
+      rows.set(row.dataset.key, row);
+    }
+    head.addEventListener('mouseenter', () => focusTable(name));
+    head.addEventListener('mouseleave', () => pinned || clearHot());
+    head.addEventListener('click', () => { pinned = pinned === name ? null : name; pinned ? focusTable(name) : clearHot(); });
+    cards.set(name, card);
+    col.append(card);
+  }
+  board.append(col);
+}
+
+let pinned = null;
+const paths = [];
+function drawLinks() {
+  svg.replaceChildren();
+  paths.length = 0;
+  const box = board.getBoundingClientRect();
+  for (const l of links) {
+    const a = rows.get(`${l.from}.${l.fromCol}`);
+    const b = rows.get(`${l.to}.${l.toCol}`) || cards.get(l.to)?.querySelector('.thead');
+    if (!a || !b || !a.offsetParent || !b.offsetParent) continue;
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    const ay = ra.top + ra.height / 2 - box.top, by = rb.top + rb.height / 2 - box.top;
+    let ax, bx, d;
+    if (Math.abs(ra.left - rb.left) < 40) { // same column: loop out on the right
+      ax = ra.right - box.left; bx = rb.right - box.left;
+      d = `M${ax},${ay} C${ax + 46},${ay} ${bx + 46},${by} ${bx},${by}`;
+    } else {
+      const leftToRight = ra.left < rb.left;
+      ax = (leftToRight ? ra.right : ra.left) - box.left;
+      bx = (leftToRight ? rb.left : rb.right) - box.left;
+      const dx = Math.max(40, Math.abs(bx - ax) / 2) * (leftToRight ? 1 : -1);
+      d = `M${ax},${ay} C${ax + dx},${ay} ${bx - dx},${by} ${bx},${by}`;
+    }
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d);
+    if (l.logical) p.classList.add('logical');
+    svg.append(p);
+    paths.push({ el: p, link: l });
+  }
+}
+
+function related(name) {
+  const set = new Set([name]);
+  for (const l of links) if (l.from === name || l.to === name) set.add(l.from).add(l.to);
+  return set;
+}
+function focusTable(name) {
+  const set = related(name);
+  for (const [n, card] of cards) { card.classList.toggle('hot', n === name); card.classList.toggle('dim', !set.has(n)); }
+  for (const { el: p, link } of paths) {
+    const on = link.from === name || link.to === name;
+    p.classList.toggle('hot', on);
+    p.classList.toggle('dim', !on);
+  }
+}
+function clearHot() {
+  tip.classList.remove('on');
+  for (const r of rows.values()) r.classList.remove('hot');
+  if (pinned) return focusTable(pinned);
+  for (const card of cards.values()) card.classList.remove('hot', 'dim');
+  for (const { el: p } of paths) p.classList.remove('hot', 'dim');
+}
+function showColumn(t, c, row, e) {
+  tip.replaceChildren();
+  const target = c.fk || c.ref;
+  const flags = [c.key, c.required ? 'NOT NULL' : 'có thể trống', c.onDelete ? `ON DELETE ${c.onDelete}` : ''].filter(Boolean).join(' · ');
+  tip.append(el('b', 'mono', `${t.name}.${c.name}`), el('div', 'meta', `${c.type} · ${flags}`), el('div', '', c.desc));
+  if (target) tip.append(el('div', 'ref', `${c.fk ? 'Khoá ngoại →' : 'Liên kết logic →'} ${target}`));
+  tip.classList.add('on');
+  moveTip(e);
+  row.classList.add('hot');
+  for (const { el: p, link } of paths) {
+    const on = (link.from === t.name && link.fromCol === c.name) || (link.to === t.name && link.toCol === c.name);
+    p.classList.toggle('hot', on);
+    if (on) rows.get(`${link.to}.${link.toCol}`)?.classList.add('hot');
+    if (on) rows.get(`${link.from}.${link.fromCol}`)?.classList.add('hot');
+  }
+}
+function moveTip(e) {
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 12);
+  const y = e.clientY + 16 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 12 : e.clientY + 16;
+  tip.style.left = `${Math.max(12, x)}px`;
+  tip.style.top = `${y}px`;
+}
+
+const togglePlanned = document.getElementById('toggle-planned');
+togglePlanned.addEventListener('click', () => {
+  const show = togglePlanned.getAttribute('aria-pressed') !== 'true';
+  togglePlanned.setAttribute('aria-pressed', String(show));
+  for (const [n, card] of cards) if (isPlanned(byName.get(n))) card.hidden = !show;
+  drawLinks();
+});
+document.getElementById('toggle-theme').addEventListener('click', () => {
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const cur = document.documentElement.dataset.theme || (dark ? 'dark' : 'light');
+  document.documentElement.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+});
+new ResizeObserver(drawLinks).observe(board);
+drawLinks();
+</script>
+</body>
+</html>
