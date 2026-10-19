@@ -96,7 +96,7 @@ export class ProjectMemoryDialog extends WiredElement<ProjectMemoryDialogDeps> {
     this.#preview = null;
     this.requestUpdate();
     try {
-      const s = await this.deps.api.projectStatus(this.#pathInput().value.trim());
+      const s = await this.deps.api.memoryShareStatus(this.#pathInput().value.trim());
       this.#preview = s;
       const already = this.#mode === 'enable' && s.enabled;
       this.#status = { text: already ? 'Dự án này đã bật memory dùng chung.' : 'Kiểm tra thông tin rồi xác thực Windows Hello (PIN).' };

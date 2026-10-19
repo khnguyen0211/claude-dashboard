@@ -62,4 +62,32 @@ CREATE TABLE memory_shares (
 );
 `;
 
-export const MIGRATIONS: readonly Migration[] = [{ version: 1, name: 'accounts and app state', sql: V1_ACCOUNTS_AND_APP_STATE }];
+const V2_PROJECTS = `
+CREATE TABLE projects (
+  id         TEXT PRIMARY KEY,                   -- "p-" + 8 hex, never derived from the name
+  name       TEXT NOT NULL,                      -- shown only, never part of a command line
+  path       TEXT NOT NULL,                      -- folder as the owner chose it
+  path_key   TEXT NOT NULL UNIQUE,               -- pathKey(path): one shortcut per folder
+  color      TEXT NOT NULL,
+  pinned     INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE launches (
+  id          INTEGER PRIMARY KEY,
+  project_id  TEXT REFERENCES projects(id) ON DELETE SET NULL,
+  account_id  TEXT REFERENCES accounts(id) ON DELETE SET NULL,
+  session_id  TEXT NOT NULL,                     -- known up front: --session-id for new, --resume for the others
+  mode        TEXT NOT NULL,                     -- new | continue | resume | fork
+  cwd         TEXT NOT NULL,
+  launched_at TEXT NOT NULL
+);
+CREATE INDEX launches_by_project ON launches(project_id, launched_at);
+CREATE INDEX launches_by_session ON launches(session_id, launched_at);
+`;
+
+export const MIGRATIONS: readonly Migration[] = [
+  { version: 1, name: 'accounts and app state', sql: V1_ACCOUNTS_AND_APP_STATE },
+  { version: 2, name: 'projects and launches', sql: V2_PROJECTS },
+];

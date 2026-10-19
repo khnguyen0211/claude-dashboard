@@ -94,12 +94,12 @@ export class ApiClient {
   cancelLogin = (id: string) => this.request<LoginView>(`/api/accounts/${id}/login/cancel`, {});
 
   // Project-shared memory
-  projects = () => this.request<KnownProjects>('/api/projects');
-  projectStatus = (path: string) => this.request<ProjectMemoryStatus>('/api/projects/status', { path });
+  memoryShares = () => this.request<KnownProjects>('/api/memory-shares');
+  memoryShareStatus = (path: string) => this.request<ProjectMemoryStatus>('/api/memory-shares/status', { path });
   enableProjectMemory = (path: string, assertion: unknown) =>
-    this.request<ProjectMemoryEnabled>('/api/projects/enable', { path, assertion });
+    this.request<ProjectMemoryEnabled>('/api/memory-shares/enable', { path, assertion });
   disableProjectMemory = (path: string, assertion: unknown) =>
-    this.request<ProjectMemoryStatus>('/api/projects/disable', { path, assertion });
+    this.request<ProjectMemoryStatus>('/api/memory-shares/disable', { path, assertion });
 
   // Passkey gate of the home page (public routes)
   authStatus = () => this.request<{ registered: boolean; authenticated: boolean }>('/api/auth/status');

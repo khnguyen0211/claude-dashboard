@@ -1,0 +1,61 @@
+// /api/projects/* (session required): shortcuts to project folders (plan 04 Phase 1). Reads typed input,
+// calls one use case, returns its result; rules live in the use cases and ProjectPolicy.
+import type { AddProject } from '../../../application/projects/add-project.ts';
+import type { LaunchProject } from '../../../application/projects/launch-project.ts';
+import type { ProjectQueries } from '../../../application/projects/project-queries.ts';
+import type { RemoveProject } from '../../../application/projects/remove-project.ts';
+import type { UpdateProject } from '../../../application/projects/update-project.ts';
+import { DomainError } from '../../../domain/shared/domain-error.ts';
+import { ok, type Router } from '../router.ts';
+import { maybeBoolean, optionalString, requiredString } from '../request-fields.ts';
+
+export interface ProjectRouteDeps {
+  readonly projectQueries: Pick<ProjectQueries, 'list' | 'get' | 'suggestions' | 'inspectPath' | 'running'>;
+  readonly addProject: Pick<AddProject, 'execute'>;
+  readonly updateProject: Pick<UpdateProject, 'execute'>;
+  readonly removeProject: Pick<RemoveProject, 'execute'>;
+  readonly launchProject: Pick<LaunchProject, 'execute'>;
+}
+
+const LAUNCH_MODES = new Set(['new', 'continue']);
+
+export function registerProjectRoutes(router: Router, d: ProjectRouteDeps): void {
+  router
+    // List (state, allowedActions, branch, last used) | running sessions per project (slower: loaded after)
+    .get('/api/projects', () => ok(d.projectQueries.list()))
+    .get('/api/projects/running', async () => ok(await d.projectQueries.running()))
+    // The add form: folders Claude Code opened, and a check of the folder being typed
+    .get('/api/projects/suggestions', () => ok(d.projectQueries.suggestions()))
+    .post('/api/projects/inspect', async (ctx) => ok(d.projectQueries.inspectPath(requiredString(await ctx.body(), 'path'))))
+    .post('/api/projects', async (ctx) => {
+      const body = await ctx.body();
+      const id = d.addProject.execute({
+        path: requiredString(body, 'path'),
+        name: optionalString(body, 'name'),
+        color: optionalString(body, 'color'),
+        pinned: maybeBoolean(body, 'pinned'),
+      });
+      return ok(d.projectQueries.get(id));
+    })
+    .post('/api/projects/:id/update', async (ctx) => {
+      const body = await ctx.body();
+      const id = ctx.params.id as string;
+      d.updateProject.execute(id, {
+        name: optionalString(body, 'name'),
+        path: optionalString(body, 'path'),
+        color: optionalString(body, 'color'),
+        pinned: maybeBoolean(body, 'pinned'),
+      });
+      return ok(d.projectQueries.get(id));
+    })
+    .post('/api/projects/:id/remove', (ctx) => {
+      d.removeProject.execute(ctx.params.id as string);
+      return ok({ ok: true });
+    })
+    // Opens Claude Code in the project's folder with the machine's account
+    .post('/api/projects/:id/launch', async (ctx) => {
+      const mode = optionalString(await ctx.body(), 'mode') ?? 'continue';
+      if (!LAUNCH_MODES.has(mode)) throw new DomainError('INVALID_REQUEST');
+      return ok(await d.launchProject.execute(ctx.params.id as string, mode as 'new' | 'continue'));
+    });
+}

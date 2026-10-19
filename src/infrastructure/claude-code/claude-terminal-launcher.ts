@@ -12,8 +12,8 @@ import { claudeEnvFor } from './claude-cli-env.ts';
 import { currentLayout } from './claude-config-layout.ts';
 import { SKIP_PERMISSIONS_FLAG } from './claude-launch-flags.ts';
 import { pickLatestConversation } from './claude-project-dirs.ts';
+import { SESSION_ID_RE, openClaudeSession } from './claude-session-opener.ts';
 
-const SESSION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const CLAUDE = `claude ${SKIP_PERMISSIONS_FLAG}`;
 /** Characters PowerShell or cmd would interpret, removed from the window title. */
 const TITLE_UNSAFE = /['"`$;&|<>^%!]/g;
@@ -58,5 +58,5 @@ export function launchTerminal(account: TerminalTarget, mode: string | undefined
   return { cwd: workDir, mode, title };
 }
 
-/** The TerminalLauncher port: a PowerShell window per launch (Windows). */
-export const powerShellTerminalLauncher: TerminalLauncher = { launch: launchTerminal };
+/** The TerminalLauncher port: Accounts buttons (a PowerShell window) and projects (PowerShell or Windows Terminal). */
+export const powerShellTerminalLauncher: TerminalLauncher = { launch: launchTerminal, open: openClaudeSession };

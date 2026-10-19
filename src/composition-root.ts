@@ -78,6 +78,7 @@ export function composeServer({
     projectMemory: app,
     system: app,
     settings: app,
+    projects: app,
     ...(devReload ? { devReload } : {}),
   });
 

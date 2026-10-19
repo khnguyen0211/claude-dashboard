@@ -1,7 +1,7 @@
 // Runs the real app (src/composition-root.ts) on a random port with fake collaborators:
 // - auth: a switchable session + a step-up check that accepts `{ ok: true }` and records purposes
 // - sessionManager: a fixed list of "running Claude Code processes"; stop only records the plan
-// - terminal: records launches instead of opening a console window
+// - terminal: records launches (Accounts buttons) and opens (projects) instead of opening a window
 // Import AFTER Sandbox#activate(): the app reads its data paths at import time.
 import http from 'node:http';
 import { DomainError } from '../../src/domain/shared/domain-error.ts';
@@ -26,13 +26,15 @@ export const claudeProcess = (pid, parent = 1) => ({
 });
 
 /** ClaudeSessionManager over a fixed process list; stopping records the plan a real stop would run. */
-export function fakeSessionManager(processes = []) {
+/** `agents`: what `claude agents --json` would add (cwd, sessionId…) per pid. */
+export function fakeSessionManager(processes = [], agents = []) {
   const manager = {
     processes,
+    agents,
     terminated: [],
     async list() {
       const { buildSessionInventory } = await import('../../src/infrastructure/claude-code/claude-session-inventory.ts');
-      return buildSessionInventory({ processes: manager.processes, agents: [], selfPid: process.pid });
+      return buildSessionInventory({ processes: manager.processes, agents: manager.agents, selfPid: process.pid });
     },
     async stop(sessions) {
       const { planTermination } = await import('../../src/infrastructure/os/termination-plan.ts');
@@ -42,7 +44,7 @@ export function fakeSessionManager(processes = []) {
   return manager;
 }
 
-export async function startTestServer({ auth = fakeAuth(), sessionManager = fakeSessionManager(), terminals = [] } = {}) {
+export async function startTestServer({ auth = fakeAuth(), sessionManager = fakeSessionManager(), terminals = [], opened = [] } = {}) {
   const { composeServer } = await import('../../src/composition-root.ts');
   const server = http.createServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -51,6 +53,9 @@ export async function startTestServer({ auth = fakeAuth(), sessionManager = fake
     launch(target, mode, cwd) {
       terminals.push({ id: target.id, mode, cwd });
       return { mode, cwd: cwd || null, title: `Claude - ${target.profile?.email || target.id}` };
+    },
+    async open(request) {
+      opened.push(request);
     },
   };
   const stepUp = { verify: (assertion, purpose) => auth.verifyStepUp(assertion, purpose) };
@@ -88,7 +93,7 @@ export async function startTestServer({ auth = fakeAuth(), sessionManager = fake
   }
 
   return {
-    port, auth, sessionManager, terminals, request,
+    port, auth, sessionManager, terminals, opened, request,
     get: (p, opts) => request('GET', p, undefined, opts),
     post: (p, body = {}, opts) => request('POST', p, body, opts),
     close: () => new Promise((resolve) => server.close(() => { app.stop(); resolve(); })),

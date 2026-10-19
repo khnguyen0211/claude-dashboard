@@ -157,6 +157,20 @@ test('terminal: run/continue only for the active account; login only for a disco
   assert.deepEqual(app.terminals, [{ id: 'a', mode: 'continue', cwd: 'C:\\p' }, { id: 'c', mode: 'login', cwd: undefined }]);
 });
 
+// Plan 04 T1.7 (rule 1): a terminal starts a token-using claude, so it waits for a running switch
+test('terminal: refused while a switch holds the machine lock', async () => {
+  sandbox.seed([A, B]);
+  const lockFile = path.join(sandbox.dataDir, 'account-switch.lock');
+  sandbox.writeFile(lockFile, { pid: process.pid, purpose: 'switch to b', acquiredAt: new Date().toISOString(), token: 't' });
+  try {
+    const r = await app.post('/api/accounts/a/terminal', { mode: 'run' });
+    assert.deepEqual([r.status, r.body.code], [423, 'SWITCH_IN_PROGRESS']);
+    assert.equal(app.terminals.some((t) => t.mode === 'run'), false, 'nothing opened');
+  } finally {
+    fs.rmSync(lockFile, { force: true });
+  }
+});
+
 test('logout: runs `claude auth logout` in the vault; the account is then disconnected', async () => {
   sandbox.seed([A, B]);
   assert.deepEqual((await app.post('/api/accounts/b/logout')).body, { message: 'Successfully logged out' });

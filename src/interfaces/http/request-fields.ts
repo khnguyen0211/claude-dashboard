@@ -39,3 +39,10 @@ export function optionalObject(body: JsonObject, key: string): JsonObject | unde
   if (value === undefined || value === null) return undefined;
   return typeof value === 'object' && !Array.isArray(value) ? (value as JsonObject) : invalid();
 }
+
+/** Boolean when present, undefined when absent (an "unchanged" field of an update). */
+export function maybeBoolean(body: JsonObject, key: string): boolean | undefined {
+  const value = body[key];
+  if (value === undefined || value === null) return undefined;
+  return typeof value === 'boolean' ? value : invalid();
+}

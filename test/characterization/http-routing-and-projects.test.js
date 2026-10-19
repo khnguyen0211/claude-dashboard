@@ -27,7 +27,7 @@ test('session gating: protected APIs 401, /manage redirects home, public pages s
   sandbox.seed([A]);
   app.auth.authenticated = false;
   try {
-    for (const p of ['/api/accounts', '/api/projects']) assert.equal((await app.get(p)).status, 401, p);
+    for (const p of ['/api/accounts', '/api/memory-shares']) assert.equal((await app.get(p)).status, 401, p);
     const manage = await app.get('/manage/');
     assert.deepEqual([manage.status, manage.headers.location], [302, '/']);
     const auth = await app.get('/api/auth/status');
@@ -65,20 +65,20 @@ test('projects: status, enable/disable with a step-up per project, listed once e
   sandbox.seed([A]);
   const project = path.join(sandbox.root, 'proj');
   fs.mkdirSync(project, { recursive: true });
-  const status = (await app.post('/api/projects/status', { path: project })).body;
+  const status = (await app.post('/api/memory-shares/status', { path: project })).body;
   assert.deepEqual([status.root, status.enabled, status.isGitRepo, status.accounts.map((a) => a.id)], [project, false, false, ['a']]);
 
-  assert.equal((await app.post('/api/projects/enable', { path: project })).status, 403, 'needs a step-up');
-  const enabled = (await app.post('/api/projects/enable', { path: project, assertion: { ok: true } })).body;
+  assert.equal((await app.post('/api/memory-shares/enable', { path: project })).status, 403, 'needs a step-up');
+  const enabled = (await app.post('/api/memory-shares/enable', { path: project, assertion: { ok: true } })).body;
   assert.equal(enabled.enabled, true);
   assert.equal(app.auth.stepUps.at(-1), `memory-enable:${status.id}`);
   assert.equal(readJson(path.join(project, '.claude', 'settings.local.json')).autoMemoryDirectory, `${project.replace(/\\/g, '/')}/.claude/memory`);
-  assert.deepEqual((await app.get('/api/projects')).body.enabled.map((p) => p.root), [project]);
+  assert.deepEqual((await app.get('/api/memory-shares')).body.enabled.map((p) => p.root), [project]);
 
-  const disabled = (await app.post('/api/projects/disable', { path: project, assertion: { ok: true } })).body;
+  const disabled = (await app.post('/api/memory-shares/disable', { path: project, assertion: { ok: true } })).body;
   assert.equal(disabled.enabled, false);
   assert.equal(fs.existsSync(path.join(project, '.claude', 'settings.local.json')), false, 'removed when it held only our key');
-  assert.match((await app.post('/api/projects/status', { path: sandbox.home })).body.error, /home/);
+  assert.match((await app.post('/api/memory-shares/status', { path: sandbox.home })).body.error, /home/);
 });
 
 test('the old handbook is gone: no API, no page (removed 10/10/2026, to be redone)', async () => {

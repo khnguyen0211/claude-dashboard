@@ -22,12 +22,13 @@ export class SqliteAuditLog {
   record(event: DomainEvent): void {
     try {
       this.#db.run(
-        'INSERT INTO audit_events (at, pid, type, account_id, project_id, payload) VALUES ($at, $pid, $type, $account, NULL, $payload)',
+        'INSERT INTO audit_events (at, pid, type, account_id, project_id, payload) VALUES ($at, $pid, $type, $account, $project, $payload)',
         {
           at: this.#now().toISOString(),
           pid: process.pid,
           type: event.type,
           account: auditAccountOf(event),
+          project: 'projectId' in event ? event.projectId : null,
           payload: JSON.stringify(event),
         },
       );

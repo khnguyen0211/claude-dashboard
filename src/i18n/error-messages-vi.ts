@@ -107,6 +107,12 @@ export const ERROR_MESSAGES_VI: MessageTable = {
   PROJECT_DIR_IS_HOME: () => 'Không dùng thư mục home làm dự án.',
   SETTINGS_FILE_INVALID: ({ file }) => `File không phải JSON hợp lệ, không sửa để tránh mất dữ liệu: ${file}`,
   PROJECT_MEMORY_NOT_ENABLED: () => 'Dự án này chưa bật memory dùng chung.',
+  PROJECT_NOT_FOUND: () => 'Project không tồn tại (có thể đã bị bỏ khỏi danh sách).',
+  PROJECT_ALREADY_ADDED: ({ name }) => `Thư mục này đã có trong danh sách: "${name}".`,
+  PROJECT_NAME_INVALID: () => 'Tên cần từ 1 đến 60 ký tự.',
+  PROJECT_COLOR_INVALID: () => 'Màu không hợp lệ.',
+  NO_ACTIVE_ACCOUNT: () => 'Chưa có account nào đang dùng cho cả máy (~/.claude đã đăng xuất). Chọn account ở trang Accounts trước.',
+  SESSION_ID_INVALID: () => 'Mã conversation không hợp lệ.',
 
   PASSKEY_NEEDS_SESSION: () => 'Đã có passkey. Hãy xác thực trước khi thêm thiết bị mới.',
   SETUP_CODE_INVALID: () => 'Mã setup không đúng (xem console của server).',

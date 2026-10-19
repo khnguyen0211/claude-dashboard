@@ -17,6 +17,9 @@ import { SqliteAppSettings } from '../../../src/infrastructure/persistence/sqlit
 import { SqliteAuditLog } from '../../../src/infrastructure/persistence/sqlite/sqlite-audit-log.ts';
 import { SqliteDatabase } from '../../../src/infrastructure/persistence/sqlite/sqlite-database.ts';
 import { SqliteMemoryShareRegistry } from '../../../src/infrastructure/persistence/sqlite/sqlite-memory-share-registry.ts';
+import { SqliteLaunchLog } from '../../../src/infrastructure/persistence/sqlite/sqlite-launch-log.ts';
+import { SqliteProjectRepository } from '../../../src/infrastructure/persistence/sqlite/sqlite-project-repository.ts';
+import { Project } from '../../../src/domain/project/project.ts';
 
 type Ctx = { after: (fn: () => void) => void };
 
@@ -179,4 +182,49 @@ test('[sqlite] audit log: one row per event with the account it is about; a fail
   } finally {
     console.warn = warn;
   }
+});
+
+test('[sqlite] projects: save / update, found by folder key, one per folder; removing keeps launch history', (t) => {
+  const s = sandbox(t);
+  const projects = new SqliteProjectRepository(s.db());
+  const launches = new SqliteLaunchLog(s.db());
+  const at = '2026-10-19T01:00:00.000Z';
+  const crm = new Project({
+    id: 'p-00000001',
+    name: 'CRM',
+    path: 'C:\\work\\crm',
+    color: '#c96442',
+    pinned: false,
+    createdAt: at,
+    updatedAt: at,
+  });
+  projects.save(crm);
+  projects.save(crm.with({ pinned: true, name: 'CRM · web' }, '2026-10-19T02:00:00.000Z'));
+  assert.deepEqual(
+    projects.findAll().map((p) => [p.id, p.name, p.pinned, p.updatedAt]),
+    [['p-00000001', 'CRM · web', true, '2026-10-19T02:00:00.000Z']],
+  );
+  assert.equal(projects.findByPathKey('c:/work/crm')?.id, 'p-00000001');
+  const dup = new Project({ ...crm, id: 'p-00000002', path: 'c:/WORK/crm' });
+  assert.throws(() => projects.save(dup), /UNIQUE/, 'same folder, other spelling');
+
+  new SqliteAccountRepository(s.db(), () => s.layout).save(new Account({ id: 'a', vaultDir: path.join(s.home, '.claude-a') }));
+  const sid = '11111111-2222-4333-8444-555555555555';
+  launches.record({ projectId: crm.id, accountId: 'a', sessionId: sid, mode: 'new', cwd: crm.path, launchedAt: at });
+  launches.record({
+    projectId: crm.id,
+    accountId: 'a',
+    sessionId: sid,
+    mode: 'continue',
+    cwd: crm.path,
+    launchedAt: '2026-10-19T03:00:00.000Z',
+  });
+  assert.equal(launches.lastByProject().get(crm.id)?.mode, 'continue');
+  projects.remove(crm.id);
+  assert.equal(projects.findById(crm.id), null);
+  assert.deepEqual(s.db().all('SELECT project_id, mode FROM launches ORDER BY id'), [
+    { project_id: null, mode: 'new' },
+    { project_id: null, mode: 'continue' },
+  ]);
+  assert.equal(launches.lastByProject().size, 0);
 });

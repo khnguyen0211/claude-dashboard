@@ -61,7 +61,7 @@ export class DashboardData {
 
   async loadProjects(): Promise<void> {
     try {
-      this.#store.update({ projects: await this.#api.projects(), projectsError: null });
+      this.#store.update({ projects: await this.#api.memoryShares(), projectsError: null });
     } catch (err) {
       this.#store.update({ projectsError: errorMessage(err) });
     }

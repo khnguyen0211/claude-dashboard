@@ -5,6 +5,7 @@ import { assertAllowed, type AccountAction } from '../../domain/account/account-
 import type { ClaudeCli } from '../ports/claude-cli.ts';
 import type { ClaudeLogins, LoginView } from '../ports/claude-logins.ts';
 import type { EventPublisher } from '../ports/event-bus.ts';
+import type { MachineLockPort } from '../ports/machine-lock.ts';
 import type { TerminalLaunch, TerminalLauncher, TerminalMode } from '../ports/terminal-launcher.ts';
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import type { AccountEntry, AccountReader } from './account-reader.ts';
@@ -35,6 +36,8 @@ export interface AccountSessionDeps {
   readonly cli: Pick<ClaudeCli, 'logout'>;
   readonly terminal: TerminalLauncher;
   readonly events: EventPublisher;
+  /** A terminal starts a token-using claude: not while a switch holds the lock (rule 1). */
+  readonly lock: Pick<MachineLockPort, 'holder'>;
 }
 
 export class AccountSessionActions {
@@ -78,6 +81,7 @@ export class AccountSessionActions {
     if (!isTerminalMode(mode)) throw new DomainError('UNKNOWN_TERMINAL_MODE', { mode: String(mode) });
     const entry = this.#deps.reader.entry(accountId);
     assertAllowed(entry.state, TERMINAL_ACTIONS[mode]);
+    if (this.#deps.lock.holder()) throw new DomainError('SWITCH_IN_PROGRESS');
     return this.#deps.terminal.launch(targetOf(entry), mode, cwd);
   }
 }

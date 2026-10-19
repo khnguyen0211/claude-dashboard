@@ -78,6 +78,15 @@ export interface ErrorParams {
   SETTINGS_FILE_INVALID: { file: string };
   PROJECT_MEMORY_NOT_ENABLED: None;
 
+  // Projects (shortcuts to project folders, plan 04 Phase 1)
+  PROJECT_NOT_FOUND: None;
+  PROJECT_ALREADY_ADDED: { name: string };
+  PROJECT_NAME_INVALID: None;
+  PROJECT_COLOR_INVALID: None;
+  /** ~/.claude is logged in as no account: a terminal would open logged out. */
+  NO_ACTIVE_ACCOUNT: None;
+  SESSION_ID_INVALID: None;
+
   // Passkey (Windows Hello)
   PASSKEY_NEEDS_SESSION: None;
   SETUP_CODE_INVALID: None;

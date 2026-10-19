@@ -62,7 +62,7 @@ function seedTranscripts() {
 async function enableProjectMemory(name) {
   const dir = path.join(sandbox.root, 'work', name);
   fs.mkdirSync(path.join(dir, '.git'), { recursive: true });
-  const r = await app.post('/api/projects/enable', { path: dir, assertion: { ok: true } });
+  const r = await app.post('/api/memory-shares/enable', { path: dir, assertion: { ok: true } });
   if (r.status !== 200) throw new Error(`enable project memory: ${r.status} ${JSON.stringify(r.body)}`);
 }
 

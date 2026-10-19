@@ -12,6 +12,11 @@ import { RecoverPendingSwitch } from '../application/accounts/switch/recover-pen
 import { SwitchAccount } from '../application/accounts/switch/switch-account.ts';
 import { InProcessEventBus } from '../application/events/in-process-event-bus.ts';
 import { ProjectMemory } from '../application/memory/project-memory.ts';
+import { AddProject } from '../application/projects/add-project.ts';
+import { LaunchProject } from '../application/projects/launch-project.ts';
+import { ProjectQueries } from '../application/projects/project-queries.ts';
+import { RemoveProject } from '../application/projects/remove-project.ts';
+import { UpdateProject } from '../application/projects/update-project.ts';
 import { ManageSettings } from '../application/settings/manage-settings.ts';
 import type { ClaudeSessionManager } from '../application/ports/claude-session-manager.ts';
 import type { StepUpVerifier } from '../application/ports/step-up.ts';
@@ -27,6 +32,7 @@ import { CompatibilityProbe, assertSwitchSupported } from '../infrastructure/cla
 import { FileTokenVault } from '../infrastructure/claude-code/file-token-vault.ts';
 import { FsVaultStorage } from '../infrastructure/claude-code/fs-vault-storage.ts';
 import { FsLegacyConfigMerge } from '../infrastructure/claude-code/legacy-config-merge.ts';
+import { FsProjectFolders } from '../infrastructure/claude-code/fs-project-folders.ts';
 import { FsProjectMemoryFiles } from '../infrastructure/claude-code/project-memory-files.ts';
 import { TranscriptUsageReader } from '../infrastructure/claude-code/transcript-usage-reader.ts';
 import { UsageLimitsReader } from '../infrastructure/claude-code/usage-limits-reader.ts';
@@ -39,6 +45,8 @@ import { SqliteActivationRepository } from '../infrastructure/persistence/sqlite
 import { SqliteAppSettings } from '../infrastructure/persistence/sqlite/sqlite-app-settings.ts';
 import { SqliteAuditLog } from '../infrastructure/persistence/sqlite/sqlite-audit-log.ts';
 import { SqliteDatabase } from '../infrastructure/persistence/sqlite/sqlite-database.ts';
+import { SqliteLaunchLog } from '../infrastructure/persistence/sqlite/sqlite-launch-log.ts';
+import { SqliteProjectRepository } from '../infrastructure/persistence/sqlite/sqlite-project-repository.ts';
 import { SqliteMemoryShareRegistry } from '../infrastructure/persistence/sqlite/sqlite-memory-share-registry.ts';
 import { SqliteUsageLimitHistory } from '../infrastructure/persistence/sqlite/sqlite-usage-limit-history.ts';
 import type { AppPaths } from '../infrastructure/system/app-paths.ts';
@@ -63,10 +71,15 @@ export function composeAppServices({ paths, stepUp, sessionManager, terminal = p
   const accounts = new SqliteAccountRepository(db, currentLayout);
   const activations = new SqliteActivationRepository(db);
   const history = new SqliteUsageLimitHistory(db);
+  const settings = new SqliteAppSettings(db);
+  const projects = new SqliteProjectRepository(db);
+  const launches = new SqliteLaunchLog(db);
+  const folders = new FsProjectFolders(currentLayout);
   const vaults = new FsVaultStorage();
   const lock = new SwitchLock(paths.dataDir);
   // Any `claude` that may refresh a token is refused while a switch holds the lock (B1)
   const cli = new ClaudeCliRunner({ beforeTokenUse: () => lock.assertFree() });
+  const claudeSessions = sessionManager ?? defaultClaudeSessionManager(process.env, cli);
   const logins = new ClaudeLoginSessions({
     cli,
     protectVault: (account) => VaultIdentityGuard.forAccount(account),
@@ -87,12 +100,13 @@ export function composeAppServices({ paths, stepUp, sessionManager, terminal = p
   events.subscribe('AccountSwitched', () => accounts.findAll().forEach((a) => limits.invalidate(a.id)));
   for (const type of ['UsageWindowStarted', 'AccountLoggedOut', 'AccountRemoved'] as const)
     events.subscribe(type, (e) => limits.invalidate(e.accountId));
-  events.subscribeAll((e) => (e.type === 'UsageWindowStarted' ? undefined : audit.record(e)));
+  const NOT_AUDITED = new Set(['UsageWindowStarted', 'ProjectLaunched']); // frequent; launches has its own table
+  events.subscribeAll((e) => (NOT_AUDITED.has(e.type) ? undefined : audit.record(e)));
 
   return {
     queries: new AccountQueries({ reader, accounts }),
     connect: new ConnectAccount({ accounts, reader, configs, vaults, logins, events }),
-    sessions: new AccountSessionActions({ reader, logins, cli: commands, terminal, events }),
+    sessions: new AccountSessionActions({ reader, logins, cli: commands, terminal, events, lock }),
     usage: new AccountUsage({ reader, limits, transcripts, history }),
     remove: new RemoveAccount({ reader, accounts, activations, vaults, logins, cli: commands, legacy, stepUp, events }),
     startUsageWindow: new StartUsageWindow({ reader, cli: commands, activations, events }),
@@ -102,7 +116,7 @@ export function composeAppServices({ paths, stepUp, sessionManager, terminal = p
       vault,
       journal,
       lock,
-      sessions: sessionManager ?? defaultClaudeSessionManager(process.env, cli),
+      sessions: claudeSessions,
       legacy,
       assertTokensMovable: () => assertSwitchSupported(vaultLocations()),
       events,
@@ -116,7 +130,22 @@ export function composeAppServices({ paths, stepUp, sessionManager, terminal = p
       events,
     }),
     compatibility: new CompatibilityProbe({ cli, locations: vaultLocations }),
-    settings: new ManageSettings({ settings: new SqliteAppSettings(db) }),
+    settings: new ManageSettings({ settings }),
+    projectQueries: new ProjectQueries({ projects, folders, launches, accounts, sessions: claudeSessions }),
+    addProject: new AddProject({ projects, folders, events }),
+    updateProject: new UpdateProject({ projects, folders, events }),
+    removeProject: new RemoveProject({ projects, folders, events }),
+    launchProject: new LaunchProject({
+      projects,
+      folders,
+      owner: () => reader.configOwner(),
+      lock,
+      picker: folders,
+      launcher: terminal,
+      launches,
+      settings,
+      events,
+    }),
     /** Startup, before anything reads state: accounts.json & co. move into app.db once (plan 04 T0.9). */
     importJsonState: () => importJsonState(db, { accountsFile: paths.accountsFile, dataDir: paths.dataDir }, currentLayout),
     /** Startup: `/usage` readings older than 30 days are dropped. */

@@ -21,7 +21,7 @@ export interface CompatibilityView extends Omit<CompatibilityReport, 'issues'> {
   readonly issues: ReadonlyArray<CompatibilityIssue & { readonly message: string }>;
 }
 
-/** GET /api/projects */
+/** GET /api/memory-shares */
 export interface KnownProjects {
   readonly enabled: ProjectMemoryStatus[];
   readonly suggestions: string[];

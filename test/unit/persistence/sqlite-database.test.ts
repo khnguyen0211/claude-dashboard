@@ -92,10 +92,19 @@ test('foreign keys are enforced (cascade on delete, unknown parent refused)', (t
   assert.deepEqual(db.all('SELECT * FROM b'), []);
 });
 
-test('the app schema v1 applies on an empty file and its partial unique index ignores drafts', (t) => {
+test('the app schema applies on an empty file and its partial unique index ignores drafts', (t) => {
   const db = openTemp(t, MIGRATIONS);
   const tables = db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").map((r) => r.name);
-  assert.deepEqual(tables, ['accounts', 'activations', 'app_settings', 'audit_events', 'memory_shares', 'usage_limit_readings']);
+  assert.deepEqual(tables, [
+    'accounts',
+    'activations',
+    'app_settings',
+    'audit_events',
+    'launches',
+    'memory_shares',
+    'projects',
+    'usage_limit_readings',
+  ]);
   const insert = 'INSERT INTO accounts (id, vault_dir, draft, account_uuid, position) VALUES (?, ?, ?, ?, ?)';
   db.run(insert, ['a', '~/.claude-a', 0, 'u-1', 1]);
   db.run(insert, ['acc-1', '~/.claude-acc-1', 1, 'u-1', 2]); // a draft logged in as an existing account: allowed
