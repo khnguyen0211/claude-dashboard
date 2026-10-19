@@ -84,4 +84,5 @@ Runtime dependencies are deliberately few.
 ## Owner and communication
 One owner (Vietnamese). Explain in Vietnamese, concise, tables over walls of text, list open questions at
 the end. Ask before anything destructive or outward-facing (deleting data, pushing, publishing).
-Commit only when asked. Git messages: Conventional Commits, English.
+Commit only when asked. Git messages: Conventional Commits, English. **One branch only: `master`** (single owner,
+no feature branches; decision 42); never push unless asked.
