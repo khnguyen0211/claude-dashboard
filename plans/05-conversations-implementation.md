@@ -223,7 +223,7 @@ project-routes /launch ─▶ LaunchProject ─▶ ConversationPicker (refresh +
 ```ts
 // domain/conversation/transcript-fact.ts — ACL sinh, domain chỉ nhận dữ liệu thuần (+ { kind: "relocated" }, §2.4 K13)
 type TranscriptFact =
-  | { kind: 'meta'; at: string; cwd: string | null; branch: string | null; version: string | null; entrypoint: string | null }
+  | { kind: 'meta'; at: string; cwd: string | null; branch: string | null; version: string | null; startedFrom: SessionOrigin | null }   // ACL đổi entrypoint (session-origin.ts)
   | { kind: 'customTitle'; text: string } | { kind: 'aiTitle'; text: string } | { kind: 'legacySummary'; text: string }
   | { kind: 'prompt'; at: string; text: string }                       // người gõ (K1, K2)
   | { kind: 'command'; at: string; name: string }                      // /usage, /loop… (không phải prompt)
@@ -236,7 +236,7 @@ type TranscriptFact =
 interface ConversationSummary {
   sessionId: string;
   homeCwd: string | null; homeCwdKey: string | null;            // thư mục session bắt đầu = slug (đo 266/266)
-  entrypoint: string | null; firstCommand: string | null;          // để ẩn giống Claude Code
+  startedFrom: 'terminal'|'script'|'vscode'|'desktop'|'other'|null; firstCommand: string | null;   // ẩn giống Claude Code
   ccVersion: string | null; branch: string | null;                 // mới nhất
   customTitle; aiTitle; legacySummary; firstPrompt; lastPrompt: string | null;   // excerpt ≤ 300
   startedAt; lastActivityAt: string | null;
@@ -258,7 +258,7 @@ CREATE TABLE conversations (
   file_path         TEXT NOT NULL,              -- đổi khi /cd chuyển session (relocate)
   home_cwd         TEXT,
   home_cwd_key     TEXT,                       -- pathKey(home_cwd): so khớp project (tiền tố, project sâu nhất)
-  entrypoint        TEXT, first_command TEXT,   -- ẩn session -p/SDK, /loop (quyết định 48)
+  entrypoint        TEXT, first_command TEXT,   -- ẩn session -p/SDK, /loop (quyết định 48); v4: đổi tên started_from (giá trị của dashboard)
   file_size         INTEGER NOT NULL,
   file_mtime        REAL NOT NULL,
   indexed_bytes     INTEGER NOT NULL,           -- luôn ngay sau một '\n'
@@ -284,6 +284,10 @@ CREATE TABLE conversation_marks (
   updated_at TEXT NOT NULL
 );
 ```
+**v4 (review 20/10/2026):** `entrypoint` → `started_from` (giá trị của dashboard, ACL `session-origin.ts` đổi từ giá trị
+Claude Code: domain và DB không biết chuỗi nào của Claude Code) + `reader_version` (sửa parser = tăng `READER_VERSION` trong
+`transcript-line-parser.ts` → mọi transcript được đọc lại; nếu không, cache giữ mãi kết quả của parser cũ).
+
 Không có `gone_at`: transcript mất = xoá dòng (quyết định 49). Token theo conversation **không** cộng thành tổng project (fork chép lịch sử → đếm đôi); tổng nếu cần thì khử trùng toàn cục theo key như trang Accounts.
 
 ### 4.3 Không bao giờ lưu
@@ -319,7 +323,7 @@ Token OAuth, câu trả lời của Claude, kết quả tool, thinking, nội du
 - `prompts += 1` mỗi `prompt`; `hasReply ||= reply|tool`.
 - Token: trong một lần đọc, trùng `key` → giữ dòng **cuối** (giống `TranscriptUsageReader`). Key đầu của lần đọc mới trùng
   `last_usage.key` → **trừ** số cũ, **cộng** số mới. Lưu usage cuối vào `last_usage`.
-- `homeCwd`, `entrypoint`, `startedAt`, `firstPrompt`, `firstCommand` đặt một lần; `branch`, `version`, `lastActivityAt`, `lastPrompt` = mới nhất.
+- `homeCwd`, `startedFrom`, `startedAt`, `firstPrompt`, `firstCommand` đặt một lần; `branch`, `version`, `lastActivityAt`, `lastPrompt` = mới nhất.
 - `searchText` = bỏ dấu(chữ thường(tiêu đề + firstPrompt + lastPrompt)).
 
 ### 5.4 Indexer — `conversation-indexer.ts`
@@ -399,7 +403,7 @@ interface ConversationView {
   sessionId: string; title: string | null;          // null → "(không có prompt)"
   lastActivityAt: string | null; turns: number; branch: string | null;
   cwdRel: string | null;                            // thư mục con so với project ("" = gốc)
-  source: 'cli' | 'vscode' | 'desktop' | null;      // từ entrypoint; UI hiện nhãn khi khác cli
+  source: SessionOrigin | null;                     // UI hiện nhãn VS Code / Desktop
   running: boolean; starred: boolean; hidden: boolean;
   state: 'ready' | 'no-reply' | 'running' | 'running-background' | 'unreadable';
   allowedActions: ('resume' | 'fork' | 'star' | 'hide')[];   // UI chỉ render theo đây (luật 6)

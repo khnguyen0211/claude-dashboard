@@ -23,7 +23,7 @@ function conv(sessionId: string, lastActivityAt: string | null, extra: Partial<C
     turns: 3,
     branch: 'master',
     cwdRel: '',
-    source: 'cli',
+    source: 'terminal',
     running: false,
     starred: false,
     hidden: false,

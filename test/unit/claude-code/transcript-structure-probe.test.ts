@@ -32,6 +32,14 @@ test('a line type nobody knows: a warning naming the type, not the content; a ha
   assert.match(describeCompatibilityIssue(issue as NonNullable<typeof issue>), /brand-new-kind.*Tiếp tục vẫn dùng được/);
 });
 
+test("only the newest 512 KB are read: an old line type at the start of a big transcript is not today's format", (t) => {
+  const dir = projectsDir(t);
+  const file = path.join(dir, 'C--work-app', '99999999-0000-4000-8000-000000000000.jsonl');
+  const known = `{"type":"atis-latch","pad":"${'x'.repeat(1000)}"}\n`;
+  fs.writeFileSync(file, `{"type":"ancient-kind"}\n${known.repeat(600)}`);
+  assert.deepEqual(checkTranscriptFormat(dir), []);
+});
+
 test('no projects folder: no warning, no error', () => {
   assert.deepEqual(checkTranscriptFormat(path.join(os.tmpdir(), 'cad-probe-none-xyz')), []);
 });

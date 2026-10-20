@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { TranscriptFact } from '../../../domain/conversation/transcript-fact.ts';
 import { usageOfEntry, type TranscriptLine } from '../transcript-usage-reader.ts';
+import { sessionOrigin } from './session-origin.ts';
 
 /** conversation = a user / assistant line understood; other = a known line; unknown = not understood. */
 export type LineShape = 'conversation' | 'other' | 'unknown';
@@ -60,6 +61,12 @@ const BARE_COMMAND = /^(\/[A-Za-z][\w:.-]*)(?:\s|$)/;
 const GENERATED_TEXT = /^(<(local-command-|command-|bash-|task-notification|system-reminder)|\[Request interrupted by user)/;
 /** Tools whose detail shown is a file path (never a shell command: it may hold secrets). */
 const FILE_TOOLS = new Set(['Read', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
+
+/**
+ * Version of what this parser reads out of a line. Bump it whenever the parsing changes (e.g. Claude Code changed its
+ * format): every transcript indexed by an older version is read again from the start (ConversationIndexer).
+ */
+export const READER_VERSION = 1;
 
 /** The text of a message: a string, or its text blocks (a pasted image adds other blocks). */
 function textOf(content: string | readonly ContentBlock[] | undefined): string | null {
@@ -108,7 +115,7 @@ export class TranscriptLineParser {
         cwd: line.cwd ?? null,
         branch: line.gitBranch || null,
         version: line.version ?? null,
-        entrypoint: line.entrypoint ?? null,
+        startedFrom: sessionOrigin(line.entrypoint),
       });
     }
     switch (type) {

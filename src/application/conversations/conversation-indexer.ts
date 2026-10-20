@@ -1,6 +1,7 @@
 // Keeps the conversation index in step with Claude Code's transcripts (plan 05 §5.4), in the background:
 //   - a file seen before with the same size + mtime is skipped (a re-scan of hundreds of files only stats)
 //   - a grown file is read from where the last read stopped; a shrunk one (rewritten) from the start
+//   - a file read by an older reader (the parser changed, e.g. for a new Claude Code format) is read again
 //   - a session /cd moved to another folder's storage is read again at its new place (same id, decision 49)
 //   - a transcript Claude Code deleted takes its row and the owner's marks with it (decision 49)
 // Runs are single-flight: refreshing a project while the same one (or every project) is being refreshed
@@ -89,7 +90,7 @@ export class ConversationIndexer {
   async #indexFile(project: Project, file: TranscriptFile): Promise<void> {
     const { folders, transcripts, index } = this.#deps;
     const known = index.get(file.sessionId);
-    const same = known !== null && known.file === file.file;
+    const same = known !== null && known.file === file.file && known.readerVersion === transcripts.readerVersion;
     if (same && known.size === file.size && known.mtimeMs === file.mtimeMs) return;
     const from = same && file.size >= known.indexedBytes ? known.indexedBytes : 0;
     let read;
@@ -108,6 +109,7 @@ export class ConversationIndexer {
       mtimeMs: file.mtimeMs,
       indexedBytes: read.endByte,
       readable: (from > 0 && known !== null && known.readable) || read.readable,
+      readerVersion: transcripts.readerVersion,
     };
     index.save(row);
   }

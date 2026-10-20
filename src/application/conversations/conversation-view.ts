@@ -2,7 +2,7 @@
 // facts only: Claude Code's own title rule, the owner's marks, the dashboard's launches; the UI renders
 // buttons from `allowedActions` and never re-derives a rule (AGENTS.md rule 6).
 import type { ConversationAction, ConversationState } from '../../domain/conversation/conversation-policy.ts';
-import type { ConversationSource } from '../../domain/conversation/conversation-rules.ts';
+import type { SessionOrigin } from '../../domain/conversation/transcript-fact.ts';
 import type { IndexProgress } from './conversation-indexer.ts';
 
 export interface ConversationView {
@@ -15,8 +15,8 @@ export interface ConversationView {
   readonly branch: string | null;
   /** Sub-folder it was started in, relative to the project ("" = the project folder itself). */
   readonly cwdRel: string;
-  /** Null when it was held in the terminal or the source is unknown. */
-  readonly source: ConversationSource | null;
+  /** Where it was started (the UI labels VS Code / the desktop app); null = unknown. */
+  readonly source: SessionOrigin | null;
   readonly running: boolean;
   readonly starred: boolean;
   readonly hidden: boolean;

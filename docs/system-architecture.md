@@ -63,7 +63,9 @@ thành dữ kiện (`domain/conversation/transcript-fact.ts`), loại dòng bi�
 (`transcript-line-types.json`), dòng lạ → `unreadable` nhưng vẫn Tiếp tục được; probe cảnh báo qua `doctor`. Hợp đồng
 kiểm bằng Claude thật (`test/real-claude/transcript-contract.real.js`) + fixture đã làm sạch theo version.
 Luồng: `ConversationIndexer` (nền, single-flight) → `TranscriptStore.list/read` (stat, đọc tăng dần từ byte) →
-`foldFacts` (thuần, tăng dần = một lần) → `ConversationIndex` (SQLite, cache dựng lại được); `ConversationQueries` đọc
+`foldFacts` (thuần, tăng dần = một lần) → `ConversationIndex` (SQLite, cache dựng lại được; mỗi dòng ghi `reader_version`:
+sửa parser thì tăng `READER_VERSION`, mọi transcript được đọc lại — không có bước này cache giữ mãi kết quả cũ; domain và
+DB không chứa giá trị nào của Claude Code, ACL `session-origin.ts` đổi `entrypoint` thành `SessionOrigin`); `ConversationQueries` đọc
 index + ★/ẩn + session đang chạy; ngữ nghĩa giống Claude Code (quyết định 48: ẩn `-p`/SDK/`/loop`, tiêu đề như `/resume`).
 
 ## 5. Dữ liệu

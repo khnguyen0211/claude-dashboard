@@ -4,23 +4,15 @@
 //            summary, or first prompt"
 //   listed:  sessions created with `claude -p` / the Agent SDK, and sessions whose first prompt was a
 //            `/loop` command, are left out of the session picker and of `claude --continue`
+// Only the documented behaviour lives here; which transcript values mean "a script" is the ACL's business.
 import type { ConversationSummary } from './conversation-summary.ts';
 
-/** Entry points of sessions Claude Code leaves out of `/resume` (`claude -p`, Agent SDK). */
-const SCRIPT_ENTRYPOINTS: ReadonlySet<string> = new Set(['sdk-cli']);
+/** The documented slash command whose sessions /resume leaves out when it opens them. */
 const HIDDEN_FIRST_COMMANDS: ReadonlySet<string> = new Set(['/loop']);
-
-/** Where the conversation was held, when not the terminal (shown as a small label). */
-export type ConversationSource = 'cli' | 'vscode' | 'desktop';
-const SOURCES: Readonly<Record<string, ConversationSource>> = { cli: 'cli', 'claude-vscode': 'vscode', 'claude-desktop': 'desktop' };
-
-export const conversationSource = (s: ConversationSummary): ConversationSource | null =>
-  s.entrypoint !== null ? (SOURCES[s.entrypoint] ?? null) : null;
 
 /** Null when Claude Code had nothing to name it by (the UI shows "(không có prompt)"). */
 export const conversationTitle = (s: ConversationSummary): string | null => s.customTitle ?? s.aiTitle ?? s.legacySummary ?? s.firstPrompt;
 
 /** True when Claude Code's own session picker shows this session. */
 export const isListed = (s: ConversationSummary): boolean =>
-  !(s.entrypoint !== null && SCRIPT_ENTRYPOINTS.has(s.entrypoint)) &&
-  !(s.firstCommand !== null && HIDDEN_FIRST_COMMANDS.has(s.firstCommand));
+  s.startedFrom !== 'script' && !(s.firstCommand !== null && HIDDEN_FIRST_COMMANDS.has(s.firstCommand));

@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ERD_SQL_FILE, renderErdSql } from '../../../scripts/write-erd-sql.mjs';
 import { MIGRATIONS } from '../../../src/infrastructure/persistence/sqlite/migrations.ts';
+import { SqliteDatabase } from '../../../src/infrastructure/persistence/sqlite/sqlite-database.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
 
@@ -15,23 +16,24 @@ interface SqlTable {
   readonly fks: Map<string, string>; // column -> "table.column"
 }
 
-/** Tables, columns (in order) and REFERENCES of every CREATE TABLE in the migrations. */
+/**
+ * Tables, columns (in order) and foreign keys of the schema the migrations really build (every step applied to a
+ * throwaway database, ALTER TABLE included): the source of truth, not a reading of the SQL text.
+ */
 function schemaFromMigrations(): Map<string, SqlTable> {
-  const tables = new Map<string, SqlTable>();
-  const sql = MIGRATIONS.map((m) => m.sql).join('\n');
-  for (const [, name, body] of sql.matchAll(/CREATE TABLE (\w+) \(([\s\S]*?)\n\);/g)) {
-    const table: SqlTable = { columns: [], fks: new Map() };
-    for (const raw of (body as string).split('\n')) {
-      const line = raw.replace(/--.*$/, '').trim();
-      const m = /^(\w+)\s+\w+/.exec(line);
-      if (!m || /^(PRIMARY|FOREIGN|UNIQUE|CHECK|CONSTRAINT)$/i.test(m[1] as string)) continue;
-      table.columns.push(m[1] as string);
-      const ref = /REFERENCES (\w+)\((\w+)\)/.exec(line);
-      if (ref) table.fks.set(m[1] as string, `${ref[1]}.${ref[2]}`);
+  const db = SqliteDatabase.open(':memory:', MIGRATIONS);
+  try {
+    const tables = new Map<string, SqlTable>();
+    const names = db.all<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'");
+    for (const { name } of names) {
+      const columns = db.all<{ name: string }>(`PRAGMA table_info("${name}")`).map((c) => c.name);
+      const fks = db.all<{ from: string; table: string; to: string }>(`PRAGMA foreign_key_list("${name}")`);
+      tables.set(name, { columns, fks: new Map(fks.map((k) => [k.from, `${k.table}.${k.to}`])) });
     }
-    tables.set(name as string, table);
+    return tables;
+  } finally {
+    db.close();
   }
-  return tables;
 }
 
 interface ErdColumn {

@@ -55,7 +55,7 @@ test('the list mirrors /resume: titles by Claude Code\'s rule, `claude -p` left 
   const tools = items.find((c) => c.sessionId === TOOLS);
   assert.deepEqual(
     [tools.title, tools.turns, tools.cwdRel, tools.source, tools.state, tools.running, tools.starred, tools.hidden, tools.lastLaunch],
-    ['fixture-renamed', 1, '', 'cli', 'ready', false, false, false, null],
+    ['fixture-renamed', 1, '', 'terminal', 'ready', false, false, false, null],
   );
   assert.deepEqual(tools.allowedActions, ['resume', 'fork', 'star', 'hide']);
   assert.equal(items.find((c) => c.sessionId === SUB).cwdRel, 'sub');

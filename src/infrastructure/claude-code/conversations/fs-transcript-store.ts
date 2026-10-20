@@ -6,9 +6,10 @@ import type { TranscriptFile, TranscriptRead, TranscriptStore } from '../../../a
 import type { TranscriptFact } from '../../../domain/conversation/transcript-fact.ts';
 import { listTranscripts } from './transcript-file-list.ts';
 import { readCompleteLines } from './transcript-incremental-reader.ts';
-import type { TranscriptLineParser } from './transcript-line-parser.ts';
+import { READER_VERSION, type TranscriptLineParser } from './transcript-line-parser.ts';
 
 export class FsTranscriptStore implements TranscriptStore {
+  readonly readerVersion = READER_VERSION;
   readonly #projectsDir: () => string;
   readonly #parser: TranscriptLineParser;
 

@@ -132,8 +132,16 @@ CREATE TABLE conversation_marks (
 );
 `;
 
+// The index records which reader read each row (a parser change re-reads every transcript), and stores where a session
+// was started in the dashboard's words (the ACL maps Claude Code's own values: none of them reach the database).
+const V4_CONVERSATION_READER = `
+ALTER TABLE conversations RENAME COLUMN entrypoint TO started_from;
+ALTER TABLE conversations ADD COLUMN reader_version INTEGER NOT NULL DEFAULT 0;
+`;
+
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: 'accounts and app state', sql: V1_ACCOUNTS_AND_APP_STATE },
   { version: 2, name: 'projects and launches', sql: V2_PROJECTS },
   { version: 3, name: 'conversations index and marks', sql: V3_CONVERSATIONS },
+  { version: 4, name: 'conversation reader version and origin', sql: V4_CONVERSATION_READER },
 ];

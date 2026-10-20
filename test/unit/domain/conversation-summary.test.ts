@@ -19,7 +19,7 @@ const meta = (at: string, extra: Partial<Extract<TranscriptFact, { kind: 'meta' 
   cwd: 'C:\\work\\app',
   branch: 'main',
   version: '2.1.304',
-  entrypoint: 'cli',
+  startedFrom: 'terminal',
   ...extra,
 });
 const usage = (key: string, output: number): TranscriptFact => ({
@@ -99,8 +99,8 @@ test('title follows /resume: name > AI title > summary > first prompt; null when
 test('listed like /resume: claude -p / SDK sessions and sessions opened with /loop are left out', () => {
   const opened = (facts: TranscriptFact[]) => foldFacts(emptySummary('sid'), facts);
   assert.equal(isListed(opened([meta('t'), { kind: 'prompt', at: 't', text: 'hi' }])), true);
-  assert.equal(isListed(opened([meta('t', { entrypoint: 'claude-vscode' })])), true);
-  assert.equal(isListed(opened([meta('t', { entrypoint: 'sdk-cli' })])), false);
+  assert.equal(isListed(opened([meta('t', { startedFrom: 'vscode' })])), true);
+  assert.equal(isListed(opened([meta('t', { startedFrom: 'script' })])), false);
   assert.equal(
     isListed(
       opened([

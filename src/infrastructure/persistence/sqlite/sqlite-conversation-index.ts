@@ -3,7 +3,7 @@
 import type { ConversationIndex, IndexedConversation } from '../../../application/ports/conversation-index.ts';
 import type { ConversationSummary } from '../../../domain/conversation/conversation-summary.ts';
 import { searchText } from '../../../domain/conversation/fold-facts.ts';
-import type { UsageFact } from '../../../domain/conversation/transcript-fact.ts';
+import type { SessionOrigin, UsageFact } from '../../../domain/conversation/transcript-fact.ts';
 import type { SqliteDatabase } from './sqlite-database.ts';
 
 interface ConversationRow {
@@ -11,7 +11,7 @@ interface ConversationRow {
   readonly file_path: string;
   readonly home_cwd: string | null;
   readonly home_cwd_key: string | null;
-  readonly entrypoint: string | null;
+  readonly started_from: string | null;
   readonly first_command: string | null;
   readonly file_size: number;
   readonly file_mtime: number;
@@ -34,12 +34,13 @@ interface ConversationRow {
   readonly cache_write_tokens: number;
   readonly cache_read_tokens: number;
   readonly models: string;
+  readonly reader_version: number;
 }
 
 const toSummary = (r: ConversationRow): ConversationSummary => ({
   sessionId: r.session_id,
   homeCwd: r.home_cwd,
-  entrypoint: r.entrypoint,
+  startedFrom: r.started_from as SessionOrigin | null,
   firstCommand: r.first_command,
   ccVersion: r.cc_version,
   branch: r.git_branch,
@@ -65,6 +66,7 @@ const toIndexed = (r: ConversationRow): IndexedConversation => ({
   mtimeMs: r.file_mtime,
   indexedBytes: r.indexed_bytes,
   readable: r.format === 'known',
+  readerVersion: r.reader_version,
 });
 
 /** LIKE pattern matching `text` literally (`\` escapes the wildcards). */
@@ -76,15 +78,15 @@ WHERE (home_cwd_key = $key OR home_cwd_key LIKE $below ESCAPE '\\') AND search_t
 ORDER BY last_activity_at DESC, session_id`;
 
 const SAVE = `
-INSERT INTO conversations (session_id, file_path, home_cwd, home_cwd_key, entrypoint, first_command, file_size, file_mtime,
+INSERT INTO conversations (session_id, file_path, home_cwd, home_cwd_key, started_from, first_command, file_size, file_mtime,
   indexed_bytes, last_usage, format, cc_version, git_branch, custom_title, ai_title, legacy_summary, first_prompt, last_prompt,
   search_text, started_at, last_activity_at, prompts, has_reply, input_tokens, output_tokens, cache_write_tokens,
-  cache_read_tokens, models)
-VALUES ($sid, $file, $cwd, $cwdKey, $entrypoint, $firstCommand, $size, $mtime, $bytes, $lastUsage, $format, $version, $branch,
+  cache_read_tokens, models, reader_version)
+VALUES ($sid, $file, $cwd, $cwdKey, $startedFrom, $firstCommand, $size, $mtime, $bytes, $lastUsage, $format, $version, $branch,
   $customTitle, $aiTitle, $legacySummary, $firstPrompt, $lastPrompt, $search, $startedAt, $lastActivityAt, $prompts, $hasReply,
-  $input, $output, $cacheWrite, $cacheRead, $models)
+  $input, $output, $cacheWrite, $cacheRead, $models, $readerVersion)
 ON CONFLICT(session_id) DO UPDATE SET file_path = excluded.file_path, home_cwd = excluded.home_cwd,
-  home_cwd_key = excluded.home_cwd_key, entrypoint = excluded.entrypoint, first_command = excluded.first_command,
+  home_cwd_key = excluded.home_cwd_key, started_from = excluded.started_from, first_command = excluded.first_command,
   file_size = excluded.file_size, file_mtime = excluded.file_mtime, indexed_bytes = excluded.indexed_bytes,
   last_usage = excluded.last_usage, format = excluded.format, cc_version = excluded.cc_version,
   git_branch = excluded.git_branch, custom_title = excluded.custom_title, ai_title = excluded.ai_title,
@@ -92,7 +94,7 @@ ON CONFLICT(session_id) DO UPDATE SET file_path = excluded.file_path, home_cwd =
   search_text = excluded.search_text, started_at = excluded.started_at, last_activity_at = excluded.last_activity_at,
   prompts = excluded.prompts, has_reply = excluded.has_reply, input_tokens = excluded.input_tokens,
   output_tokens = excluded.output_tokens, cache_write_tokens = excluded.cache_write_tokens,
-  cache_read_tokens = excluded.cache_read_tokens, models = excluded.models`;
+  cache_read_tokens = excluded.cache_read_tokens, models = excluded.models, reader_version = excluded.reader_version`;
 
 export class SqliteConversationIndex implements ConversationIndex {
   readonly #db: SqliteDatabase;
@@ -118,7 +120,7 @@ export class SqliteConversationIndex implements ConversationIndex {
       file: c.file,
       cwd: s.homeCwd,
       cwdKey: c.homeCwdKey,
-      entrypoint: s.entrypoint,
+      startedFrom: s.startedFrom,
       firstCommand: s.firstCommand,
       size: c.size,
       mtime: c.mtimeMs,
@@ -142,6 +144,7 @@ export class SqliteConversationIndex implements ConversationIndex {
       cacheWrite: s.tokens.cacheWrite,
       cacheRead: s.tokens.cacheRead,
       models: JSON.stringify(s.models),
+      readerVersion: c.readerVersion,
     });
   }
 

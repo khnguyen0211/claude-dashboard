@@ -22,6 +22,8 @@ export interface TranscriptRead {
 }
 
 export interface TranscriptStore {
+  /** Version of what `read` extracts: a transcript indexed by another version is read again from the start. */
+  readonly readerVersion: number;
   /** Transcripts of conversations started in `folder` or any folder below it (only stats, no reading). */
   list(folder: string): Promise<TranscriptFile[]>;
   /** Facts of the complete lines from byte `from` on; yields to other requests while reading big files. */

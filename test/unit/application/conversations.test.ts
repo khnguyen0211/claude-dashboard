@@ -104,6 +104,19 @@ test('indexer: a transcript Claude Code deleted takes its row and the owner mark
   assert.ok(t.index.get(B));
 });
 
+test('indexer: a transcript read by an older reader (the parser changed) is read again from the start', async () => {
+  const t = setup();
+  const file = t.transcripts.put(CRM, A, [turn(CRM, 't1', 'one'), turn(CRM, 't2', 'two')]);
+  await t.indexer.refresh();
+  await t.indexer.refresh();
+  assert.equal(t.transcripts.reads.length, 1, 'unchanged: not read again');
+  t.transcripts.readerVersion = 2;
+  await t.indexer.refresh();
+  assert.deepEqual(t.transcripts.reads.at(-1), { file, from: 0 });
+  assert.equal(t.index.get(A)?.readerVersion, 2);
+  assert.equal(t.index.get(A)?.summary.prompts, 2, 'read once, not added to the old summary');
+});
+
 test('indexer: overlapping refreshes share one run (single-flight); progress only while running', async () => {
   const t = setup();
   t.transcripts.put(CRM, A, [turn(CRM, 't1', 'one')]);
@@ -118,7 +131,7 @@ test('list: the deepest project owns a conversation; -p / SDK sessions are left 
   const t = setup();
   t.transcripts.put(CRM, A, [turn(CRM, '2026-10-20T10:00:00Z', 'crm work')]);
   t.transcripts.put(WEB, B, [turn(WEB, '2026-10-20T11:00:00Z', 'web work')]);
-  t.transcripts.put(CRM, C, [turn(CRM, '2026-10-20T12:00:00Z', 'script', { entrypoint: 'sdk-cli' })]);
+  t.transcripts.put(CRM, C, [turn(CRM, '2026-10-20T12:00:00Z', 'script', { startedFrom: 'script' })]);
   await t.indexer.refresh();
   assert.deepEqual(ids(await t.queries.list('p-c0000001')), [A]);
   const web = await t.queries.list('p-e0000001');
@@ -181,7 +194,7 @@ test('get / mark: only a conversation of this project; a missing project folder 
   t.transcripts.put(WEB, B, [turn(WEB, 't1', 'web')]);
   t.transcripts.put(CRM, A, [
     [
-      { kind: 'meta', at: 't2', cwd: CRM, branch: null, version: null, entrypoint: 'cli' },
+      { kind: 'meta', at: 't2', cwd: CRM, branch: null, version: null, startedFrom: 'terminal' },
       { kind: 'command', at: 't2', name: '/usage' },
     ],
   ]);

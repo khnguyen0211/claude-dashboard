@@ -24,7 +24,7 @@ function foldOne(s: Mutable<ConversationSummary>, f: TranscriptFact): void {
       s.startedAt ??= f.at;
       s.lastActivityAt = later(s.lastActivityAt, f.at);
       s.homeCwd ??= f.cwd;
-      s.entrypoint ??= f.entrypoint;
+      s.startedFrom ??= f.startedFrom;
       s.branch = f.branch ?? s.branch;
       s.ccVersion = f.version ?? s.ccVersion;
       return;

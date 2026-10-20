@@ -1,7 +1,7 @@
 // What the dashboard knows about one Claude Code conversation (one transcript file), folded from its
 // facts (fold-facts.ts). Immutable; only real facts Claude Code wrote, or plain counts / sums of them.
 // Prompts are kept as short excerpts only (decision 47); replies, tool results and thinking never.
-import type { UsageFact } from './transcript-fact.ts';
+import type { SessionOrigin, UsageFact } from './transcript-fact.ts';
 
 export interface TokenTotals {
   readonly input: number;
@@ -18,8 +18,8 @@ export interface ConversationSummary {
    * measured 266/266), or where `/cd` moved it. Owns the conversation; resume opens there.
    */
   readonly homeCwd: string | null;
-  /** How the session was started ("cli", "sdk-cli" for `claude -p` / Agent SDK, "claude-vscode"…). */
-  readonly entrypoint: string | null;
+  /** Where it was started; a script session (`claude -p` / Agent SDK) is hidden like /resume hides it. */
+  readonly startedFrom: SessionOrigin | null;
   /** Slash command the session opened with (null when it opened with a prompt): `/loop` sessions are hidden. */
   readonly firstCommand: string | null;
   readonly ccVersion: string | null;
@@ -47,7 +47,7 @@ export function emptySummary(sessionId: string): ConversationSummary {
   return {
     sessionId,
     homeCwd: null,
-    entrypoint: null,
+    startedFrom: null,
     firstCommand: null,
     ccVersion: null,
     branch: null,

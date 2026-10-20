@@ -3,7 +3,7 @@
 // Which conversations: started in the project folder or below it, owned by the DEEPEST project (nested
 // projects), and only those Claude Code's own /resume lists (decision 48).
 import { conversationState, allowedConversationActions, type RunningKind } from '../../domain/conversation/conversation-policy.ts';
-import { conversationSource, conversationTitle, isListed } from '../../domain/conversation/conversation-rules.ts';
+import { conversationTitle, isListed } from '../../domain/conversation/conversation-rules.ts';
 import { normalizeSearch } from '../../domain/conversation/fold-facts.ts';
 import { owningProjectKey } from '../../domain/project/project-ownership.ts';
 import { assertProjectAllowed, projectState } from '../../domain/project/project-policy.ts';
@@ -101,7 +101,7 @@ export class ConversationQueries {
         turns: s.prompts,
         branch: s.branch,
         cwdRel: row.homeCwdKey && row.homeCwdKey !== projectKey && s.homeCwd ? s.homeCwd.slice(projectKey.length + 1) : '',
-        source: conversationSource(s),
+        source: s.startedFrom,
         running: kind !== null,
         starred: mark.starred,
         hidden: mark.hidden,

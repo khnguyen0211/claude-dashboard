@@ -3,6 +3,13 @@
 // past it (summary, title, turns) only knows facts, never the transcript format, which Claude Code says is
 // internal and changes between versions (decision 50).
 
+/**
+ * Where Claude Code was started for the session, in the dashboard's words (the ACL maps Claude Code's own values):
+ * the terminal, a script (`claude -p` / Agent SDK: left out of /resume like Claude Code does), VS Code, the desktop app,
+ * or something else Claude Code may add later.
+ */
+export type SessionOrigin = 'terminal' | 'script' | 'vscode' | 'desktop' | 'other';
+
 /** Token counts of one API response, deduplicated by `key` (message id + request id). */
 export interface UsageFact {
   readonly kind: 'usage';
@@ -22,7 +29,7 @@ export type TranscriptFact =
       readonly cwd: string | null;
       readonly branch: string | null;
       readonly version: string | null;
-      readonly entrypoint: string | null;
+      readonly startedFrom: SessionOrigin | null;
     }
   /** /rename, --name: the owner's name for the session. */
   | { readonly kind: 'customTitle'; readonly text: string }

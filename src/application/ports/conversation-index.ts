@@ -15,6 +15,8 @@ export interface IndexedConversation {
   readonly indexedBytes: number;
   /** False when Claude Code wrote it in a format the dashboard does not know (decision 50). */
   readonly readable: boolean;
+  /** TranscriptStore.readerVersion it was read with. */
+  readonly readerVersion: number;
 }
 
 export interface ConversationIndex {

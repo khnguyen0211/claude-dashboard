@@ -125,7 +125,7 @@ svg.links path.dim { opacity: .12; }
 
 <script type="application/json" id="schema">
 {
-  "version": 3,
+  "version": 4,
   "columns": [
     { "tables": ["accounts", "launches", "conversations"] },
     { "tables": ["activations", "projects", "conversation_marks"] },
@@ -205,7 +205,7 @@ svg.links path.dim { opacity: .12; }
       { "name": "file_path", "type": "TEXT", "required": true, "desc": "Transcript trong ~/.claude/projects/<slug>/. Đổi khi /cd chuyển session sang thư mục khác." },
       { "name": "home_cwd", "type": "TEXT", "ref": "projects.path", "desc": "Thư mục Claude Code cất session: nơi nó bắt đầu, hoặc nơi /cd chuyển tới (thư mục transcript mang tên nó). Tiếp tục mở ở đây. Thuộc project có path chứa nó (sâu nhất)." },
       { "name": "home_cwd_key", "type": "TEXT", "desc": "home_cwd chuẩn hoá để so với projects.path_key." },
-      { "name": "entrypoint", "type": "TEXT", "desc": "Cách session được mở: cli, sdk-cli (claude -p / Agent SDK: bị ẩn như /resume của Claude Code), claude-vscode…" },
+      { "name": "started_from", "type": "TEXT", "desc": "Nơi session được mở, theo lời của dashboard: terminal / script (claude -p, Agent SDK: bị ẩn như /resume của Claude Code) / vscode / desktop / other. Lớp ACL đổi từ giá trị của Claude Code; giá trị gốc không vào DB (v4)." },
       { "name": "first_command", "type": "TEXT", "desc": "Lệnh slash mở đầu session (nếu mở bằng lệnh): /loop bị ẩn như Claude Code." },
       { "name": "file_size", "type": "INTEGER", "required": true, "desc": "Kích thước lần index cuối." },
       { "name": "file_mtime", "type": "REAL", "required": true, "desc": "Giờ sửa file lần index cuối." },
@@ -228,7 +228,8 @@ svg.links path.dim { opacity: .12; }
       { "name": "output_tokens", "type": "INTEGER", "required": true, "desc": "Tổng token ra." },
       { "name": "cache_write_tokens", "type": "INTEGER", "required": true, "desc": "Token ghi cache." },
       { "name": "cache_read_tokens", "type": "INTEGER", "required": true, "desc": "Token đọc cache. Bản sao (fork) chép lịch sử: không cộng các conversation với nhau." },
-      { "name": "models", "type": "TEXT JSON", "required": true, "desc": "Các model đã dùng." }
+      { "name": "models", "type": "TEXT JSON", "required": true, "desc": "Các model đã dùng." },
+      { "name": "reader_version", "type": "INTEGER", "required": true, "desc": "Phiên bản bộ đọc transcript đã đọc dòng này (v4). Sửa bộ đọc (Claude Code đổi định dạng) thì transcript được đọc lại từ đầu." }
     ]},
     { "name": "conversation_marks", "since": 3, "purpose": "Dữ liệu riêng của bạn về một conversation (plan 05): Claude Code không có chỗ cho nó.", "columns": [
       { "name": "session_id", "type": "TEXT", "key": "PK", "ref": "conversations.session_id", "required": true, "desc": "Conversation được đánh dấu. Không FK: index dựng lại thì ★ vẫn còn; transcript bị Claude Code xoá thì ★ / ẩn xoá theo (quyết định 49)." },

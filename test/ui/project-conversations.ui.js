@@ -169,7 +169,11 @@ test('clicks: choose, ★, hide and "ẩn:", + Mới; tabs live in the URL (Back
     await ui.page.locator('.tog[data-filter="starred"]').click();
     await waitFor(async () => (await ui.page.locator('.conv').count()) === 2, 'only the starred ones');
     await ui.page.locator('.tog[data-filter="starred"]').click();
+    // The whole list comes back and re-renders: choose a row once it is there (a click during the re-render lands on
+    // whichever row moved under the pointer, as it would for a person)
+    await waitFor(async () => (await ui.page.locator('.conv').count()) === 7, 'every conversation again');
     await ui.page.locator(`.conv[data-session="${S(6)}"]`).click();
+    await ui.page.locator('#conversation-pane .vhead .t', { hasText: 'Plan 03' }).waitFor();
     await ui.page.locator('#conversation-pane [data-cmd="hide"]').click();
     await waitFor(async () => (await ui.page.locator(`.conv[data-session="${S(6)}"]`).count()) === 0, 'hidden from the list');
     await ui.page.locator('.search input').fill('ẩn:');

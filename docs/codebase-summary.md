@@ -60,7 +60,7 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
       claude-login-sessions.ts    Port ClaudeLogins: `claude auth login` chạy nền
       claude-session-inventory.ts, claude-session-manager.ts, claude-process-detection.ts, claude-agents-reader.ts  Tiến trình Claude Code: liệt kê + đóng
       compatibility-probe.ts      Kiểm tra tương thích: khoá switch khi giả định sai, cảnh báo version, cảnh báo định dạng transcript lạ
-      conversations/              Transcript (quyết định 50: định dạng nội bộ của Claude Code, chỉ để hiển thị): transcript-file-list (file theo slug + thư mục con), transcript-incremental-reader (đọc từ byte, chỉ dòng đủ), transcript-line-parser + transcript-line-types.json (dòng → dữ kiện; loại dòng là DỮ LIỆU), fs-transcript-store, transcript-structure-probe (đếm loại dòng lạ cho doctor)
+      conversations/              Transcript (quyết định 50: định dạng nội bộ của Claude Code, chỉ để hiển thị): transcript-file-list (file theo slug + thư mục con), transcript-incremental-reader (đọc từ byte, chỉ dòng đủ), transcript-line-parser + transcript-line-types.json (dòng → dữ kiện; loại dòng là DỮ LIỆU; READER_VERSION: tăng khi sửa parser → index đọc lại), session-origin (entrypoint của Claude Code → nơi mở session của dashboard), fs-transcript-store, transcript-structure-probe (đếm loại dòng lạ cho doctor)
       cached-running-sessions.ts  Session đang chạy theo sessionId (claude agents --json), cache 5 s
       project-memory-files.ts     Port ProjectMemoryFiles: setting autoMemoryDirectory, gộp memory riêng, .git/info/exclude
       claude-project-dirs.ts      projects/<slug>/: slug, thư mục dự án, conversation để resume

@@ -6,6 +6,7 @@ import { NO_MARK, type ConversationMark, type ConversationMarks } from '../../sr
 import type { RunningSessions } from '../../src/application/ports/running-sessions.ts';
 import type { TranscriptFile, TranscriptRead, TranscriptStore } from '../../src/application/ports/transcript-store.ts';
 import type { RunningKind } from '../../src/domain/conversation/conversation-policy.ts';
+import type { SessionOrigin } from '../../src/domain/conversation/transcript-fact.ts';
 import { searchText } from '../../src/domain/conversation/fold-facts.ts';
 import type { TranscriptFact } from '../../src/domain/conversation/transcript-fact.ts';
 
@@ -19,6 +20,7 @@ interface FakeTranscript {
 }
 
 export class FakeTranscripts implements TranscriptStore {
+  readerVersion = 1;
   readonly files = new Map<string, FakeTranscript>(); // by file path
   readonly reads: Array<{ file: string; from: number }> = [];
 
@@ -95,9 +97,9 @@ export const turn = (
   cwd: string,
   at: string,
   prompt: string,
-  extra: Partial<{ entrypoint: string; branch: string }> = {},
+  extra: Partial<{ startedFrom: SessionOrigin; branch: string }> = {},
 ): TranscriptFact[] => [
-  { kind: 'meta', at, cwd, branch: extra.branch ?? 'main', version: '2.1.304', entrypoint: extra.entrypoint ?? 'cli' },
+  { kind: 'meta', at, cwd, branch: extra.branch ?? 'main', version: '2.1.304', startedFrom: extra.startedFrom ?? 'terminal' },
   { kind: 'prompt', at, text: prompt },
   { kind: 'reply', at, messageId: `m-${at}`, text: 'ok' },
 ];

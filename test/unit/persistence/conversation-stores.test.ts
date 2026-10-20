@@ -26,17 +26,26 @@ function openDb(t: { after: (fn: () => void) => void }) {
 
 function conversation(sid: string, cwdKey: string, at: string, prompt: string): IndexedConversation {
   const summary = foldFacts(emptySummary(sid), [
-    { kind: 'meta', at, cwd: cwdKey.replace(/\//g, '\\'), branch: 'main', version: '2.1.304', entrypoint: 'cli' },
+    { kind: 'meta', at, cwd: cwdKey.replace(/\//g, '\\'), branch: 'main', version: '2.1.304', startedFrom: 'terminal' },
     { kind: 'prompt', at, text: prompt },
     { kind: 'usage', key: 'm:r', model: 'claude-haiku', input: 1, output: 2, cacheWrite: 3, cacheRead: 4 },
     { kind: 'reply', at, messageId: 'm', text: 'ok' },
   ]);
-  return { summary, homeCwdKey: cwdKey, file: `C:\\p\\${sid}.jsonl`, size: 100, mtimeMs: 1.5, indexedBytes: 100, readable: true };
+  return {
+    summary,
+    homeCwdKey: cwdKey,
+    file: `C:\\p\\${sid}.jsonl`,
+    size: 100,
+    mtimeMs: 1.5,
+    indexedBytes: 100,
+    readable: true,
+    readerVersion: 1,
+  };
 }
 
 test('migration v3 adds the two tables once; launches_by_session (v2) is not recreated', (t) => {
   const db = openDb(t);
-  assert.equal(db.schemaVersion, 3);
+  assert.equal(db.schemaVersion, 4);
   const tables = db.all<{ name: string }>(
     `SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'conversation%' ORDER BY name`,
   );
@@ -44,6 +53,26 @@ test('migration v3 adds the two tables once; launches_by_session (v2) is not rec
     tables.map((r) => r.name),
     ['conversation_marks', 'conversations'],
   );
+});
+
+test('migration v4 on a v3 file: rows keep their data, the origin column is renamed, reader_version 0 (= read again)', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cad-v4-'));
+  const file = path.join(dir, 'app.db');
+  const v3 = SqliteDatabase.open(file, MIGRATIONS.slice(0, 3));
+  v3.run(
+    `INSERT INTO conversations (session_id, file_path, entrypoint, file_size, file_mtime, indexed_bytes, format) VALUES ('a', 'f', 'cli', 1, 1, 1, 'known')`,
+  );
+  v3.close();
+  const v4 = SqliteDatabase.open(file, MIGRATIONS);
+  t.after(() => {
+    v4.close(); // before the folder goes (Windows keeps an open file locked)
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+  assert.deepEqual(v4.get('SELECT session_id, started_from, reader_version FROM conversations'), {
+    session_id: 'a',
+    started_from: 'cli',
+    reader_version: 0,
+  });
 });
 
 test('index: a summary round-trips; a folder lists itself and its sub-folders, newest first, never a sibling', (t) => {

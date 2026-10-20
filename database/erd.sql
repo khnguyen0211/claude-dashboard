@@ -1,7 +1,7 @@
 -- Schema of app.db (Claude Account Dashboard). GENERATED from the migrations: do not edit, run `npm run db:erd`.
 -- Source: src/infrastructure/persistence/sqlite/migrations.ts · Diagram: database/erd.html
 -- Live file: %LOCALAPPDATA%\claude-account-dashboard\app.db (never in the repo; tokens are never stored).
--- Schema version: 3 (PRAGMA user_version)
+-- Schema version: 4 (PRAGMA user_version)
 
 -- ===== v1: accounts and app state =====
 CREATE TABLE accounts (
@@ -125,3 +125,7 @@ CREATE TABLE conversation_marks (
   label      TEXT,                               -- not used by the UI yet
   updated_at TEXT NOT NULL
 );
+
+-- ===== v4: conversation reader version and origin =====
+ALTER TABLE conversations RENAME COLUMN entrypoint TO started_from;
+ALTER TABLE conversations ADD COLUMN reader_version INTEGER NOT NULL DEFAULT 0;

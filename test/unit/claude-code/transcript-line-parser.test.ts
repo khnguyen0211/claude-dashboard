@@ -10,6 +10,7 @@ import { emptySummary } from '../../../src/domain/conversation/conversation-summ
 import { foldFacts } from '../../../src/domain/conversation/fold-facts.ts';
 import type { TranscriptFact } from '../../../src/domain/conversation/transcript-fact.ts';
 import { FsTranscriptStore } from '../../../src/infrastructure/claude-code/conversations/fs-transcript-store.ts';
+import { sessionOrigin } from '../../../src/infrastructure/claude-code/conversations/session-origin.ts';
 import { TranscriptLineParser } from '../../../src/infrastructure/claude-code/conversations/transcript-line-parser.ts';
 
 const FIXTURES = path.resolve(import.meta.dirname, '..', '..', 'fixtures', 'claude-code', '2.1.304');
@@ -43,7 +44,7 @@ test('a typed prompt with Write / Read / Bash: one prompt, replies, tools with a
   assert.equal(summary.prompts, 1);
   assert.match(summary.firstPrompt ?? '', /^Use the Write tool to create notes\.txt/);
   assert.equal(summary.hasReply, true);
-  assert.equal(summary.entrypoint, 'cli');
+  assert.equal(summary.startedFrom, 'terminal');
   assert.equal(summary.homeCwd, 'C:\\fixture\\project');
   assert.equal(summary.customTitle, 'fixture-renamed');
   assert.ok(summary.aiTitle);
@@ -54,9 +55,9 @@ test('a typed prompt with Write / Read / Bash: one prompt, replies, tools with a
   assert.deepEqual(kinds(read.facts, 'command'), [], '/rename is written as a system line, not a user line');
 });
 
-test('`claude -p` writes entrypoint sdk-cli: left out like /resume does', async () => {
+test('`claude -p` writes entrypoint sdk-cli = a script: left out like /resume does', async () => {
   const { summary } = await summarize('print');
-  assert.equal(summary.entrypoint, 'sdk-cli');
+  assert.equal(summary.startedFrom, 'script');
   assert.equal(summary.prompts, 1);
   assert.equal(isListed(summary), false);
 });
@@ -102,6 +103,18 @@ test('reading from the middle = the rest of the file (incremental reads add up t
   const head = lines.slice(0, 20).flatMap((l) => (l ? parser.parse(l).facts : []));
   const rest = await store.read(file, cut);
   assert.deepEqual(foldFacts(foldFacts(emptySummary('x'), head), rest.facts), foldFacts(emptySummary('x'), whole.facts));
+});
+
+test('Claude Code entrypoints become the dashboard origins; only the ACL knows the raw values', () => {
+  assert.deepEqual(['cli', 'sdk-cli', 'sdk-ts', 'claude-vscode', 'claude-desktop', 'something-new', undefined].map(sessionOrigin), [
+    'terminal',
+    'script',
+    'script',
+    'vscode',
+    'desktop',
+    'other',
+    null,
+  ]);
 });
 
 test('a line of an unknown type or broken JSON is unknown; a known one Claude Code adds is just ignored', () => {
