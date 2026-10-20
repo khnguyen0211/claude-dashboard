@@ -5,6 +5,7 @@ import path from 'node:path';
 import type { ClaudeSessionManager } from './application/ports/claude-session-manager.ts';
 import type { StepUpVerifier } from './application/ports/step-up.ts';
 import type { TerminalLauncher } from './application/ports/terminal-launcher.ts';
+import type { FolderPicker } from './application/ports/folder-picker.ts';
 import { composeAppServices } from './composition/app-services.ts';
 import { startupRecovery } from './composition/startup.ts';
 import { PasskeyCredentialStore } from './infrastructure/auth/passkey-credential-store.ts';
@@ -24,6 +25,7 @@ export interface ServerOverrides {
   readonly webauthn?: WebAuthnLibrary;
   readonly sessionManager?: ClaudeSessionManager;
   readonly terminal?: TerminalLauncher;
+  readonly folderPicker?: FolderPicker;
 }
 
 export interface ServerOptions {
@@ -65,6 +67,7 @@ export function composeServer({
     stepUp,
     ...(overrides.sessionManager ? { sessionManager: overrides.sessionManager } : {}),
     ...(overrides.terminal ? { terminal: overrides.terminal } : {}),
+    ...(overrides.folderPicker ? { folderPicker: overrides.folderPicker } : {}),
   });
   const devReload = dev ? new DevLiveReload() : undefined;
 

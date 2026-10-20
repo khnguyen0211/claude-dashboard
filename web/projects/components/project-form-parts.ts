@@ -1,14 +1,77 @@
-// Parts of the project form (project-form-dialog.ts): colour swatches, the git-root hint, the folders
-// Claude Code has opened. Templates only; the dialog owns the state and passes callbacks.
+// Parts of the project form (project-form-dialog.ts): the folder field (the computer's folder dialog first,
+// pasting a path as the fallback), colour swatches, the git-root hint. Templates only; the dialog owns the
+// state and passes callbacks.
 import { html, nothing, type TemplateResult } from 'lit';
-import type { FolderSuggestion, PathInspection } from '../../shared/api-types.ts';
+import type { PathInspection } from '../../shared/api-types.ts';
 import type { DialogStatus } from '../../shared/dialog-status.ts';
+import { splitFolder } from '../../shared/project-format.ts';
 
 /** The six colours of src/domain/project/project.ts (the server refuses any other). */
 export const PROJECT_COLORS = ['#c96442', '#3d6fd1', '#2f9e6e', '#8f5fd6', '#d6a12f', '#d64f7f'] as const;
-const MAX_SUGGESTIONS = 5;
 
-export const swatches = (selected: string, pick: (color: string) => void): TemplateResult =>
+const FOLDER_ICON = html`<svg
+  viewBox="0 0 24 24"
+  width="18"
+  height="18"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />
+</svg>`;
+
+export interface FolderFieldView {
+  readonly path: string;
+  /** The folder dialog is open on the computer. */
+  readonly browsing: boolean;
+  /** The owner chose to paste a path (or the dialog could not be shown). */
+  readonly typing: boolean;
+  readonly browse: () => void;
+  readonly startTyping: () => void;
+  readonly input: (value: string) => void;
+}
+
+/** Nothing chosen: one big "Chọn thư mục…"; chosen: the folder (name + where) with "Đổi"; pasting: a path input. */
+export function folderField(v: FolderFieldView): TemplateResult {
+  const chosen = v.path.trim();
+  const { name, parent } = splitFolder(chosen);
+  const pick = v.typing
+    ? html`<input
+        id="pf-path"
+        class="mono"
+        type="text"
+        spellcheck="false"
+        autocomplete="off"
+        placeholder="C:\\work\\my-project"
+        aria-label="Đường dẫn thư mục"
+        .value=${v.path}
+        @input=${(e: Event) => v.input((e.target as HTMLInputElement).value)}
+      />`
+    : chosen
+      ? html`<div class="pf-folder">
+          <span class="pf-folder-icon">${FOLDER_ICON}</span>
+          <span class="pf-folder-text"
+            ><b class="one-line">${name}</b><span class="p-path one-line" title=${chosen}><bdi>${parent}</bdi></span></span
+          >
+          <button class="btn sm pf-browse" type="button" id="pf-browse" ?disabled=${v.browsing} @click=${v.browse}>
+            ${v.browsing ? 'Đang mở…' : 'Đổi'}
+          </button>
+        </div>`
+      : html`<button class="pf-pick pf-browse" type="button" id="pf-browse" ?disabled=${v.browsing} @click=${v.browse}>
+          ${FOLDER_ICON}<span>${v.browsing ? 'Đang mở hộp thoại trên máy tính…' : 'Chọn thư mục…'}</span>
+        </button>`;
+  return html`<div class="field">
+    <span class="pf-label"
+      >Thư mục
+      ${v.typing ? nothing : html`<button class="link-btn" type="button" id="pf-type" @click=${v.startTyping}>Dán đường dẫn</button>`}</span
+    >
+    ${pick}
+  </div>`;
+}
+
+const swatches = (selected: string, pick: (color: string) => void): TemplateResult =>
   html`<div class="field" role="radiogroup" aria-label="Màu">
     Màu
     <div class="swatches">
@@ -35,20 +98,64 @@ export const gitHint = (root: string | null | undefined, useRoot: (root: string)
       </p>`
     : nothing;
 
-export function folderSuggestions(list: readonly FolderSuggestion[], choose: (path: string) => void): TemplateResult | typeof nothing {
-  const shown = list.slice(0, MAX_SUGGESTIONS);
-  if (!shown.length) return nothing;
-  return html`<div class="p-suggest">
-    <div class="p-suggest-title">Claude Code từng mở</div>
-    ${shown.map(
-      (s) =>
-        html`<button class="p-suggest-row as-button" type="button" @click=${() => choose(s.path)}>
-          <span class="p-path one-line" title=${s.path}><bdi>${s.path}</bdi></span
-          ><span class="muted">Chọn</span>
-        </button>`,
-    )}
-  </div>`;
+export interface DetailsView {
+  readonly name: string;
+  readonly color: string;
+  readonly pinned: boolean;
+  readonly rename: (name: string) => void;
+  readonly recolor: (color: string) => void;
+  readonly pin: (pinned: boolean) => void;
 }
+
+/** Alias (what the card shows), colour, pin: shown once a folder is chosen (nothing to name before). */
+export const detailsFields = (v: DetailsView): TemplateResult =>
+  html`<label class="field" for="pf-name"
+      >Tên gợi nhớ
+      <input
+        id="pf-name"
+        type="text"
+        maxlength="60"
+        placeholder="Tên hiện trên thẻ"
+        .value=${v.name}
+        @input=${(e: Event) => v.rename((e.target as HTMLInputElement).value)}
+      />
+    </label>
+    ${swatches(v.color, v.recolor)}
+    <label class="check-row"
+      ><input
+        type="checkbox"
+        id="pf-pinned"
+        .checked=${v.pinned}
+        @change=${(e: Event) => v.pin((e.target as HTMLInputElement).checked)}
+      /><span>Ghim lên đầu</span></label
+    >`;
+
+export interface FormActionsView {
+  readonly editing: boolean;
+  /** "Bỏ khỏi danh sách" was clicked once: the next click removes. */
+  readonly confirmRemove: boolean;
+  readonly busy: boolean;
+  readonly canSave: boolean;
+  readonly remove: () => void;
+  readonly cancel: () => void;
+  readonly save: () => void;
+}
+
+export const formActions = (v: FormActionsView): TemplateResult =>
+  html`<div class="modal-actions">
+      ${
+        v.editing
+          ? html`<button class="btn danger-ghost push-left" type="button" id="pf-remove" @click=${v.remove}>
+              ${v.confirmRemove ? 'Bấm lần nữa để bỏ' : 'Bỏ khỏi danh sách'}
+            </button>`
+          : nothing
+      }
+      <button class="btn" type="button" id="pf-cancel" @click=${v.cancel}>Huỷ</button>
+      <button class="btn primary" type="button" id="pf-save" ?disabled=${!v.canSave} @click=${v.save}>
+        ${v.busy ? 'Đang lưu…' : v.editing ? 'Lưu' : 'Thêm'}
+      </button>
+    </div>
+    ${v.editing ? html`<p class="pf-note">Bỏ khỏi danh sách chỉ xoá shortcut. Thư mục, file và conversation không bị đụng.</p>` : nothing}`;
 
 /** Status line of a checked folder: usable, or already a project (another one than the one being edited). */
 export function inspectionStatus(r: PathInspection, editingId: string | null): DialogStatus {

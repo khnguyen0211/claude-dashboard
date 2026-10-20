@@ -105,6 +105,7 @@ export class ApiClient {
   projects = () => this.request<ProjectView[]>('/api/projects');
   projectsRunning = () => this.request<Record<string, number>>('/api/projects/running');
   projectSuggestions = () => this.request<FolderSuggestion[]>('/api/projects/suggestions');
+  pickProjectFolder = (start?: string) => this.request<{ path: string | null }>('/api/projects/pick-folder', start ? { start } : {});
   inspectProjectPath = (path: string) => this.request<PathInspection>('/api/projects/inspect', { path });
   addProject = (input: ProjectInput) => this.request<ProjectView>('/api/projects', input);
   updateProject = (id: string, changes: ProjectInput) => this.request<ProjectView>(`/api/projects/${id}/update`, changes);

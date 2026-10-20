@@ -145,3 +145,13 @@ test('running: Claude Code processes per project, nested projects counted for th
     sessions.agents = [];
   }
 });
+
+test('pick-folder: the computer\'s folder dialog answers a path or null (cancel); starts in an existing folder only', async () => {
+  const dir = folder('picked');
+  app.folderPicker.next = dir;
+  assert.deepEqual((await app.post('/api/projects/pick-folder', { start: dir })).body, { path: dir });
+  app.folderPicker.next = null;
+  assert.deepEqual((await app.post('/api/projects/pick-folder', { start: path.join(dir, 'gone') })).body, { path: null });
+  assert.deepEqual((await app.post('/api/projects/pick-folder')).body, { path: null });
+  assert.deepEqual(app.folderPicker.starts.slice(-3), [dir, null, null]);
+});

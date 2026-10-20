@@ -53,6 +53,14 @@ export function findProjects(projects: readonly ProjectView[], query: string, li
     .map((x) => x.p);
 }
 
+/** "C:\work\tsms-prod\" -> { name: "tsms-prod", parent: "C:\work" }: a folder shown as its name + where it is. */
+export function splitFolder(path: string): { name: string; parent: string } {
+  const trimmed = path.replace(/[\\/]+$/, '');
+  const cut = Math.max(trimmed.lastIndexOf('\\'), trimmed.lastIndexOf('/'));
+  if (cut < 0) return { name: trimmed || path, parent: '' };
+  return { name: trimmed.slice(cut + 1), parent: trimmed.slice(0, cut) };
+}
+
 /** Toast after opening a terminal: what was opened, with which account. */
 export function launchedMessage(project: Pick<ProjectView, 'name'>, r: Pick<LaunchResult, 'mode' | 'accountEmail'>): string {
   const what = r.mode === 'continue' ? 'Tiếp tục conversation gần nhất' : 'Session mới';

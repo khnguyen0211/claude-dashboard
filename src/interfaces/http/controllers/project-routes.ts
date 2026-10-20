@@ -2,6 +2,7 @@
 // calls one use case, returns its result; rules live in the use cases and ProjectPolicy.
 import type { AddProject } from '../../../application/projects/add-project.ts';
 import type { LaunchProject } from '../../../application/projects/launch-project.ts';
+import type { PickProjectFolder } from '../../../application/projects/pick-project-folder.ts';
 import type { ProjectQueries } from '../../../application/projects/project-queries.ts';
 import type { RemoveProject } from '../../../application/projects/remove-project.ts';
 import type { UpdateProject } from '../../../application/projects/update-project.ts';
@@ -15,6 +16,7 @@ export interface ProjectRouteDeps {
   readonly updateProject: Pick<UpdateProject, 'execute'>;
   readonly removeProject: Pick<RemoveProject, 'execute'>;
   readonly launchProject: Pick<LaunchProject, 'execute'>;
+  readonly pickProjectFolder: Pick<PickProjectFolder, 'execute'>;
 }
 
 const LAUNCH_MODES = new Set(['new', 'continue']);
@@ -26,6 +28,8 @@ export function registerProjectRoutes(router: Router, d: ProjectRouteDeps): void
     .get('/api/projects/running', async () => ok(await d.projectQueries.running()))
     // The add form: folders Claude Code opened, and a check of the folder being typed
     .get('/api/projects/suggestions', () => ok(d.projectQueries.suggestions()))
+    // The computer's folder dialog (instead of typing a path); { path: null } = cancelled
+    .post('/api/projects/pick-folder', async (ctx) => ok(await d.pickProjectFolder.execute(optionalString(await ctx.body(), 'start'))))
     .post('/api/projects/inspect', async (ctx) => ok(d.projectQueries.inspectPath(requiredString(await ctx.body(), 'path'))))
     .post('/api/projects', async (ctx) => {
       const body = await ctx.body();

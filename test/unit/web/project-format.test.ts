@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ProjectView } from '../../../src/application/projects/project-queries.ts';
-import { findProjects, initials, lastUsedLabel, launchedMessage } from '../../../web/shared/project-format.ts';
+import { findProjects, initials, lastUsedLabel, launchedMessage, splitFolder } from '../../../web/shared/project-format.ts';
 
 const view = (name: string, path: string, state: 'ready' | 'missing' = 'ready'): ProjectView => ({
   id: `p-${name.length}`,
@@ -57,4 +57,10 @@ test('launch toast says what was opened and with which account', () => {
     'Tiếp tục conversation gần nhất · CRM · a@x.com',
   );
   assert.equal(launchedMessage({ name: 'CRM' }, { mode: 'new', accountEmail: 'a@x.com' }), 'Session mới · CRM · a@x.com');
+});
+
+test('a folder is shown as its name + where it is (either separator, trailing one ignored)', () => {
+  assert.deepEqual(splitFolder(String.raw`C:\work\tsms-prod\ `.trim()), { name: 'tsms-prod', parent: String.raw`C:\work` });
+  assert.deepEqual(splitFolder('/home/me/app'), { name: 'app', parent: '/home/me' });
+  assert.deepEqual(splitFolder('app'), { name: 'app', parent: '' });
 });

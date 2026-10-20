@@ -44,7 +44,12 @@ export function fakeSessionManager(processes = [], agents = []) {
   return manager;
 }
 
-export async function startTestServer({ auth = fakeAuth(), sessionManager = fakeSessionManager(), terminals = [], opened = [] } = {}) {
+/** The computer's folder dialog, answered by the test: `next` is what the owner "picks" (null = cancel). */
+export function fakeFolderPicker() {
+  return { next: null, starts: [], async pick(start) { this.starts.push(start); return this.next; } };
+}
+
+export async function startTestServer({ auth = fakeAuth(), sessionManager = fakeSessionManager(), terminals = [], opened = [], folderPicker = fakeFolderPicker() } = {}) {
   const { composeServer } = await import('../../src/composition-root.ts');
   const server = http.createServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -60,7 +65,7 @@ export async function startTestServer({ auth = fakeAuth(), sessionManager = fake
   };
   const stepUp = { verify: (assertion, purpose) => auth.verifyStepUp(assertion, purpose) };
   // The real wiring (composition root) with fakes only where the machine would be touched
-  const app = composeServer({ port, log: () => {}, overrides: { auth, stepUp, sessionManager, terminal } });
+  const app = composeServer({ port, log: () => {}, overrides: { auth, stepUp, sessionManager, terminal, folderPicker } });
   try {
     app.start();
   } catch (err) {
@@ -93,7 +98,7 @@ export async function startTestServer({ auth = fakeAuth(), sessionManager = fake
   }
 
   return {
-    port, auth, sessionManager, terminals, opened, request,
+    port, auth, sessionManager, terminals, opened, folderPicker, request,
     get: (p, opts) => request('GET', p, undefined, opts),
     post: (p, body = {}, opts) => request('POST', p, body, opts),
     close: () => new Promise((resolve) => server.close(() => { app.stop(); resolve(); })),

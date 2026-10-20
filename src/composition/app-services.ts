@@ -16,11 +16,13 @@ import { AddProject } from '../application/projects/add-project.ts';
 import { LaunchProject } from '../application/projects/launch-project.ts';
 import { ProjectQueries } from '../application/projects/project-queries.ts';
 import { RemoveProject } from '../application/projects/remove-project.ts';
+import { PickProjectFolder } from '../application/projects/pick-project-folder.ts';
 import { UpdateProject } from '../application/projects/update-project.ts';
 import { ManageSettings } from '../application/settings/manage-settings.ts';
 import type { ClaudeSessionManager } from '../application/ports/claude-session-manager.ts';
 import type { StepUpVerifier } from '../application/ports/step-up.ts';
 import type { TerminalLauncher } from '../application/ports/terminal-launcher.ts';
+import type { FolderPicker } from '../application/ports/folder-picker.ts';
 import { AclClaudeConfigs } from '../infrastructure/claude-code/acl-claude-configs.ts';
 import { ClaudeCliRunner } from '../infrastructure/claude-code/claude-cli-runner.ts';
 import { ClaudeCodeCommands } from '../infrastructure/claude-code/claude-code-commands.ts';
@@ -28,6 +30,7 @@ import { currentLayout } from '../infrastructure/claude-code/claude-config-layou
 import { ClaudeLoginSessions } from '../infrastructure/claude-code/claude-login-sessions.ts';
 import { defaultClaudeSessionManager } from '../infrastructure/claude-code/claude-session-manager.ts';
 import { powerShellTerminalLauncher } from '../infrastructure/claude-code/claude-terminal-launcher.ts';
+import { windowsFolderPicker } from '../infrastructure/os/windows-folder-picker.ts';
 import { CompatibilityProbe, assertSwitchSupported } from '../infrastructure/claude-code/compatibility-probe.ts';
 import { FileTokenVault } from '../infrastructure/claude-code/file-token-vault.ts';
 import { FsVaultStorage } from '../infrastructure/claude-code/fs-vault-storage.ts';
@@ -61,9 +64,16 @@ export interface AppServiceOptions {
   /** Tests: running Claude Code sessions; default = the real OS (or the CLI test fixture). */
   readonly sessionManager?: ClaudeSessionManager;
   readonly terminal?: TerminalLauncher;
+  readonly folderPicker?: FolderPicker;
 }
 
-export function composeAppServices({ paths, stepUp, sessionManager, terminal = powerShellTerminalLauncher }: AppServiceOptions) {
+export function composeAppServices({
+  paths,
+  stepUp,
+  sessionManager,
+  terminal = powerShellTerminalLauncher,
+  folderPicker = windowsFolderPicker,
+}: AppServiceOptions) {
   const file = (name: string) => path.join(paths.dataDir, name);
   // app.db: account list, activations, /usage history, audit, settings (journal + lock + passkeys stay files)
   const db = SqliteDatabase.open(file('app.db'), MIGRATIONS);
@@ -135,6 +145,7 @@ export function composeAppServices({ paths, stepUp, sessionManager, terminal = p
     addProject: new AddProject({ projects, folders, events }),
     updateProject: new UpdateProject({ projects, folders, events }),
     removeProject: new RemoveProject({ projects, folders, events }),
+    pickProjectFolder: new PickProjectFolder({ picker: folderPicker, folders }),
     launchProject: new LaunchProject({
       projects,
       folders,

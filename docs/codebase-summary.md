@@ -13,6 +13,7 @@ docs/                             Tầm nhìn, thiết kế, kiến trúc, chu�
 mockups/                          Mockup giao diện đã duyệt (HTML tĩnh, dữ liệu giả): chuẩn để so khi làm UI
 plans/                            Plan chi tiết từng đợt (02 = lịch sử refactor; 01 SQLite cần viết lại)
 server.js                         Đọc dòng lệnh, gọi composition root, listen
+restart.bat                       Bấm đúp: tắt server đang chạy ở port (stop-dashboard.ps1) rồi npm start trong cửa sổ đó
 src/                              Kiến trúc Ports & Adapters (plan 02 §3): TypeScript chạy thẳng bằng Node 24
   composition-root.ts             Server: auth + HTTP trên đồ thị ứng dụng; test thay passkey/session/terminal bằng bản giả
   composition/
@@ -38,6 +39,7 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
     events/in-process-event-bus.ts  EventBus đồng bộ; subscriber lỗi không làm hỏng use case
     memory/project-memory.ts      Memory dùng chung theo dự án: trạng thái, bật/tắt (Windows Hello), danh sách
     settings/manage-settings.ts   Đọc / đổi cài đặt (kiểm hết trước khi lưu)
+    projects/                     Lối tắt tới thư mục dự án: ProjectQueries (danh sách, gợi ý, kiểm tra thư mục, session đang chạy), Add/Update/RemoveProject, LaunchProject (mở Claude Code: mới / tiếp tục), PickProjectFolder (hộp thoại chọn thư mục, một cái mỗi lúc)
   i18n/                           Câu tiếng Việt: lỗi (thiếu mã = lỗi biên dịch), kiểm tra tương thích, khôi phục switch, chuyển JSON → app.db; ASCII cho CLI
   infrastructure/                 Tầng duy nhất được đụng fs / child_process / os
     claude-code/                  Lớp cách ly Claude Code (ACL): MỌI hiểu biết về file/lệnh/định dạng của Claude Code
@@ -62,7 +64,7 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
       transcript-usage-reader.ts, usage-text-parser.ts, usage-limits-reader.ts  Token usage từ transcript; hạn mức từ /usage
       claude-terminal-launcher.ts Cửa sổ PowerShell chạy `claude --dangerously-skip-permissions`
       vault-onboarding.ts         Đánh dấu onboarding trong kho sau `claude auth login`
-    os/                           Danh sách tiến trình (Windows CIM / POSIX ps), cây tiến trình, kế hoạch đóng, taskkill, cửa sổ console
+    os/                           Danh sách tiến trình (Windows CIM / POSIX ps), cây tiến trình, kế hoạch đóng, taskkill, cửa sổ console, windows-folder-picker (hộp thoại chọn thư mục kiểu Explorer qua PowerShell, nổi trên trình duyệt)
     auth/                         SessionStore, PasskeyCredentialStore, PasskeyService (WebAuthn tiêm vào)
     persistence/                  json-file (atomic), app-data-file, file-snapshot, legacy-app-data-migration, json-operation-journal (journal switch: cố ý vẫn là file), vault-paths
       sqlite/                     app.db: sqlite-database (nơi DUY NHẤT import node:sqlite: PRAGMA, migration, transaction), migrations (schema theo version), Sqlite* repository (account, activation, usage-limit-history, audit-log, memory-share-registry, app-settings), json-to-sqlite-import + legacy-json-state (chuyển JSON cũ một lần)
@@ -88,7 +90,7 @@ web/                              Code giao diện MỌI trang: TypeScript (+ Li
     components/                   Trang theo thứ tự: <active-account> = thẻ "Đang dùng" (account-hero: vòng đo Phiên/Tuần + <reset-countdown> đếm ngược tới giờ reset Claude báo) → <token-usage-section> → <other-accounts> = lưới thẻ account khác (account-card, mở "Chi tiết") → <project-memory-section>; accounts-view = lớp nền chung của 2 component account; limit-views (vòng đo, thanh đo, danh sách hạn mức), command-button, <compatibility-banner> (chỉ khi switch bị khoá), 4 popup. Giải thích dài để trong ⓘ (tooltip), không chiếm chỗ trên trang
   projects/                       Trang Projects
     main.ts, projects-store.ts, projects-data.ts  Nối component; state (projects, gợi ý, account của máy = hạn mức đầu tiên mỗi loại, session đang chạy, nút đang bận); nạp + tải lại khi focus
-    components/                   <account-chip> (account terminal sẽ dùng + % lần đo gần nhất) · <project-list> (đang tải / lỗi / lần đầu có gợi ý / lưới thẻ) · project-card (cấu trúc thẻ cố định, nút theo allowedActions) · <project-form-dialog> + project-form-parts (thêm / sửa / bỏ) · <terminal-settings-dialog>
+    components/                   <account-chip> (account terminal sẽ dùng + % lần đo gần nhất) · <project-list> (đang tải / lỗi / lần đầu có gợi ý / lưới thẻ) · project-card (cấu trúc thẻ cố định, nút theo allowedActions) · <project-form-dialog> + project-form-parts (thêm / sửa / bỏ: chọn thư mục trước, rồi tên gợi nhớ / màu / ghim) · folder-suggestion-list (thư mục Claude Code từng mở: một dòng gọn mỗi thư mục, cột thẳng hàng, "Xem thêm") · <terminal-settings-dialog>
 scripts/claude-switch.mjs         Điểm vào CLI: cùng đồ thị use case với server (cùng khoá, cùng journal), xem src/interfaces/cli
 scripts/claude-switch.ps1         Lệnh PowerShell claude-switch <email>: switch cả máy + mở Claude (skip permissions)
 scripts/write-erd-sql.mjs         `npm run db:erd`: sinh database/erd.sql từ migrations

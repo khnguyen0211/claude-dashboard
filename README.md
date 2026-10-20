@@ -8,6 +8,7 @@ Dashboard chạy local để quản lý nhiều account Claude Code theo mô hì
 cd claude-account-dashboard
 npm install        # lần đầu
 npm start          # build giao diện (web/ → dashboard/dist + public/dist) rồi chạy http://localhost:4317   (đổi port: $env:PORT=5000; npm start)
+.\restart.bat      # bấm đúp: tắt server đang chạy ở port 4317 (nếu có) rồi npm start trong cửa sổ đó (Ctrl+C để tắt)
 npm test           # unit + characterization test (node:test; home tạm + `claude` giả, không bao giờ chạy claude thật)
 npm run check      # typecheck + lint + format + luật phân tầng + test + test giao diện: chạy trước mỗi commit
 npm run test:ui    # giao diện trong Edge/Chrome thật (headless), API thật trên sandbox: mọi trạng thái × 4 độ rộng (1920/1366/768/390); ảnh chụp ở test-output/ui/
@@ -55,7 +56,7 @@ Lối tắt tới thư mục dự án: bấm một nút là mở terminal chạy
   - **↻ Tiếp tục**: mở lại conversation gần nhất có trả lời (`--resume`). **+ Mới**: conversation mới. Chưa từng dùng: một nút **▶ Mở Claude**.
   - **⋯**: đổi tên, thư mục, màu, ghim lên đầu, **Bỏ khỏi danh sách** (bấm 2 lần; chỉ xoá lối tắt, thư mục và conversation không bị đụng).
   - Thư mục bị dời / xoá: thẻ xám + **Sửa đường dẫn**.
-- **+ Thêm project**: dán đường dẫn (tự kiểm tra, gợi ý tên, báo nếu nằm trong repo git để dùng gốc repo) hoặc chọn từ các thư mục Claude Code từng mở. Lần đầu: trang gợi ý sẵn các thư mục này, một cú bấm để thêm.
+- **+ Thêm project**: **Chọn thư mục…** mở hộp thoại chọn thư mục của Windows (trên máy chạy dashboard), hoặc chọn từ các thư mục Claude Code từng mở (3 dòng gọn, "Xem thêm" cho phần còn lại); "Dán đường dẫn" để dự phòng (điện thoại luôn dùng cách này). Thư mục được kiểm tra (dùng được, nằm trong repo git → gợi ý dùng gốc repo, đã có trong danh sách); chỉ cần gõ **tên gợi nhớ** (mặc định = tên thư mục). Lần đầu: trang gợi ý sẵn các thư mục này, một cú bấm để thêm.
 - **Ctrl K** (mọi trang quản lý): gõ tên project (không cần dấu) → **Enter** tiếp tục, **Shift Enter** mới.
 - **Nút terminal** (góc phải): mở bằng PowerShell hoặc Windows Terminal (tab mới). Ẩn trên điện thoại vì terminal chỉ mở trên máy tính.
 

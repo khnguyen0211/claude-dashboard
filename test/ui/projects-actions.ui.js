@@ -63,7 +63,7 @@ test('first visit: add a folder Claude Code opened in one click, open Claude the
   const ui = await projectsPage();
   try {
     // "Thêm" on a suggestion: the form opens with the folder and the name it proposes
-    await ui.page.locator('.p-empty .p-suggest-row', { hasText: 'hiptech-crm' }).getByRole('button', { name: 'Thêm' }).click();
+    await ui.page.locator('.p-empty .fs-row', { hasText: 'hiptech-crm' }).click();
     await ui.page.locator('#project-form[open] #pf-status.ok').waitFor();
     assert.equal(await ui.page.locator('#pf-name').inputValue(), 'hiptech-crm');
     await ui.page.locator('#pf-save').click();
@@ -85,6 +85,33 @@ test('first visit: add a folder Claude Code opened in one click, open Claude the
     await card(ui, 'hiptech-crm').locator('[data-cmd="continue"]').click();
     await toast(ui, 'Tiếp tục conversation gần nhất · hiptech-crm');
     assert.deepEqual(opened.at(-1).session, { kind: 'resume', sessionId: SESSION, fork: false });
+    assert.deepEqual(ui.errors, []);
+  } finally {
+    await ui.close();
+  }
+});
+
+test("add with the computer's folder dialog: cancel changes nothing; a picked folder gets the alias the owner types", async () => {
+  sandbox.seed([ACTIVE]);
+  const dir = folder('tsms-prod');
+  const ui = await projectsPage();
+  try {
+    await ui.page.locator('#empty-add').click();
+    app.folderPicker.next = null; // the owner closes the dialog
+    await ui.page.locator('#project-form[open] #pf-browse').click();
+    await ui.page.locator('#pf-browse', { hasText: 'Chọn thư mục' }).waitFor();
+    assert.equal(await ui.page.locator('#pf-name').count(), 0, 'nothing to name before a folder is chosen');
+
+    app.folderPicker.next = dir;
+    await ui.page.locator('#pf-browse').click();
+    await ui.page.locator('#pf-status.ok').waitFor();
+    await ui.page.locator('.pf-folder', { hasText: 'tsms-prod' }).waitFor();
+    assert.equal(await ui.page.locator('#pf-name').inputValue(), 'tsms-prod', 'the folder name until the owner types one');
+    await ui.page.locator('#pf-name').fill('TSMS · production');
+    await ui.page.locator('#pf-save').click();
+    await toast(ui, 'Đã thêm TSMS · production');
+    const added = (await app.get('/api/projects')).body;
+    assert.deepEqual(added.map((p) => [p.name, p.path]), [['TSMS · production', dir]]);
     assert.deepEqual(ui.errors, []);
   } finally {
     await ui.close();

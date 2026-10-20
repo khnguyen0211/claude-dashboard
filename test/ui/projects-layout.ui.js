@@ -109,10 +109,16 @@ test('light theme: same layout, readable glass', async () => {
 });
 
 test('popups: add (folder inside a git repo), edit a missing project, Ctrl+K launcher, terminal setting', async () => {
+  // A folder picked in the computer's dialog (phones paste it: the dialog would open on the computer)
   await atEveryWidth('projects-add', async (ui) => {
     await loadPage(ui);
     await ui.page.locator('#add-project').click();
-    await ui.page.locator('#pf-path').fill(path.join(sandbox.home, 'work', 'hiptech-crm', 'apps'));
+    const apps = path.join(sandbox.home, 'work', 'hiptech-crm', 'apps');
+    if (await ui.page.locator('#pf-path').isVisible()) await ui.page.locator('#pf-path').fill(apps);
+    else {
+      app.folderPicker.next = apps;
+      await ui.page.locator('#pf-browse').click();
+    }
     await ui.page.locator('#pf-status.ok').waitFor();
     await ui.page.locator('.pf-hint').waitFor();
   });
@@ -143,11 +149,24 @@ test('popups: add (folder inside a git repo), edit a missing project, Ctrl+K lau
 test('first visit: no project yet, folders Claude Code opened offered in one click', async () => {
   sandbox.seed([ACTIVE]);
   const state = JSON.parse(fs.readFileSync(sandbox.live.stateFile, 'utf8'));
-  const dirs = [folder('hiptech-crm'), folder('landing-2026'), folder('a-very-long-folder-name-that-must-be-cut-nicely-on-a-phone/and/deeper')];
+  const dirs = [
+    folder('hiptech-crm'),
+    folder('landing-2026'),
+    folder('a-very-long-folder-name-that-must-be-cut-nicely-on-a-phone/and/deeper'),
+    folder('tsms/lotte/gems-service-tsms'),
+    folder('tsms/schedule-service-tsms'),
+  ];
   state.projects = Object.fromEntries(dirs.map((d) => [d, {}]));
   sandbox.writeFile(sandbox.live.stateFile, state);
   conversation(dirs[0], new Date(Date.now() - 3600_000).toISOString());
   await atEveryWidth('projects-empty', loadPage);
+  // The add form before a folder is chosen: "Chọn thư mục…" (or the path box on phones) + the same short list
+  await atEveryWidth('projects-add-start', async (ui) => {
+    await loadPage(ui);
+    await ui.page.locator('#empty-add').click();
+    await ui.page.locator('#project-form[open] .fs-row').first().waitFor();
+    await ui.page.locator('#project-form .fs-more summary').click();
+  });
 });
 
 test('no account on the machine: a warning chip instead of figures', async () => {

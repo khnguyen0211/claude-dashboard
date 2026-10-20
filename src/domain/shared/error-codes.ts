@@ -83,6 +83,10 @@ export interface ErrorParams {
   PROJECT_ALREADY_ADDED: { name: string };
   PROJECT_NAME_INVALID: None;
   PROJECT_COLOR_INVALID: None;
+  /** The folder dialog is already open on the computer (one at a time). */
+  FOLDER_PICKER_OPEN: None;
+  /** The folder dialog could not be shown (not Windows, PowerShell failed). */
+  FOLDER_PICKER_FAILED: None;
   /** ~/.claude is logged in as no account: a terminal would open logged out. */
   NO_ACTIVE_ACCOUNT: None;
   SESSION_ID_INVALID: None;

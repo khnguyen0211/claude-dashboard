@@ -5,7 +5,8 @@
 //   3. the top-level blocks of the page share ONE column (a block wider than its siblings = broken,
 //      e.g. a banner spanning the screen while the content is centred); a component host with
 //      display: contents is looked through, its children are checked as blocks of the column
-//   4. children of a flex/grid row never overlap each other (crowded rows at narrow widths)
+//   4. children of a flex/grid row never overlap each other (crowded rows at narrow widths), counting the
+//      text a child paints outside its box (a 0px grid column still draws its text over the neighbour)
 //   5. text never spills out of its own box (overflow visible + content wider than the box)
 //   6. a box that clips (overflow hidden, e.g. rounded lists) never cuts off a child: only a text
 //      ellipsis or a scrolling box may hide content on purpose
@@ -37,6 +38,21 @@ export function auditLayout() {
     if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return false;
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
+  };
+  /** Where an element really paints: its box, grown by content that overflows it visibly (a span squeezed to
+   *  0px in a grid column still draws its text over the neighbour: "08:43" under "Chọn", 20/10/2026). */
+  const paintedBox = (el) => {
+    const r = el.getBoundingClientRect();
+    const st = getComputedStyle(el);
+    if (st.overflowX !== 'visible') return r;
+    return { left: r.left, top: r.top, right: Math.max(r.right, r.left + el.scrollWidth), bottom: Math.max(r.bottom, r.top + el.scrollHeight) };
+  };
+  /** Squeezed to nothing but still painting text (isVisible() skips 0px boxes). */
+  const paintsText = (el) => {
+    const st = getComputedStyle(el);
+    if (el.closest('[hidden]') || el.closest('dialog:not([open])') || st.display === 'none' || st.visibility === 'hidden') return false;
+    const b = paintedBox(el);
+    return Boolean(el.textContent?.trim()) && b.right - b.left > TOL && b.bottom - b.top > TOL;
   };
   /** Inside a box that scrolls horizontally, or a text ellipsis: hiding content there is the design. */
   const clippedByAncestor = (el) => {
@@ -97,11 +113,12 @@ export function auditLayout() {
   for (const el of all) {
     const d = getComputedStyle(el).display;
     if (!d.includes('flex') && !d.includes('grid')) continue;
-    const kids = [...el.children].filter((k) => isVisible(k) && !isOverlay(k));
+    if (!isVisible(el)) continue;
+    const kids = [...el.children].filter((k) => (isVisible(k) || paintsText(k)) && !isOverlay(k));
     for (let i = 0; i < kids.length; i++) {
-      const a = kids[i].getBoundingClientRect();
+      const a = paintedBox(kids[i]);
       for (let j = i + 1; j < kids.length; j++) {
-        const b = kids[j].getBoundingClientRect();
+        const b = paintedBox(kids[j]);
         const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
         const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
         if (w > TOL && h > TOL) problems.push(`overlapping: ${name(kids[i])} and ${name(kids[j])} in ${name(el)}`);

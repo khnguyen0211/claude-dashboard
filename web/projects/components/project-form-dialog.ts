@@ -1,17 +1,16 @@
-// <project-form-dialog>: add a project, or edit one (rename, folder, colour, pin, remove from the list).
-// The folder is checked while typing (POST /api/projects/inspect): usable, git root above it, already added.
-// The name follows the folder until the owner types one. Removing asks twice inside the popup (no confirm()).
+// <project-form-dialog>: add / edit a project. The folder is CHOSEN (computer's folder dialog, or a folder Claude Code
+// opened; pasting is the fallback), then checked (/inspect); the owner only types the alias. Remove asks twice.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ApiClient } from '../../shared/api-client.ts';
 import type { PathInspection, ProjectView } from '../../shared/api-types.ts';
 import { dialogStatus, type DialogStatus } from '../../shared/dialog-status.ts';
 import { WiredElement } from '../../shared/light-element.ts';
+import { splitFolder } from '../../shared/project-format.ts';
 import { StoreController } from '../../shared/store.ts';
 import { errorMessage, type Toast } from '../../shared/toast.ts';
 import type { ProjectsState, ProjectsStore } from '../projects-store.ts';
-import { PROJECT_COLORS, folderSuggestions, gitHint, inspectionStatus, swatches } from './project-form-parts.ts';
-
-const CHECK_DELAY_MS = 350;
+import { folderSuggestionList } from './folder-suggestion-list.ts';
+import { PROJECT_COLORS, detailsFields, folderField, formActions, gitHint, inspectionStatus } from './project-form-parts.ts';
 
 export interface ProjectFormDeps {
   readonly api: ApiClient;
@@ -31,6 +30,8 @@ export class ProjectFormDialog extends WiredElement<ProjectFormDeps> {
   #inspection: PathInspection | null = null;
   #status: DialogStatus = { text: '' };
   #busy = false;
+  #browsing = false;
+  #typing = false;
   #confirmRemove = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -52,12 +53,13 @@ export class ProjectFormDialog extends WiredElement<ProjectFormDeps> {
     this.#color = project?.color ?? PROJECT_COLORS[count % PROJECT_COLORS.length] ?? PROJECT_COLORS[0];
     this.#pinned = project?.pinned ?? false;
     this.#inspection = null;
+    this.#typing = !project && matchMedia('(max-width: 760px)').matches; // phone: the dialog would open on the computer
     this.#confirmRemove = false;
-    this.#status = { text: project?.state === 'missing' ? 'Thư mục đã bị dời hoặc xoá: chọn đường dẫn mới.' : '' };
+    this.#status = { text: project?.state === 'missing' ? 'Thư mục đã bị dời hoặc xoá: chọn thư mục mới.' : '' };
     this.requestUpdate();
     await this.updateComplete;
     this.querySelector('dialog')?.showModal();
-    this.querySelector<HTMLInputElement>('#pf-path')?.focus();
+    this.querySelector<HTMLElement>(project ? '#pf-name' : '#pf-browse')?.focus();
     if (this.#path && !project) void this.#inspect();
   }
 
@@ -66,12 +68,37 @@ export class ProjectFormDialog extends WiredElement<ProjectFormDeps> {
     this.querySelector('dialog')?.close();
   }
 
-  #onPath(value: string): void {
+  /** A folder chosen (dialog, suggestion, git root): checked at once. */
+  #choose(path: string): void {
+    this.#path = path;
+    this.#typing = false;
+    this.#inspection = null;
+    void this.#inspect();
+  }
+
+  #onTyped(value: string): void {
     this.#path = value;
     this.#inspection = null;
     clearTimeout(this.#timer);
-    this.#timer = setTimeout(() => void this.#inspect(), CHECK_DELAY_MS);
+    this.#timer = setTimeout(() => void this.#inspect(), 350); // once typing pauses
     this.requestUpdate();
+  }
+
+  /** The computer's folder dialog; it starts at the current folder, else next to the latest one Claude Code opened. */
+  async #browse(): Promise<void> {
+    const start = this.#path.trim() || splitFolder(this.#view?.state.suggestions[0]?.path ?? '').parent;
+    this.#browsing = true;
+    this.requestUpdate();
+    try {
+      const { path } = await this.deps.api.pickProjectFolder(start || undefined);
+      if (path) this.#choose(path);
+    } catch (err) {
+      this.#status = { text: errorMessage(err), kind: 'error' };
+      this.#typing = true;
+    } finally {
+      this.#browsing = false;
+      this.requestUpdate();
+    }
   }
 
   async #inspect(): Promise<void> {
@@ -82,7 +109,7 @@ export class ProjectFormDialog extends WiredElement<ProjectFormDeps> {
     }
     try {
       const r = await this.deps.api.inspectProjectPath(path);
-      if (path !== this.#path.trim()) return; // typed on meanwhile
+      if (path !== this.#path.trim()) return; // changed meanwhile
       this.#inspection = r;
       if (!this.#nameTyped) this.#name = r.suggestedName;
       this.#status = inspectionStatus(r, this.#editing?.id ?? null);
@@ -131,66 +158,40 @@ export class ProjectFormDialog extends WiredElement<ProjectFormDeps> {
     const state = this.#view?.state;
     if (!state) return nothing;
     const editing = this.#editing;
-    const taken = this.#status.kind === 'error';
-    const canSave = !this.#busy && Boolean(this.#path.trim()) && Boolean(this.#name.trim()) && !taken;
+    const chosen = Boolean(this.#path.trim());
+    const canSave = !this.#busy && chosen && Boolean(this.#name.trim()) && this.#status.kind !== 'error';
     return html`<dialog class="modal" id="project-form" aria-labelledby="pf-title" @close=${() => clearTimeout(this.#timer)}>
       <h2 id="pf-title">${editing ? 'Sửa project' : 'Thêm project'}</h2>
-      <label class="field" for="pf-path"
-        >Thư mục
-        <input
-          id="pf-path"
-          class="mono"
-          type="text"
-          spellcheck="false"
-          autocomplete="off"
-          placeholder="C:\\work\\my-project"
-          .value=${this.#path}
-          @input=${(e: Event) => this.#onPath((e.target as HTMLInputElement).value)}
-          @keydown=${(e: KeyboardEvent) => e.key === 'Enter' && void this.#inspect()}
-        />
-      </label>
-      ${dialogStatus('pf-status', this.#status)} ${gitHint(this.#inspection?.gitRoot, (root) => this.#onPath(root))}
-      <label class="field" for="pf-name"
-        >Tên
-        <input
-          id="pf-name"
-          type="text"
-          maxlength="60"
-          .value=${this.#name}
-          @input=${(e: Event) => {
-            this.#name = (e.target as HTMLInputElement).value;
-            this.#nameTyped = true;
-            this.requestUpdate();
-          }}
-        />
-      </label>
-      ${swatches(this.#color, (c) => {
-        this.#color = c;
-        this.requestUpdate();
+      ${folderField({
+        path: this.#path,
+        browsing: this.#browsing,
+        typing: this.#typing,
+        browse: () => void this.#browse(),
+        startTyping: () => ((this.#typing = true), this.requestUpdate()),
+        input: (value) => this.#onTyped(value),
       })}
-      <label class="check-row"
-        ><input
-          type="checkbox"
-          id="pf-pinned"
-          .checked=${this.#pinned}
-          @change=${(e: Event) => (this.#pinned = (e.target as HTMLInputElement).checked)}
-        /><span>Ghim lên đầu</span></label
-      >
-      ${editing || this.#path.trim() ? nothing : folderSuggestions(state.suggestions, (path) => this.#onPath(path))}
-      <div class="modal-actions">
-        ${
-          editing
-            ? html`<button class="btn danger-ghost push-left" type="button" id="pf-remove" @click=${() => void this.#remove()}>
-                ${this.#confirmRemove ? 'Bấm lần nữa để bỏ' : 'Bỏ khỏi danh sách'}
-              </button>`
-            : nothing
-        }
-        <button class="btn" type="button" id="pf-cancel" @click=${() => this.#close()}>Huỷ</button>
-        <button class="btn primary" type="button" id="pf-save" ?disabled=${!canSave} @click=${() => void this.#save()}>
-          ${this.#busy ? 'Đang lưu…' : editing ? 'Lưu' : 'Thêm'}
-        </button>
-      </div>
-      ${editing ? html`<p class="pf-note">Bỏ khỏi danh sách chỉ xoá shortcut. Thư mục, file và conversation không bị đụng.</p>` : nothing}
+      ${dialogStatus('pf-status', this.#status)} ${gitHint(this.#inspection?.gitRoot, (root) => this.#choose(root))}
+      ${
+        chosen || editing
+          ? detailsFields({
+              name: this.#name,
+              color: this.#color,
+              pinned: this.#pinned,
+              rename: (name) => ((this.#name = name), (this.#nameTyped = true), this.requestUpdate()),
+              recolor: (color) => ((this.#color = color), this.requestUpdate()),
+              pin: (pinned) => (this.#pinned = pinned),
+            })
+          : folderSuggestionList(state.suggestions, { action: 'Chọn', choose: (p) => this.#choose(p) })
+      }
+      ${formActions({
+        editing: Boolean(editing),
+        confirmRemove: this.#confirmRemove,
+        busy: this.#busy,
+        canSave,
+        remove: () => void this.#remove(),
+        cancel: () => this.#close(),
+        save: () => void this.#save(),
+      })}
     </dialog>`;
   }
 }

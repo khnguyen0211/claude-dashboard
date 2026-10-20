@@ -111,6 +111,8 @@ export const ERROR_MESSAGES_VI: MessageTable = {
   PROJECT_ALREADY_ADDED: ({ name }) => `Thư mục này đã có trong danh sách: "${name}".`,
   PROJECT_NAME_INVALID: () => 'Tên cần từ 1 đến 60 ký tự.',
   PROJECT_COLOR_INVALID: () => 'Màu không hợp lệ.',
+  FOLDER_PICKER_OPEN: () => 'Hộp thoại chọn thư mục đang mở trên máy tính.',
+  FOLDER_PICKER_FAILED: () => 'Không mở được hộp thoại chọn thư mục: dán đường dẫn vào ô Thư mục.',
   NO_ACTIVE_ACCOUNT: () => 'Chưa có account nào đang dùng cho cả máy (~/.claude đã đăng xuất). Chọn account ở trang Accounts trước.',
   SESSION_ID_INVALID: () => 'Mã conversation không hợp lệ.',
 
