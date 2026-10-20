@@ -6,7 +6,8 @@
 > định nghĩa **hợp đồng API** cho giao diện dùng sau.
 > Trạng thái: **Phase 0 + 1 xong** (18/10/2026, lô A + B). Khác plan một chút: số `/usage` lần trước là
 > `AccountUsage.lastKnownLimits()` (không phải `AccountQueries`); các store JSON bị gỡ, phần đọc file cũ cho bước chuyển
-> nằm ở `sqlite/legacy-json-state.ts`; cài đặt có use case `ManageSettings`. Phase 1 xong (20/10/2026, lô C + D + UI-1: trang `/manage/projects/`). Tiếp theo: lô E (Phase 2).
+> nằm ở `sqlite/legacy-json-state.ts`; cài đặt có use case `ManageSettings`. Phase 1 xong (20/10/2026, lô C + D + UI-1: trang `/manage/projects/`). **Phase 2 (lô E + F) được thay bằng
+> `plans/05-conversations-implementation.md`** (20/10/2026: kế hoạch triển khai chi tiết, theo UI v4 3 tab, thêm lô G giao diện).
 
 ## 0. Tóm tắt
 - 3 bounded context: **accounts** (đã có, chỉ đổi kho lưu), **projects** (mới), **conversations** (mới, đọc transcript).
