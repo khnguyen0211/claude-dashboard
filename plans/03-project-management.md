@@ -166,7 +166,7 @@ erDiagram
 
 **Ở lại file (không vào DB):** journal switch `operations/*.json` (phục hồi token phải chạy cả khi DB hỏng),
 `account-switch.lock` (khoá theo PID), `passkeys.json` (cổng đăng nhập không phụ thuộc DB), `dev-sessions.json`, `logs/`.
-**Không bao giờ lưu:** token, nội dung `.credentials.json`, "account đang dùng" (luôn tính từ `~/.claude`), nội dung conversation.
+**Không bao giờ lưu:** token, nội dung `.credentials.json`, "account đang dùng" (luôn tính từ `~/.claude`), nội dung conversation (ngoại lệ, quyết định 47: excerpt prompt đầu + cuối ≤ 300 ký tự để tìm kiếm).
 
 ### 3.4 Account: lưu thêm gì?
 | # | Đề xuất | Giá trị | Khuyến nghị |

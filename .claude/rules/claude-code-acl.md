@@ -13,6 +13,13 @@ paths:
 - **Only rely on what Claude Code documents or prints** (`claude --help`, `claude agents --json`,
   `claude auth …`, settings/hooks docs). Never invent a flag or a format. Write down the Claude Code
   version you verified a behaviour with (code comment or `docs/decisions.md`).
+- **Transcripts** (`~/.claude/projects/<slug>/<sid>.jsonl`): only the location, slug rule, sid = file name, retention
+  and the CLI flags are documented. The line format is internal to Claude Code and "changes between versions"
+  (docs, sessions page), so parsing it is display-only (decision 50): an unknown format degrades to `unreadable`
+  and never blocks resume / fork. Known-but-ignored line types are DATA (`transcript-line-types.json`). Mirror
+  Claude Code's own semantics (decision 48): hide `-p`/SDK/`/loop` sessions, title order, `--continue` scope,
+  rewound branches are not the conversation. A running process's session id comes only from
+  `claude agents --json` (`/clear`, `/resume`, `/branch` switch it mid-process; the command line is stale).
 - Start `claude` **only through `ClaudeCliRunner`**: no shell (the npm shim is resolved to the package's
   `claude.exe`; unknown shims go through `cmd.exe` with quoted, checked arguments), env from
   `claudeEnvFor` (drops npm's `node_modules\.bin` from PATH: it once made the app run a stray old Claude
