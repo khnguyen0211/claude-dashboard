@@ -25,7 +25,7 @@ _Cập nhật: 20/10/2026._
 | Việc | Ghi chú |
 |---|---|
 | **Sao lưu** | Chưa có remote ngoài máy |
-| **Project management Phase 2 (conversations)** | `plans/05-conversations-implementation.md` (bản 2, 20/10/2026): bước 0 (fixture Claude Code thật + bảng K, cổng) → 1 khung v4 → 2 tầng A → 3 tầng B → 4 index + API (cổng) → 5 danh sách → 6 đọc lượt → 7 mở terminal → 8 hoàn thiện. Quyết định 47–51 |
+| **Project management Phase 2 (conversations)** | `plans/05-conversations-implementation.md` (bản 2, 20/10/2026): 2 phase, chủ dự án review cuối mỗi phase. **Phase 1 — Xem** (bước 0–5: fixture + bảng K, khung v4, đọc transcript, index + API, danh sách); **Phase 2 — Đọc và mở** (bước 6–8: đọc lượt, Tiếp tục / Bản sao / đang chạy, hiệu năng + docs). Quyết định 47–51 |
 | **Sổ tay Claude Code mới** | Chờ plan của chủ dự án (bản cũ: commit `9cb195c`) |
 | **Design system** | Gom mọi màu / bo góc / chuyển động thành token, trang mẫu UI, đổi "vibe" ở một chỗ (bước đầu đã làm: `public/ambient-sky.css`, `web/shared/`) |
 

@@ -469,16 +469,26 @@ interface ConversationView {
 
 ---
 
-## 12. Các bước triển khai
-Cỡ: **S** ≤ 0,5 ngày công agent · **M** ~1 · **L** ~2. Mỗi bước: test của bước xanh → `npm run check` → **một commit** (không push)
-→ báo cáo ngắn. Bước có **cổng** thì dừng chờ chủ dự án.
+## 12. Triển khai: 2 phase
+Cỡ: **S** ≤ 0,5 ngày công agent · **M** ~1 · **L** ~2.
 
-### Bước 0 — Thử nghiệm với Claude Code thật (cổng) · ~1,5 ngày
+| Phase | Gồm | Cuối phase chủ dự án có | ~Ngày công |
+|---|---|---|---|
+| **Phase 1 — Xem** (chỉ đọc) | Bước 0–5 | Trang project v4 chạy thật: tab Conversations (danh sách, tìm, ★, ẩn), Source, Harness; API danh sách; bảng K | ~13 |
+| **Phase 2 — Đọc và mở** | Bước 6–8 | Đọc lượt, Tiếp tục / Bản sao / đang chạy, hiệu năng, docs đầy đủ | ~6 |
+
+Cách làm trong một phase: **không dừng giữa chừng**. Mỗi bước xanh → `npm run check` → một commit (không push), làm tiếp.
+Chỉ dừng hỏi giữa phase khi một kết quả (vd bảng K) **trái một quyết định đã chốt** (luật 10). Hết phase → báo cáo tiếng Việt
+(đã làm, bằng chứng, ảnh 4 khổ, số đo, câu hỏi) → **chủ dự án review**, feedback sửa xong mới sang phase sau.
+
+## Phase 1 — Xem (bước 0–5)
+
+### Bước 0 — Thử nghiệm với Claude Code thật · ~1,5 ngày
 | ID | Việc | File | Cỡ | Xong khi |
 |---|---|---|---|---|
 | 0.1 | Script sinh fixture trên sandbox `CAD_HOME` (Haiku): prompt thường, khối text dài, `/rename`, `/usage` (không trả lời), Bash + Edit + Read, thư mục con, rewind, `/compact`, `/clear`, `/branch`, `--resume`, `--fork-session` (+ `--session-id`), `/cd`, `claude -p`, `/loop` nếu dùng được, `--bg` | `test/real-claude/make-transcript-fixtures.real.js`, `test/fixtures/claude-code/2.1.304/` | M | fixture + `README.md` (lệnh, version) |
 | 0.2 | Trả lời K1–K14; lập `transcript-line-types.json` từ fixture + bảng 2.2 | `plans/05` §2.3, `conversations/transcript-line-types.json` | S | bảng K điền đủ; plan sửa theo kết quả |
-**Cổng:** chủ dự án xem bảng K. Kết quả đổi thiết kế (K4, K6, K10, K13, K14) → sửa plan trước bước 2.
+Kết quả K đổi thiết kế kỹ thuật (K4, K6, K10, K13, K14) → sửa plan rồi làm tiếp; trái quyết định đã chốt → dừng hỏi.
 
 ### Bước 1 — Khung trang v4 (không cần backend) · ~2 ngày
 | ID | Việc | Cỡ | Xong khi |
@@ -509,12 +519,16 @@ Cỡ: **S** ≤ 0,5 ngày công agent · **M** ~1 · **L** ~2. Mỗi bước: te
 | 4.1 | `ConversationIndexer` (single-flight, tiến độ, xoá theo, chuyển chỗ, nền lúc khởi động) | M | test mọi nhánh §5.4 |
 | 4.2 | `ConversationQueries.list` + `MarkConversation` + `ConversationView`; `ProjectQueries.conversationCount` | M | lọc ★ / ● / `ẩn:`, tìm không dấu, lồng nhau, chỉ `listed` |
 | 4.3 | Routes list + mark, wiring `conversation-services.ts`, lỗi mới, characterization | S | qua composition root thật |
-**Cổng:** chủ dự án gọi API trên sandbox (`curl`) hoặc xem số đếm trên bản copy dữ liệu; tiêu đề có giống `/resume` không.
 
 ### Bước 5 — UI danh sách · ~2 ngày
 | ID | Việc | Cỡ | Xong khi |
 |---|---|---|---|
-| 5.1 | Store + data + `conversation-row-view.ts` (nhóm ngày, unit test) + danh sách + tìm / ★ / ● / `ẩn:` + làm mới 30 s; bật tab Conversations làm mặc định | M | mỗi trạng thái × 4 khổ, ảnh đã xem |
+| 5.1 | Store + data + `conversation-row-view.ts` (nhóm ngày, unit test) + danh sách + tìm / ★ / ● / `ẩn:` + làm mới 30 s; bật tab Conversations làm mặc định. Khung phải: tiêu đề + meta + ★ (lượt và nút mở ở Phase 2) | M | mỗi trạng thái × 4 khổ, ảnh đã xem |
+
+**Review cuối Phase 1:** bảng K + fixture; ảnh 4 khổ × sáng / tối của 3 tab; API danh sách chạy trên một **bản copy** transcript thật
+(sandbox, chỉ đọc) để chủ dự án so tiêu đề / số lượng với `/resume` của Claude Code; `npm run check`.
+
+## Phase 2 — Đọc và mở (bước 6–8)
 
 ### Bước 6 — Đọc lượt · ~2,5 ngày
 | ID | Việc | Cỡ | Xong khi |
@@ -536,7 +550,9 @@ Cỡ: **S** ≤ 0,5 ngày công agent · **M** ~1 · **L** ~2. Mỗi bước: te
 | 8.1 | Đo hiệu năng §10, sửa nếu vượt | S | số đo trong báo cáo |
 | 8.2 | Checklist §7 trên code (ảnh sáng / tối), docs §14, báo cáo | S | |
 
-Tổng ~19 ngày công agent. Thứ tự: 0 → (1 song song 2–3) → 4 → 5 → 6 → 7 → 8. Đường găng: **0 → 3 → 4 → 5 → 7 → 8**.
+**Review cuối Phase 2:** bằng chứng chạy thật (resume / fork / mới / đang chạy / chạy nền), số đo hiệu năng, ảnh, checklist §7, docs.
+
+Tổng ~19 ngày công agent. Thứ tự trong Phase 1: 0 → (1 song song 2–3) → 4 → 5; Phase 2: 6 → 7 → 8.
 
 ---
 
