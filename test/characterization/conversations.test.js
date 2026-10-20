@@ -1,0 +1,98 @@
+// Characterization of /api/projects/:id/conversations* (plans/05 §6) through the real HTTP handler and
+// composition root on a sandbox, over transcripts REAL Claude Code 2.1.304 wrote (test/fixtures/claude-code):
+// the list mirrors /resume (titles, -p sessions left out), nested projects, search, ★ / hidden, errors.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Sandbox } from '../support/sandbox.js';
+
+const sandbox = new Sandbox().activate();
+const { startTestServer, waitFor } = await import('../support/test-server.js');
+const { projectSlug } = await import('../../src/infrastructure/claude-code/claude-project-dirs.ts');
+let app;
+before(async () => { app = await startTestServer(); });
+after(async () => { await app.close(); sandbox.dispose(); });
+
+const FIXTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'claude-code', '2.1.304');
+const A = { id: 'a', uuid: 'uuid-a', email: 'a@x.com', active: true };
+const TOOLS = '41baee5c-80c0-49dd-ab2f-c360d3921348';
+const SUB = '6486b651-0ddc-44e9-8a17-23615a4e947c';
+const PRINT = '566cf4a5-3339-4c45-acd5-6d1aa6e442d3';
+
+/** The fixtures, as if Claude Code had run them in `project` (and its `sub` folder) of the sandbox home. */
+function installFixtures(project) {
+  const esc = (p) => JSON.stringify(p).slice(1, -1);
+  for (const name of fs.readdirSync(FIXTURES).filter((n) => n.endsWith('.jsonl'))) {
+    const dir = name.startsWith('sub-') ? path.join(project, 'sub') : project;
+    const slugDir = path.join(sandbox.live.dir, 'projects', projectSlug(dir));
+    fs.mkdirSync(slugDir, { recursive: true });
+    const text = fs.readFileSync(path.join(FIXTURES, name), 'utf8').split(esc('C:\\fixture\\project')).join(esc(project));
+    fs.writeFileSync(path.join(slugDir, `${name.slice(-42)}`), text);
+  }
+}
+
+async function setup() {
+  sandbox.seed([A]);
+  const project = path.join(sandbox.home, 'work', `app-${Date.now()}`);
+  fs.mkdirSync(path.join(project, 'sub'), { recursive: true });
+  installFixtures(project);
+  const added = await app.post('/api/projects', { path: project, name: 'App' });
+  assert.equal(added.status, 200);
+  return { project, id: added.body.id };
+}
+
+const list = async (id, query = '') => (await app.get(`/api/projects/${id}/conversations${query}`)).body;
+const indexed = (id) => waitFor(async () => { const l = await list(id); return !l.indexing && l.items.length >= 5 && l; }, 'conversations indexed');
+
+test('the list mirrors /resume: titles by Claude Code\'s rule, `claude -p` left out, sub-folders named, newest first', async () => {
+  const { id } = await setup();
+  const { items } = await indexed(id);
+  const ids = items.map((c) => c.sessionId);
+  assert.ok(ids.includes(TOOLS) && ids.includes(SUB));
+  assert.equal(ids.includes(PRINT), false, 'claude -p session hidden');
+  const tools = items.find((c) => c.sessionId === TOOLS);
+  assert.deepEqual(
+    [tools.title, tools.turns, tools.cwdRel, tools.source, tools.state, tools.running, tools.starred, tools.hidden, tools.lastLaunch],
+    ['fixture-renamed', 1, '', 'cli', 'ready', false, false, false, null],
+  );
+  assert.deepEqual(tools.allowedActions, ['resume', 'fork', 'star', 'hide']);
+  assert.equal(items.find((c) => c.sessionId === SUB).cwdRel, 'sub');
+  const times = items.map((c) => c.lastActivityAt);
+  assert.deepEqual(times, [...times].sort().reverse());
+});
+
+test('a nested project owns its folder\'s conversations; search without diacritics; ★ and hidden ("ẩn:")', async () => {
+  const { project, id } = await setup();
+  await indexed(id);
+  const nested = await app.post('/api/projects', { path: path.join(project, 'sub'), name: 'Sub' });
+  const inSub = (await waitFor(async () => { const l = await list(nested.body.id); return !l.indexing && l.items.length && l; }, 'sub indexed')).items;
+  assert.ok(inSub.some((c) => c.sessionId === SUB));
+  assert.equal((await list(id)).items.some((c) => c.sessionId === SUB), false, 'the deepest project owns it');
+
+  assert.deepEqual((await list(id, '?q=FIXTURE-renamed')).items.map((c) => c.sessionId).includes(TOOLS), true);
+  const starred = await app.post(`/api/projects/${id}/conversations/${TOOLS}/mark`, { starred: true });
+  assert.deepEqual([starred.status, starred.body.starred], [200, true]);
+  assert.deepEqual((await list(id, '?starred=1')).items.map((c) => c.sessionId), [TOOLS]);
+  await app.post(`/api/projects/${id}/conversations/${TOOLS}/mark`, { hidden: true });
+  assert.equal((await list(id)).items.some((c) => c.sessionId === TOOLS), false);
+  assert.deepEqual((await list(id, `?q=${encodeURIComponent('ẩn:')}`)).items.map((c) => c.sessionId), [TOOLS]);
+});
+
+test('errors: unknown project 404, a conversation of another project / a -p one / a bad id 404, wrong body 400, signed out 401', async () => {
+  const { id } = await setup();
+  await indexed(id);
+  assert.deepEqual([(await app.get('/api/projects/p-00000000/conversations')).status], [404]);
+  for (const sid of ['00000000-0000-4000-8000-000000000000', PRINT, '..%2F..%2Fsecret']) {
+    const res = await app.post(`/api/projects/${id}/conversations/${sid}/mark`, { starred: true });
+    assert.deepEqual([res.status, res.body.code], [404, 'CONVERSATION_NOT_FOUND'], sid);
+  }
+  assert.equal((await app.post(`/api/projects/${id}/conversations/${TOOLS}/mark`, { starred: 'yes' })).status, 400);
+  app.auth.authenticated = false;
+  try {
+    assert.equal((await app.get(`/api/projects/${id}/conversations`)).status, 401);
+  } finally {
+    app.auth.authenticated = true;
+  }
+});

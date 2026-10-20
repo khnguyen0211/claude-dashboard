@@ -10,7 +10,7 @@ import type { TokenUsageSource } from '../../application/ports/usage-sources.ts'
 
 const MAX_AGE_MS = 30 * 24 * 3600 * 1000; // files untouched for 30+ days are skipped
 
-interface TranscriptLine {
+export interface TranscriptLine {
   readonly type?: string;
   readonly timestamp?: string;
   readonly uuid?: string;
@@ -37,6 +37,11 @@ export function parseUsageLine(line: string): TokenUsageEntry | null {
   } catch {
     return null;
   }
+  return usageOfEntry(obj);
+}
+
+/** The usage entry of an already parsed transcript line (also used by the conversation index), or null. */
+export function usageOfEntry(obj: TranscriptLine): TokenUsageEntry | null {
   const msg = obj.message;
   const u = msg?.usage;
   if (obj.type !== 'assistant' || !u || !obj.timestamp) return null;

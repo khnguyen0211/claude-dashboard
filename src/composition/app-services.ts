@@ -58,6 +58,7 @@ import { SqliteProjectRepository } from '../infrastructure/persistence/sqlite/sq
 import { SqliteMemoryShareRegistry } from '../infrastructure/persistence/sqlite/sqlite-memory-share-registry.ts';
 import { SqliteUsageLimitHistory } from '../infrastructure/persistence/sqlite/sqlite-usage-limit-history.ts';
 import type { AppPaths } from '../infrastructure/system/app-paths.ts';
+import { composeConversationServices } from './conversation-services.ts';
 import { SwitchLock } from '../infrastructure/system/switch-lock.ts';
 
 /** How long `/usage` readings are kept (decision 36). */
@@ -171,6 +172,7 @@ export function composeAppServices({
       settings,
       events,
     }),
+    ...composeConversationServices({ db, projects, folders, launches, accounts, claudeSessions, configs }),
     /** Startup, before anything reads state: accounts.json & co. move into app.db once (plan 04 T0.9). */
     importJsonState: () => importJsonState(db, { accountsFile: paths.accountsFile, dataDir: paths.dataDir }, currentLayout),
     /** Startup: `/usage` readings older than 30 days are dropped. */

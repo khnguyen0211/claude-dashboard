@@ -17,4 +17,6 @@ export interface LaunchLog {
   record(launch: Launch): void;
   /** The latest launch of every project that has one. */
   lastByProject(): Map<string, Launch>;
+  /** The latest launch of each of these conversations that the dashboard opened. */
+  lastBySession(sessionIds: readonly string[]): Map<string, Launch>;
 }

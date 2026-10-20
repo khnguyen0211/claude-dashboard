@@ -1,0 +1,7 @@
+{"type":"custom-title","customTitle":"fixture-renamed","sessionId":"dc5dfd39-7de7-40bd-a83c-83a3c59475d7"}
+{"type":"agent-name","sessionId":"dc5dfd39-7de7-40bd-a83c-83a3c59475d7","agentName":"fixture-renamed"}
+{"type":"mode","sessionId":"dc5dfd39-7de7-40bd-a83c-83a3c59475d7"}
+{"type":"file-history-snapshot"}
+{"parentUuid":null,"isSidechain":false,"type":"user","message":{"role":"user","content":"[meta text removed from the fixture]"},"isMeta":true,"uuid":"6f852c70-dfb3-4ca7-8874-ef04e397154b","timestamp":"2026-10-20T15:26:55.665Z","userType":"external","entrypoint":"cli","cwd":"C:\\fixture\\project","sessionId":"dc5dfd39-7de7-40bd-a83c-83a3c59475d7","version":"2.1.304","gitBranch":"HEAD"}
+{"parentUuid":"6f852c70-dfb3-4ca7-8874-ef04e397154b","isSidechain":false,"type":"user","message":{"role":"user","content":"<command-name>/clear</command-name>\n            <command-message>clear</command-message>\n            <command-args></command-args>"},"uuid":"0fc3a7d5-0ae9-4cba-9be1-d2af457e0ec3","timestamp":"2026-10-20T15:26:54.789Z","userType":"external","entrypoint":"cli","cwd":"C:\\fixture\\project","sessionId":"dc5dfd39-7de7-40bd-a83c-83a3c59475d7","version":"2.1.304","gitBranch":"HEAD"}
+{"type":"system","subtype":"local_command","uuid":"9128f9d1-82e8-4572-bf87-1cff93aa3ffd","parentUuid":"0fc3a7d5-0ae9-4cba-9be1-d2af457e0ec3","isSidechain":false,"sessionId":"dc5dfd39-7de7-40bd-a83c-83a3c59475d7","timestamp":"2026-10-20T15:26:55.664Z","cwd":"C:\\fixture\\project","gitBranch":"HEAD","version":"2.1.304","entrypoint":"cli"}

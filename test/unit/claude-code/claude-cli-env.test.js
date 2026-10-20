@@ -17,6 +17,26 @@ test('drops the node_modules\\.bin entries npm run puts on PATH, keeps the rest 
   assert.equal(pathWithoutNodeModulesBin(join('C:\\tools\\node_modules_backup', 'C:\\bin')), join('C:\\tools\\node_modules_backup', 'C:\\bin'));
 });
 
+test('claudeEnvFor: a `claude` started from inside a Claude Code session is not bound to that session (2.1.304)', () => {
+  // What Claude Code 2.1.304 sets for the processes it starts. Inherited, they made the launched interactive
+  // `claude` write NO transcript at all (seen 20/10/2026 while generating transcript fixtures).
+  const fromInsideClaude = {
+    CLAUDECODE: '1',
+    CLAUDE_CODE_ENTRYPOINT: 'cli',
+    CLAUDE_CODE_CHILD_SESSION: '1',
+    CLAUDE_CODE_SESSION_ID: '30349640-6910-4fa0-ac8a-3c36b3dececa',
+    CLAUDE_CODE_SESSION_ATTENDED: '1',
+    CLAUDE_CODE_MESSAGING_SOCKET: 'x',
+    CLAUDE_CODE_MESSAGING_TOKEN: 'x',
+    CLAUDE_CODE_EXECPATH: 'C:\\claude.exe',
+    CLAUDE_PID: '123',
+    CLAUDE_EFFORT: 'high',
+    CLAUDE_CODE_USE_BEDROCK: '1', // the owner's own configuration: kept
+  };
+  const env = claudeEnvFor({ envConfigDir: null }, fromInsideClaude);
+  assert.deepEqual(Object.keys(env), ['CLAUDE_CODE_USE_BEDROCK']);
+});
+
 test('claudeEnvFor: live config for the active account, vault otherwise; nested-Claude vars and npm bins removed', () => {
   const base = { Path: join('C:\\Users\\u\\node_modules\\.bin', 'C:\\nvm4w\\nodejs'), CLAUDECODE: '1', CLAUDE_CODE_ENTRYPOINT: 'cli', CLAUDE_CONFIG_DIR: 'X', KEEP: 'y' };
   const active = claudeEnvFor({ envConfigDir: null }, base);

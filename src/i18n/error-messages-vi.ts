@@ -25,6 +25,19 @@ const STATE_LABELS: Readonly<Record<string, string>> = {
   mismatch: 'đang giữ token của account khác',
 };
 
+/** Conversation actions and states in words (CONVERSATION_ACTION_NOT_ALLOWED). */
+const CONVERSATION_ACTION_LABELS: Readonly<Record<string, string>> = {
+  resume: 'tiếp tục',
+  fork: 'mở bản sao',
+  star: 'đánh dấu',
+  hide: 'ẩn',
+};
+const CONVERSATION_STATE_LABELS: Readonly<Record<string, string>> = {
+  'no-reply': 'chưa có trả lời',
+  running: 'đang chạy ở terminal khác',
+  'running-background': 'đang chạy nền',
+};
+
 type MessageTable = { [C in ErrorCode]: (params: ErrorParams[C], cause: string | null) => string };
 
 const SWITCH_CHECKS: Record<ErrorParams['SWITCH_RESULT_MISMATCH']['check'], (email: string) => string> = {
@@ -116,6 +129,9 @@ export const ERROR_MESSAGES_VI: MessageTable = {
   FOLDER_PICKER_FAILED: () => 'Không mở được hộp thoại chọn thư mục: dán đường dẫn vào ô Thư mục.',
   NO_ACTIVE_ACCOUNT: () => 'Chưa có account nào đang dùng cho cả máy (~/.claude đã đăng xuất). Chọn account ở trang Accounts trước.',
   SESSION_ID_INVALID: () => 'Mã conversation không hợp lệ.',
+  CONVERSATION_NOT_FOUND: () => 'Không còn conversation này trong project (Claude Code có thể đã xoá nó).',
+  CONVERSATION_ACTION_NOT_ALLOWED: ({ action, state }) =>
+    `Không thể ${CONVERSATION_ACTION_LABELS[action] ?? action} khi conversation ${CONVERSATION_STATE_LABELS[state] ?? state}.`,
 
   PASSKEY_NEEDS_SESSION: () => 'Đã có passkey. Hãy xác thực trước khi thêm thiết bị mới.',
   SETUP_CODE_INVALID: () => 'Mã setup không đúng (xem console của server).',

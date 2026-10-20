@@ -93,6 +93,11 @@ export interface ErrorParams {
   NO_ACTIVE_ACCOUNT: None;
   SESSION_ID_INVALID: None;
 
+  // Conversations of a project (plans/05-conversations-implementation.md)
+  /** Not a conversation of this project that Claude Code still keeps (or one it hides, like `claude -p`). */
+  CONVERSATION_NOT_FOUND: None;
+  CONVERSATION_ACTION_NOT_ALLOWED: { action: string; state: string };
+
   // Passkey (Windows Hello)
   PASSKEY_NEEDS_SESSION: None;
   SETUP_CODE_INVALID: None;

@@ -1,0 +1,116 @@
+// Read side of a project's conversations (plan 05 §6). The list answers at once from the index and starts a
+// background refresh (its progress is returned as `indexing`), so a first visit shows rows as they come.
+// Which conversations: started in the project folder or below it, owned by the DEEPEST project (nested
+// projects), and only those Claude Code's own /resume lists (decision 48).
+import { conversationState, allowedConversationActions, type RunningKind } from '../../domain/conversation/conversation-policy.ts';
+import { conversationSource, conversationTitle, isListed } from '../../domain/conversation/conversation-rules.ts';
+import { normalizeSearch } from '../../domain/conversation/fold-facts.ts';
+import { owningProjectKey } from '../../domain/project/project-ownership.ts';
+import { assertProjectAllowed, projectState } from '../../domain/project/project-policy.ts';
+import type { Project } from '../../domain/project/project.ts';
+import { DomainError } from '../../domain/shared/domain-error.ts';
+import type { AccountRepository } from '../ports/account-repository.ts';
+import type { ConversationIndex, IndexedConversation } from '../ports/conversation-index.ts';
+import { NO_MARK, type ConversationMark, type ConversationMarks } from '../ports/conversation-marks.ts';
+import type { LaunchLog } from '../ports/launch-log.ts';
+import type { ProjectFolders } from '../ports/project-folders.ts';
+import type { ProjectRepository } from '../ports/project-repository.ts';
+import type { RunningSessions } from '../ports/running-sessions.ts';
+import type { ConversationIndexer } from './conversation-indexer.ts';
+import type { ConversationFilter, ConversationListView, ConversationView } from './conversation-view.ts';
+
+export interface ConversationQueriesDeps {
+  readonly projects: Pick<ProjectRepository, 'findAll' | 'findById'>;
+  readonly folders: Pick<ProjectFolders, 'keyOf' | 'exists'>;
+  readonly index: Pick<ConversationIndex, 'get' | 'under'>;
+  readonly marks: Pick<ConversationMarks, 'of'>;
+  readonly running: RunningSessions;
+  readonly launches: Pick<LaunchLog, 'lastBySession'>;
+  readonly accounts: Pick<AccountRepository, 'findById'>;
+  readonly indexer: Pick<ConversationIndexer, 'refresh' | 'progress'>;
+}
+
+/** "ẩn:" typed in the search box lists hidden conversations (with or without the diacritic). */
+const HIDDEN_PREFIX = /^\s*(ẩn|an):\s*/i;
+
+export class ConversationQueries {
+  readonly #deps: ConversationQueriesDeps;
+
+  constructor(deps: ConversationQueriesDeps) {
+    this.#deps = deps;
+  }
+
+  async list(projectId: string, filter: ConversationFilter = {}): Promise<ConversationListView> {
+    const project = this.#project(projectId);
+    this.#deps.indexer.refresh(project.id).catch(() => undefined); // background; a failed read is retried next time
+    const raw = filter.q ?? '';
+    const hidden = HIDDEN_PREFIX.test(raw);
+    const rows = this.#owned(project, normalizeSearch(raw.replace(HIDDEN_PREFIX, '')));
+    const views = await this.#views(project, rows);
+    const items = views.filter((v) => v.hidden === hidden && (!filter.starred || v.starred) && (!filter.running || v.running));
+    return { items, indexing: this.#deps.indexer.progress(project.id) };
+  }
+
+  /** One conversation of the project; CONVERSATION_NOT_FOUND when it is not one (or not one Claude Code lists). */
+  async get(projectId: string, sessionId: string): Promise<ConversationView> {
+    const project = this.#project(projectId);
+    const row = this.#deps.index.get(sessionId.toLowerCase());
+    if (!row || !this.#belongs(project, row)) throw new DomainError('CONVERSATION_NOT_FOUND');
+    const [view] = await this.#views(project, [row]);
+    return view as ConversationView;
+  }
+
+  #project(projectId: string): Project {
+    const { projects, folders } = this.#deps;
+    const project = projects.findById(projectId);
+    if (!project) throw new DomainError('PROJECT_NOT_FOUND');
+    assertProjectAllowed(projectState(folders.exists(project.path)), 'viewConversations', project.path);
+    return project;
+  }
+
+  #owned(project: Project, search: string): IndexedConversation[] {
+    const keys = this.#projectKeys();
+    const key = this.#deps.folders.keyOf(project.path);
+    return this.#deps.index.under(key, search).filter((c) => this.#belongs(project, c, keys));
+  }
+
+  #belongs(project: Project, c: IndexedConversation, keys = this.#projectKeys()): boolean {
+    const key = this.#deps.folders.keyOf(project.path);
+    return c.homeCwdKey !== null && owningProjectKey(c.homeCwdKey, keys) === key && isListed(c.summary);
+  }
+
+  #projectKeys(): string[] {
+    return this.#deps.projects.findAll().map((p) => this.#deps.folders.keyOf(p.path));
+  }
+
+  async #views(project: Project, rows: readonly IndexedConversation[]): Promise<ConversationView[]> {
+    const { marks, running, launches, accounts, folders } = this.#deps;
+    const ids = rows.map((r) => r.summary.sessionId);
+    const [byMark, byLaunch, live] = [marks.of(ids), launches.lastBySession(ids), await running.bySessionId()];
+    const projectKey = folders.keyOf(project.path);
+    return rows.map((row) => {
+      const s = row.summary;
+      const mark: ConversationMark = byMark.get(s.sessionId) ?? NO_MARK;
+      const kind: RunningKind = live.get(s.sessionId) ?? null;
+      const state = conversationState(s, row.readable, kind);
+      const launch = byLaunch.get(s.sessionId);
+      return {
+        sessionId: s.sessionId,
+        title: row.readable ? conversationTitle(s) : null,
+        lastActivityAt: s.lastActivityAt,
+        turns: s.prompts,
+        branch: s.branch,
+        cwdRel: row.homeCwdKey && row.homeCwdKey !== projectKey && s.homeCwd ? s.homeCwd.slice(projectKey.length + 1) : '',
+        source: conversationSource(s),
+        running: kind !== null,
+        starred: mark.starred,
+        hidden: mark.hidden,
+        state,
+        allowedActions: allowedConversationActions(state),
+        lastLaunch: launch
+          ? { at: launch.launchedAt, accountEmail: launch.accountId ? (accounts.findById(launch.accountId)?.profile?.email ?? null) : null }
+          : null,
+      };
+    });
+  }
+}

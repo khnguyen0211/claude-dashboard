@@ -100,6 +100,8 @@ test('the app schema applies on an empty file and its partial unique index ignor
     'activations',
     'app_settings',
     'audit_events',
+    'conversation_marks',
+    'conversations',
     'launches',
     'memory_shares',
     'projects',

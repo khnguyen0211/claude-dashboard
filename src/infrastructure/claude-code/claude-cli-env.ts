@@ -9,7 +9,21 @@
 import path from 'node:path';
 import type { ClaudeConfigTarget } from '../../application/ports/claude-cli.ts';
 
-const INHERITED_FROM_CLAUDE = ['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_SSE_PORT'];
+// What Claude Code sets for the processes it starts (2.1.304, seen 20/10/2026). Inherited, they bind the new
+// `claude` to the parent session: an interactive one then wrote no transcript at all.
+const INHERITED_FROM_CLAUDE = [
+  'CLAUDECODE',
+  'CLAUDE_CODE_ENTRYPOINT',
+  'CLAUDE_CODE_SSE_PORT',
+  'CLAUDE_CODE_CHILD_SESSION',
+  'CLAUDE_CODE_SESSION_ID',
+  'CLAUDE_CODE_SESSION_ATTENDED',
+  'CLAUDE_CODE_MESSAGING_SOCKET',
+  'CLAUDE_CODE_MESSAGING_TOKEN',
+  'CLAUDE_CODE_EXECPATH',
+  'CLAUDE_PID',
+  'CLAUDE_EFFORT',
+];
 
 /** Where a `claude` run keeps its config: null = the live ~/.claude (CLAUDE_CONFIG_DIR unset). */
 export type ClaudeRunTarget = ClaudeConfigTarget;

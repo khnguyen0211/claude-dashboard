@@ -85,6 +85,7 @@ export function composeServer({
     system: app,
     settings: app,
     projects: app,
+    conversations: app,
     ...(devReload ? { devReload } : {}),
   });
 
@@ -96,7 +97,7 @@ export function composeServer({
       passkeys.start();
       app.connect.discardAll(); // drafts left from an unfinished "connect account" popup
       app.markVaultsOnboarded(); // vault logins made before onboarding was marked
-      void app.warmUpTokenUsage(); // first page load: token usage already parsed
+      void app.warmUpTokenUsage().then(() => app.warmUpConversations()); // first page load: token usage parsed, then conversations indexed
       if (devReload) {
         watchFrontendFiles({ dashboard: paths.dashboardDir, public: paths.publicDir }, (areas) => {
           for (const area of areas) devReload.notifyChanged(area);

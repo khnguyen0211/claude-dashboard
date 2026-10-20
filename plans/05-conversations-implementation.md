@@ -122,6 +122,27 @@ fork, xoá sau 30 ngày) thì dashboard làm y như vậy; dashboard chỉ thêm
 
 Fixture lưu ở `test/fixtures/claude-code/<version>/` kèm `README.md` (lệnh đã chạy, version). Không chứa dữ liệu của chủ máy.
 
+### 2.4 Kết quả bước 0 (Claude Code 2.1.304, 20/10/2026)
+Bằng chứng: `test/real-claude/transcript-contract.real.js` (xanh, khẳng định từng câu), fixture đã làm sạch
+`test/fixtures/claude-code/2.1.304/` (`test/real-claude/fixture-sanitizer.js`), parser test trên fixture.
+
+| # | Kết quả | Ảnh hưởng thiết kế |
+|---|---|---|
+| K1 | Prompt gõ: `origin.kind:"human"`, `promptSource:"typed"`; `-p`: `promptSource:"sdk"`, không `origin`; kết quả tool có `toolUseResult` | như dự kiến |
+| K2 | Lệnh: `<command-name>/x</command-name>` hoặc chuỗi thô `/x`; output: `<local-command-stdout>`; `/rename` ghi là dòng `system:local_command` (không phải user) | parser nhận cả hai dạng lệnh |
+| K4 | `compact_boundary` có `logicalParentUuid`; dòng tóm tắt `isCompactSummary` + `isVisibleInTranscriptOnly` | "Xem cũ hơn" đi qua mốc compact được (Phase 2) |
+| K6 | `--resume <id> --fork-session --session-id <uuid>`: chấp nhận, file mới mang đúng `<uuid>` | biết trước id bản sao |
+| K7 | `/branch` ghi `forkedFrom` trên các dòng; fork bằng cờ CLI không ghi gì trỏ về gốc | không hiện "bản sao của…" (không suy đoán) |
+| K9 | `-p` → `entrypoint:"sdk-cli"` | ẩn như quyết định 48 |
+| K10 | `--resume` ghi tiếp cùng file, cùng id | như dự kiến |
+| K12 | `/clear` → file mới (mở đầu bằng lệnh `/clear`, mang theo tên đã đặt) | dòng "chưa có trả lời" |
+| K13 | `/cd` → file **chuyển** sang thư mục slug mới, có dòng `relocated`, các dòng sau mang `cwd` mới | **đổi**: `firstCwd` → `homeCwd` (nơi Claude Code cất session; `relocated` đặt lại), cột `home_cwd` |
+| K14 | `claude agents --json` báo `kind:"background"` + `sessionId` đầy đủ (`--bg` in mã ngắn 8 ký tự); resume kèm cờ khi đang chạy → mã ≠ 0 | chính sách `running-background` |
+| mới | Session chỉ chạy lệnh local (`/cost`) **không có transcript** ở 2.1.304 | "chưa có trả lời" chỉ còn từ file cũ / `/clear` |
+| mới | Mở `claude` từ trong một session Claude Code: biến `CLAUDE_CODE_CHILD_SESSION`, `CLAUDE_CODE_SESSION_ID`… làm session mới **không ghi transcript** | **bug app đã sửa**: `claudeEnvFor` bỏ các biến này (test đỏ trước) |
+| K11 | Rewind cần bàn phím, không tự động hoá được; hình dạng đã đo trên transcript thật (§2.2); `last-prompt.leafUuid` trỏ lá đang dùng | Phase 2 dùng `leafUuid` / lá cuối |
+| K3, K5, K8 | Không gặp trong kịch bản (sidechain, `summary` kiểu cũ có ở transcript cũ); K8 không cần nữa: `--resume <id>` tìm mọi project từ 2.1.223 | giữ luật dự kiến |
+
 ---
 
 ## 3. Kiến trúc
@@ -131,17 +152,17 @@ Fixture lưu ở `test/fixtures/claude-code/<version>/` kèm `README.md` (lệnh
 domain/conversation/
   conversation-summary.ts        ConversationSummary (bất biến) + emptySummary()
   fold-facts.ts                  foldFacts(summary, facts) → summary  (thuần; đọc tăng dần = đọc một lần)
-  conversation-title.ts          title(summary): custom > ai > legacy summary > first prompt > null   (giống /resume)
-  conversation-visibility.ts     listed(summary): bỏ entrypoint sdk-cli, bỏ prompt đầu /loop        (giống /resume)
+  conversation-rules.ts          conversationTitle (custom > ai > legacy summary > first prompt), isListed (bỏ sdk-cli, /loop),
+                                 conversationSource (giống /resume, quyết định 48)
+  transcript-fact.ts             TranscriptFact (kiểu thuần; ACL sinh, domain gộp)
   conversation-policy.ts         state(summary, running) → ready|no-reply|running|running-background|unreadable ; allowedActions
   turn.ts                        Turn, foldTurns(facts) → Turn[]
   excerpt.ts                     excerpt(text, 300): gọn khoảng trắng, bỏ ký tự điều khiển, không cắt giữa cặp surrogate
 
 application/ports/
-  transcript-facts.ts            TranscriptFact (kiểu thuần, do ACL sinh)
-  transcript-store.ts            list(folder) · readFacts(file, fromByte) · readTurns(file, page) · exists(file)
-  conversation-index.ts          upsert · get · byOwnerPrefix · relocate · remove · count
-  conversation-marks.ts          get(sids) · set(sid, patch) · remove(sids)
+  transcript-store.ts            list(folder) · read(file, fromByte) · exists(file)   (+ readTurns ở Phase 2)
+  conversation-index.ts          get · under(folderKey, search) · save · remove
+  conversation-marks.ts          of(sids) · set(sid, change, at) · remove(sids)
   running-sessions.ts            bySessionId(): Promise<Map<sid, RunningSession>>
   ~ launch-log.ts                + lastBySession(sids)
   ~ conversation-picker.ts       latestWithReply(folder) giữ nguyên; adapter mới
@@ -200,7 +221,7 @@ project-routes /launch ─▶ LaunchProject ─▶ ConversationPicker (refresh +
 
 ### 4.1 Kiểu (rút gọn)
 ```ts
-// ports/transcript-facts.ts — ACL sinh, domain chỉ nhận dữ liệu thuần
+// domain/conversation/transcript-fact.ts — ACL sinh, domain chỉ nhận dữ liệu thuần (+ { kind: "relocated" }, §2.4 K13)
 type TranscriptFact =
   | { kind: 'meta'; at: string; cwd: string | null; branch: string | null; version: string | null; entrypoint: string | null }
   | { kind: 'customTitle'; text: string } | { kind: 'aiTitle'; text: string } | { kind: 'legacySummary'; text: string }
@@ -214,7 +235,7 @@ type TranscriptFact =
 // domain/conversation/conversation-summary.ts
 interface ConversationSummary {
   sessionId: string;
-  firstCwd: string | null; firstCwdKey: string | null;            // thư mục session bắt đầu = slug (đo 266/266)
+  homeCwd: string | null; homeCwdKey: string | null;            // thư mục session bắt đầu = slug (đo 266/266)
   entrypoint: string | null; firstCommand: string | null;          // để ẩn giống Claude Code
   ccVersion: string | null; branch: string | null;                 // mới nhất
   customTitle; aiTitle; legacySummary; firstPrompt; lastPrompt: string | null;   // excerpt ≤ 300
@@ -235,8 +256,8 @@ interface Turn { index: number; at: string; prompt: string; reply: string[]; too
 CREATE TABLE conversations (
   session_id        TEXT PRIMARY KEY,           -- = tên file (đo: không trùng giữa các thư mục; Claude Code cũng từ chối id trùng)
   file_path         TEXT NOT NULL,              -- đổi khi /cd chuyển session (relocate)
-  first_cwd         TEXT,
-  first_cwd_key     TEXT,                       -- pathKey(first_cwd): so khớp project (tiền tố, project sâu nhất)
+  home_cwd         TEXT,
+  home_cwd_key     TEXT,                       -- pathKey(home_cwd): so khớp project (tiền tố, project sâu nhất)
   entrypoint        TEXT, first_command TEXT,   -- ẩn session -p/SDK, /loop (quyết định 48)
   file_size         INTEGER NOT NULL,
   file_mtime        REAL NOT NULL,
@@ -254,7 +275,7 @@ CREATE TABLE conversations (
   cache_write_tokens INTEGER NOT NULL DEFAULT 0, cache_read_tokens INTEGER NOT NULL DEFAULT 0,
   models            TEXT NOT NULL DEFAULT '[]'
 );
-CREATE INDEX conversations_by_cwd ON conversations(first_cwd_key, last_activity_at DESC);
+CREATE INDEX conversations_by_cwd ON conversations(home_cwd_key, last_activity_at DESC);
 CREATE TABLE conversation_marks (
   session_id TEXT PRIMARY KEY,                  -- không khoá ngoại: index dựng lại được; xoá cùng dòng index (quyết định 49)
   starred    INTEGER NOT NULL DEFAULT 0,
@@ -298,7 +319,7 @@ Token OAuth, câu trả lời của Claude, kết quả tool, thinking, nội du
 - `prompts += 1` mỗi `prompt`; `hasReply ||= reply|tool`.
 - Token: trong một lần đọc, trùng `key` → giữ dòng **cuối** (giống `TranscriptUsageReader`). Key đầu của lần đọc mới trùng
   `last_usage.key` → **trừ** số cũ, **cộng** số mới. Lưu usage cuối vào `last_usage`.
-- `firstCwd`, `entrypoint`, `startedAt`, `firstPrompt`, `firstCommand` đặt một lần; `branch`, `version`, `lastActivityAt`, `lastPrompt` = mới nhất.
+- `homeCwd`, `entrypoint`, `startedAt`, `firstPrompt`, `firstCommand` đặt một lần; `branch`, `version`, `lastActivityAt`, `lastPrompt` = mới nhất.
 - `searchText` = bỏ dấu(chữ thường(tiêu đề + firstPrompt + lastPrompt)).
 
 ### 5.4 Indexer — `conversation-indexer.ts`
@@ -317,13 +338,13 @@ refresh(projectId?):   -- single-flight theo khoá (all | projectId); refresh(A)
       if !store.exists(row.filePath): index.remove(sid) ; marks.remove([sid])      -- quyết định 49
 ```
 - Slug thư mục con khớp nhầm (`C:\a\b-c` vs `C:\a\b\c`, anh em `C:\a\b-x`) → lưu dòng nhưng tính thuộc project nào bằng
-  `owningProjectKey(first_cwd_key)` lúc truy vấn (project lồng nhau cũng đúng).
+  `owningProjectKey(home_cwd_key)` lúc truy vấn (project lồng nhau cũng đúng).
 - Chạy nền lúc khởi động (sau `warmUpTokenUsage`), khi mở tab Conversations, khi quay lại tab trình duyệt, mỗi 30 s lúc tab mở,
   và **trước mỗi lần chọn "Tiếp tục"** (picker). Tiến độ `{ done, total }`.
 
 ### 5.5 Picker "Tiếp tục" — `index-conversation-picker.ts`
 `latestWithReply(folder)`: `refresh(project của folder)` (chỉ stat + phần thêm) → conversation `listed`, `hasReply`, có
-`first_cwd_key == pathKey(folder)` (thư mục gốc, giống `--continue`), `last_activity_at` mới nhất. Không có → mở mới.
+`home_cwd_key == pathKey(folder)` (thư mục gốc, giống `--continue`), `last_activity_at` mới nhất. Không có → mở mới.
 CLI `claude-switch` vẫn dùng `pickLatestConversation` (đọc file, không cần DB).
 
 ### 5.6 Đọc lượt — `transcript-active-chain.ts` + `transcript-turn-reader.ts`
@@ -356,7 +377,7 @@ resume   → s = index.get(sid) ; thuộc project (owningProjectKey) ; hasReply 
              r.kind background → CONVERSATION_RUNNING_BACKGROUND (409; chỉ ⑂ Bản sao)  -- resume kèm cờ sẽ thoát mã 1
              r & ifRunning absent → CONVERSATION_RUNNING { session } (409, UI hỏi)
              ifRunning 'fork' → fork ; 'open' → resume thật (chủ máy chọn "Vẫn mở")
-           cwd = s.firstCwd nếu còn, không thì project.path (Claude Code tự tìm theo id, từ 2.1.223)
+           cwd = s.homeCwd nếu còn, không thì project.path (Claude Code tự tìm theo id, từ 2.1.223)
 fork     → như resume, spec {resume, sid, fork: true, newSessionId nếu K6}
 launcher.open(...) ; launchLog.record({ mode, sessionId: fork ? (newSessionId ?? sid) : sid })
 trả { mode, sessionId, cwd, terminal, accountEmail, forkedFrom? }
@@ -434,7 +455,7 @@ interface ConversationView {
 |---|---|
 | Lần đầu, index chưa có | Trả ngay phần đã có + `indexing`; UI "Đang đọc…" |
 | Claude Code xoá transcript / `claude purge` | Lần quét sau xoá dòng + ★/ẩn (quyết định 49) |
-| `/cd` chuyển session | `relocate`: đọc lại ở chỗ mới; project sở hữu theo `first_cwd` |
+| `/cd` chuyển session | `relocate`: đọc lại ở chỗ mới; project sở hữu theo `home_cwd` |
 | Thư mục session bắt đầu đã bị xoá (worktree…) | Mở ở gốc project; Claude Code tự tìm theo id |
 | Định dạng đổi | `unreadable`: không tiêu đề / lượt; Tiếp tục / Bản sao vẫn được; probe cảnh báo trong `doctor` |
 | Đang switch account | `SWITCH_IN_PROGRESS` |

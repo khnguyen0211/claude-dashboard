@@ -1,0 +1,40 @@
+// What the API returns about conversations (re-exported to the web through web/shared/api-types.ts). Real
+// facts only: Claude Code's own title rule, the owner's marks, the dashboard's launches; the UI renders
+// buttons from `allowedActions` and never re-derives a rule (AGENTS.md rule 6).
+import type { ConversationAction, ConversationState } from '../../domain/conversation/conversation-policy.ts';
+import type { ConversationSource } from '../../domain/conversation/conversation-rules.ts';
+import type { IndexProgress } from './conversation-indexer.ts';
+
+export interface ConversationView {
+  readonly sessionId: string;
+  /** Claude Code's title rule (decision 48); null = nothing to name it by. */
+  readonly title: string | null;
+  readonly lastActivityAt: string | null;
+  /** Prompts the owner sent ("N lượt"). */
+  readonly turns: number;
+  readonly branch: string | null;
+  /** Sub-folder it was started in, relative to the project ("" = the project folder itself). */
+  readonly cwdRel: string;
+  /** Null when it was held in the terminal or the source is unknown. */
+  readonly source: ConversationSource | null;
+  readonly running: boolean;
+  readonly starred: boolean;
+  readonly hidden: boolean;
+  readonly state: ConversationState;
+  readonly allowedActions: readonly ConversationAction[];
+  /** The dashboard's latest launch of it (time, the machine's account then). */
+  readonly lastLaunch: { readonly at: string; readonly accountEmail: string | null } | null;
+}
+
+export interface ConversationListView {
+  readonly items: readonly ConversationView[];
+  /** Transcripts are still being read for the first time (the list grows): "Đang đọc…". */
+  readonly indexing: IndexProgress | null;
+}
+
+export interface ConversationFilter {
+  /** Free text; starting with "ẩn:" (or "an:") lists the hidden conversations instead (decision 51). */
+  readonly q?: string;
+  readonly starred?: boolean;
+  readonly running?: boolean;
+}

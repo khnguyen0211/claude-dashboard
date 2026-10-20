@@ -78,6 +78,11 @@ export class MemoryLaunches implements LaunchLog {
     for (const l of this.items) if (l.projectId) last.set(l.projectId, l);
     return last;
   }
+  lastBySession(sessionIds: readonly string[]) {
+    const last = new Map<string, Launch>();
+    for (const l of this.items) if (sessionIds.includes(l.sessionId)) last.set(l.sessionId, l);
+    return last;
+  }
 }
 
 export class RecordingLauncher {

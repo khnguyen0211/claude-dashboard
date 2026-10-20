@@ -1,0 +1,24 @@
+{
+  "checkedWith": "Claude Code 2.1.304, 20/10/2026: test/fixtures/claude-code/2.1.304 + a structure count of 266 real transcripts (plans/05 §2.2)",
+  "read": ["user", "assistant", "system", "custom-title", "ai-title", "summary", "last-prompt", "relocated"],
+  "ignored": [
+    "agent-name",
+    "api-request",
+    "api-request-blob",
+    "api-request-shape",
+    "artifact-autoreact-ledger",
+    "artifact-comment-monitor",
+    "atis-latch",
+    "attachment",
+    "bridge-session",
+    "continued-in",
+    "cost-state",
+    "file-history-delta",
+    "file-history-snapshot",
+    "frame-link",
+    "history-suppression",
+    "mode",
+    "permission-mode",
+    "queue-operation"
+  ]
+}

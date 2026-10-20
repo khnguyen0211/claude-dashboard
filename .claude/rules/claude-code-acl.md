@@ -20,6 +20,10 @@ paths:
   Claude Code's own semantics (decision 48): hide `-p`/SDK/`/loop` sessions, title order, `--continue` scope,
   rewound branches are not the conversation. A running process's session id comes only from
   `claude agents --json` (`/clear`, `/resume`, `/branch` switch it mid-process; the command line is stale).
+- Transcript fixtures come from REAL Claude Code (`test/real-claude/transcript-contract.real.js`,
+  `CAD_WRITE_FIXTURES=1`) and ALWAYS go through `test/real-claude/fixture-sanitizer.js`: raw transcripts carry
+  the system prompt, the owner's CLAUDE.md / memory and e-mail. Grep a new fixture for the user name and "@"
+  before committing it.
 - Start `claude` **only through `ClaudeCliRunner`**: no shell (the npm shim is resolved to the package's
   `claude.exe`; unknown shims go through `cmd.exe` with quoted, checked arguments), env from
   `claudeEnvFor` (drops npm's `node_modules\.bin` from PATH: it once made the app run a stray old Claude

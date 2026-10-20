@@ -1,7 +1,7 @@
 -- Schema of app.db (Claude Account Dashboard). GENERATED from the migrations: do not edit, run `npm run db:erd`.
 -- Source: src/infrastructure/persistence/sqlite/migrations.ts · Diagram: database/erd.html
 -- Live file: %LOCALAPPDATA%\claude-account-dashboard\app.db (never in the repo; tokens are never stored).
--- Schema version: 2 (PRAGMA user_version)
+-- Schema version: 3 (PRAGMA user_version)
 
 -- ===== v1: accounts and app state =====
 CREATE TABLE accounts (
@@ -84,3 +84,44 @@ CREATE TABLE launches (
 );
 CREATE INDEX launches_by_project ON launches(project_id, launched_at);
 CREATE INDEX launches_by_session ON launches(session_id, launched_at);
+
+-- ===== v3: conversations index and marks =====
+CREATE TABLE conversations (
+  session_id         TEXT PRIMARY KEY,           -- = transcript file name (Claude Code refuses duplicate ids)
+  file_path          TEXT NOT NULL,              -- changes when /cd moves the session
+  home_cwd           TEXT,                       -- where Claude Code keeps it: started there or /cd moved it; resume opens there
+  home_cwd_key       TEXT,                       -- pathKey(home_cwd): which project owns it (deepest)
+  entrypoint         TEXT,                       -- cli / sdk-cli / claude-vscode…: -p and SDK sessions are hidden
+  first_command      TEXT,                       -- slash command it opened with: /loop sessions are hidden
+  file_size          INTEGER NOT NULL,
+  file_mtime         REAL NOT NULL,
+  indexed_bytes      INTEGER NOT NULL,           -- read up to here (always right after a newline)
+  last_usage         TEXT,                       -- JSON of the last usage folded (a message read in two pieces)
+  format             TEXT NOT NULL,              -- known / unknown (Claude Code changed its format)
+  cc_version         TEXT,
+  git_branch         TEXT,
+  custom_title       TEXT,
+  ai_title           TEXT,
+  legacy_summary     TEXT,
+  first_prompt       TEXT,                       -- excerpt <= 300 characters (decision 47)
+  last_prompt        TEXT,                       -- excerpt <= 300 characters
+  search_text        TEXT NOT NULL DEFAULT '',   -- titles + both prompts, lower case, no diacritics
+  started_at         TEXT,
+  last_activity_at   TEXT,
+  prompts            INTEGER NOT NULL DEFAULT 0,
+  has_reply          INTEGER NOT NULL DEFAULT 0,
+  input_tokens       INTEGER NOT NULL DEFAULT 0,
+  output_tokens      INTEGER NOT NULL DEFAULT 0,
+  cache_write_tokens INTEGER NOT NULL DEFAULT 0,
+  cache_read_tokens  INTEGER NOT NULL DEFAULT 0,
+  models             TEXT NOT NULL DEFAULT '[]'
+);
+CREATE INDEX conversations_by_cwd ON conversations(home_cwd_key, last_activity_at);
+
+CREATE TABLE conversation_marks (
+  session_id TEXT PRIMARY KEY,                   -- no foreign key: the index can be rebuilt, marks stay
+  starred    INTEGER NOT NULL DEFAULT 0,
+  hidden     INTEGER NOT NULL DEFAULT 0,
+  label      TEXT,                               -- not used by the UI yet
+  updated_at TEXT NOT NULL
+);

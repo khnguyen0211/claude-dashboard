@@ -1,6 +1,7 @@
 // Schema of <data>/app.db, one step per version (plans/04-backend-architecture-and-tasks.md §1.3).
 // A released step is never edited: change the schema by appending the next version.
-// Never stored here: OAuth tokens, which account is active (always derived from ~/.claude), conversation text.
+// Never stored here: OAuth tokens, which account is active (always derived from ~/.claude), conversation text
+// (only excerpts of the first and last prompt, <= 300 characters, for search: decision 47).
 import type { Migration } from './sqlite-database.ts';
 
 const V1_ACCOUNTS_AND_APP_STATE = `
@@ -87,7 +88,52 @@ CREATE INDEX launches_by_project ON launches(project_id, launched_at);
 CREATE INDEX launches_by_session ON launches(session_id, launched_at);
 `;
 
+// A cache of Claude Code's transcripts (rebuilt from them at any time) + the owner's own marks. A row goes
+// away with its transcript (decision 49): Claude Code deletes transcripts after cleanupPeriodDays.
+const V3_CONVERSATIONS = `
+CREATE TABLE conversations (
+  session_id         TEXT PRIMARY KEY,           -- = transcript file name (Claude Code refuses duplicate ids)
+  file_path          TEXT NOT NULL,              -- changes when /cd moves the session
+  home_cwd           TEXT,                       -- where Claude Code keeps it: started there or /cd moved it; resume opens there
+  home_cwd_key       TEXT,                       -- pathKey(home_cwd): which project owns it (deepest)
+  entrypoint         TEXT,                       -- cli / sdk-cli / claude-vscode…: -p and SDK sessions are hidden
+  first_command      TEXT,                       -- slash command it opened with: /loop sessions are hidden
+  file_size          INTEGER NOT NULL,
+  file_mtime         REAL NOT NULL,
+  indexed_bytes      INTEGER NOT NULL,           -- read up to here (always right after a newline)
+  last_usage         TEXT,                       -- JSON of the last usage folded (a message read in two pieces)
+  format             TEXT NOT NULL,              -- known / unknown (Claude Code changed its format)
+  cc_version         TEXT,
+  git_branch         TEXT,
+  custom_title       TEXT,
+  ai_title           TEXT,
+  legacy_summary     TEXT,
+  first_prompt       TEXT,                       -- excerpt <= 300 characters (decision 47)
+  last_prompt        TEXT,                       -- excerpt <= 300 characters
+  search_text        TEXT NOT NULL DEFAULT '',   -- titles + both prompts, lower case, no diacritics
+  started_at         TEXT,
+  last_activity_at   TEXT,
+  prompts            INTEGER NOT NULL DEFAULT 0,
+  has_reply          INTEGER NOT NULL DEFAULT 0,
+  input_tokens       INTEGER NOT NULL DEFAULT 0,
+  output_tokens      INTEGER NOT NULL DEFAULT 0,
+  cache_write_tokens INTEGER NOT NULL DEFAULT 0,
+  cache_read_tokens  INTEGER NOT NULL DEFAULT 0,
+  models             TEXT NOT NULL DEFAULT '[]'
+);
+CREATE INDEX conversations_by_cwd ON conversations(home_cwd_key, last_activity_at);
+
+CREATE TABLE conversation_marks (
+  session_id TEXT PRIMARY KEY,                   -- no foreign key: the index can be rebuilt, marks stay
+  starred    INTEGER NOT NULL DEFAULT 0,
+  hidden     INTEGER NOT NULL DEFAULT 0,
+  label      TEXT,                               -- not used by the UI yet
+  updated_at TEXT NOT NULL
+);
+`;
+
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: 'accounts and app state', sql: V1_ACCOUNTS_AND_APP_STATE },
   { version: 2, name: 'projects and launches', sql: V2_PROJECTS },
+  { version: 3, name: 'conversations index and marks', sql: V3_CONVERSATIONS },
 ];
