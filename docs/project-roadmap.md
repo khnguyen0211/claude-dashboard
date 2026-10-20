@@ -19,13 +19,14 @@ _Cập nhật: 20/10/2026._
 
 | 20/10/2026 | **Chọn thư mục + tab Cấu trúc**: hộp thoại chọn thư mục Windows, gợi ý gọn, `restart.bat`; trang `/manage/projects/detail/?id=`: cây thư mục chỉ đọc, xem file, VS Code / Explorer, danh sách lọc (quyết định 43–45) |
 | 20/10/2026 | **Trang project v3** (mockup `mockups/project-detail-v3.html`): bỏ khung header, một dòng tên + một nút `▶ Tiếp tục`, cây + file cao hết màn hình, đầu cây là gốc thư mục (bỏ chip), thanh cuộn mảnh; topbar giống hệt trang Projects (thêm nút ⌨) + test vị trí topbar giữa các trang (quyết định 46) |
+| 20/10/2026 | **Plan 05 Phase 1 — Xem (conversations)**: Claude Code thật 2.1.304 trả lời bảng K (test hợp đồng + fixture đã làm sạch); đọc transcript tăng dần vào index SQLite (v3), giống `/resume` (quyết định 47–51); API danh sách + ★/ẩn; trang project v4: tab Conversations / Source / Harness trong URL, khung 1200px (`[data-wide]`); probe định dạng transcript trong `doctor`; sửa bug: `claude` mở từ trong một session Claude Code không ghi transcript (biến môi trường kế thừa) |
 | 20/10/2026 | **Plan 04 Phase 1 (Projects)**: bảng `projects`, `launches`; API `/api/projects*` (memory chuyển sang `/api/memory-shares/*`); trang `/manage/projects/`: thẻ project, Tiếp tục / Mới, thêm từ gợi ý, sửa / ghim / bỏ, Ctrl K, chọn PowerShell / Windows Terminal; test bấm thật + bố cục 4 độ rộng |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 | Việc | Ghi chú |
 |---|---|
 | **Sao lưu** | Chưa có remote ngoài máy |
-| **Project management Phase 2 (conversations)** | `plans/05-conversations-implementation.md` (bản 2, 20/10/2026): 2 phase, chủ dự án review cuối mỗi phase. **Phase 1 — Xem** (bước 0–5: fixture + bảng K, khung v4, đọc transcript, index + API, danh sách); **Phase 2 — Đọc và mở** (bước 6–8: đọc lượt, Tiếp tục / Bản sao / đang chạy, hiệu năng + docs). Quyết định 47–51 |
+| **Conversations — Phase 2 (Đọc và mở)** | `plans/05-conversations-implementation.md` bước 6–8: đọc lượt (nhánh đang dùng, qua mốc compact), Tiếp tục / Bản sao / popup đang chạy (cả session nền), picker "Tiếp tục" dùng index, số conversation trên thẻ project, đo hiệu năng. **Chờ chủ dự án review Phase 1** |
 | **Sổ tay Claude Code mới** | Chờ plan của chủ dự án (bản cũ: commit `9cb195c`) |
 | **Design system** | Gom mọi màu / bo góc / chuyển động thành token, trang mẫu UI, đổi "vibe" ở một chỗ (bước đầu đã làm: `public/ambient-sky.css`, `web/shared/`) |
 

@@ -48,7 +48,9 @@ bảng quản trị doanh nghiệp.
 - Không nhấp nháy gây chú ý trừ trạng thái đang chờ.
 
 ## 5. Bố cục
-- Một cột `.page`; mọi khối hiển thị nằm trong cột (luật test tự động).
+- Một cột `.page`; mọi khối hiển thị nằm trong cột (luật test tự động). Ngoại lệ duy nhất: khối `[data-wide]` (khung
+  làm việc của trang project, quyết định 51) được rộng hơn cột, tối đa 1200px, cách mép màn hình ≥ 48px, tâm trùng tâm
+  cột (luật 3 của `layout-audit.js`, đã chứng minh đỏ trên bản lỗi); thanh trên cùng vẫn nằm trong cột.
 - **Thanh trên cùng giống hệt nhau trên mọi trang quản lý** (Accounts, Projects, trang project…): cùng cột, cùng
   các nút (logo + Trang chủ, nav, chip account, Ctrl K, cài đặt terminal, khoá), cùng vị trí, cùng luật thu gọn khi
   hẹp. Đổi trang hay đổi UI thì nav / header **không được nhảy chỗ**. Làm trang mới hay sửa một trang thì **không

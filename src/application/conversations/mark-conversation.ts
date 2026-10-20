@@ -27,9 +27,17 @@ export class MarkConversation {
   async execute(projectId: string, sessionId: string, change: MarkChange): Promise<ConversationView> {
     const { conversations, marks, now } = this.#deps;
     const current = await conversations.get(projectId, sessionId);
-    if (change.starred !== undefined) assertConversationAllowed(current.state, 'star');
-    if (change.hidden !== undefined) assertConversationAllowed(current.state, 'hide');
-    marks.set(current.sessionId, change, (now?.() ?? new Date()).toISOString());
+    // Only the fields the owner changed: one left out (undefined) keeps its stored value
+    const changed: { starred?: boolean; hidden?: boolean } = {};
+    if (change.starred !== undefined) {
+      assertConversationAllowed(current.state, 'star');
+      changed.starred = change.starred;
+    }
+    if (change.hidden !== undefined) {
+      assertConversationAllowed(current.state, 'hide');
+      changed.hidden = change.hidden;
+    }
+    marks.set(current.sessionId, changed, (now?.() ?? new Date()).toISOString());
     return conversations.get(projectId, sessionId);
   }
 }

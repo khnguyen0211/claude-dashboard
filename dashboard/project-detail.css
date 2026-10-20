@@ -1,21 +1,39 @@
-/* A project's page (/manage/projects/detail/?id=), mockup v3 (mockups/project-detail-v3.html): the top bar of every
-   managed page, ONE thin line (name + one small launch button), then the folder tree (left) and the read-only file
-   view (right) filling the rest of the screen. Frame, buttons, glass, motion tokens: page-frame.css + /theme.css;
-   account chip, ghosts: projects.css. Checklist: design-guidelines §7. */
+/* A project's page (/manage/projects/detail/?id=&tab=), mockup v4 (mockups/project-detail-v4.html): the top bar of
+   every managed page, then right under it the work area — the left column (name, + Mới, tabs, the tab's list) and
+   the chosen item on the right — down to the bottom of the screen. Source = the v3 tree + file view. Conversations /
+   Harness lists: project-conversations.css. Frame, buttons, glass, motion tokens: page-frame.css + /theme.css;
+   account chip, ghosts, running / pin marks: projects.css. Checklist: design-guidelines §7. */
 
-/* ---- The project's line: no card, no icon; tabs will sit here too ---- */
 .page { padding-bottom: 16px; } /* the work area ends at the bottom of the screen (the top bar does not move) */
-.pd-head { display: flex; align-items: center; gap: 8px; min-width: 0; height: 30px; margin: -8px 0; }
-.pd-head h1 { font-size: 15px; font-weight: 650; }
-.pd-head .p-pin { flex: none; }
-.pd-head.is-ghost .ghost-line { width: 30%; height: 14px; }
-.pd-head[role="alert"] { color: var(--muted); font-size: 13px; }
-.pd-back { color: var(--accent); white-space: nowrap; }
-.pd-launch { margin-left: auto; padding: 3px 10px; font-size: 12px; border-radius: 8px; }
 
-/* ---- Work area: tree | file, down to the bottom of the screen ---- */
-.pd-work { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 14px; height: max(420px, calc(100dvh - 140px)); } /* the page never scrolls: the tree and the file do */
-.pd-tree { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; padding: 8px; }
+/* ---- Work area: up to 1200px, centred on the column, at least 48px from the screen edges (decision 51) ---- */
+.pd-work { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 14px; height: max(420px, calc(100dvh - 96px)); } /* the page never scrolls: the lists and the view do */
+.pd-work[data-wide] { width: max(100%, min(1200px, 100vw - 96px)); align-self: center; }
+@media (max-width: 1100px) { .pd-work { grid-template-columns: minmax(0, 290px) minmax(0, 1fr); } }
+.pd-side { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; padding: 8px; }
+.pd-pane, .pd-main { display: grid; min-height: 0; }
+.pd-pane { grid-template-rows: auto minmax(0, 1fr); }
+.pd-pane[data-tab="source"], .pd-pane[data-tab="harness"] { grid-template-rows: minmax(0, 1fr); }
+.pd-pane[hidden], .pd-main[hidden] { display: none; }
+
+/* ---- Left column head: the name, + Mới, then the text tabs (the open one underlined, no box) ---- */
+.pd-head { display: grid; gap: 6px; padding: 4px 6px 0; margin-bottom: 8px; border-bottom: 1px solid var(--glass-border); }
+.pd-name { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 28px; }
+.pd-name h1 { font-size: 15px; font-weight: 650; }
+.pd-name .p-pin { flex: none; }
+.pd-name.is-ghost .ghost-line { width: 55%; height: 14px; }
+.pd-name[role="alert"] { color: var(--muted); font-size: 13px; }
+.pd-back { margin-left: auto; color: var(--accent); white-space: nowrap; }
+.pd-new { margin-left: auto; flex: none; padding: 3px 10px; font-size: 12px; border-radius: 8px; color: var(--accent); background: transparent; border-color: color-mix(in srgb, var(--accent) 45%, var(--glass-border)); }
+.pd-new:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.pd-tabs { display: flex; gap: 18px; margin-bottom: -1px; }
+.pd-tabs a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0 8px; font-size: 13px; font-weight: 550; color: var(--muted); text-decoration: none; white-space: nowrap; border-bottom: 2px solid transparent; transition: color var(--t-fast), border-color var(--t-fast); }
+.pd-tabs a:hover { color: var(--text); }
+.pd-tabs a[aria-current="page"] { color: var(--text); border-bottom-color: var(--accent); }
+.pd-tabs .count { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---- Source: the folder root + its tools, then the tree ---- */
+.pd-tree { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
 .pd-tools { display: flex; align-items: center; gap: 4px; padding: 0 0 6px 8px; margin-bottom: 4px; min-width: 0; border-bottom: 1px solid var(--glass-border); }
 .pd-root { display: flex; align-items: center; gap: 6px; min-width: 0; margin-right: auto; font-size: 12.5px; font-weight: 650; color: var(--muted); min-height: 28px; }
 .pd-root svg { flex: none; color: color-mix(in srgb, var(--accent) 75%, var(--muted)); }
@@ -49,7 +67,7 @@
 .tree-note.is-error { color: var(--warn); }
 .tree-ghost { height: 12px; margin: 7px 8px; }
 
-/* ---- File view ---- */
+/* ---- File view (Source and Harness) ---- */
 .pd-file { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); min-height: 0; padding: 0; overflow: hidden; }
 .pd-file:has(> .fstate:only-child) { grid-template-rows: minmax(0, 1fr); }
 /* One line: path, size · last change, then VS Code / Explorer / copy */
@@ -69,12 +87,13 @@
 .fstate .big { font-size: 26px; }
 .fstate b { color: var(--text); }
 
-/* ---- Phones: tree above the file; Explorer / VS Code open on the computer ---- */
+/* ---- Phones: one column, the list above the chosen item; Explorer / VS Code open on the computer ---- */
 @media (max-width: 760px) {
   .page { padding-bottom: 64px; }
   .on-pc { display: none; }
   .pd-work { grid-template-columns: minmax(0, 1fr); height: auto; }
-  .pd-tree .tree { max-height: 52vh; }
-  .pd-file { min-height: 220px; scroll-margin-top: 12px; }
+  .pd-work[data-wide] { width: auto; align-self: stretch; }
+  .tree, .conv-list, .hlist { max-height: 46vh; }
+  .pd-file, .pd-conv { min-height: 260px; scroll-margin-top: 12px; }
   .code { max-height: 70vh; }
 }

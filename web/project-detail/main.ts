@@ -1,6 +1,8 @@
-// Entry of a project's page (/manage/projects/detail/?id=<project id>): the header (from the Projects list) and
-// the "Cấu trúc" tab (folder tree + read-only file view). Re-lists what is shown when the owner comes back to the
-// tab (files change in the editor), never while a popup is open.
+// Entry of a project's page (/manage/projects/detail/?id=<project id>&tab=…), mockups/project-detail-v4.html: the
+// left column's head (name, "+ Mới", tabs) and three tabs — Conversations (Claude Code's conversations of the
+// folder), Source (folder tree + read-only file view), Harness (what Claude Code reads; same file view). The tab is
+// in the URL (Back / F5). Coming back to the browser tab re-lists what is shown (files change in the editor, Claude
+// Code writes conversations); the Conversations tab also refreshes every 30 s; never while a popup is open.
 import { ApiClient } from '../shared/api-client.ts';
 import type { ProjectView } from '../shared/api-types.ts';
 import { PAGE_SKY, startAmbientSky } from '../shared/ambient-sky.ts';
@@ -12,10 +14,22 @@ import { TerminalSettingsDialog } from '../projects/components/terminal-settings
 import { ProjectsData } from '../projects/projects-data.ts';
 import { createProjectsStore } from '../projects/projects-store.ts';
 import { FileView } from './components/file-view.ts';
-import { ProjectHeader } from './components/project-header.ts';
+import { ProjectSideHead } from './components/project-side-head.ts';
 import { ProjectTree } from './components/project-tree.ts';
+import { ConversationList } from './conversations/components/conversation-list.ts';
+import { ConversationPane } from './conversations/components/conversation-pane.ts';
+import { ConversationsData } from './conversations/conversations-data.ts';
 import { DetailData } from './detail-data.ts';
 import { createDetailStore } from './detail-store.ts';
+import { HarnessList } from './harness/components/harness-list.ts';
+import { searchWithTab, tabFromSearch, type PageTab } from './page-tabs.ts';
+
+const REFRESH_MS = 30_000;
+
+/** Shows the elements of `tab` (data-tab lists the tabs an element belongs to, space-separated), hides the rest. */
+function showTab(tab: PageTab): void {
+  for (const el of document.querySelectorAll<HTMLElement>('[data-tab]')) el.hidden = !(el.dataset.tab ?? '').split(' ').includes(tab);
+}
 
 function element<T extends Element>(selector: string, type: abstract new () => T): T {
   const el = document.querySelector(selector);
@@ -27,23 +41,26 @@ const projectId = new URLSearchParams(location.search).get('id') ?? '';
 const api = new ApiClient();
 const projects = createProjectsStore();
 const projectsData = new ProjectsData(api, projects);
-const store = createDetailStore(projectId);
+const store = createDetailStore(projectId, tabFromSearch(location.search));
 const data = new DetailData(api, store);
+const conversations = new ConversationsData(api, store);
 const toast = createToast(element('#toast', HTMLElement));
 const launcher = element('quick-launcher', QuickLauncher);
 const settings = element('terminal-settings-dialog', TerminalSettingsDialog);
 const project = () => projects.state.projects?.find((p) => p.id === projectId);
+const popupOpen = () => launcher.isOpen() || settings.isOpen();
 
-async function launch(p: ProjectView, mode: 'continue' | 'new'): Promise<void> {
-  const key = `${p.id}:${mode}`;
+async function launchNew(p: ProjectView): Promise<void> {
+  const key = `${p.id}:new`;
   projects.update((s) => ({ busy: new Set([...s.busy, key]) }));
   try {
-    toast(launchedMessage(p, await api.launchProject(p.id, mode)));
+    toast(launchedMessage(p, await api.launchProject(p.id, 'new')));
   } catch (err) {
     toast(`Không mở được ${p.name}: ${errorMessage(err)}`);
   } finally {
     projects.update((s) => ({ busy: new Set([...s.busy].filter((k) => k !== key)) }));
     void projectsData.loadProjects();
+    void conversations.load(true);
   }
 }
 
@@ -68,19 +85,41 @@ async function copyPath(rel: string): Promise<void> {
   }
 }
 
+/** Phones: the list is above the view; after a choice, scroll down to it. */
+const scrollTo = (selector: string) => () => {
+  if (matchMedia('(max-width: 760px)').matches) document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+// A tab's data loads the first time it is opened, then stays (switching back shows it as it was).
+// Source and Harness show the same folder listings and the same file: one load for both.
+const started = new Set<'conversations' | 'files'>();
+function enter(tab: PageTab): void {
+  store.update({ tab });
+  showTab(tab);
+  const part = tab === 'conversations' ? 'conversations' : 'files';
+  if (started.has(part)) return;
+  started.add(part);
+  void (part === 'conversations' ? conversations.load() : data.start());
+}
+function selectTab(tab: PageTab): void {
+  if (tab === store.state.tab) return;
+  history.pushState({ tab }, '', searchWithTab(location.search, tab));
+  enter(tab);
+}
+
 startAmbientSky(element('#sky', HTMLCanvasElement), PAGE_SKY);
 element('account-chip', AccountChip).init({ store: projects });
-element('project-header', ProjectHeader).init({ store: projects, projectId, launch: (p, mode) => void launch(p, mode) });
+element('project-side-head', ProjectSideHead).init({ projects, store, launchNew: (p) => void launchNew(p), selectTab });
+element('conversation-list', ConversationList).init({ store, data: conversations, chosen: scrollTo('#conversation-pane') });
+element('conversation-pane', ConversationPane).init({ store, data: conversations, projects, launchNew: (p) => void launchNew(p), toast });
 element('project-tree', ProjectTree).init({
   store,
   data,
   projects,
   openFolder: () => void open('', 'explorer'),
-  fileChosen: () => {
-    if (matchMedia('(max-width: 760px)').matches)
-      document.querySelector('#file-view')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  },
+  fileChosen: scrollTo('#file-view'),
 });
+element('harness-list', HarnessList).init({ store, data, fileChosen: scrollTo('#file-view') });
 element('file-view', FileView).init({ store, open: (path, app) => void open(path, app), copyPath: (path) => void copyPath(path) });
 launcher.init({ api, toast, onLaunched: () => void projectsData.loadProjects() });
 settings.init({ api, store: projects, toast });
@@ -92,11 +131,17 @@ element('#lock', HTMLButtonElement).addEventListener('click', async () => {
   location.href = '/';
 });
 
+window.addEventListener('popstate', () => enter(tabFromSearch(location.search)));
 window.addEventListener('focus', () => {
-  if (launcher.isOpen() || settings.isOpen()) return;
+  if (popupOpen()) return;
   projectsData.refresh();
-  data.refresh();
+  if (started.has('files')) data.refresh();
+  if (started.has('conversations')) void conversations.load(true);
 });
+setInterval(() => {
+  if (store.state.tab === 'conversations' && document.visibilityState === 'visible' && !popupOpen()) void conversations.load(true);
+}, REFRESH_MS);
+
 projectsData.refresh();
 void projectsData.loadSettings();
-void data.start();
+enter(store.state.tab);

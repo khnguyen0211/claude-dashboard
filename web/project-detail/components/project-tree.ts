@@ -1,4 +1,4 @@
-// <project-tree>: left panel of the "Cấu trúc" tab (mockups/project-detail-v3.html) — one tool line naming the
+// <project-tree>: left column of the Source tab (mockups/project-detail-v3.html, v4) — one tool line naming the
 // project's folder (the tree's root; full path in its title) with "open in Explorer" (computer only) and "collapse
 // all", then the folder tree, one level loaded per click. Folders first; what Claude Code reads is tagged in the
 // tree itself. Entries the server hides (secrets, noise, git-ignored) never reach the page. Loading: faded rows.
@@ -100,7 +100,7 @@ export class ProjectTree extends WiredElement<ProjectTreeDeps> {
       !root || root.status === 'loading'
         ? html`${[70, 55, 62, 48, 66, 40].map((w) => html`<span class="sk ghost-line tree-ghost" style="width:${w}%"></span>`)}`
         : rows.map((r) => this.#row(r, state.file?.path ?? null));
-    return html`<section class="pd-tree glass">
+    return html`<section class="pd-tree">
       ${this.#tools()}
       <div class="tree thin-scroll" role="tree" aria-label="Cấu trúc thư mục" aria-busy=${String(!root || root.status === 'loading')}>
         ${body}

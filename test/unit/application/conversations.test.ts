@@ -166,6 +166,16 @@ test('list: the dashboard last launch (with the account email); an unreadable tr
   assert.deepEqual(view?.lastLaunch, { at: '2026-10-20T11:00:00Z', accountEmail: 'u-a@x.com' });
 });
 
+test('mark: a field the request leaves out (undefined) keeps its value (hiding never drops the ★)', async () => {
+  const t = setup();
+  t.transcripts.put(CRM, A, [turn(CRM, 't1', 'one')]);
+  await t.indexer.refresh();
+  await t.mark.execute('p-c0000001', A, { starred: true });
+  const hidden = await t.mark.execute('p-c0000001', A, { starred: undefined, hidden: true });
+  assert.deepEqual([hidden.starred, hidden.hidden], [true, true]);
+  assert.deepEqual(t.marks.marks.get(A), { starred: true, hidden: true });
+});
+
 test('get / mark: only a conversation of this project; a missing project folder refuses; no-reply can be starred', async () => {
   const t = setup();
   t.transcripts.put(WEB, B, [turn(WEB, 't1', 'web')]);

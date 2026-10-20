@@ -546,6 +546,16 @@ Kết quả K đổi thiết kế kỹ thuật (K4, K6, K10, K13, K14) → sửa
 |---|---|---|---|
 | 5.1 | Store + data + `conversation-row-view.ts` (nhóm ngày, unit test) + danh sách + tìm / ★ / ● / `ẩn:` + làm mới 30 s; bật tab Conversations làm mặc định. Khung phải: tiêu đề + meta + ★ (lượt và nút mở ở Phase 2) | M | mỗi trạng thái × 4 khổ, ảnh đã xem |
 
+**Phase 1 xong 20/10/2026** (commit cuối phase ghi trong roadmap). Khác dự kiến, để review:
+- Harness: thư mục `.claude/*` mở **ngay tại chỗ** trong danh sách (giống cây Source, cây cũng mở theo) thay vì danh sách file ở
+  khung phải như mockup; file hiện ở cùng `file-view` với Source (một nguồn, ít code). Không có nút "Mở trong Source".
+- Khung phải của Conversations ở Phase 1: tiêu đề, dòng thông tin, ★ / Ẩn, lần mở gần nhất từ dashboard; phần lượt +
+  Tiếp tục / Bản sao là Phase 2. Nút "▶ Tiếp tục" của v3 bỏ khỏi trang project (vào Conversations ở Phase 2); thẻ trang
+  Projects vẫn có ↻ Tiếp tục.
+- Số conversation trên **thẻ** trang Projects (4.2) dời sang Phase 2 (cần `ProjectQueries` đọc index); số trên **tab** đã có,
+  chỉ hiện khi đã đọc xong (không hiện số dở dang).
+- Mỗi trang một store: phần Conversations nằm trong `DetailStore` của trang (luật frontend), không tạo store riêng.
+
 **Review cuối Phase 1:** bảng K + fixture; ảnh 4 khổ × sáng / tối của 3 tab; API danh sách chạy trên một **bản copy** transcript thật
 (sandbox, chỉ đọc) để chủ dự án so tiêu đề / số lượng với `/resume` của Claude Code; `npm run check`.
 

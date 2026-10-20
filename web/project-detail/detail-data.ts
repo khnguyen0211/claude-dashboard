@@ -1,5 +1,6 @@
-// Loads the "Cấu trúc" tab into its store: a folder when the owner opens it (one level per request), a file when
-// chosen; refresh() re-lists every folder already shown (back from an editor) without blanking them meanwhile.
+// Loads the Source tab (and the Harness tab, which shows the same files) into the page store: a folder when the
+// owner opens it (one level per request), a file when chosen; refresh() re-lists every folder already shown (back
+// from an editor) without blanking them meanwhile.
 import type { ApiClient } from '../shared/api-client.ts';
 import { withEntry } from '../shared/store.ts';
 import { errorMessage } from '../shared/toast.ts';
@@ -24,7 +25,10 @@ export class DetailData {
     if (!quiet) this.#store.update((s) => ({ dirs: withEntry(s.dirs, dir, { status: 'loading' }) }));
     try {
       const r = await this.#api.projectTree(this.#id, dir);
-      this.#store.update((s) => ({ dirs: withEntry(s.dirs, dir, { status: 'ok', entries: r.entries, truncated: r.truncated }) }));
+      this.#store.update((s) => ({
+        dirs: withEntry(s.dirs, dir, { status: 'ok', entries: r.entries, truncated: r.truncated }),
+        ...(r.claude ? { claude: r.claude } : {}), // the root's answer says what Claude Code reads (Harness)
+      }));
     } catch (err) {
       this.#store.update((s) => ({ dirs: withEntry(s.dirs, dir, { status: 'error', message: errorMessage(err) }) }));
     }
@@ -36,6 +40,14 @@ export class DetailData {
     const root = this.#store.state.dirs.get('');
     const first = root?.status === 'ok' ? defaultFile(root.entries) : null;
     if (first && !this.#store.state.file) await this.select(first);
+  }
+
+  /** Opens a folder (and its parents, so the Source tree shows it too): the Harness tab's folders. */
+  reveal(dir: string): void {
+    const parts = dir.split('/');
+    const chain = parts.map((_, i) => parts.slice(0, i + 1).join('/'));
+    this.#store.update((s) => ({ expanded: new Set([...s.expanded, ...chain]) }));
+    for (const d of chain) if (this.#store.state.dirs.get(d)?.status !== 'ok') void this.loadDir(d);
   }
 
   toggle(dir: string): void {

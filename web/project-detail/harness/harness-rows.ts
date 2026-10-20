@@ -1,0 +1,76 @@
+// The Harness tab (mockups/project-detail-v4.html): what Claude Code reads in the project, read-only, from data
+// the page already has — the root listing's ClaudeSetup (CLAUDE.md / AGENTS.md… and the counts of .claude/rules,
+// skills, agents, commands, settings) and the folder listings of the Source tab (a folder opened here is opened
+// there too, the file shown is the same). Pure: no DOM, no Lit, unit-tested (test/unit/web/harness-rows.test.ts).
+import type { ClaudeSetup, ProjectEntryView } from '../../shared/api-types.ts';
+import { formatSize, type DirLoad } from '../tree-rows.ts';
+
+export type HarnessRow =
+  | { readonly kind: 'group'; readonly label: string }
+  | {
+      readonly kind: 'item';
+      /** Relative to the project, forward slashes; null = nothing there yet (shown faded). */
+      readonly path: string | null;
+      readonly name: string;
+      readonly meta: string;
+      readonly dir: boolean;
+      readonly depth: number;
+      readonly expanded: boolean;
+    }
+  | { readonly kind: 'note'; readonly text: string };
+
+const PARTS = ['rules', 'skills', 'agents', 'commands'] as const;
+const SETTINGS = /^settings(\.local)?\.json$/i;
+
+const entriesOf = (dirs: ReadonlyMap<string, DirLoad>, dir: string): readonly ProjectEntryView[] => {
+  const load = dirs.get(dir);
+  return load?.status === 'ok' ? load.entries : [];
+};
+const find = (entries: readonly ProjectEntryView[], name: string) => entries.find((e) => e.name.toLowerCase() === name.toLowerCase());
+
+const size = (bytes: number | null | undefined) => (bytes === null || bytes === undefined ? '' : formatSize(bytes));
+
+/** The `.claude` folder's real name in the project (its case), or null without one. */
+export const claudeDir = (dirs: ReadonlyMap<string, DirLoad>): string | null => find(entriesOf(dirs, ''), '.claude')?.name ?? null;
+
+export function harnessRows(claude: ClaudeSetup | null, dirs: ReadonlyMap<string, DirLoad>, expanded: ReadonlySet<string>): HarnessRow[] {
+  if (!claude) return [];
+  const root = entriesOf(dirs, '');
+  const rows: HarnessRow[] = [];
+  if (claude.files.length) rows.push({ kind: 'group', label: 'Hướng dẫn' });
+  for (const name of claude.files) {
+    rows.push({ kind: 'item', path: name, name, meta: size(find(root, name)?.size), dir: false, depth: 0, expanded: false });
+  }
+  const dir = claudeDir(dirs);
+  if (!claude.folder || !dir) {
+    if (!rows.length) rows.push({ kind: 'note', text: 'Project này chưa có hướng dẫn riêng cho Claude Code (CLAUDE.md, .claude/).' });
+    return rows;
+  }
+  rows.push({ kind: 'group', label: 'Thư mục .claude' });
+  const inside = entriesOf(dirs, dir);
+  for (const part of PARTS) {
+    const count = claude.folder[part];
+    const entry = find(inside, part);
+    const path = count > 0 ? `${dir}/${entry?.name ?? part}` : null;
+    const open = path !== null && expanded.has(path);
+    rows.push({ kind: 'item', path, name: part, meta: count > 0 ? `${count} ${part}` : 'chưa có', dir: true, depth: 0, expanded: open });
+    if (open && path) {
+      for (const e of entriesOf(dirs, path)) {
+        const child = `${path}/${e.name}`;
+        rows.push({
+          kind: 'item',
+          path: child,
+          name: e.name,
+          meta: e.kind === 'dir' ? '' : size(e.size),
+          dir: e.kind === 'dir',
+          depth: 1,
+          expanded: false,
+        });
+      }
+    }
+  }
+  for (const e of inside.filter((x) => x.kind === 'file' && SETTINGS.test(x.name))) {
+    rows.push({ kind: 'item', path: `${dir}/${e.name}`, name: e.name, meta: size(e.size), dir: false, depth: 0, expanded: false });
+  }
+  return rows;
+}

@@ -11,6 +11,8 @@ const MESSAGES: { readonly [C in BlockingCheck | WarningCheck]: (subject: string
   'version-unreadable': (subject) => `Không đọc được phiên bản Claude Code${subject ? ` ("${subject}")` : ''}.`,
   'version-not-verified': (subject, verifiedUpTo) =>
     `Claude Code ${subject ?? ''} mới hơn bản dashboard đã kiểm chứng (${verifiedUpTo}). Switch vẫn chạy và tự kiểm tra kết quả; nếu thấy lạ hãy báo lại.`,
+  'transcript-format-changed': (subject) =>
+    `Transcript của Claude Code có loại dòng dashboard chưa biết (${subject ?? ''}): danh sách conversation có thể thiếu tiêu đề; Tiếp tục vẫn dùng được.`,
 };
 
 export function describeCompatibilityIssue(issue: Pick<CompatibilityIssue, 'check' | 'subject'>, verifiedUpTo = ''): string {

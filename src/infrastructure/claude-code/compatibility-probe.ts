@@ -3,6 +3,7 @@
 // would "succeed" without moving anything. So:
 //   - blocking checks (files only, synchronous, cheap): run before EVERY switch; a failure locks it
 //   - warnings (need `claude --version`): shown on the dashboard and by `claude-switch doctor`
+//   - transcript format (decision 50): a warning when the newest transcripts hold line types the parser does not know
 import fs from 'node:fs';
 import type {
   BlockingCheck,
@@ -14,6 +15,7 @@ import type { ClaudeConfigLocation } from '../../application/ports/claude-config
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import { readJsonOrNull } from '../persistence/json-file.ts';
 import type { ClaudeCliRunner } from './claude-cli-runner.ts';
+import { checkTranscriptFormat } from './conversations/transcript-structure-probe.ts';
 
 /** Newest Claude Code version the token-moving switch was verified against (10/10/2026). */
 export const VERIFIED_UP_TO = '2.1.295';
@@ -59,19 +61,24 @@ export function assertSwitchSupported(
 export class CompatibilityProbe implements ClaudeCompatibility {
   readonly #cli: ClaudeCliRunner;
   readonly #locations: () => readonly Pick<ClaudeConfigLocation, 'credentialsFile'>[];
+  readonly #projectsDir: (() => string) | null;
   readonly #now: () => Date;
 
   constructor({
     cli,
     locations,
+    projectsDir = null,
     now = () => new Date(),
   }: {
     cli: ClaudeCliRunner;
     locations: () => readonly Pick<ClaudeConfigLocation, 'credentialsFile'>[];
+    /** The live config's transcripts, checked for an unknown format; null = not checked. */
+    projectsDir?: (() => string) | null;
     now?: () => Date;
   }) {
     this.#cli = cli;
     this.#locations = locations;
+    this.#projectsDir = projectsDir;
     this.#now = now;
   }
 
@@ -80,6 +87,7 @@ export class CompatibilityProbe implements ClaudeCompatibility {
     const claudeVersion = await this.#readVersion(issues);
     if (claudeVersion && compareVersions(claudeVersion, VERIFIED_UP_TO) > 0)
       issues.push({ check: 'version-not-verified', blocking: false, subject: claudeVersion });
+    if (this.#projectsDir) issues.push(...checkTranscriptFormat(this.#projectsDir()));
     return {
       checkedAt: this.#now().toISOString(),
       claudeVersion,

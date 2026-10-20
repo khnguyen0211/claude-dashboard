@@ -113,7 +113,8 @@ export class Sandbox {
 
   /** Empty home, data dir (app.db: every table emptied, the open file kept), legacy files, fake-claude log. */
   reset() {
-    fs.rmSync(this.home, { recursive: true, force: true });
+    // Retries: on Windows a file the server's background work (e.g. the conversation indexer) still holds blocks the delete
+    fs.rmSync(this.home, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     fs.mkdirSync(this.home, { recursive: true });
     fs.mkdirSync(this.dataDir, { recursive: true });
     for (const name of fs.readdirSync(this.dataDir)) {

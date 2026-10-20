@@ -6,10 +6,14 @@ import type {
   ApiErrorBody,
   ClaudeSession,
   CompatibilityView,
+  ConversationFilter,
+  ConversationListView,
+  ConversationView,
   FolderSuggestion,
   LaunchRequestMode,
   LaunchResult,
   LimitsReading,
+  MarkChange,
   PathInspection,
   ProjectInput,
   ProjectDirView,
@@ -117,6 +121,14 @@ export class ApiClient {
   updateProject = (id: string, changes: ProjectInput) => this.request<ProjectView>(`/api/projects/${id}/update`, changes);
   removeProject = (id: string) => this.request<{ ok: true }>(`/api/projects/${id}/remove`, {});
   launchProject = (id: string, mode: LaunchRequestMode) => this.request<LaunchResult>(`/api/projects/${id}/launch`, { mode });
+
+  // A project's conversations (Claude Code's transcripts, indexed on the server)
+  projectConversations = (id: string, { q = '', starred = false, running = false }: ConversationFilter = {}) =>
+    this.request<ConversationListView>(
+      `/api/projects/${id}/conversations?q=${encodeURIComponent(q)}${starred ? '&starred=1' : ''}${running ? '&running=1' : ''}`,
+    );
+  markConversation = (id: string, sessionId: string, change: MarkChange) =>
+    this.request<ConversationView>(`/api/projects/${id}/conversations/${sessionId}/mark`, change);
 
   // Last real /usage figures of every account, settings
   lastKnownLimits = () => this.request<Record<string, LimitsReading>>('/api/accounts/limits/latest');

@@ -147,7 +147,7 @@ export function composeAppServices({
       stepUp,
       events,
     }),
-    compatibility: new CompatibilityProbe({ cli, locations: vaultLocations }),
+    compatibility: new CompatibilityProbe({ cli, locations: vaultLocations, projectsDir: () => configs.live().projectsDir }),
     settings: new ManageSettings({ settings }),
     projectQueries: new ProjectQueries({ projects, folders, launches, accounts, sessions: claudeSessions }),
     addProject: new AddProject({ projects, folders, events }),

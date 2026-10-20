@@ -4,7 +4,9 @@
 //   2. nothing visible pokes out of the viewport (unless inside a box that scrolls/clips on purpose)
 //   3. the top-level blocks of the page share ONE column (a block wider than its siblings = broken,
 //      e.g. a banner spanning the screen while the content is centred); a component host with
-//      display: contents is looked through, its children are checked as blocks of the column
+//      display: contents is looked through, its children are checked as blocks of the column.
+//      Only exception: a block marked data-wide (a project page's work area, decision 51) may be wider than the
+//      column, but at most 1200px, at least 48px from both screen edges, and centred on the column
 //   4. children of a flex/grid row never overlap each other (crowded rows at narrow widths), counting the
 //      text a child paints outside its box (a 0px grid column still draws its text over the neighbour)
 //   5. text never spills out of its own box (overflow visible + content wider than the box)
@@ -105,7 +107,15 @@ export function auditLayout() {
     for (const child of unwrap([...container.children])) {
       if (!isVisible(child) || isOverlay(child)) continue;
       const r = child.getBoundingClientRect();
-      if (r.left < pr.left - TOL || r.right > pr.right + TOL) problems.push(`wider than the page column: ${name(child)}`);
+      if (r.left >= pr.left - TOL && r.right <= pr.right + TOL) continue;
+      if (!child.hasAttribute('data-wide')) {
+        problems.push(`wider than the page column: ${name(child)}`);
+        continue;
+      }
+      const offCentre = Math.abs((r.left + r.right) / 2 - (pr.left + pr.right) / 2);
+      if (r.width > 1200 + TOL || r.left < 48 - TOL || r.right > vw - 48 + TOL || offCentre > TOL) {
+        problems.push(`wide block breaks its limits (${Math.round(r.width)}px, ${Math.round(r.left)}..${Math.round(r.right)} of ${vw}, ${Math.round(offCentre)}px off centre): ${name(child)}`);
+      }
     }
   }
 
@@ -131,7 +141,10 @@ export function auditLayout() {
     const st = getComputedStyle(el);
     if (st.overflowX !== 'visible' || st.display === 'inline' || st.display === 'contents') continue;
     if (['INPUT', 'TEXTAREA', 'SELECT', 'svg', 'SVG', 'IMG', 'CANVAS'].includes(el.tagName) || el instanceof SVGElement) continue;
-    if (el.scrollWidth > el.clientWidth + TOL && el.clientWidth > 0 && !clippedByAncestor(el)) {
+    // A data-wide child (checked by rule 3) may stick out of its column: only an overflow it fully explains is allowed
+    const wide = [...el.children].find((c) => c.hasAttribute('data-wide') && isVisible(c));
+    const allowed = wide ? Math.max(el.clientWidth, wide.getBoundingClientRect().right - el.getBoundingClientRect().left - el.clientLeft) : el.clientWidth;
+    if (el.scrollWidth > allowed + TOL && el.clientWidth > 0 && !clippedByAncestor(el)) {
       problems.push(`content wider than its box (${el.scrollWidth} > ${el.clientWidth}): ${name(el)}`);
     }
   }

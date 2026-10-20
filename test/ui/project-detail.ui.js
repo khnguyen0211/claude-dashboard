@@ -1,6 +1,7 @@
-// A project's page (/manage/projects/detail/?id=), "Cấu trúc" tab, in a real browser on the real server and API
-// (sandbox home, a real git repo): layout at every width in every state, then real clicks (card name -> page,
-// one launch button, open folders, view files, VS Code / Explorer, collapse). Screenshots: test-output/ui/detail-*.png.
+// A project's page (/manage/projects/detail/?id=&tab=source), Source tab (mockups/project-detail-v4.html: the v3 tree
+// and file view under the left column's head), in a real browser on the real server and API (sandbox home, a real git
+// repo): layout at every width in every state, then real clicks (card name -> page, "+ Mới", open folders, view
+// files, VS Code / Explorer, collapse). Conversations / Harness: project-conversations.ui.js. Screenshots: detail-*.png.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -60,8 +61,8 @@ async function seed(options, folder = 'claude-account-dashboard') {
 }
 
 async function detail(ui, id) {
-  await ui.page.goto(`${base}/manage/projects/detail/?id=${id}`);
-  await ui.page.locator('.pd-head[data-project], .pd-head[role="alert"]').waitFor();
+  await ui.page.goto(`${base}/manage/projects/detail/?id=${id}&tab=source`);
+  await ui.page.locator('.pd-name[data-project], .pd-name[role="alert"]').waitFor();
   await ui.page.locator('.node, .tree-note').first().waitFor();
   await ui.page.waitForLoadState('networkidle');
 }
@@ -125,40 +126,36 @@ test('loading (faded rows, never fake names) and a project no longer in the list
   const id = await seed();
   await atEveryWidth('detail-loading', async (ui) => {
     await ui.page.route('**/api/projects/*/tree*', () => {}); // never answered: the tree keeps its faded rows
-    await ui.page.goto(`${base}/manage/projects/detail/?id=${id}`);
-    await ui.page.locator('.pd-head[data-project]').waitFor();
+    await ui.page.goto(`${base}/manage/projects/detail/?id=${id}&tab=source`);
+    await ui.page.locator('.pd-name[data-project]').waitFor();
     await ui.page.locator('.tree-ghost').first().waitFor();
   });
   await atEveryWidth('detail-gone', async (ui) => {
-    await ui.page.goto(`${base}/manage/projects/detail/?id=p-00000000`);
-    await ui.page.locator('.pd-head[role="alert"]').waitFor();
+    await ui.page.goto(`${base}/manage/projects/detail/?id=p-00000000&tab=source`);
+    await ui.page.locator('.pd-name[role="alert"]').waitFor();
     await ui.page.locator('.tree-note.is-error').waitFor();
     ui.errors.length = 0; // the 404 of the tree is the scenario
   });
 });
 
-test('clicks: card name opens the page; one launch button; folders open / collapse; VS Code / Explorer / copy path', async () => {
+test('clicks: card name opens the page (Conversations first); Source; + Mới; folders open / collapse; VS Code / Explorer / copy path', async () => {
   const id = await seed();
   const ui = await openPage(browser, { width: 1366, height: 900 });
   try {
     await ui.page.goto(`${base}/manage/projects/`);
     await ui.page.locator(`.p-card[data-project="${id}"] .p-link`).click();
     await ui.page.waitForURL(`**/manage/projects/detail/?id=${id}`);
+    await ui.page.locator('[data-tab-link="conversations"][aria-current="page"]').waitFor(); // the default tab (decision 51)
+    await ui.page.locator('[data-tab-link="source"]').click();
     await ui.page.locator('.crumbs b', { hasText: 'README.md' }).waitFor();
     await ui.page.locator('.pd-file .code', { hasText: 'Quản lý nhiều account Claude Code' }).waitFor(); // not the faded rows
-    // The line under the top bar: the name only (no icon, no path), one button; the tree's root names the folder
-    assert.equal(await ui.page.locator('.pd-head h1').innerText(), 'Claude dashboard');
-    assert.equal(await ui.page.locator('.pd-head button').count(), 1);
+    // The left column's head: the name only (no icon, no path), ONE button ("+ Mới"; Tiếp tục lives in Conversations)
+    assert.equal(await ui.page.locator('.pd-name h1').innerText(), 'Claude dashboard');
+    assert.equal(await ui.page.locator('.pd-name button').count(), 1);
     assert.equal(await ui.page.locator('.pd-root').innerText(), 'claude-account-dashboard');
-
-    // Never used: "▶ Mở Claude" = a new conversation; once used: "▶ Tiếp tục", Shift + click = a new one
     const launched = app.opened.length;
-    await ui.page.locator('.pd-launch[data-cmd="new"]', { hasText: 'Mở Claude' }).click();
+    await ui.page.locator('.pd-new[data-cmd="new"]', { hasText: 'Mới' }).click();
     await waitFor(() => app.opened.length === launched + 1, 'a terminal opened');
-    assert.equal(app.opened.at(-1).session.kind, 'new');
-    await ui.page.reload();
-    await ui.page.locator('.pd-launch[data-cmd="continue"]', { hasText: 'Tiếp tục' }).click({ modifiers: ['Shift'] });
-    await waitFor(() => app.opened.length === launched + 2, 'a second terminal opened');
     assert.equal(app.opened.at(-1).session.kind, 'new');
 
     // What Claude Code reads is tagged in the tree itself (no chips)

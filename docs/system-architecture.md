@@ -55,11 +55,22 @@ của Claude Code: `ClaudeConfigLayout`, `CredentialsFile`, `StateFile`, `Accoun
 `claude.exe` thật, không shell, env `claudeEnvFor`, luôn `--dangerously-skip-permissions`),
 `CompatibilityProbe`, quản lý session/tiến trình. Claude Code đổi định dạng → chỉ sửa ở đây; probe báo trước.
 
+**Transcript (conversation, plan 05)** phụ thuộc 2 tầng (quyết định 50). Tầng A có tài liệu: vị trí
+`<config>/projects/<slug>/<session-id>.jsonl`, luật slug, sid = tên file, xoá sau `cleanupPeriodDays`, cờ `--resume` /
+`--fork-session` / `--session-id`, `claude agents --json` — quyết định mở được hay không. Tầng B là định dạng dòng
+(Claude Code ghi rõ: nội bộ, đổi theo version) — chỉ để hiển thị: `conversations/transcript-line-parser.ts` biến dòng
+thành dữ kiện (`domain/conversation/transcript-fact.ts`), loại dòng biết-mà-bỏ-qua là dữ liệu
+(`transcript-line-types.json`), dòng lạ → `unreadable` nhưng vẫn Tiếp tục được; probe cảnh báo qua `doctor`. Hợp đồng
+kiểm bằng Claude thật (`test/real-claude/transcript-contract.real.js`) + fixture đã làm sạch theo version.
+Luồng: `ConversationIndexer` (nền, single-flight) → `TranscriptStore.list/read` (stat, đọc tăng dần từ byte) →
+`foldFacts` (thuần, tăng dần = một lần) → `ConversationIndex` (SQLite, cache dựng lại được); `ConversationQueries` đọc
+index + ★/ẩn + session đang chạy; ngữ nghĩa giống Claude Code (quyết định 48: ẩn `-p`/SDK/`/loop`, tiêu đề như `/resume`).
+
 ## 5. Dữ liệu
 - Trạng thái của app ở `%LOCALAPPDATA%\claude-account-dashboard` (ngoài OneDrive). Danh sách chi tiết: `README.md`
   § "Dữ liệu trên máy". File hỏng → lỗi rõ ràng, không bao giờ coi là rỗng.
-- **SQLite `app.db`** (plan 04 Phase 0): account, activation, lịch sử `/usage`, audit, cài đặt, memory dùng chung (sau này:
-  project, lịch sử mở, conversation). `node:sqlite` (không thêm thư viện), chỉ được import trong
+- **SQLite `app.db`** (plan 04 Phase 0): account, activation, lịch sử `/usage`, audit, cài đặt, memory dùng chung,
+  project, lịch sử mở (v2), index conversation (cache của transcript) + ★/ẩn (v3; xoá theo transcript, quyết định 49). `node:sqlite` (không thêm thư viện), chỉ được import trong
   `src/infrastructure/persistence/sqlite/sqlite-database.ts` (depcruise). WAL: server + CLI cùng mở; schema theo
   `PRAGMA user_version` (`migrations.ts`: chỉ thêm bước, không sửa bước cũ); schema mới hơn code → `APP_DB_UNAVAILABLE`.
   Port không đổi: mỗi bảng một adapter `Sqlite*` thay cho adapter JSON cũ (test hợp đồng chung đã chạy trên cả hai).
@@ -74,8 +85,10 @@ của Claude Code: `ClaudeConfigLayout`, `CredentialsFile`, `StateFile`, `Accoun
 - TypeScript, esbuild đóng gói: trang Accounts + Projects → `dashboard/dist/` (cần session), trang chủ → `public/dist/`.
 - Trang Projects (`web/projects/`): cùng mẫu (Lit light DOM, một Store, nút theo `allowedActions` của `ProjectPolicy`);
   `<quick-launcher>` (Ctrl K) ở `web/shared/` dùng chung cho mọi trang quản lý. Trang của một project
-  (`web/project-detail/`, tab Cấu trúc) đọc thư mục qua `BrowseProject` → port `ProjectFiles`; luật lọc ở domain
-  (`EntryFilter`), danh sách là dữ liệu (`excluded-entries.json`), adapter chặn thêm đường dẫn thật ra ngoài gốc.
+  (`web/project-detail/`, mockup v4): tab Conversations / Source / Harness trong URL, một store của trang; khung làm việc
+  rộng tối đa 1200px (`[data-wide]`, quyết định 51). Source đọc thư mục qua `BrowseProject` → port `ProjectFiles`; luật
+  lọc ở domain (`EntryFilter`), danh sách là dữ liệu (`excluded-entries.json`); Harness dựng từ cùng dữ liệu cây
+  (`ClaudeSetup`); Conversations đọc `/api/projects/:id/conversations`.
 - Trang Accounts: component Lit **light DOM** (CSS trang + selector test dùng trực tiếp), một `Store` quan sát
   được (`web/dashboard/dashboard-store.ts`), `ApiClient` mỗi endpoint một method có kiểu, `ActionRegistry`
   (nút → lệnh → hành động policy), dữ liệu nạp ở `dashboard-data.ts`, số liệu lần trước ở `last-known-figures.ts`.

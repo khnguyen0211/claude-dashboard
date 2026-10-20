@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/manage/accounts-dialogs.css">
   <link rel="stylesheet" href="/manage/projects.css">
   <link rel="stylesheet" href="/manage/project-detail.css">
+  <link rel="stylesheet" href="/manage/project-conversations.css">
 </head>
 <body data-period="day">
   <!-- Same calm sky as the Accounts page -->
@@ -40,12 +41,17 @@
       </button>
     </header>
 
-    <!-- One thin line: the project's name + one small launch button (mockups/project-detail-v3.html) -->
-    <project-header></project-header>
-    <!-- "Cấu trúc": folder tree + read-only file view (web/project-detail/components/), filling the screen -->
-    <div class="pd-work rise" style="--i:2">
-      <project-tree></project-tree>
-      <file-view></file-view>
+    <!-- Right under the top bar (mockups/project-detail-v4.html): the left column's head (name, + Mới, tabs) and the
+         open tab's list; the chosen item on the right. Up to 1200px wide, centred on the column (data-wide). -->
+    <div class="pd-work rise" style="--i:1" data-wide>
+      <aside class="pd-side glass">
+        <project-side-head></project-side-head>
+        <div class="pd-pane" data-tab="conversations"><conversation-list></conversation-list></div>
+        <div class="pd-pane" data-tab="source" hidden><project-tree></project-tree></div>
+        <div class="pd-pane" data-tab="harness" hidden><harness-list></harness-list></div>
+      </aside>
+      <div class="pd-main" data-tab="conversations"><conversation-pane></conversation-pane></div>
+      <div class="pd-main" data-tab="source harness" hidden><file-view></file-view></div>
     </div>
   </div>
 

@@ -22,6 +22,9 @@ export type { FileContent, OpenApp } from '../../src/application/ports/project-f
 export type { LimitsReading } from '../../src/application/ports/usage-limit-history.ts';
 export type { Settings, TerminalApp } from '../../src/domain/settings/app-settings.ts';
 export type { ProjectAction, ProjectState } from '../../src/domain/project/project-policy.ts';
+export type { ConversationFilter, ConversationListView, ConversationView } from '../../src/application/conversations/conversation-view.ts';
+export type { MarkChange } from '../../src/application/conversations/mark-conversation.ts';
+export type { ConversationAction, ConversationState } from '../../src/domain/conversation/conversation-policy.ts';
 
 /** POST /api/projects and …/update: the fields the forms send. */
 export interface ProjectInput {

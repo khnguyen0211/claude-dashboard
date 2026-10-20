@@ -2,7 +2,7 @@
 // Blocking issues lock the switch; warnings are only shown.
 
 export type BlockingCheck = 'credentials-in-keychain' | 'credentials-format-changed';
-export type WarningCheck = 'claude-not-found' | 'version-unreadable' | 'version-not-verified';
+export type WarningCheck = 'claude-not-found' | 'version-unreadable' | 'version-not-verified' | 'transcript-format-changed';
 
 export interface CompatibilityIssue {
   readonly check: BlockingCheck | WarningCheck;
