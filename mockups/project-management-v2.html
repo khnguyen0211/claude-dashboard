@@ -7,7 +7,9 @@
 <!--
   MOCKUP ONLY — static HTML + mock data, no server. Open the file directly in a browser.
   v2 (18/10/2026) after the owner's review of v1: aligned cards, one line per fact, account chip in the top bar,
-  detail page = compact header + tabs + conversations filling the screen. Checklist: docs/design-guidelines.md §7.
+  detail page = compact header + tabs + conversations filling the screen.
+  20/10/2026: "Cấu trúc" tab (folder tree one level per click, read-only file view ≤ 200 KB, secrets / noise / .gitignore'd
+  never listed (decision 45), what Claude Code reads highlighted, VS Code / Explorer on the computer). Checklist: docs/design-guidelines.md §7.
   Data behind every field: plans/03-project-management.md §4.1 (what is real, from which phase).
   Review bar (bottom): switch screens and theme.
 -->
@@ -162,6 +164,42 @@ kbd { font: 11px ui-monospace, Consolas, monospace; padding: 1px 6px; border-rad
 .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; font-size: 13px; }
 .kv dt { color: var(--muted); } .kv dd { margin: 0; }
 
+/* ===== Structure tab (20/10): lazy folder tree on the left, read-only file view on the right ===== */
+.cc { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 2px 10px; }
+.cc-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 12px; white-space: nowrap; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--glass-border)); background: color-mix(in srgb, var(--accent) 8%, transparent); cursor: pointer; }
+.cc-chip b { font-weight: 650; }
+.cc-chip.off { border-color: var(--glass-border); background: transparent; color: var(--muted); cursor: default; }
+.tree-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; padding-bottom: 8px; align-items: center; }
+.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; white-space: nowrap; user-select: none; }
+.toggle input { accent-color: var(--accent); margin: 0; }
+.tree { overflow: auto; min-height: 0; display: grid; align-content: start; padding-right: 2px; }
+.node { display: grid; grid-template-columns: 14px 18px minmax(0, 1fr) auto; gap: 6px; align-items: center; padding: 3px 8px 3px calc(8px + var(--d, 0) * 16px); border-radius: 8px; font-size: 13px; cursor: pointer; border: 1px solid transparent; transition: background var(--t-fast); }
+.node:hover { background: color-mix(in srgb, var(--surface) 55%, transparent); }
+.node[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.node .chev { color: var(--muted); font-size: 10px; transition: transform var(--t-fast); text-align: center; }
+.node[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.node .ic { display: grid; place-items: center; color: var(--muted); }
+.node.dir .ic { color: color-mix(in srgb, var(--accent) 75%, var(--muted)); }
+.node .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.node .meta { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.node.cfg .nm { font-weight: 650; }
+.node.cfg .nm::after { content: "Claude"; margin-left: 6px; font-size: 10.5px; font-weight: 650; padding: 0 6px; border-radius: 999px; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.node.ignored { opacity: .5; }
+.node.loading .meta::after { content: "đang tải…"; }
+.tree-more { font-size: 12px; color: var(--muted); padding: 4px 8px 4px calc(30px + var(--d, 0) * 16px); }
+.fview { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; padding: 0; }
+.fhead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--glass-border); }
+.crumbs { display: flex; gap: 4px; align-items: center; min-width: 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.crumbs b { color: var(--text); font-weight: 650; }
+.fhead .s { font-size: 12px; color: var(--muted); grid-column: 1; }
+.fhead .dactions { grid-row: 1 / span 2; grid-column: 2; }
+.code { margin: 0; overflow: auto; min-height: 0; padding: 10px 0; font: 12.5px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; counter-reset: ln; }
+.code span { display: block; padding: 0 14px 0 0; white-space: pre; }
+.code span::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 3.2em; padding-right: 1em; text-align: right; color: var(--muted); opacity: .6; user-select: none; }
+.fstate { display: grid; place-items: center; align-content: center; gap: 8px; padding: 30px 20px; text-align: center; color: var(--muted); font-size: 13px; }
+.fstate .big { font-size: 26px; }
+.fstate b { color: var(--text); }
+
 /* Dialogs */
 .scrim { position: fixed; inset: 0; z-index: 10; background: rgb(0 0 0 / .35); backdrop-filter: blur(3px); display: grid; place-items: start center; padding: 8vh 16px 16px; overflow: auto; }
 .dialog { width: min(520px, 100%); padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; background: var(--glass-strong); animation: rise .35s var(--ease); }
@@ -202,6 +240,11 @@ kbd { font: 11px ui-monospace, Consolas, monospace; padding: 1px 6px; border-rad
   .dhead .dactions { grid-column: 1 / -1; }
   .vhead { grid-template-columns: minmax(0, 1fr); }
   .vhead .dactions { grid-row: auto; grid-column: 1; }
+  .panel .tree { max-height: 52vh; }
+  .code { max-height: 70vh; }
+  .fhead { grid-template-columns: minmax(0, 1fr); }
+  .fhead .dactions { grid-row: auto; grid-column: 1; }
+  .fhead .on-pc { display: none; } /* VS Code / Explorer open on the computer */
 }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 </style>
@@ -249,7 +292,24 @@ kbd { font: 11px ui-monospace, Consolas, monospace; padding: 1px 6px; border-rad
         <div class="mono muted one-line" title="C:\Users\pnkng\OneDrive\Desktop\Hiptech\claude-custom\claude-account-dashboard" style="direction:rtl;text-align:left">C:\Users\pnkng\OneDrive\Desktop\Hiptech\claude-custom\claude-account-dashboard</div></div>
       <div class="dactions"><button class="btn primary sm" data-toast>↻ Tiếp tục</button><button class="btn sm" data-toast>+ Mới</button><button class="btn ghost sm icon" title="Mở thư mục">📁</button></div>
     </div>
-    <nav class="tabs rise" style="--i:2"><a data-tab="conv" aria-current="page">Conversations</a><a data-tab="memory">Memory</a><a data-tab="harness">Harness</a><a data-tab="settings">Cài đặt</a></nav>
+    <nav class="tabs rise" style="--i:2"><a data-tab="tree">Cấu trúc</a><a data-tab="conv" aria-current="page">Conversations</a><a data-tab="memory">Memory</a><a data-tab="harness">Harness</a><a data-tab="settings">Cài đặt</a></nav>
+
+    <!-- Structure: one level per click (GET /api/projects/:id/tree?dir=), read-only -->
+    <div class="work rise" data-pane="tree" style="--i:3" hidden>
+      <section class="panel glass" style="grid-template-rows: auto auto minmax(0, 1fr)">
+        <div class="cc" title="Những gì Claude Code đọc trong project này">
+          <span class="cc-chip" data-file="CLAUDE.md">★ <b>CLAUDE.md</b></span>
+          <span class="cc-chip" data-file="AGENTS.md">★ <b>AGENTS.md</b></span>
+          <span class="cc-chip" data-open-dir=".claude">.claude · <b>4</b> rules · <b>1</b> settings</span>
+        </div>
+        <div class="tree-tools">
+          <span class="muted" style="font-size:12px">claude-account-dashboard</span>
+          <button class="btn ghost sm icon" id="collapse" title="Thu gọn tất cả">⇤</button>
+        </div>
+        <div class="tree" id="tree" role="tree" aria-label="Cấu trúc thư mục"></div>
+      </section>
+      <section class="fview glass" id="fview"></section>
+    </div>
 
     <div class="work rise" data-pane="conv" style="--i:3">
       <section class="panel glass">
@@ -330,6 +390,8 @@ kbd { font: 11px ui-monospace, Consolas, monospace; padding: 1px 6px; border-rad
   <button data-show="list" aria-pressed="true">Danh sách</button>
   <button data-show="empty">Trống</button>
   <button data-show="add">Thêm</button>
+  <button data-show="detail:tree">Cấu trúc</button>
+  <button data-show="detail:tree" data-pick="package-lock.json">File lớn</button>
   <button data-show="detail:conv">Chi tiết</button>
   <button data-show="detail:memory">Memory</button>
   <button data-show="detail:settings">Cài đặt</button>
@@ -397,6 +459,121 @@ document.addEventListener('pointermove', (e) => {
   card.style.setProperty('--gy', `${e.clientY - r.top}px`);
 });
 
+// ===== Structure tab. Mock of what GET /api/projects/:id/tree?dir= returns, one level at a time:
+// name, folder or file, size, modified time; `ignored` = git check-ignore says so (hidden unless "File ẩn").
+const KB = (n) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(n < 10240 ? 1 : 0).replace('.', ',')} KB`);
+const D = (name, kids, extra = {}) => ({ name, dir: true, kids, ...extra });
+const F = (name, size, when, extra = {}) => ({ name, size, when, ...extra });
+const TREE = [
+  D('.claude', [D('rules', [F('claude-code-acl.md', 1890, 'hôm qua'), F('frontend.md', 2310, '1 giờ trước'), F('switch-and-tokens.md', 1620, '12/10'), F('tests.md', 1240, '1 giờ trước')]), F('settings.json', 980, '10/10')], { cfg: true }),
+  D('dashboard', [D('projects', [F('index.html', 2400, 'hôm nay')]), F('projects.css', 9800, 'hôm nay'), F('page-frame.css', 7600, 'hôm qua')]),
+  D('database', [F('erd.html', 41200, 'hôm qua'), F('erd.sql', 3900, 'hôm qua')]),
+  D('docs', [F('code-standards.md', 8200, 'hôm qua'), F('decisions.md', 15100, 'hôm qua'), F('design-guidelines.md', 11800, 'hôm qua')]),
+  D('scripts', [D('autostart', [F('stop-dashboard.ps1', 640, 'hôm qua')]), F('build-web.mjs', 1900, 'hôm qua')]),
+  D('src', [D('application', []), D('composition', []), D('domain', []), D('i18n', []), D('infrastructure', []), D('interfaces', []), F('composition-root.ts', 4180, '2 giờ trước')], { open: true }),
+  D('test', []),
+  D('web', [D('dashboard', []), D('home', []), D('projects', []), D('shared', [])], { open: true }),
+  F('AGENTS.md', 8900, 'hôm qua', { cfg: true }),
+  F('CLAUDE.md', 1200, '10/10', { cfg: true }),
+  F('package-lock.json', 318400, 'hôm qua'),
+  F('package.json', 1736, 'hôm qua'),
+  F('README.md', 12400, 'hôm nay'),
+  F('restart.bat', 1090, 'hôm nay'),
+  F('server.js', 820, '12/10'),
+];
+const FILE_TEXT = {
+  'package.json': `{
+  "name": "claude-account-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "npm run build && node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build-web.mjs",
+    "check": "npm run check:fast && npm run test:ui",
+    "test": "node --test \\"test/unit/**/*.test.ts\\" \\"test/characterization/*.test.js\\""
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "^13.1.1",
+    "lit": "^3.3.0"
+  }
+}`,
+  'CLAUDE.md': `# CLAUDE.md
+
+@AGENTS.md
+
+## Claude Code specifics
+- Hooks in \`.claude/settings.json\` enforce rules 1 and 8 and "commit only when asked" before a tool runs.
+- Path-scoped rules in \`.claude/rules/\` load by themselves when you touch matching files.
+- Start sessions in this folder (\`claude-account-dashboard/\`) so this file loads at launch.`,
+};
+const SENSITIVE = /^(\.env(\..*)?|.*\.(pem|key|pfx)|\.credentials\.json|id_rsa.*)$/i;
+const MAX_VIEW = 200 * 1024;
+let showIgnored = false;
+let selected = 'package.json';
+const ICON_DIR = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>';
+const ICON_FILE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
+const ICON_LOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+function nodes(list, depth, parent) {
+  return list.filter((n) => showIgnored || !n.ignored).map((n) => {
+    const path = parent ? `${parent}/${n.name}` : n.name;
+    const cls = ['node', n.dir ? 'dir' : 'file', n.cfg ? 'cfg' : '', n.ignored ? 'ignored' : ''].join(' ');
+    const meta = n.dir ? (n.open ? `${n.kids.length} mục` : '') : n.secret ? 'nhạy cảm' : KB(n.size);
+    const row = `<div class="${cls}" role="treeitem" style="--d:${depth}" data-path="${esc(path)}" ${n.dir ? `aria-expanded="${!!n.open}"` : `aria-selected="${path === selected}"`} title="${esc(path)}${n.ignored ? ' · bị .gitignore loại' : ''}">
+      <span class="chev">${n.dir ? '▶' : ''}</span><span class="ic">${n.dir ? ICON_DIR : n.secret ? ICON_LOCK : ICON_FILE}</span><span class="nm">${esc(n.name)}${n.dir ? '/' : ''}</span><span class="meta">${meta}</span></div>`;
+    if (!n.dir || !n.open) return row;
+    const kids = n.kids.length ? nodes(n.kids, depth + 1, path) : `<div class="tree-more" style="--d:${depth + 1}">(mock: chưa có dữ liệu mẫu)</div>`;
+    return row + kids;
+  }).join('');
+}
+function findNode(path, list = TREE) {
+  const [head, ...rest] = path.split('/');
+  const n = list.find((x) => x.name === head);
+  return !n || !rest.length ? n : findNode(rest.join('/'), n.kids);
+}
+function fileView() {
+  const n = findNode(selected);
+  const crumbs = selected.split('/').map((p, i, a) => (i === a.length - 1 ? `<b>${esc(p)}</b>` : `<span>${esc(p)}</span><span>›</span>`)).join('');
+  const actions = `<div class="dactions"><button class="btn sm on-pc" data-toast title="Mở file trong VS Code">VS Code</button><button class="btn ghost sm icon on-pc" data-toast title="Hiện trong Explorer">${ICON_DIR}</button><button class="btn ghost sm icon" data-toast title="Copy đường dẫn">⧉</button></div>`;
+  const head = `<div class="fhead"><div class="crumbs">${crumbs}</div><span class="s">${n.secret ? 'File nhạy cảm' : `${KB(n.size)} · sửa ${esc(n.when)}`}${n.ignored ? ' · bị .gitignore loại' : ''}</span>${actions}</div>`;
+  let body;
+  if (n.secret) body = `<div class="fstate"><span class="big">🔒</span><b>Không hiển thị nội dung</b>File này thường chứa mật khẩu hoặc token (.env, *.pem, .credentials.json…).</div>`;
+  else if (n.size > MAX_VIEW) body = `<div class="fstate"><span class="big">📄</span><b>File lớn (${KB(n.size)})</b>Chỉ xem trực tiếp file dưới 200 KB. Mở bằng VS Code để xem toàn bộ.<button class="btn sm on-pc" data-toast>Mở trong VS Code</button></div>`;
+  else {
+    const text = FILE_TEXT[n.name] ?? `// ${n.name}\n// (mock: nội dung file thật hiện ở đây, chỉ đọc)`;
+    body = `<pre class="code">${text.split('\n').map((l) => `<span>${esc(l) || ' '}</span>`).join('')}</pre>`;
+  }
+  document.getElementById('fview').innerHTML = head + body;
+}
+function renderTree() {
+  document.getElementById('tree').innerHTML = nodes(TREE, 0, '');
+  fileView();
+}
+document.getElementById('tree').addEventListener('click', (e) => {
+  const row = e.target.closest('.node');
+  if (!row) return;
+  const n = findNode(row.dataset.path);
+  if (n.dir) n.open = !n.open;
+  else selected = row.dataset.path;
+  renderTree();
+});
+document.getElementById('collapse').addEventListener('click', () => {
+  const close = (list) => list.forEach((n) => { if (n.dir) { n.open = false; close(n.kids); } });
+  close(TREE);
+  renderTree();
+});
+document.querySelector('.cc').addEventListener('click', (e) => {
+  const chip = e.target.closest('.cc-chip');
+  if (!chip) return;
+  if (chip.dataset.file) selected = chip.dataset.file;
+  if (chip.dataset.openDir) { const d = findNode(chip.dataset.openDir); d.open = true; d.kids[0].open = true; }
+  renderTree();
+});
+renderTree();
+
 const screens = document.querySelectorAll('[data-screen]');
 const dialogs = document.querySelectorAll('[data-dialog]');
 function show(target) {
@@ -414,7 +591,14 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-show],[data-goto],[data-open],[data-close],[data-tab],[data-theme-set],[data-toast]');
   if (!el) return;
   e.stopPropagation();
-  if (el.dataset.show) show(el.dataset.show);
+  if (el.dataset.pick) {
+    selected = el.dataset.pick;
+    renderTree();
+  } else if (el.dataset.show === 'detail:tree') { selected = 'package.json'; renderTree(); }
+  if (el.dataset.show) {
+    show(el.dataset.show);
+    document.querySelectorAll('[data-show]').forEach((b) => b.setAttribute('aria-pressed', b === el));
+  }
   else if (el.dataset.goto) show(el.dataset.goto === 'detail' ? 'detail:conv' : el.dataset.goto);
   else if (el.dataset.open) show(el.dataset.open);
   else if (el.dataset.tab) show(`detail:${el.dataset.tab}`);

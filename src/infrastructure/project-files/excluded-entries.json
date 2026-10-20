@@ -1,0 +1,18 @@
+{
+  "decidedAt": "2026-10-20",
+  "note": "Entries of a project folder that are never shown, read or sent by the API (src/domain/project/entry-filter.ts). Names, case-insensitive, * = any characters.",
+  "sensitive": [
+    ".env", ".env.*",
+    "*.pem", "*.key", "*.p12", "*.pfx", "*.jks", "*.keystore",
+    "id_rsa*", "id_dsa*", "id_ecdsa*", "id_ed25519*",
+    ".credentials.json", "credentials.json", "*.secret", "secrets.*",
+    ".npmrc", ".pypirc", ".netrc", ".git-credentials"
+  ],
+  "noise": [
+    ".git", ".svn", ".hg",
+    "node_modules", "bower_components", "vendor", ".venv", "venv", "__pycache__", "packages",
+    "dist", "build", "out", "bin", "obj", ".next", ".nuxt", ".turbo", ".cache", ".parcel-cache", "coverage", ".pytest_cache", "target",
+    ".vs", ".idea", "Thumbs.db", "desktop.ini", ".DS_Store"
+  ],
+  "allowed": [".env.example", ".env.sample", ".env.template"]
+}

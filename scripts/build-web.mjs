@@ -21,7 +21,7 @@ const COMMON = {
 
 /** One build per output folder: a page's bundle must be served from where its HTML is allowed. */
 export const BUILDS = [
-  { ...COMMON, entryPoints: { dashboard: 'web/dashboard/main.ts', projects: 'web/projects/main.ts' }, outdir: 'dashboard/dist' },
+  { ...COMMON, entryPoints: { dashboard: 'web/dashboard/main.ts', projects: 'web/projects/main.ts', 'project-detail': 'web/project-detail/main.ts' }, outdir: 'dashboard/dist' },
   { ...COMMON, entryPoints: { home: 'web/home/main.ts' }, outdir: 'public/dist' },
 ];
 

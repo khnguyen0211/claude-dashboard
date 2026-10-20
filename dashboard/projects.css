@@ -23,7 +23,10 @@
 .p-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
 .p-icon.sk { box-shadow: none; }
 .p-name { min-width: 0; display: grid; }
-.p-name b { font-size: 15px; }
+.p-name b, .p-link { font-size: 15px; font-weight: 700; }
+.p-link { color: var(--text); text-decoration: none; transition: color var(--t-fast); }
+.p-link:hover, .p-link:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.p-icon-link { display: grid; text-decoration: none; }
 .p-pin { color: var(--accent); }
 .p-run { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 650; color: var(--ok); white-space: nowrap; }
 .p-run::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); animation: ping 2s ease-out infinite; }

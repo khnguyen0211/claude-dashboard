@@ -12,7 +12,10 @@ import type {
   LimitsReading,
   PathInspection,
   ProjectInput,
+  ProjectDirView,
+  ProjectFileView,
   ProjectView,
+  OpenApp,
   Settings,
   KnownProjects,
   LoginView,
@@ -104,6 +107,9 @@ export class ApiClient {
   // Projects: shortcuts to project folders, opening Claude Code there
   projects = () => this.request<ProjectView[]>('/api/projects');
   projectsRunning = () => this.request<Record<string, number>>('/api/projects/running');
+  projectTree = (id: string, dir: string) => this.request<ProjectDirView>(`/api/projects/${id}/tree?dir=${encodeURIComponent(dir)}`);
+  projectFile = (id: string, path: string) => this.request<ProjectFileView>(`/api/projects/${id}/file?path=${encodeURIComponent(path)}`);
+  openProjectEntry = (id: string, path: string, app: OpenApp) => this.request<{ ok: true }>(`/api/projects/${id}/open`, { path, app });
   projectSuggestions = () => this.request<FolderSuggestion[]>('/api/projects/suggestions');
   pickProjectFolder = (start?: string) => this.request<{ path: string | null }>('/api/projects/pick-folder', start ? { start } : {});
   inspectProjectPath = (path: string) => this.request<PathInspection>('/api/projects/inspect', { path });

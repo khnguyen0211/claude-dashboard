@@ -1,14 +1,15 @@
 // What may be done with a project in its state (like AccountPolicy): the API returns `allowedActions` with
-// every project, the UI renders from them, and every use case asserts its action here.
+// every project, the UI renders from them, and every use case asserts its action here. browseFiles = the
+// "Cấu trúc" tab (folder tree, read-only file view, open in VS Code / Explorer).
 //   ready   = its folder exists
 //   missing = the folder was moved or deleted: only fixing the path or removing the shortcut make sense
 import { DomainError } from '../shared/domain-error.ts';
 
 export type ProjectState = 'ready' | 'missing';
-export type ProjectAction = 'launch' | 'edit' | 'remove' | 'viewConversations';
+export type ProjectAction = 'launch' | 'edit' | 'remove' | 'viewConversations' | 'browseFiles';
 
 const ALLOWED: { readonly [S in ProjectState]: readonly ProjectAction[] } = {
-  ready: ['launch', 'viewConversations', 'edit', 'remove'],
+  ready: ['launch', 'viewConversations', 'browseFiles', 'edit', 'remove'],
   missing: ['edit', 'remove'],
 };
 

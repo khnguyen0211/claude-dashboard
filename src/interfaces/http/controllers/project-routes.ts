@@ -1,6 +1,7 @@
 // /api/projects/* (session required): shortcuts to project folders (plan 04 Phase 1). Reads typed input,
 // calls one use case, returns its result; rules live in the use cases and ProjectPolicy.
 import type { AddProject } from '../../../application/projects/add-project.ts';
+import type { BrowseProject } from '../../../application/projects/browse-project.ts';
 import type { LaunchProject } from '../../../application/projects/launch-project.ts';
 import type { PickProjectFolder } from '../../../application/projects/pick-project-folder.ts';
 import type { ProjectQueries } from '../../../application/projects/project-queries.ts';
@@ -17,9 +18,11 @@ export interface ProjectRouteDeps {
   readonly removeProject: Pick<RemoveProject, 'execute'>;
   readonly launchProject: Pick<LaunchProject, 'execute'>;
   readonly pickProjectFolder: Pick<PickProjectFolder, 'execute'>;
+  readonly browseProject: Pick<BrowseProject, 'tree' | 'file' | 'open'>;
 }
 
 const LAUNCH_MODES = new Set(['new', 'continue']);
+const OPEN_APPS = new Set(['vscode', 'explorer']);
 
 export function registerProjectRoutes(router: Router, d: ProjectRouteDeps): void {
   router
@@ -54,6 +57,16 @@ export function registerProjectRoutes(router: Router, d: ProjectRouteDeps): void
     })
     .post('/api/projects/:id/remove', (ctx) => {
       d.removeProject.execute(ctx.params.id as string);
+      return ok({ ok: true });
+    })
+    // The "Cấu trúc" tab: one folder level, one file (read-only), open an entry in VS Code / Explorer
+    .get('/api/projects/:id/tree', async (ctx) => ok(await d.browseProject.tree(ctx.params.id as string, ctx.query.get('dir') ?? '')))
+    .get('/api/projects/:id/file', async (ctx) => ok(await d.browseProject.file(ctx.params.id as string, ctx.query.get('path') ?? '')))
+    .post('/api/projects/:id/open', async (ctx) => {
+      const body = await ctx.body();
+      const app = requiredString(body, 'app');
+      if (!OPEN_APPS.has(app)) throw new DomainError('INVALID_REQUEST');
+      await d.browseProject.open(ctx.params.id as string, optionalString(body, 'path') ?? '', app as 'vscode' | 'explorer');
       return ok({ ok: true });
     })
     // Opens Claude Code in the project's folder with the machine's account

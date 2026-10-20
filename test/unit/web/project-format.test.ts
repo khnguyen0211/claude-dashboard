@@ -11,7 +11,7 @@ const view = (name: string, path: string, state: 'ready' | 'missing' = 'ready'):
   color: '#c96442',
   pinned: false,
   state,
-  allowedActions: state === 'ready' ? ['launch', 'viewConversations', 'edit', 'remove'] : ['edit', 'remove'],
+  allowedActions: state === 'ready' ? ['launch', 'viewConversations', 'browseFiles', 'edit', 'remove'] : ['edit', 'remove'],
   branch: null,
   lastUsedAt: null,
   lastLaunch: null,

@@ -1,6 +1,7 @@
 // One project card (mockup v2): identical structure for every card — top (icon, name, folder, running),
 // one line of facts, a flexible gap, the actions on the bottom edge — so cards of a row line up
-// (design-guidelines §7.1). Buttons come from the API's allowedActions only.
+// (design-guidelines §7.1). Buttons come from the API's allowedActions only. Name and icon open the project's
+// page ("Cấu trúc") when its folder exists.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ProjectView } from '../../shared/api-types.ts';
 import { canProject, initials, lastUsedLabel } from '../../shared/project-format.ts';
@@ -68,6 +69,16 @@ function actions(p: ProjectView, busy: ReadonlySet<string>, on: CardHandlers): T
     >${edit}`;
 }
 
+/** The project's own page (folder tree, file view). */
+const detailUrl = (p: ProjectView) => `/manage/projects/detail/?id=${encodeURIComponent(p.id)}`;
+const name = (p: ProjectView) => html`${p.name}${p.pinned ? html` <span class="p-pin" title="Đã ghim">★</span>` : nothing}`;
+const icon = (p: ProjectView) => {
+  const shape = html`<span class="p-icon" style="--pc:${p.color}" aria-hidden="true">${initials(p.name)}</span>`;
+  return canProject(p, 'browseFiles')
+    ? html`<a class="p-icon-link" href=${detailUrl(p)} tabindex="-1" aria-hidden="true">${shape}</a>`
+    : shape;
+};
+
 export function projectCard(p: ProjectView, i: number, running: number, busy: ReadonlySet<string>, on: CardHandlers): TemplateResult {
   return html`<article
     class="p-card glow-card glass rise ${p.state === 'missing' ? 'is-missing' : ''}"
@@ -75,9 +86,13 @@ export function projectCard(p: ProjectView, i: number, running: number, busy: Re
     style="--i:${i}"
   >
     <div class="p-top">
-      <span class="p-icon" style="--pc:${p.color}" aria-hidden="true">${initials(p.name)}</span>
+      ${icon(p)}
       <div class="p-name">
-        <b class="one-line">${p.name}${p.pinned ? html` <span class="p-pin" title="Đã ghim">★</span>` : nothing}</b>
+        ${
+          canProject(p, 'browseFiles')
+            ? html`<a class="p-link one-line" href=${detailUrl(p)} title="Xem cấu trúc project">${name(p)}</a>`
+            : html`<b class="one-line">${name(p)}</b>`
+        }
         <span class="p-path one-line" title=${p.path}><bdi>${p.path}</bdi></span>
       </div>
       ${running ? html`<span class="p-run" title="${running} session Claude Code đang chạy trong thư mục này">${running}</span>` : html`<span></span>`}

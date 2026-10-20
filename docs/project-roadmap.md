@@ -17,13 +17,14 @@ _Cập nhật: 18/10/2026._
 | 18/10/2026 | Dọn code chết (quét bằng TypeScript language service: export / member / file / CSS / mã lỗi / route không ai dùng); hợp đồng API `AccountView` bỏ `isActive`, `identityMismatch`, `everConnected`, `loggedIn`, `configDirExists` (dùng `state`, `accountUuid`); `connected` giữ cho popup kết nối (draft) |
 | 18/10/2026 | **Plan 04 Phase 0 (SQLite)**: `app.db` thay `accounts.json`, `session-activations.json`, `shared-memory-projects.json`, `audit.jsonl` (chuyển một lần, đã thử trên bản copy dữ liệu thật: 2/2 account, 2/2 activation, 13/13 audit khớp); lịch sử `/usage` (`GET /api/accounts/limits/latest`), cài đặt (`/api/settings`); UI giống hệt (so pixel) |
 
+| 20/10/2026 | **Chọn thư mục + tab Cấu trúc**: hộp thoại chọn thư mục Windows, gợi ý gọn, `restart.bat`; trang `/manage/projects/detail/?id=`: cây thư mục chỉ đọc, xem file, VS Code / Explorer, danh sách lọc (quyết định 43–45) |
 | 20/10/2026 | **Plan 04 Phase 1 (Projects)**: bảng `projects`, `launches`; API `/api/projects*` (memory chuyển sang `/api/memory-shares/*`); trang `/manage/projects/`: thẻ project, Tiếp tục / Mới, thêm từ gợi ý, sửa / ghim / bỏ, Ctrl K, chọn PowerShell / Windows Terminal; test bấm thật + bố cục 4 độ rộng |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 | Việc | Ghi chú |
 |---|---|
 | **Sao lưu** | Chưa có remote ngoài máy |
-| **Project management Phase 2 (conversations)** | Lô E + F của `plans/04-backend-architecture-and-tasks.md`, rồi UI-2 (trang chi tiết project, mockup v2) và review |
+| **Project management Phase 2 (conversations)** | Lô E + F của `plans/04-backend-architecture-and-tasks.md`, rồi UI-2: tab Conversations cạnh tab Cấu trúc (trang chi tiết đã có) và review |
 | **Sổ tay Claude Code mới** | Chờ plan của chủ dự án (bản cũ: commit `9cb195c`) |
 | **Design system** | Gom mọi màu / bo góc / chuyển động thành token, trang mẫu UI, đổi "vibe" ở một chỗ (bước đầu đã làm: `public/ambient-sky.css`, `web/shared/`) |
 

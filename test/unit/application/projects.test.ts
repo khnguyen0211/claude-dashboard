@@ -129,7 +129,7 @@ test('list: pinned first then most recent; lastUsedAt = newest of Claude Code ac
     [l?.lastUsedAt, l?.lastLaunch],
     ['2026-10-19T03:00:00.000Z', { at: '2026-10-19T03:00:00.000Z', mode: 'new', accountEmail: 'u-a@x.com' }],
   );
-  assert.deepEqual(c?.allowedActions, ['launch', 'viewConversations', 'edit', 'remove']);
+  assert.deepEqual(c?.allowedActions, ['launch', 'viewConversations', 'browseFiles', 'edit', 'remove']);
 });
 
 test('suggestions: folders Claude Code opened that are not projects, still usable, most recent first, no duplicates', () => {

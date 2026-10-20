@@ -83,6 +83,8 @@ export interface ErrorParams {
   PROJECT_ALREADY_ADDED: { name: string };
   PROJECT_NAME_INVALID: None;
   PROJECT_COLOR_INVALID: None;
+  /** Not in the project, never shown (sensitive / noise / git-ignored), or not of the expected kind. */
+  PROJECT_ENTRY_NOT_FOUND: { path: string };
   /** The folder dialog is already open on the computer (one at a time). */
   FOLDER_PICKER_OPEN: None;
   /** The folder dialog could not be shown (not Windows, PowerShell failed). */

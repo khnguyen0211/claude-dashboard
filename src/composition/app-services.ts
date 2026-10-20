@@ -17,12 +17,17 @@ import { LaunchProject } from '../application/projects/launch-project.ts';
 import { ProjectQueries } from '../application/projects/project-queries.ts';
 import { RemoveProject } from '../application/projects/remove-project.ts';
 import { PickProjectFolder } from '../application/projects/pick-project-folder.ts';
+import { BrowseProject } from '../application/projects/browse-project.ts';
+import { EntryFilter } from '../domain/project/entry-filter.ts';
+import { fsProjectFiles, loadExcludedEntries } from '../infrastructure/project-files/fs-project-files.ts';
+import { windowsFileOpener } from '../infrastructure/os/open-in-apps.ts';
 import { UpdateProject } from '../application/projects/update-project.ts';
 import { ManageSettings } from '../application/settings/manage-settings.ts';
 import type { ClaudeSessionManager } from '../application/ports/claude-session-manager.ts';
 import type { StepUpVerifier } from '../application/ports/step-up.ts';
 import type { TerminalLauncher } from '../application/ports/terminal-launcher.ts';
 import type { FolderPicker } from '../application/ports/folder-picker.ts';
+import type { FileOpener } from '../application/ports/project-files.ts';
 import { AclClaudeConfigs } from '../infrastructure/claude-code/acl-claude-configs.ts';
 import { ClaudeCliRunner } from '../infrastructure/claude-code/claude-cli-runner.ts';
 import { ClaudeCodeCommands } from '../infrastructure/claude-code/claude-code-commands.ts';
@@ -65,6 +70,7 @@ export interface AppServiceOptions {
   readonly sessionManager?: ClaudeSessionManager;
   readonly terminal?: TerminalLauncher;
   readonly folderPicker?: FolderPicker;
+  readonly fileOpener?: FileOpener;
 }
 
 export function composeAppServices({
@@ -73,6 +79,7 @@ export function composeAppServices({
   sessionManager,
   terminal = powerShellTerminalLauncher,
   folderPicker = windowsFolderPicker,
+  fileOpener = windowsFileOpener,
 }: AppServiceOptions) {
   const file = (name: string) => path.join(paths.dataDir, name);
   // app.db: account list, activations, /usage history, audit, settings (journal + lock + passkeys stay files)
@@ -146,6 +153,13 @@ export function composeAppServices({
     updateProject: new UpdateProject({ projects, folders, events }),
     removeProject: new RemoveProject({ projects, folders, events }),
     pickProjectFolder: new PickProjectFolder({ picker: folderPicker, folders }),
+    browseProject: new BrowseProject({
+      projects,
+      folders,
+      files: fsProjectFiles,
+      opener: fileOpener,
+      filter: new EntryFilter(loadExcludedEntries()),
+    }),
     launchProject: new LaunchProject({
       projects,
       folders,
