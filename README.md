@@ -59,9 +59,10 @@ Lối tắt tới thư mục dự án: bấm một nút là mở terminal chạy
 - **+ Thêm project**: **Chọn thư mục…** mở hộp thoại chọn thư mục của Windows (trên máy chạy dashboard), hoặc chọn từ các thư mục Claude Code từng mở (3 dòng gọn, "Xem thêm" cho phần còn lại); "Dán đường dẫn" để dự phòng (điện thoại luôn dùng cách này). Thư mục được kiểm tra (dùng được, nằm trong repo git → gợi ý dùng gốc repo, đã có trong danh sách); chỉ cần gõ **tên gợi nhớ** (mặc định = tên thư mục). Lần đầu: trang gợi ý sẵn các thư mục này, một cú bấm để thêm.
 - **Ctrl K** (mọi trang quản lý): gõ tên project (không cần dấu) → **Enter** tiếp tục, **Shift Enter** mới.
 - **Nút terminal** (góc phải): mở bằng PowerShell hoặc Windows Terminal (tab mới). Ẩn trên điện thoại vì terminal chỉ mở trên máy tính.
-- **Bấm tên (hoặc biểu tượng) project** → trang của project, tab **Cấu trúc**:
-  - Chip những gì Claude Code đọc: `CLAUDE.md`, `AGENTS.md`, `.claude · N rules · N skills · settings` (bấm để mở).
-  - Cây thư mục, thư mục trước; bấm ▶ mới tải tầng con; ⇤ thu gọn. Chỉ đọc, không sửa gì trên đĩa.
+- **Bấm tên (hoặc biểu tượng) project** → trang của project, tab **Cấu trúc** (thanh trên cùng giống hệt trang Projects):
+  - Một dòng: tên project (rê chuột xem thư mục) + một nút **▶ Tiếp tục** (Shift + bấm = conversation mới; chưa từng dùng: **▶ Mở Claude**).
+  - Cây thư mục cao hết màn hình. Đầu cây: tên thư mục gốc, nút mở Explorer, nút thu gọn. File Claude Code đọc có tag **Claude** / **Agent** ngay trong cây.
+  - Thư mục trước; bấm ▶ mới tải tầng con. Chỉ đọc, không sửa gì trên đĩa.
   - Bấm file → xem nội dung (chữ, có số dòng, ≤ 200 KB; lớn hơn hoặc không phải chữ → nút mở VS Code). Nút **VS Code**, **Explorer**, **copy đường dẫn**.
   - **Không bao giờ hiện**: file nhạy cảm (`.env*`, khoá, chứng chỉ, `.credentials.json`…), rác (`.git`, `node_modules`, `dist`…) và mọi thứ `.gitignore` loại. Danh sách: `src/infrastructure/project-files/excluded-entries.json` (quyết định 45).
 

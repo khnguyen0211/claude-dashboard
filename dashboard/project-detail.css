@@ -1,28 +1,36 @@
-/* A project's page (/manage/projects/detail/?id=), mockup v2 "Cấu trúc": compact header strip, then the folder
-   tree (left) and the read-only file view (right) filling the screen. Frame, buttons, glass, motion tokens:
-   page-frame.css + /theme.css; account chip, p-icon, ghosts: projects.css. Checklist: design-guidelines §7. */
+/* A project's page (/manage/projects/detail/?id=), mockup v3 (mockups/project-detail-v3.html): the top bar of every
+   managed page, ONE thin line (name + one small launch button), then the folder tree (left) and the read-only file
+   view (right) filling the rest of the screen. Frame, buttons, glass, motion tokens: page-frame.css + /theme.css;
+   account chip, ghosts: projects.css. Checklist: design-guidelines §7. */
 
-/* ---- Header strip ---- */
-.pd-head { padding: 12px 14px; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
-.pd-head .p-icon { width: 36px; height: 36px; font-size: 13px; border-radius: 10px; }
-.pd-head a.icon-btn { text-decoration: none; color: var(--muted); }
-.pd-head.is-ghost .ghost-line { width: 40%; height: 14px; }
-.pd-name { min-width: 0; display: grid; }
-.pd-name h1 { margin: 0; font-size: 16px; }
-.pd-actions { display: flex; gap: 8px; align-items: center; }
+/* ---- The project's line: no card, no icon; tabs will sit here too ---- */
+.page { padding-bottom: 16px; } /* the work area ends at the bottom of the screen (the top bar does not move) */
+.pd-head { display: flex; align-items: center; gap: 8px; min-width: 0; height: 30px; margin: -8px 0; }
+.pd-head h1 { font-size: 15px; font-weight: 650; }
+.pd-head .p-pin { flex: none; }
+.pd-head.is-ghost .ghost-line { width: 30%; height: 14px; }
+.pd-head[role="alert"] { color: var(--muted); font-size: 13px; }
+.pd-back { color: var(--accent); white-space: nowrap; }
+.pd-launch { margin-left: auto; padding: 3px 10px; font-size: 12px; border-radius: 8px; }
 
-/* ---- Work area: tree | file, as tall as the screen allows ---- */
-.pd-work { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 14px; height: max(460px, calc(100dvh - 240px)); } /* the page never scrolls: the tree and the file do */
-.pd-tree { display: grid; grid-template-rows: auto auto minmax(0, 1fr); min-height: 0; padding: 10px; }
-.pd-tree:not(:has(.cc)) { grid-template-rows: auto minmax(0, 1fr); }
-.pd-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 6px 6px; }
-.pd-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+/* ---- Work area: tree | file, down to the bottom of the screen ---- */
+.pd-work { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 14px; height: max(420px, calc(100dvh - 140px)); } /* the page never scrolls: the tree and the file do */
+.pd-tree { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; padding: 8px; }
+.pd-tools { display: flex; align-items: center; gap: 4px; padding: 0 0 6px 8px; margin-bottom: 4px; min-width: 0; border-bottom: 1px solid var(--glass-border); }
+.pd-root { display: flex; align-items: center; gap: 6px; min-width: 0; margin-right: auto; font-size: 12.5px; font-weight: 650; color: var(--muted); min-height: 28px; }
+.pd-root svg { flex: none; color: color-mix(in srgb, var(--accent) 75%, var(--muted)); }
+.pd-tool { padding: 6px 7px; border-color: transparent; color: var(--muted); }
+.pd-tool:hover { color: var(--text); }
 
-/* What Claude Code reads here */
-.cc { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 2px 10px; }
-.cc-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font: inherit; font-size: 12px; white-space: nowrap; color: var(--text); cursor: pointer; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--glass-border)); background: color-mix(in srgb, var(--accent) 8%, transparent); transition: border-color var(--t-fast), background var(--t-fast); }
-.cc-chip:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.cc-chip b { font-weight: 650; }
+/* Thin scrollbars, no track, no arrows; the thumb darkens while the pointer is over the pane */
+.thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.thin-scroll::-webkit-scrollbar-button { display: none; }
+.thin-scroll::-webkit-scrollbar-track, .thin-scroll::-webkit-scrollbar-corner { background: transparent; }
+.thin-scroll::-webkit-scrollbar-thumb { border-radius: 6px; background: color-mix(in srgb, var(--muted) 22%, transparent); }
+.thin-scroll:hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted) 50%, transparent); }
+@supports not selector(::-webkit-scrollbar) { /* Firefox (in Edge/Chrome these would switch off the rules above) */
+  .thin-scroll { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 30%, transparent) transparent; }
+}
 
 /* Tree rows: chevron, icon, name, tag, size/count */
 .tree { overflow: auto; min-height: 0; display: grid; align-content: start; gap: 1px; padding-right: 2px; }
@@ -42,13 +50,16 @@
 .tree-ghost { height: 12px; margin: 7px 8px; }
 
 /* ---- File view ---- */
-.pd-file { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; padding: 0; overflow: hidden; }
+.pd-file { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); min-height: 0; padding: 0; overflow: hidden; }
 .pd-file:has(> .fstate:only-child) { grid-template-rows: minmax(0, 1fr); }
-.fhead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--glass-border); }
-.crumbs { display: flex; gap: 5px; align-items: center; min-width: 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+/* One line: path, size · last change, then VS Code / Explorer / copy */
+.fhead { display: flex; gap: 10px; align-items: center; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--glass-border); min-height: 46px; }
+.crumbs { display: flex; gap: 5px; align-items: center; flex: 0 1 auto; min-width: 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; }
 .crumbs b { color: var(--text); font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
-.fmeta { grid-column: 1; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1em; }
-.fhead .pd-actions { grid-row: 1 / span 2; grid-column: 2; }
+.fmeta { flex: 0 1 auto; min-width: 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fhead .pd-actions { margin-left: auto; flex: none; display: flex; gap: 6px; align-items: center; }
+.fhead .btn { padding: 4px 10px; font-size: 12.5px; border-radius: 8px; }
+.fhead .btn.icon { padding: 5px 7px; }
 .code { margin: 0; overflow: auto; min-height: 0; padding: 10px 0; font: 12.5px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; counter-reset: ln; tab-size: 2; }
 .code span { display: block; padding-right: 14px; white-space: pre; }
 .code span::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 3.4em; padding-right: 1.1em; text-align: right; color: var(--muted); opacity: .55; user-select: none; }
@@ -58,10 +69,9 @@
 .fstate .big { font-size: 26px; }
 .fstate b { color: var(--text); }
 
-/* ---- Phones: tree above the file; VS Code / Explorer open on the computer ---- */
+/* ---- Phones: tree above the file; Explorer / VS Code open on the computer ---- */
 @media (max-width: 760px) {
-  .pd-head { grid-template-columns: auto auto minmax(0, 1fr); }
-  .pd-head > .pd-actions { grid-column: 1 / -1; }
+  .page { padding-bottom: 64px; }
   .on-pc { display: none; }
   .pd-work { grid-template-columns: minmax(0, 1fr); height: auto; }
   .pd-tree .tree { max-height: 52vh; }

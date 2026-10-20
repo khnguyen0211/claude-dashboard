@@ -19,7 +19,7 @@ export interface FileViewDeps {
 function body(v: ProjectFileView, vscode: () => void): TemplateResult {
   const c = v.content;
   if (c.kind === 'text')
-    return html`<pre class="code" tabindex="0">${c.text.split('\n').map((line) => html`<span>${line || ' '}</span>`)}</pre>`;
+    return html`<pre class="code thin-scroll" tabindex="0">${c.text.split('\n').map((line) => html`<span>${line || ' '}</span>`)}</pre>`;
   const [icon, title, hint] =
     c.kind === 'too-large'
       ? ['📄', `File lớn (${formatSize(v.size ?? 0)})`, 'Chỉ xem trực tiếp file dưới 200 KB.']

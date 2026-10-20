@@ -1,6 +1,6 @@
 // A project's page (/manage/projects/detail/?id=), "Cấu trúc" tab, in a real browser on the real server and API
 // (sandbox home, a real git repo): layout at every width in every state, then real clicks (card name -> page,
-// open folders, view files, Claude Code chips, VS Code / Explorer, collapse). Screenshots: test-output/ui/detail-*.png.
+// one launch button, open folders, view files, VS Code / Explorer, collapse). Screenshots: test-output/ui/detail-*.png.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -82,7 +82,7 @@ async function atEveryWidth(label, scenario) {
   if (failures.length) throw new Error(failures.join('\n'));
 }
 
-test('first look: Claude Code chips, folders first, README shown; secrets, noise and git-ignored never listed', async () => {
+test('first look: the name line, the folder root, folders first, README shown; secrets, noise and git-ignored never listed', async () => {
   const id = await seed();
   await atEveryWidth('detail', async (ui) => {
     await detail(ui, id);
@@ -137,7 +137,7 @@ test('loading (faded rows, never fake names) and a project no longer in the list
   });
 });
 
-test('clicks: card name opens the page; folders open / collapse; chips; VS Code / Explorer / copy path', async () => {
+test('clicks: card name opens the page; one launch button; folders open / collapse; VS Code / Explorer / copy path', async () => {
   const id = await seed();
   const ui = await openPage(browser, { width: 1366, height: 900 });
   try {
@@ -145,13 +145,28 @@ test('clicks: card name opens the page; folders open / collapse; chips; VS Code 
     await ui.page.locator(`.p-card[data-project="${id}"] .p-link`).click();
     await ui.page.waitForURL(`**/manage/projects/detail/?id=${id}`);
     await ui.page.locator('.crumbs b', { hasText: 'README.md' }).waitFor();
-    assert.match(await ui.page.locator('.pd-file .code').innerText(), /Quản lý nhiều account Claude Code/);
+    await ui.page.locator('.pd-file .code', { hasText: 'Quản lý nhiều account Claude Code' }).waitFor(); // not the faded rows
+    // The line under the top bar: the name only (no icon, no path), one button; the tree's root names the folder
+    assert.equal(await ui.page.locator('.pd-head h1').innerText(), 'Claude dashboard');
+    assert.equal(await ui.page.locator('.pd-head button').count(), 1);
+    assert.equal(await ui.page.locator('.pd-root').innerText(), 'claude-account-dashboard');
 
-    await ui.page.locator('.cc-chip', { hasText: '.claude' }).click();
+    // Never used: "▶ Mở Claude" = a new conversation; once used: "▶ Tiếp tục", Shift + click = a new one
+    const launched = app.opened.length;
+    await ui.page.locator('.pd-launch[data-cmd="new"]', { hasText: 'Mở Claude' }).click();
+    await waitFor(() => app.opened.length === launched + 1, 'a terminal opened');
+    assert.equal(app.opened.at(-1).session.kind, 'new');
+    await ui.page.reload();
+    await ui.page.locator('.pd-launch[data-cmd="continue"]', { hasText: 'Tiếp tục' }).click({ modifiers: ['Shift'] });
+    await waitFor(() => app.opened.length === launched + 2, 'a second terminal opened');
+    assert.equal(app.opened.at(-1).session.kind, 'new');
+
+    // What Claude Code reads is tagged in the tree itself (no chips)
+    await ui.page.locator('.node[data-path=".claude"]').click();
+    await ui.page.locator('.node[data-path=".claude/rules"]').click();
     await ui.page.locator('.node[data-path=".claude/rules/frontend.md"]').waitFor();
-    const chip = await ui.page.locator('.cc-chip', { hasText: '.claude' }).textContent();
-    assert.equal(chip?.replace(/\s+/g, ' ').trim(), '.claude · 4 rules · 1 settings');
-    await ui.page.locator('.cc-chip', { hasText: 'CLAUDE.md' }).click();
+    assert.equal(await ui.page.locator('.cc-chip').count(), 0);
+    await ui.page.locator('.node[data-path="CLAUDE.md"]').click();
     await ui.page.locator('.pd-file .code', { hasText: '@AGENTS.md' }).waitFor();
 
     const before = app.openedFiles.length;
@@ -159,7 +174,7 @@ test('clicks: card name opens the page; folders open / collapse; chips; VS Code 
     await ui.page.locator('#toast.show', { hasText: 'VS Code' }).waitFor();
     await ui.page.locator('.fhead [data-cmd="reveal"]').click();
     await waitFor(() => app.openedFiles.length === before + 2, 'the file shown in Explorer');
-    await ui.page.locator('.pd-head [data-cmd="explorer"]').click();
+    await ui.page.locator('.pd-tools [data-cmd="explorer"]').click();
     await waitFor(() => app.openedFiles.length === before + 3, 'the folder opened in Explorer');
     const root = path.join(sandbox.home, 'work', 'claude-account-dashboard');
     assert.deepEqual(app.openedFiles.slice(-3), [

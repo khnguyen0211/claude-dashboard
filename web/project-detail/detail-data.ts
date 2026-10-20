@@ -24,10 +24,7 @@ export class DetailData {
     if (!quiet) this.#store.update((s) => ({ dirs: withEntry(s.dirs, dir, { status: 'loading' }) }));
     try {
       const r = await this.#api.projectTree(this.#id, dir);
-      this.#store.update((s) => ({
-        dirs: withEntry(s.dirs, dir, { status: 'ok', entries: r.entries, truncated: r.truncated }),
-        ...(r.claude ? { claude: r.claude } : {}),
-      }));
+      this.#store.update((s) => ({ dirs: withEntry(s.dirs, dir, { status: 'ok', entries: r.entries, truncated: r.truncated }) }));
     } catch (err) {
       this.#store.update((s) => ({ dirs: withEntry(s.dirs, dir, { status: 'error', message: errorMessage(err) }) }));
     }
@@ -56,7 +53,7 @@ export class DetailData {
     this.#store.update({ expanded: new Set() });
   }
 
-  /** Opens `path` (and the folders above it, e.g. from a CLAUDE.md chip) and views it. */
+  /** Views the file at `path`. */
   async select(path: string): Promise<void> {
     this.#store.update({ file: { status: 'loading', path } });
     try {
@@ -65,14 +62,6 @@ export class DetailData {
     } catch (err) {
       if (this.#store.state.file?.path === path) this.#store.update({ file: { status: 'error', path, message: errorMessage(err) } });
     }
-  }
-
-  /** Shows `dir` opened (with its parents), e.g. the ".claude" chip. */
-  reveal(dir: string): void {
-    const parts = dir.split('/');
-    const chain = parts.map((_, i) => parts.slice(0, i + 1).join('/'));
-    this.#store.update((s) => ({ expanded: new Set([...s.expanded, ...chain]) }));
-    for (const d of chain) if (this.#store.state.dirs.get(d)?.status !== 'ok') void this.loadDir(d);
   }
 
   refresh(): void {

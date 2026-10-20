@@ -10,7 +10,7 @@ CLAUDE.md                         Import @AGENTS.md + điều riêng cho Claude 
                                   .claude/hooks/verify-before-stop.mjs (check:fast khi agent sửa code rồi dừng)
 .claude/rules/                    Luật theo đường dẫn (tự nạp khi agent đụng file khớp): frontend, claude-code-acl, tokens-and-switch, tests
 docs/                             Tầm nhìn, thiết kế, kiến trúc, chuẩn code, quyết định, lộ trình, vận hành, bản đồ này
-mockups/                          Mockup giao diện đã duyệt (HTML tĩnh, dữ liệu giả): chuẩn để so khi làm UI
+mockups/                          Mockup giao diện (HTML tĩnh, dữ liệu giả, tự chứa): MỘT file cho mỗi trang / tính năng; bản đã duyệt là chuẩn để so khi làm UI (vd project-detail-v3.html)
 plans/                            Plan chi tiết từng đợt (02 = lịch sử refactor; 01 SQLite cần viết lại)
 server.js                         Đọc dòng lệnh, gọi composition root, listen
 restart.bat                       Bấm đúp: tắt server đang chạy ở port (stop-dashboard.ps1) rồi npm start trong cửa sổ đó
@@ -92,7 +92,7 @@ web/                              Code giao diện MỌI trang: TypeScript (+ Li
   projects/                       Trang Projects
     main.ts, projects-store.ts, projects-data.ts  Nối component; state (projects, gợi ý, account của máy = hạn mức đầu tiên mỗi loại, session đang chạy, nút đang bận); nạp + tải lại khi focus
     components/                   <account-chip> (account terminal sẽ dùng + % lần đo gần nhất) · <project-list> (đang tải / lỗi / lần đầu có gợi ý / lưới thẻ) · project-card (cấu trúc thẻ cố định, nút theo allowedActions) · <project-form-dialog> + project-form-parts (thêm / sửa / bỏ: chọn thư mục trước, rồi tên gợi nhớ / màu / ghim) · folder-suggestion-list (thư mục Claude Code từng mở: một dòng gọn mỗi thư mục, cột thẳng hàng, "Xem thêm") · <terminal-settings-dialog>
-  project-detail/                 Trang của một project (/manage/projects/detail/?id=): main, detail-store / detail-data (thư mục đã tải, đã mở, file đang xem), tree-rows (trải cây thành dòng, dung lượng: thuần, có test); components/ <project-header> · <project-tree> (chip Claude Code + cây) · <file-view> (xem file chỉ đọc)
+  project-detail/                 Trang của một project (/manage/projects/detail/?id=): main, detail-store / detail-data (thư mục đã tải, đã mở, file đang xem), tree-rows (trải cây thành dòng, dung lượng: thuần, có test); components/ <project-header> (một dòng: tên + một nút mở Claude) · <project-tree> (gốc thư mục + cây) · <file-view> (xem file chỉ đọc)
 scripts/claude-switch.mjs         Điểm vào CLI: cùng đồ thị use case với server (cùng khoá, cùng journal), xem src/interfaces/cli
 scripts/claude-switch.ps1         Lệnh PowerShell claude-switch <email>: switch cả máy + mở Claude (skip permissions)
 scripts/write-erd-sql.mjs         `npm run db:erd`: sinh database/erd.sql từ migrations
@@ -105,5 +105,5 @@ test/agent-evals/                 Eval agent với Claude Code thật (npm run a
 test/characterization/           Ghi lại hành vi hiện tại của mọi API + CLI (lưới an toàn cho refactor)
 test/support/                     Sandbox (home/data tạm, chặn home thật), `claude` giả đặt đầu PATH, server test
 test/real-claude/                 Test với Claude Code thật (`npm run test:real-claude`)
-test/ui/                          Test giao diện trong trình duyệt thật: dashboard-actions.ui.js, projects-actions.ui.js, project-detail.ui.js (bấm thật từng thao tác), compare-screenshots.mjs (so ảnh từng pixel với một thư mục ảnh gốc khi chuyển màn hình), layout-audit.js (luật bố cục: không cuộn ngang, một cột, không chồng/cắt/ép chữ, nút không xuống dòng), kịch bản từng trang + từng trạng thái
+test/ui/                          Test giao diện trong trình duyệt thật: dashboard-actions.ui.js, projects-actions.ui.js, project-detail.ui.js (bấm thật từng thao tác), topbar-layout.ui.js (thanh trên cùng cùng toạ độ trên mọi trang quản lý), compare-screenshots.mjs (so ảnh từng pixel với một thư mục ảnh gốc khi chuyển màn hình), layout-audit.js (luật bố cục: không cuộn ngang, một cột, không chồng/cắt/ép chữ, nút không xuống dòng), kịch bản từng trang + từng trạng thái
 ```

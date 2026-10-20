@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Project detail v3</title>
+<!--
+  MOCKUP ONLY (20/10/2026) — one file for the project page (/manage/projects/detail/?id=), sample data, open from disk.
+  Owner's review: the folder tree + file view are the page; the header card is too big; opening Claude = one small button.
+  v3:
+  - Top bar IDENTICAL to every managed page (same column, same items, same places: nothing jumps when changing page).
+  - No header card: one thin line (project name + one small split button "▶ Tiếp tục ▾"); tabs go on this line later.
+  - Tree + file fill the rest of the screen height; one tool line above the tree (chips + collapse), no "CẤU TRÚC" label.
+  Review bar: Trước (today, f208293) / Sau (v3), + Tab (where tabs go once Conversations exist), theme.
+-->
+<style>
+:root {
+  --bg: #f6f5f2; --surface: #ffffff; --text: #1d1c1a; --muted: #6b6862; --border: #e2dfd8;
+  --accent: #c96442; --ok: #2f7d4f; --star: #d99a1a; --blob-alpha: .45; --c1: #ff9a62; --c2: #e46aa8; --c3: #8f7cf0;
+  --radius: 18px;
+  --glass: color-mix(in srgb, var(--surface) 72%, transparent);
+  --glass-strong: color-mix(in srgb, var(--surface) 88%, transparent);
+  --glass-border: color-mix(in srgb, var(--border) 85%, transparent);
+  --shadow: 0 10px 30px -18px rgb(0 0 0 / .35);
+  --ease: cubic-bezier(.2, .8, .2, 1); --t-fast: .15s; --t: .25s; --t-in: .7s; --stagger: 70ms;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #1a1918; --surface: #242321; --text: #ece9e3; --muted: #a19d95; --border: #3a3835; --accent: #e07a55; --ok: #5fbf85; --star: #f0b429; --blob-alpha: .26; color-scheme: dark;
+}}
+:root[data-theme="dark"] { --bg: #1a1918; --surface: #242321; --text: #ece9e3; --muted: #a19d95; --border: #3a3835; --accent: #e07a55; --ok: #5fbf85; --star: #f0b429; --blob-alpha: .26; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100vh; color: var(--text); background: var(--bg); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x: hidden; }
+button { font: inherit; color: inherit; }
+.muted { color: var(--muted); }
+.one-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.aurora { position: absolute; inset: -20%; filter: blur(80px) saturate(130%); opacity: calc(var(--blob-alpha) * .55); }
+.blob { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; }
+.b1 { background: radial-gradient(circle, var(--c1), transparent 65%); top: -6%; left: -4%; }
+.b2 { background: radial-gradient(circle, var(--c2), transparent 65%); top: 8%; right: -10%; }
+.b3 { background: radial-gradient(circle, var(--c3), transparent 65%); bottom: -14%; left: 18%; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } }
+.rise { animation: rise var(--t-in) var(--ease) backwards; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+.glass { background: var(--glass); border: 1px solid var(--glass-border); border-radius: var(--radius); backdrop-filter: blur(16px) saturate(140%); box-shadow: var(--shadow); }
+.btn { cursor: pointer; border-radius: 10px; padding: 7px 13px; white-space: nowrap; border: 1px solid var(--glass-border); background: var(--glass-strong); font-weight: 550; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.btn.primary { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #ffb36b)); box-shadow: 0 8px 18px -10px var(--accent); }
+.btn.ghost { background: transparent; }
+.btn.sm { padding: 5px 10px; font-size: 12.5px; border-radius: 9px; }
+.btn.xs { padding: 3px 9px; font-size: 12px; border-radius: 8px; }
+.btn.icon { padding: 4px 7px; }
+
+/* ===== The page column and the top bar: EXACTLY as on every managed page (dashboard/page-frame.css) ===== */
+.page { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 20px 16px 16px; display: flex; flex-direction: column; gap: 22px; }
+.topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.home-link { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); text-decoration: none; font-size: 13px; padding: 6px 12px 6px 6px; border-radius: 999px; }
+.logo { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #ffb36b)); }
+.nav { display: inline-flex; padding: 4px; border-radius: 999px; gap: 2px; }
+.nav a { padding: 5px 13px; border-radius: 999px; color: var(--muted); font-weight: 550; font-size: 13px; white-space: nowrap; cursor: pointer; }
+.nav a[aria-current] { color: var(--text); background: var(--glass-strong); box-shadow: 0 4px 12px -6px rgb(0 0 0 / .3); }
+.spacer { flex: 1; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent); }
+.pct { color: var(--muted); font-variant-numeric: tabular-nums; } .pct b { color: var(--text); }
+.icon-btn { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; border: 1px solid var(--glass-border); background: var(--glass); color: var(--muted); }
+
+/* ===== v3: one thin project line (no card) ===== */
+.pline { display: flex; align-items: center; gap: 8px; min-width: 0; height: 30px; margin: -8px 0; }
+.picon { flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-weight: 750; font-size: 10.5px; color: #fff; background: linear-gradient(135deg, var(--pc), color-mix(in srgb, var(--pc) 55%, #fff)); }
+.pline .nm { font-weight: 650; font-size: 15px; }
+.star { color: var(--star); }
+.tabs { display: inline-flex; gap: 2px; margin-left: 8px; padding: 3px; border-radius: 999px; border: 1px solid var(--glass-border); }
+.tabs a { padding: 1px 10px; border-radius: 999px; font-size: 12.5px; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.tabs a[aria-current] { color: var(--text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.launch { margin-left: auto; }
+
+/* Scrollbars: thin, no track, the thumb shows up when the pointer is over the pane */
+@supports not selector(::-webkit-scrollbar) { /* Firefox; in Edge/Chrome these would switch off the rounded bars below */
+  .tree, .code { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 22%, transparent) transparent; }
+  .tree:hover, .code:hover { scrollbar-color: color-mix(in srgb, var(--muted) 50%, transparent) transparent; }
+}
+.tree::-webkit-scrollbar-button { display: none; }
+.tree::-webkit-scrollbar, .code::-webkit-scrollbar { width: 6px; height: 6px; }
+.tree::-webkit-scrollbar-track, .code::-webkit-scrollbar-track, .code::-webkit-scrollbar-corner { background: transparent; }
+.code::-webkit-scrollbar-button { display: none; }
+.tree::-webkit-scrollbar-thumb, .code::-webkit-scrollbar-thumb { border-radius: 6px; background: color-mix(in srgb, var(--muted) 22%, transparent); }
+.tree:hover::-webkit-scrollbar-thumb, .code:hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted) 50%, transparent); }
+
+/* ===== v3: tree + file fill the rest of the screen ===== */
+.work { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 14px; height: max(420px, calc(100dvh - 150px)); }
+.panel { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; padding: 8px; }
+.ttools { display: flex; align-items: center; gap: 4px; padding: 0 0 6px 8px; margin-bottom: 4px; min-width: 0; border-bottom: 1px solid var(--glass-border); }
+.root { display: flex; align-items: center; gap: 6px; min-width: 0; margin-right: auto; font-size: 12.5px; font-weight: 650; color: var(--muted); }
+.root svg { flex: none; color: color-mix(in srgb, var(--accent) 75%, var(--muted)); }
+.ttools .btn.icon { border-color: transparent; color: var(--muted); }
+.ttools .btn.icon:hover { color: var(--text); border-color: var(--glass-border); }
+.chips { display: none; gap: 6px; flex-wrap: wrap; }
+.cc-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 12px; white-space: nowrap; cursor: pointer; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--glass-border)); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.cc-chip b { font-weight: 650; }
+.tree { overflow: auto; min-height: 0; display: grid; align-content: start; gap: 1px; }
+.node { display: grid; grid-template-columns: 12px 16px minmax(0, 1fr) auto auto; gap: 6px; align-items: center; padding: 4px 8px 4px calc(8px + var(--d, 0) * 16px); border-radius: 8px; font-size: 13px; cursor: pointer; border: 1px solid transparent; }
+.node:hover { background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.node[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 11%, transparent); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.node .chev { color: var(--muted); font-size: 9px; transition: transform var(--t-fast); }
+.node[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.node .ic { display: grid; color: var(--muted); }
+.node.dir .ic { color: color-mix(in srgb, var(--accent) 75%, var(--muted)); }
+.node .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.node.ai .nm { font-weight: 650; }
+.ai-tag { font-size: 10.5px; font-weight: 650; padding: 0 6px; border-radius: 999px; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+.node .meta { grid-column: 5; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fview { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; overflow: hidden; }
+.fhead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--glass-border); }
+.crumbs { display: flex; gap: 5px; align-items: baseline; min-width: 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.crumbs b { color: var(--text); font-weight: 650; }
+.crumbs .s { font-size: 12px; margin-left: 8px; }
+.factions { display: flex; gap: 6px; }
+.code { margin: 0; overflow: auto; min-height: 0; padding: 10px 0; font: 12.5px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; counter-reset: ln; }
+.code span { display: block; padding-right: 14px; white-space: pre; }
+.code span::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 3.4em; padding-right: 1.1em; text-align: right; color: var(--muted); opacity: .55; user-select: none; }
+
+/* ===== Trước: today's page (header card, "CẤU TRÚC" row, shorter work area) ===== */
+.old-head, .old-label { display: none; }
+body.before .pline { display: none; }
+body.before .old-head { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; }
+body.before .old-head .picon { width: 36px; height: 36px; font-size: 13px; border-radius: 10px; }
+body.before .work { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); height: max(460px, calc(100dvh - 240px)); }
+body.before .panel { grid-template-rows: auto auto minmax(0, 1fr); padding: 10px; }
+body.before .ttools { border: 0; padding: 2px 2px 10px; margin: 0; } body.before .chips { display: flex; } body.before .root, body.before .ttools > .btn { display: none; }
+body.before .tree::-webkit-scrollbar, body.before .code::-webkit-scrollbar { width: 12px; height: 12px; }
+body.before .tree::-webkit-scrollbar-thumb, body.before .code::-webkit-scrollbar-thumb { border-radius: 0; background: #c1c1c1; }
+body.before .tree::-webkit-scrollbar-track, body.before .code::-webkit-scrollbar-track { background: #f1f1f1; }
+body.before .old-label { display: flex; justify-content: space-between; padding: 0 2px 6px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+
+/* Review bar (mockup only) */
+.review { position: fixed; z-index: 30; left: 12px; right: 12px; bottom: 12px; margin: 0 auto; width: max-content; max-width: calc(100vw - 24px); display: flex; gap: 6px; align-items: center; padding: 6px; font-size: 12px; overflow-x: auto; }
+.review b { padding: 0 4px; white-space: nowrap; }
+.review button { flex: none; white-space: nowrap; cursor: pointer; padding: 4px 9px; border-radius: 8px; border: 1px solid var(--glass-border); background: transparent; }
+.review button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: transparent; }
+.review.mini { left: auto; right: 12px; margin: 0; } .review.mini > :not(.mini-toggle) { display: none; }
+.toast { position: fixed; z-index: 20; left: 50%; bottom: 64px; transform: translateX(-50%); padding: 10px 16px; border-radius: 12px; font-size: 13px; }
+
+/* Top bar on narrower screens: the SAME rules as the real pages (dashboard/projects.css, page-frame.css) */
+@media (max-width: 1100px) { .chip .email { display: none; } }
+@media (max-width: 760px) {
+  .chip .lbl, .tb-pc { display: none; }
+  .chip { padding: 6px 10px; gap: 6px; }
+  .topbar { gap: 8px; }
+  .nav a { padding: 5px 10px; }
+  .on-pc { display: none !important; }
+  .page { padding-bottom: 72px; }
+  .work { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .panel .tree { max-height: 45vh; }
+  .fview { min-height: 60vh; }
+  .tabs { display: none; }
+}
+@media (max-width: 480px) { .home-text { display: none; } .home-link { padding: 4px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div></div>
+
+<main class="page">
+  <!-- Top bar: the same on Accounts, Projects and this page (incl. the terminal-settings button) -->
+  <header class="topbar rise">
+    <a class="home-link" href="#"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9l3 2.5L7 14M12.5 14H17"/></svg></span><span class="home-text">← Trang chủ</span></a>
+    <nav class="nav glass"><a>Accounts</a><a aria-current="page">Projects</a></nav>
+    <span class="spacer"></span>
+    <a class="chip glass" title="Terminal mở bằng account đang dùng cho cả máy"><span class="dot"></span><span class="email">khnguyen.data@gmail.com</span><span class="pct"><span class="lbl">Phiên </span><b>11%</b> · <span class="lbl">Tuần </span><b>2%</b></span></a>
+    <button class="icon-btn tb-pc" title="Mở nhanh project (Ctrl K)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    <button class="icon-btn tb-pc" title="Mở Claude Code bằng PowerShell hay Windows Terminal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg></button>
+    <button class="icon-btn" title="Khoá"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+  </header>
+
+  <!-- v3: one thin line instead of the header card -->
+  <div class="pline rise" style="--i:1">
+    <b class="nm one-line" title="C:\Users\pnkng\OneDrive\Desktop\Hiptech\claude-custom\claude-account-dashboard">claude-account-dashboard</b><span class="star" title="Đã ghim">★</span>
+    <span class="tabs" hidden><a aria-current="page">Cấu trúc</a><a>Conversations</a></span>
+    <!-- ONE small button. Shift + click (or Ctrl K → Shift Enter) = new conversation -->
+    <button class="btn primary xs launch" id="launch" title="Tiếp tục conversation gần nhất · Shift + bấm: conversation mới">▶ Tiếp tục</button>
+  </div>
+
+  <!-- Trước only: today's header card -->
+  <div class="old-head glass">
+    <button class="icon-btn">←</button><span class="picon" style="--pc:#c96442">CA</span>
+    <div style="min-width:0"><b style="font-size:16px">claude-account-dashboard</b> <span class="star">★</span><div class="muted one-line" style="font:12px ui-monospace,Consolas,monospace">C:\Users\pnkng\OneDrive\Desktop\Hiptech\claude-custom\claude-account-dashboard</div></div>
+    <div style="display:flex;gap:8px"><button class="btn primary sm">↻ Tiếp tục</button><button class="btn sm">+ Mới</button><button class="btn ghost sm icon">📁</button></div>
+  </div>
+
+  <div class="work rise" style="--i:2">
+    <section class="panel glass">
+      <div class="ttools">
+        <!-- v3: the root of the tree (no chips: the tree tags what Claude Code reads) -->
+        <span class="root one-line" title="C:\Users\pnkng\OneDrive\Desktop\Hiptech\claude-custom\claude-account-dashboard"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="one-line">claude-account-dashboard</span></span>
+        <span class="chips"><span class="cc-chip">★ <b>CLAUDE.md</b></span><span class="cc-chip">★ <b>AGENTS.md</b></span><span class="cc-chip">.claude · <b>3</b> rules · <b>1</b> settings</span></span>
+        <button class="btn ghost xs icon on-pc" title="Mở thư mục trong Explorer" data-toast="Đã mở Explorer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+        <button class="btn ghost xs icon" id="collapse" title="Thu gọn tất cả"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 15 5-5 5 5"/><path d="M5 20h14"/></svg></button>
+      </div>
+      <div class="old-label"><span>Cấu trúc</span><span>⇤</span></div>
+      <div class="tree" id="tree" role="tree"></div>
+    </section>
+    <section class="fview glass" id="fview"></section>
+  </div>
+</main>
+
+<script>
+// Sample data shaped like GET /api/projects/:id/tree and /file (MOCKUP ONLY)
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const KB = (n) => (n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1).replace('.', ',')} KB`);
+const F = (name, size, extra = {}) => ({ name, size, ...extra });
+const D = (name, kids, extra = {}) => ({ name, dir: true, kids, ...extra });
+const TREE = [
+  D('.claude', [D('hooks', [F('guard-tokens.mjs', 2400)]), D('rules', [F('frontend.md', 2310), F('switch-and-tokens.md', 1620), F('tests.md', 1240)]), F('settings.json', 980)], { ai: 'Claude' }),
+  D('dashboard', [F('page-frame.css', 7100), F('project-detail.css', 4300), F('projects.css', 8800)]),
+  D('docs', [F('code-standards.md', 8200), F('decisions.md', 15100), F('design-guidelines.md', 11800), F('system-architecture.md', 21400)], { open: true }),
+  D('mockups', [F('project-detail-v3.html', 21000)]),
+  D('plans', [F('03-project-management.md', 24100)]),
+  D('src', [D('application', []), D('domain', []), D('infrastructure', [])]),
+  D('test', [D('characterization', []), D('ui', []), D('unit', [])]),
+  D('web', [D('project-detail', []), D('projects', []), D('shared', [])]),
+  F('AGENTS.md', 7400, { ai: 'Agent' }), F('CLAUDE.md', 1100, { ai: 'Claude' }), F('package.json', 1900), F('README.md', 18900), F('server.js', 3200),
+];
+const CLAUDE_MD = ['# CLAUDE.md', '', '@AGENTS.md', '', '## Claude Code specifics',
+  '- Hooks in `.claude/settings.json` enforce rules 1 and 8 and "commit only when asked" before a tool runs, and',
+  '  run `npm run check:fast` when you stop after editing code. A denial is a rule, not a glitch: never work',
+  '  around it (another shell, another spelling); tell the owner. Details: `docs/agent-evals.md`.',
+  '- Path-scoped rules in `.claude/rules/` load by themselves when you touch matching files (UI, tests, the',
+  '  Claude Code ACL, tokens and the switch). They are rules like the ones above, not suggestions.',
+  '- Start sessions in this folder (`claude-account-dashboard/`) so this file loads at launch.',
+  '- Lessons about THIS project go into the repo (`docs/`, `.claude/rules/`), not into your private auto memory: other agents and models must see them too.',
+  '- Use subagents for broad investigations; keep the main context for the change itself.',
+  '- Verify UI in a real browser (`npm run test:ui`, then open the screenshots with the Read tool).'].join('\n');
+const sample = (name) => (name === 'CLAUDE.md' ? CLAUDE_MD : Array.from({ length: 70 }, (_, i) => (i === 0 ? `# ${name}` : i % 7 ? `Dòng ${i + 1} của ${name}: nội dung mẫu${i % 5 ? '' : ', dòng dài để thấy thanh cuộn ngang khi file rộng hơn khung xem ' + '·'.repeat(60)}` : '')).join('\n'));
+const FOLDER = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const FILE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>';
+const COPY = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+let selected = 'CLAUDE.md';
+
+function find(path) {
+  let list = TREE, n = null;
+  for (const part of path.split('/')) { n = list.find((x) => x.name === part); list = n && n.kids ? n.kids : []; }
+  return n;
+}
+function rows(list, depth, parent) {
+  return list.map((n) => {
+    const path = parent ? `${parent}/${n.name}` : n.name;
+    const attrs = n.dir ? `aria-expanded="${!!n.open}"` : `aria-selected="${path === selected}"`;
+    return `<div class="node ${n.dir ? 'dir' : ''} ${n.ai ? 'ai' : ''}" role="treeitem" style="--d:${depth}" data-path="${esc(path)}" ${attrs} title="${esc(path)}"><span class="chev">${n.dir ? '▶' : ''}</span><span class="ic">${n.dir ? FOLDER : FILE}</span><span class="nm">${esc(n.name)}${n.dir ? '/' : ''}</span>${n.ai ? `<span class="ai-tag">${n.ai}</span>` : '<span></span>'}<span class="meta">${n.dir ? (n.open ? `${n.kids.length} mục` : '') : KB(n.size)}</span></div>` + (n.dir && n.open ? rows(n.kids, depth + 1, path) : '');
+  }).join('');
+}
+const treeEl = document.getElementById('tree');
+const renderTree = () => (treeEl.innerHTML = rows(TREE, 0, ''));
+function renderFile() {
+  const parts = selected.split('/'), n = find(selected);
+  const crumbs = parts.map((p, i) => (i === parts.length - 1 ? `<b>${esc(p)}</b>` : `<span>${esc(p)}</span><span>›</span>`)).join('');
+  document.getElementById('fview').innerHTML = `<div class="fhead"><div class="crumbs">${crumbs}<span class="s">${KB(n.size)} · sửa 11:22</span></div><div class="factions"><button class="btn xs on-pc" data-toast="Đang mở trong VS Code">VS Code</button><button class="btn ghost xs icon on-pc" title="Hiện trong Explorer" data-toast="Đã mở Explorer">📁</button><button class="btn ghost xs icon" title="Copy đường dẫn" data-toast="Đã copy đường dẫn">${COPY}</button></div></div><pre class="code" tabindex="0">${sample(n.name).split('\n').map((l) => `<span>${esc(l) || ' '}</span>`).join('')}</pre>`;
+}
+treeEl.addEventListener('click', (e) => {
+  const row = e.target.closest('.node');
+  if (!row) return;
+  const n = find(row.dataset.path);
+  if (n.dir) n.open = !n.open; else selected = row.dataset.path;
+  renderTree();
+  if (!n.dir) renderFile();
+});
+document.getElementById('collapse').addEventListener('click', () => {
+  const walk = (list) => list.forEach((n) => n.dir && ((n.open = false), walk(n.kids)));
+  walk(TREE); renderTree();
+});
+renderTree(); renderFile();
+
+// Launch button, toasts
+let toastTimer;
+function toast(msg) {
+  let t = document.querySelector('.toast');
+  if (!t) { document.body.insertAdjacentHTML('beforeend', '<div class="toast glass" role="status"></div>'); t = document.querySelector('.toast'); }
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2200);
+}
+document.getElementById('launch').addEventListener('click', (e) =>
+  toast(e.shiftKey ? 'Đang mở conversation mới…' : 'Đang mở Claude Code (tiếp tục conversation gần nhất)…'));
+document.addEventListener('click', (e) => {
+  const item = e.target.closest('[data-toast]');
+  if (item) toast(item.dataset.toast);
+});
+
+// Review bar (mockup only)
+const bar = document.createElement('div');
+bar.className = 'review glass';
+bar.innerHTML = '<b>Project detail v3</b>';
+function add(label, group, onClick, pressed) {
+  const b = document.createElement('button');
+  b.textContent = label; b.dataset.group = group; b.setAttribute('aria-pressed', String(!!pressed));
+  b.addEventListener('click', () => {
+    if (group === 'tabs') b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+    else bar.querySelectorAll(`[data-group="${group}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    onClick();
+  });
+  bar.append(b);
+}
+add('Trước', 'mode', () => document.body.classList.add('before'));
+add('Sau', 'mode', () => document.body.classList.remove('before'), true);
+add('+ Tab (sau này)', 'tabs', () => (document.querySelector('.tabs').hidden ^= true));
+const theme = (t) => () => (t ? document.documentElement.setAttribute('data-theme', t) : document.documentElement.removeAttribute('data-theme'));
+add('Tự động', 'theme', theme(null), true);
+add('Sáng', 'theme', theme('light'));
+add('Tối', 'theme', theme('dark'));
+const mini = document.createElement('button');
+mini.className = 'mini-toggle'; mini.textContent = '–'; mini.title = 'Thu nhỏ / mở thanh review';
+mini.addEventListener('click', () => (mini.textContent = bar.classList.toggle('mini') ? 'Review' : '–'));
+bar.append(mini);
+document.body.append(bar);
+</script>
+</body>
+</html>

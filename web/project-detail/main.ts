@@ -8,6 +8,7 @@ import { launchedMessage } from '../shared/project-format.ts';
 import { QuickLauncher } from '../shared/quick-launcher.ts';
 import { createToast, errorMessage } from '../shared/toast.ts';
 import { AccountChip } from '../projects/components/account-chip.ts';
+import { TerminalSettingsDialog } from '../projects/components/terminal-settings-dialog.ts';
 import { ProjectsData } from '../projects/projects-data.ts';
 import { createProjectsStore } from '../projects/projects-store.ts';
 import { FileView } from './components/file-view.ts';
@@ -30,6 +31,7 @@ const store = createDetailStore(projectId);
 const data = new DetailData(api, store);
 const toast = createToast(element('#toast', HTMLElement));
 const launcher = element('quick-launcher', QuickLauncher);
+const settings = element('terminal-settings-dialog', TerminalSettingsDialog);
 const project = () => projects.state.projects?.find((p) => p.id === projectId);
 
 async function launch(p: ProjectView, mode: 'continue' | 'new'): Promise<void> {
@@ -68,15 +70,12 @@ async function copyPath(rel: string): Promise<void> {
 
 startAmbientSky(element('#sky', HTMLCanvasElement), PAGE_SKY);
 element('account-chip', AccountChip).init({ store: projects });
-element('project-header', ProjectHeader).init({
-  store: projects,
-  projectId,
-  launch: (p, mode) => void launch(p, mode),
-  openFolder: () => void open('', 'explorer'),
-});
+element('project-header', ProjectHeader).init({ store: projects, projectId, launch: (p, mode) => void launch(p, mode) });
 element('project-tree', ProjectTree).init({
   store,
   data,
+  projects,
+  openFolder: () => void open('', 'explorer'),
   fileChosen: () => {
     if (matchMedia('(max-width: 760px)').matches)
       document.querySelector('#file-view')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -84,17 +83,20 @@ element('project-tree', ProjectTree).init({
 });
 element('file-view', FileView).init({ store, open: (path, app) => void open(path, app), copyPath: (path) => void copyPath(path) });
 launcher.init({ api, toast, onLaunched: () => void projectsData.loadProjects() });
+settings.init({ api, store: projects, toast });
 
 element('#quick-open', HTMLButtonElement).addEventListener('click', () => void launcher.open());
+element('#settings', HTMLButtonElement).addEventListener('click', () => settings.open());
 element('#lock', HTMLButtonElement).addEventListener('click', async () => {
   await api.lock().catch(() => {});
   location.href = '/';
 });
 
 window.addEventListener('focus', () => {
-  if (launcher.isOpen()) return;
+  if (launcher.isOpen() || settings.isOpen()) return;
   projectsData.refresh();
   data.refresh();
 });
 projectsData.refresh();
+void projectsData.loadSettings();
 void data.start();

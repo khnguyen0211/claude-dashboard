@@ -1,55 +1,36 @@
-// <project-tree>: left panel of the "Cấu trúc" tab — chips for what Claude Code reads (CLAUDE.md, AGENTS.md,
-// .claude/), then the folder tree, one level loaded per click. Folders first; entries the server hides (secrets,
-// noise, git-ignored) never reach the page. Loading: faded rows, never fake names.
+// <project-tree>: left panel of the "Cấu trúc" tab (mockups/project-detail-v3.html) — one tool line naming the
+// project's folder (the tree's root; full path in its title) with "open in Explorer" (computer only) and "collapse
+// all", then the folder tree, one level loaded per click. Folders first; what Claude Code reads is tagged in the
+// tree itself. Entries the server hides (secrets, noise, git-ignored) never reach the page. Loading: faded rows.
 import { html, nothing, type TemplateResult } from 'lit';
-import type { ClaudeSetup } from '../../shared/api-types.ts';
 import { WiredElement } from '../../shared/light-element.ts';
+import { canProject, splitFolder } from '../../shared/project-format.ts';
 import { StoreController } from '../../shared/store.ts';
+import type { ProjectsState, ProjectsStore } from '../../projects/projects-store.ts';
 import type { DetailData } from '../detail-data.ts';
 import type { DetailState, DetailStore } from '../detail-store.ts';
 import { formatSize, treeRows, type TreeRow } from '../tree-rows.ts';
-import { FILE_ICON, FOLDER_ICON } from './detail-icons.ts';
+import { COLLAPSE_ICON, FILE_ICON, FOLDER_ICON, OPEN_OUTSIDE_ICON } from './detail-icons.ts';
 
 export interface ProjectTreeDeps {
   readonly store: DetailStore;
   readonly data: DetailData;
+  /** The Projects page's store: the project's folder for the tool line. */
+  readonly projects: ProjectsStore;
+  readonly openFolder: () => void;
   /** After a file is chosen (phones scroll down to it). */
   readonly fileChosen: () => void;
 }
 
 const AI_LABEL = { claude: 'Claude', agents: 'Agent' } as const;
 
-function claudeChips(setup: ClaudeSetup | null, open: (file: string) => void, reveal: () => void): TemplateResult | typeof nothing {
-  if (!setup || (!setup.files.length && !setup.folder)) return nothing;
-  const f = setup.folder;
-  const parts = f
-    ? (
-        [
-          [f.rules, 'rules'],
-          [f.skills, 'skills'],
-          [f.agents, 'agents'],
-          [f.commands, 'commands'],
-          [f.settings, 'settings'],
-        ] as const
-      ).filter(([n]) => n > 0)
-    : [];
-  return html`<div class="cc" aria-label="Những gì Claude Code đọc trong project">
-    ${setup.files.map((name) => html`<button class="cc-chip" type="button" @click=${() => open(name)}>★ <b>${name}</b></button>`)}
-    ${
-      f
-        ? html`<button class="cc-chip" type="button" @click=${reveal}>
-            .claude${parts.map(([n, label]) => html` · <b>${n}</b> ${label}`)}
-          </button>`
-        : nothing
-    }
-  </div>`;
-}
-
 export class ProjectTree extends WiredElement<ProjectTreeDeps> {
   #view: StoreController<DetailState> | null = null;
+  #projects: StoreController<ProjectsState> | null = null;
 
   protected override wire(deps: ProjectTreeDeps): void {
     this.#view = new StoreController(this, deps.store);
+    this.#projects = new StoreController(this, deps.projects);
   }
 
   #row(r: TreeRow, selected: string | null): TemplateResult {
@@ -76,6 +57,40 @@ export class ProjectTree extends WiredElement<ProjectTreeDeps> {
     </button>`;
   }
 
+  /** The tree's root: the project's folder (once the list is known), then its two tools. */
+  #tools(): TemplateResult {
+    const p = this.#projects?.state.projects?.find((x) => x.id === this.deps.store.state.projectId);
+    return html`<div class="pd-tools">
+      <span class="pd-root" title=${p?.path ?? ''}
+        >${p ? html`${FOLDER_ICON}<span class="one-line">${splitFolder(p.path).name}</span>` : nothing}</span
+      >
+      ${
+        p && canProject(p, 'browseFiles')
+          ? html`<button
+              class="btn ghost icon pd-tool on-pc"
+              type="button"
+              data-cmd="explorer"
+              title="Mở thư mục trong Explorer"
+              aria-label="Mở thư mục trong Explorer"
+              @click=${() => this.deps.openFolder()}
+            >
+              ${OPEN_OUTSIDE_ICON}
+            </button>`
+          : nothing
+      }
+      <button
+        class="btn ghost icon pd-tool"
+        type="button"
+        id="collapse-all"
+        title="Thu gọn tất cả"
+        aria-label="Thu gọn tất cả"
+        @click=${() => this.deps.data.collapseAll()}
+      >
+        ${COLLAPSE_ICON}
+      </button>
+    </div>`;
+  }
+
   protected override render(): TemplateResult | typeof nothing {
     const state = this.#view?.state;
     if (!state) return nothing;
@@ -86,25 +101,10 @@ export class ProjectTree extends WiredElement<ProjectTreeDeps> {
         ? html`${[70, 55, 62, 48, 66, 40].map((w) => html`<span class="sk ghost-line tree-ghost" style="width:${w}%"></span>`)}`
         : rows.map((r) => this.#row(r, state.file?.path ?? null));
     return html`<section class="pd-tree glass">
-      ${claudeChips(
-        state.claude,
-        (name) => (void this.deps.data.select(name), this.deps.fileChosen()),
-        () => this.deps.data.reveal(state.claude?.folder?.rules ? '.claude/rules' : '.claude'), // the rules, as in the mockup
-      )}
-      <div class="pd-tools">
-        <span class="pd-label">Cấu trúc</span>
-        <button
-          class="btn ghost sm icon"
-          type="button"
-          id="collapse-all"
-          title="Thu gọn tất cả"
-          aria-label="Thu gọn tất cả"
-          @click=${() => this.deps.data.collapseAll()}
-        >
-          ⇤
-        </button>
+      ${this.#tools()}
+      <div class="tree thin-scroll" role="tree" aria-label="Cấu trúc thư mục" aria-busy=${String(!root || root.status === 'loading')}>
+        ${body}
       </div>
-      <div class="tree" role="tree" aria-label="Cấu trúc thư mục" aria-busy=${String(!root || root.status === 'loading')}>${body}</div>
     </section>`;
   }
 }

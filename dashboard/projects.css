@@ -111,11 +111,9 @@
   .chip .email { display: none; }
   .chip:not(.has-figures) .initial { display: inline-grid; } /* no figures yet: the account's initial, email in the title */
   .chip { padding: 6px 10px; gap: 6px; }
-  .nav a { padding: 5px 10px; }
   #quick-open, #settings { display: none; } /* a keyboard shortcut; terminals only open on the computer */
   .pf-browse { display: none; } /* the folder dialog opens on the computer: pick a suggestion or paste */
   .pf-folder { padding-right: 12px; }
-  .topbar { gap: 8px; }
 }
 @media (max-width: 480px) {
   .p-grid { grid-template-columns: minmax(0, 1fr); }

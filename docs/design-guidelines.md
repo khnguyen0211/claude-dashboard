@@ -3,6 +3,11 @@
 Mẫu đã duyệt: `mockups/account-management-v1.html` (mở trực tiếp bằng trình duyệt). Khi thiết kế mới,
 làm mockup trước, chủ dự án duyệt rồi mới code.
 
+**Một trang / một tính năng = đúng MỘT file mockup** (chủ dự án, 20/10/2026). Đề xuất, trình bày, demo gì cũng làm
+trong `mockups/`, tên `<trang>-v<N>.html` (vd `mockups/project-detail-v3.html`), tự chứa (CSS + JS trong file).
+Không tách mỗi chi tiết / mỗi phương án ra file riêng; phương án nhỏ thì chọn sẵn cái đề xuất và nêu trong báo cáo.
+Sửa trang có sẵn: thanh review có **Trước / Sau** và Sáng / Tối. Chụp 4 độ rộng, xem ảnh rồi mới đưa chủ dự án.
+
 ## Tinh thần
 **Yên tĩnh, ấm, đáng tin.** Một bầu trời đổi màu theo giờ phía sau, các khối kính mờ nổi trên đó, một tâm
 điểm rõ ràng mỗi trang, chuyển động nhẹ khi có ý nghĩa. Giống một không gian làm việc cá nhân, không giống
@@ -44,6 +49,10 @@ bảng quản trị doanh nghiệp.
 
 ## 5. Bố cục
 - Một cột `.page`; mọi khối hiển thị nằm trong cột (luật test tự động).
+- **Thanh trên cùng giống hệt nhau trên mọi trang quản lý** (Accounts, Projects, trang project…): cùng cột, cùng
+  các nút (logo + Trang chủ, nav, chip account, Ctrl K, cài đặt terminal, khoá), cùng vị trí, cùng luật thu gọn khi
+  hẹp. Đổi trang hay đổi UI thì nav / header **không được nhảy chỗ**. Làm trang mới hay sửa một trang thì **không
+  đổi** thanh này, khung `.page` hay bố cục của các trang khác; muốn đổi chung thì hỏi chủ dự án trước.
 - Chạy tốt ở 1920 / 1366 / 768 / 390 px; trên điện thoại các lưới thành một cột.
 - Thứ tự trang Accounts: Đang dùng → Token usage → Account khác → Memory dùng chung.
 
@@ -66,6 +75,7 @@ script/test, còn lại tự kiểm bằng mắt trên ảnh chụp 4 độ rộ
 | 7 | **Đồng bộ mọi trang**: cùng token màu, bo góc, chuyển động (`--ease`, thời lượng, `rise` khi vào trang, hover nâng + phát sáng theo chuột); không phát minh hiệu ứng riêng cho một trang | mắt + token |
 | 8 | **Mọi trạng thái**: trống, đang tải, lỗi, thư mục mất, rất nhiều dữ liệu, chữ rất dài, điện thoại | ảnh chụp |
 | 9 | **Cảm ứng**: nút chính không chỉ hiện khi rê chuột | mắt |
+| 10 | **Header không nhảy**: thanh trên cùng (nav, chip, nút) cùng toạ độ trên mọi trang quản lý ở cả 4 độ rộng (§5) | ✔ `test/ui/topbar-layout.ui.js` (Projects ↔ trang project: mọi nút; Accounts: logo + nav) |
 
 Luật đo mới phải được chứng minh **đỏ** trên bản lỗi trước khi tin (như `test/ui/support/layout-audit.js`).
 

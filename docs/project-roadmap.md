@@ -18,6 +18,7 @@ _Cập nhật: 18/10/2026._
 | 18/10/2026 | **Plan 04 Phase 0 (SQLite)**: `app.db` thay `accounts.json`, `session-activations.json`, `shared-memory-projects.json`, `audit.jsonl` (chuyển một lần, đã thử trên bản copy dữ liệu thật: 2/2 account, 2/2 activation, 13/13 audit khớp); lịch sử `/usage` (`GET /api/accounts/limits/latest`), cài đặt (`/api/settings`); UI giống hệt (so pixel) |
 
 | 20/10/2026 | **Chọn thư mục + tab Cấu trúc**: hộp thoại chọn thư mục Windows, gợi ý gọn, `restart.bat`; trang `/manage/projects/detail/?id=`: cây thư mục chỉ đọc, xem file, VS Code / Explorer, danh sách lọc (quyết định 43–45) |
+| 20/10/2026 | **Trang project v3** (mockup `mockups/project-detail-v3.html`): bỏ khung header, một dòng tên + một nút `▶ Tiếp tục`, cây + file cao hết màn hình, đầu cây là gốc thư mục (bỏ chip), thanh cuộn mảnh; topbar giống hệt trang Projects (thêm nút ⌨) + test vị trí topbar giữa các trang (quyết định 46) |
 | 20/10/2026 | **Plan 04 Phase 1 (Projects)**: bảng `projects`, `launches`; API `/api/projects*` (memory chuyển sang `/api/memory-shares/*`); trang `/manage/projects/`: thẻ project, Tiếp tục / Mới, thêm từ gợi ý, sửa / ghim / bỏ, Ctrl K, chọn PowerShell / Windows Terminal; test bấm thật + bố cục 4 độ rộng |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
