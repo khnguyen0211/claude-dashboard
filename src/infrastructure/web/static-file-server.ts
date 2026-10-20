@@ -21,10 +21,11 @@ function notFound(res: ServerResponse): void {
 }
 
 export class DiskStaticFiles implements StaticFiles {
-  /** Serves `rel` (URL-relative, '' = index.html) from `rootDir`; paths escaping the root are 404. */
+  /** Serves `rel` (URL-relative; '' or a folder = its index.html) from `rootDir`; paths escaping the root are 404. */
   serve(res: ServerResponse, rootDir: string, rel: string, { transformHtml }: ServeFileOptions = {}): void {
     const root = path.resolve(rootDir);
-    const file = path.resolve(root, rel || 'index.html');
+    let file = path.resolve(root, rel || 'index.html');
+    if (rel && fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html'); // /manage/projects/
     if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return notFound(res);
 
     const ext = path.extname(file);

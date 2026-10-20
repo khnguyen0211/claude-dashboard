@@ -1,4 +1,4 @@
-// Bundles the browser code in web/ (TypeScript + Lit) with esbuild (plan 02 D2): the account page into
+// Bundles the browser code in web/ (TypeScript + Lit) with esbuild (plan 02 D2): the Accounts and Projects pages into
 // dashboard/dist/ (served under /manage/, session only), the home page into public/dist/ (public).
 //   node scripts/build-web.mjs           one build (npm start / test:ui run it first)
 //   node scripts/build-web.mjs --watch   rebuild on every change (npm run dev)
@@ -21,7 +21,7 @@ const COMMON = {
 
 /** One build per output folder: a page's bundle must be served from where its HTML is allowed. */
 export const BUILDS = [
-  { ...COMMON, entryPoints: { dashboard: 'web/dashboard/main.ts' }, outdir: 'dashboard/dist' },
+  { ...COMMON, entryPoints: { dashboard: 'web/dashboard/main.ts', projects: 'web/projects/main.ts' }, outdir: 'dashboard/dist' },
   { ...COMMON, entryPoints: { home: 'web/home/main.ts' }, outdir: 'public/dist' },
 ];
 

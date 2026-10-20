@@ -6,6 +6,14 @@ import type {
   ApiErrorBody,
   ClaudeSession,
   CompatibilityView,
+  FolderSuggestion,
+  LaunchRequestMode,
+  LaunchResult,
+  LimitsReading,
+  PathInspection,
+  ProjectInput,
+  ProjectView,
+  Settings,
   KnownProjects,
   LoginView,
   ProjectMemoryEnabled,
@@ -92,6 +100,21 @@ export class ApiClient {
   startLogin = (id: string, email: string | undefined) => this.request<LoginView>(`/api/accounts/${id}/login`, { email });
   submitLoginCode = (id: string, code: string) => this.request<LoginView>(`/api/accounts/${id}/login/code`, { code });
   cancelLogin = (id: string) => this.request<LoginView>(`/api/accounts/${id}/login/cancel`, {});
+
+  // Projects: shortcuts to project folders, opening Claude Code there
+  projects = () => this.request<ProjectView[]>('/api/projects');
+  projectsRunning = () => this.request<Record<string, number>>('/api/projects/running');
+  projectSuggestions = () => this.request<FolderSuggestion[]>('/api/projects/suggestions');
+  inspectProjectPath = (path: string) => this.request<PathInspection>('/api/projects/inspect', { path });
+  addProject = (input: ProjectInput) => this.request<ProjectView>('/api/projects', input);
+  updateProject = (id: string, changes: ProjectInput) => this.request<ProjectView>(`/api/projects/${id}/update`, changes);
+  removeProject = (id: string) => this.request<{ ok: true }>(`/api/projects/${id}/remove`, {});
+  launchProject = (id: string, mode: LaunchRequestMode) => this.request<LaunchResult>(`/api/projects/${id}/launch`, { mode });
+
+  // Last real /usage figures of every account, settings
+  lastKnownLimits = () => this.request<Record<string, LimitsReading>>('/api/accounts/limits/latest');
+  settings = () => this.request<Settings>('/api/settings');
+  updateSettings = (changes: Partial<Settings>) => this.request<Settings>('/api/settings', changes);
 
   // Project-shared memory
   memoryShares = () => this.request<KnownProjects>('/api/memory-shares');

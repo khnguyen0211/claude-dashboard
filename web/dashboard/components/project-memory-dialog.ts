@@ -9,7 +9,7 @@ import { confirmWithPasskey, passkeyErrorMessage, WAITING_FOR_HELLO } from '../.
 import { StoreController } from '../../shared/store.ts';
 import { errorMessage, type Toast } from '../../shared/toast.ts';
 import type { DashboardState, DashboardStore } from '../dashboard-store.ts';
-import { dialogStatus, type DialogStatus } from './dialog-status.ts';
+import { dialogStatus, type DialogStatus } from '../../shared/dialog-status.ts';
 import { trustChips } from './project-memory-section.ts';
 
 export interface ProjectMemoryDialogDeps {

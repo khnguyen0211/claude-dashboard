@@ -71,7 +71,9 @@ của Claude Code: `ClaudeConfigLayout`, `CredentialsFile`, `StateFile`, `Accoun
   mở file, Windows khoá file đang mở).
 
 ## 6. Giao diện (`web/`)
-- TypeScript, esbuild đóng gói: trang Accounts → `dashboard/dist/` (cần session), trang chủ → `public/dist/`.
+- TypeScript, esbuild đóng gói: trang Accounts + Projects → `dashboard/dist/` (cần session), trang chủ → `public/dist/`.
+- Trang Projects (`web/projects/`): cùng mẫu (Lit light DOM, một Store, nút theo `allowedActions` của `ProjectPolicy`);
+  `<quick-launcher>` (Ctrl K) ở `web/shared/` dùng chung cho mọi trang quản lý.
 - Trang Accounts: component Lit **light DOM** (CSS trang + selector test dùng trực tiếp), một `Store` quan sát
   được (`web/dashboard/dashboard-store.ts`), `ApiClient` mỗi endpoint một method có kiểu, `ActionRegistry`
   (nút → lệnh → hành động policy), dữ liệu nạp ở `dashboard-data.ts`, số liệu lần trước ở `last-known-figures.ts`.

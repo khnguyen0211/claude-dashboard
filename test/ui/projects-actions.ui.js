@@ -1,0 +1,161 @@
+// The Projects page's buttons really work in a browser, end to end on the real server and API (sandbox home +
+// fake `claude`, fake terminal that records what it would open): add from a suggestion, open Claude (new /
+// continue), rename, remove with the two-step confirm, Ctrl+K launch, the terminal setting.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { Sandbox } from '../support/sandbox.js';
+import { launchBrowser, openPage } from './support/ui-browser.js';
+
+const sandbox = new Sandbox().activate();
+const { startTestServer } = await import('../support/test-server.js');
+const { projectSlug } = await import('../../src/infrastructure/claude-code/claude-project-dirs.ts');
+const opened = [];
+let app;
+let browser;
+let base;
+
+before(async () => {
+  app = await startTestServer({ opened });
+  base = `http://localhost:${app.port}`;
+  browser = await launchBrowser();
+});
+after(async () => {
+  await browser?.close();
+  await app.close();
+  sandbox.dispose();
+});
+
+const ACTIVE = { id: 'a', uuid: 'uuid-a', email: 'active@x.com', active: true };
+const SESSION = 'cccccccc-0000-4000-8000-000000000001';
+
+function folder(name) {
+  const dir = path.join(sandbox.home, 'work', name);
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+/** A conversation Claude Code wrote in `dir` (a user prompt and a reply: "continue" can resume it). */
+function conversation(dir, id = SESSION) {
+  const slugDir = path.join(sandbox.live.dir, 'projects', projectSlug(dir));
+  fs.mkdirSync(slugDir, { recursive: true });
+  fs.writeFileSync(path.join(slugDir, `${id}.jsonl`), '{"type":"user"}\n{"type":"assistant"}\n');
+}
+
+async function projectsPage(width = 1366) {
+  const ui = await openPage(browser, { width, height: 900 });
+  await ui.page.goto(`${base}/manage/projects/`);
+  await ui.page.locator('.p-card:not(.is-ghost), .p-empty').first().waitFor();
+  await ui.page.waitForLoadState('networkidle');
+  return ui;
+}
+
+const toast = (ui, text) => ui.page.locator('#toast.show', { hasText: text }).waitFor();
+const card = (ui, name) => ui.page.locator('.p-card', { hasText: name });
+
+test('first visit: add a folder Claude Code opened in one click, open Claude there, then continue it', async () => {
+  sandbox.seed([ACTIVE]);
+  const crm = folder('hiptech-crm');
+  const state = JSON.parse(fs.readFileSync(sandbox.live.stateFile, 'utf8'));
+  state.projects = { [crm]: {} };
+  sandbox.writeFile(sandbox.live.stateFile, state);
+  const ui = await projectsPage();
+  try {
+    // "Thêm" on a suggestion: the form opens with the folder and the name it proposes
+    await ui.page.locator('.p-empty .p-suggest-row', { hasText: 'hiptech-crm' }).getByRole('button', { name: 'Thêm' }).click();
+    await ui.page.locator('#project-form[open] #pf-status.ok').waitFor();
+    assert.equal(await ui.page.locator('#pf-name').inputValue(), 'hiptech-crm');
+    await ui.page.locator('#pf-save').click();
+    await toast(ui, 'Đã thêm hiptech-crm');
+    await card(ui, 'hiptech-crm').waitFor();
+
+    // Never used: one "▶ Mở Claude" = a new session with a fresh id, in the folder, with the machine's account
+    await card(ui, 'hiptech-crm').locator('[data-cmd="new"]').click();
+    await toast(ui, 'Session mới · hiptech-crm · active@x.com');
+    const first = opened.at(-1);
+    assert.equal(first.cwd, crm);
+    assert.equal(first.session.kind, 'new');
+    assert.match(first.session.sessionId, /^[0-9a-f-]{36}$/);
+    assert.equal(first.terminal, 'powershell');
+
+    // Once Claude Code wrote a conversation there: "↻ Tiếp tục" resumes it
+    conversation(crm);
+    await ui.page.reload();
+    await card(ui, 'hiptech-crm').locator('[data-cmd="continue"]').click();
+    await toast(ui, 'Tiếp tục conversation gần nhất · hiptech-crm');
+    assert.deepEqual(opened.at(-1).session, { kind: 'resume', sessionId: SESSION, fork: false });
+    assert.deepEqual(ui.errors, []);
+  } finally {
+    await ui.close();
+  }
+});
+
+test('edit: rename and pin through ⋯, then remove from the list (asks twice, the folder stays)', async () => {
+  sandbox.seed([ACTIVE]);
+  const dir = folder('landing-2026');
+  await app.post('/api/projects', { path: dir, name: 'Landing' });
+  const ui = await projectsPage();
+  try {
+    await card(ui, 'Landing').locator('[data-cmd="edit"]').click();
+    await ui.page.locator('#project-form[open] #pf-name').fill('Landing 2026');
+    await ui.page.locator('#pf-pinned').check();
+    await ui.page.locator('#pf-save').click();
+    await toast(ui, 'Đã lưu Landing 2026');
+    await card(ui, 'Landing 2026').locator('.p-pin').waitFor();
+
+    await card(ui, 'Landing 2026').locator('[data-cmd="edit"]').click();
+    await ui.page.locator('#project-form[open] #pf-remove').click();
+    await ui.page.locator('#pf-remove', { hasText: 'Bấm lần nữa để bỏ' }).waitFor();
+    assert.equal((await app.get('/api/projects')).body.length, 1, 'the first click only asks');
+    await ui.page.locator('#pf-remove').click();
+    await toast(ui, 'Đã bỏ Landing 2026 khỏi danh sách');
+    await ui.page.locator('.p-empty').waitFor();
+    assert.equal(fs.existsSync(dir), true, 'only the shortcut is removed');
+    assert.deepEqual(ui.errors, []);
+  } finally {
+    await ui.close();
+  }
+});
+
+test('Ctrl+K: type without diacritics, Enter opens; the terminal setting is remembered and used', async () => {
+  sandbox.seed([ACTIVE]);
+  const dir = folder('scripts');
+  await app.post('/api/projects', { path: dir, name: 'Scripts cá nhân' });
+  const ui = await projectsPage();
+  try {
+    await ui.page.locator('#settings').click();
+    await ui.page.locator('#terminal-settings[open] .ts-choice', { hasText: 'Windows Terminal' }).click();
+    await toast(ui, 'Mở Claude Code bằng Windows Terminal');
+    assert.deepEqual((await app.get('/api/settings')).body, { terminal: 'windows-terminal' });
+    await ui.page.locator('#ts-close').click();
+
+    await ui.page.keyboard.press('Control+k');
+    await ui.page.locator('#ql-input').fill('ca nhan');
+    await ui.page.locator('.ql-item', { hasText: 'Scripts cá nhân' }).waitFor();
+    await ui.page.keyboard.press('Enter');
+    await toast(ui, 'Session mới · Scripts cá nhân');
+    assert.equal(opened.at(-1).cwd, dir);
+    assert.equal(opened.at(-1).terminal, 'windows-terminal');
+    assert.deepEqual(ui.errors, []);
+  } finally {
+    await ui.close();
+    await app.post('/api/settings', { terminal: 'powershell' });
+  }
+});
+
+test('no account on the machine: opening is refused with the reason, nothing is opened', async () => {
+  sandbox.seed([{ id: 'b', uuid: 'uuid-b', email: 'waiting@x.com' }]);
+  await app.post('/api/projects', { path: folder('alone'), name: 'Alone' });
+  const ui = await openPage(browser, { width: 1366, height: 900, allowHttpErrors: ['/launch'] });
+  try {
+    await ui.page.goto(`${base}/manage/projects/`);
+    await ui.page.locator('#account-chip.is-warn').waitFor();
+    const before = opened.length;
+    await card(ui, 'Alone').locator('[data-cmd="new"]').click();
+    await toast(ui, 'Không mở được Alone');
+    assert.equal(opened.length, before);
+  } finally {
+    await ui.close();
+  }
+});

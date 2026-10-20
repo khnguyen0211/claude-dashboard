@@ -1,0 +1,143 @@
+// <quick-launcher>: Ctrl+K on every managed page — type a project's name (or folder, no diacritics needed),
+// Enter = continue its latest conversation, Shift+Enter = a new one, ↑↓ to choose, Esc to close.
+// The list is loaded when it opens (always current); only projects that can be opened are offered.
+import { html, nothing, type TemplateResult } from 'lit';
+import type { ApiClient } from './api-client.ts';
+import type { ProjectView } from './api-types.ts';
+import { WiredElement } from './light-element.ts';
+import { findProjects, initials, lastUsedLabel, launchedMessage } from './project-format.ts';
+import { errorMessage, type Toast } from './toast.ts';
+
+export interface QuickLauncherDeps {
+  readonly api: ApiClient;
+  readonly toast: Toast;
+  /** After a launch (the Projects page reloads its list). */
+  readonly onLaunched?: () => void;
+}
+
+export class QuickLauncher extends WiredElement<QuickLauncherDeps> {
+  #projects: ProjectView[] | null = null;
+  #query = '';
+  #selected = 0;
+  #error = '';
+
+  protected override wire(): void {
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        void this.open();
+      }
+    });
+  }
+
+  isOpen(): boolean {
+    return Boolean(this.querySelector('dialog')?.open);
+  }
+
+  async open(): Promise<void> {
+    if (this.isOpen()) return;
+    this.#query = '';
+    this.#selected = 0;
+    this.#error = '';
+    this.#projects = null;
+    this.requestUpdate();
+    await this.updateComplete;
+    this.querySelector('dialog')?.showModal();
+    this.querySelector<HTMLInputElement>('#ql-input')?.focus();
+    try {
+      this.#projects = await this.deps.api.projects();
+    } catch (err) {
+      this.#error = errorMessage(err);
+    }
+    this.requestUpdate();
+  }
+
+  #matches(): ProjectView[] {
+    return this.#projects ? findProjects(this.#projects, this.#query) : [];
+  }
+
+  async #launch(p: ProjectView, mode: 'continue' | 'new'): Promise<void> {
+    this.querySelector('dialog')?.close();
+    try {
+      const r = await this.deps.api.launchProject(p.id, p.lastUsedAt ? mode : 'new');
+      this.deps.toast(launchedMessage(p, r));
+      this.deps.onLaunched?.();
+    } catch (err) {
+      this.deps.toast(`Không mở được ${p.name}: ${errorMessage(err)}`);
+    }
+  }
+
+  #onKey(e: KeyboardEvent): void {
+    const list = this.#matches();
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      this.#selected = list.length ? (this.#selected + step + list.length) % list.length : 0;
+      this.requestUpdate();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const p = list[this.#selected];
+      if (p) void this.#launch(p, e.shiftKey ? 'new' : 'continue');
+    }
+  }
+
+  #results(): TemplateResult {
+    if (this.#error) return html`<p class="ql-empty">${this.#error}</p>`;
+    if (!this.#projects) return html`<p class="ql-empty">Đang tải…</p>`;
+    const list = this.#matches();
+    if (!list.length) {
+      return html`<p class="ql-empty">
+        ${this.#projects.length ? 'Không có project nào khớp.' : 'Chưa có project nào.'}
+        <a href="/manage/projects/">Quản lý projects</a>
+      </p>`;
+    }
+    return html`<ul class="ql-list" role="listbox" aria-label="Projects">
+      ${list.map(
+        (p, i) =>
+          html`<li
+            class="ql-item"
+            role="option"
+            aria-selected=${String(i === this.#selected)}
+            @mouseenter=${() => {
+              this.#selected = i;
+              this.requestUpdate();
+            }}
+            @click=${() => void this.#launch(p, 'continue')}
+          >
+            <span class="p-icon sm" style="--pc:${p.color}" aria-hidden="true">${initials(p.name)}</span>
+            <span class="ql-text"
+              ><b class="one-line">${p.name}</b><span class="p-path one-line"><bdi>${p.path}</bdi></span></span
+            >
+            <span class="muted ql-when">${lastUsedLabel(p.lastUsedAt) ?? ''}</span>
+          </li>`,
+      )}
+    </ul>`;
+  }
+
+  protected override render(): TemplateResult | typeof nothing {
+    if (!this.wired) return nothing;
+    return html`<dialog class="modal ql" id="quick-launcher" aria-label="Mở nhanh project">
+      <input
+        id="ql-input"
+        class="ql-input"
+        type="text"
+        placeholder="Mở project…"
+        autocomplete="off"
+        spellcheck="false"
+        .value=${this.#query}
+        @input=${(e: Event) => {
+          this.#query = (e.target as HTMLInputElement).value;
+          this.#selected = 0;
+          this.requestUpdate();
+        }}
+        @keydown=${(e: KeyboardEvent) => this.#onKey(e)}
+      />
+      ${this.#results()}
+      <div class="ql-foot">
+        <span><kbd>Enter</kbd> Tiếp tục</span><span><kbd>Shift Enter</kbd> Mới</span><span><kbd>Esc</kbd> Đóng</span>
+      </div>
+    </dialog>`;
+  }
+}
+
+customElements.define('quick-launcher', QuickLauncher);

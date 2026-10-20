@@ -19,6 +19,7 @@ import { DashboardData } from './dashboard-data.ts';
 import { createDashboardStore, setOpen, workDir } from './dashboard-store.ts';
 import { LastKnownFiguresCache } from './last-known-figures.ts';
 import { LoginFlows } from './login-flows.ts';
+import { QuickLauncher } from '../shared/quick-launcher.ts';
 
 const REFRESH_MS = 60_000;
 
@@ -39,7 +40,8 @@ const connectDialog = element('connect-account-dialog', ConnectAccountDialog);
 const deleteDialog = element('delete-account-dialog', DeleteAccountDialog);
 const switchDialog = element('switch-account-dialog', SwitchAccountDialog);
 const memoryDialog = element('project-memory-dialog', ProjectMemoryDialog);
-const dialogs = [connectDialog, deleteDialog, switchDialog, memoryDialog];
+const quickLauncher = element('quick-launcher', QuickLauncher); // Ctrl+K: open a project from this page too
+const dialogs = [connectDialog, deleteDialog, switchDialog, memoryDialog, quickLauncher];
 
 const reload = (options?: { fresh?: boolean }) => data.loadAccounts(options);
 const logins = new LoginFlows({
@@ -103,6 +105,7 @@ deleteDialog.init({
   },
 });
 switchDialog.init({ api, toast, onDone: () => void reload({ fresh: true }) });
+quickLauncher.init({ api, toast });
 memoryDialog.init({ api, store, toast, onDone: () => void data.loadProjects() });
 
 // Top bar

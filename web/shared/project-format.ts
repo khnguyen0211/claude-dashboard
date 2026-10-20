@@ -1,0 +1,60 @@
+// How projects are shown (Projects page, the Ctrl+K quick launcher on every managed page), decided from the
+// API's ProjectView only (state / allowedActions, real dates).
+// Pure: no DOM, no Lit, unit-tested in Node (test/unit/web/project-format.test.ts).
+import type { LaunchResult, ProjectAction, ProjectView } from './api-types.ts';
+
+export const canProject = (p: Pick<ProjectView, 'allowedActions'>, action: ProjectAction): boolean => p.allowedActions.includes(action);
+
+/** "CRM · web" -> "CW", "landing-2026" -> "L2", "Dự án" -> "DA" (first letters of the first two words). */
+export function initials(name: string): string {
+  const words = name
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[đĐ]/g, 'D')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+  const letters = words.length > 1 ? words.slice(0, 2).map((w) => w[0]) : [...(words[0] ?? '?')].slice(0, 2);
+  return letters.join('').toUpperCase();
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
+
+/** "Lần cuối" of a card: "16:05" today, "Hôm qua 22:40", "15/10" this year, "15/10/2025" before; null = never. */
+export function lastUsedLabel(iso: string | null, now = new Date()): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  if (sameDay(d, now)) return time;
+  if (sameDay(d, new Date(now.getTime() - 86_400_000))) return `Hôm qua ${time}`;
+  const day = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+  return d.getFullYear() === now.getFullYear() ? day : `${day}/${d.getFullYear()}`;
+}
+
+/** Lower case without diacritics: "Dự Án" and "du an" match. */
+export const searchKey = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase();
+
+/** Projects matching the quick-launcher query: name start > name contains > folder contains; ready ones only. */
+export function findProjects(projects: readonly ProjectView[], query: string, limit = 8): ProjectView[] {
+  const q = searchKey(query.trim());
+  const ready = projects.filter((p) => canProject(p, 'launch'));
+  if (!q) return ready.slice(0, limit);
+  const rank = (p: ProjectView) => {
+    const name = searchKey(p.name);
+    if (name.startsWith(q)) return 0;
+    if (name.includes(q)) return 1;
+    return searchKey(p.path).includes(q) ? 2 : -1;
+  };
+  return ready
+    .map((p) => ({ p, r: rank(p) }))
+    .filter((x) => x.r >= 0)
+    .sort((a, b) => a.r - b.r)
+    .slice(0, limit)
+    .map((x) => x.p);
+}
+
+/** Toast after opening a terminal: what was opened, with which account. */
+export function launchedMessage(project: Pick<ProjectView, 'name'>, r: Pick<LaunchResult, 'mode' | 'accountEmail'>): string {
+  const what = r.mode === 'continue' ? 'Tiếp tục conversation gần nhất' : 'Session mới';
+  return `${what} · ${project.name} · ${r.accountEmail}`;
+}

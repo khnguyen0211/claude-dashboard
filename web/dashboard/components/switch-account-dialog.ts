@@ -7,7 +7,7 @@ import type { AccountView, ClaudeSession } from '../../shared/api-types.ts';
 import { WiredElement } from '../../shared/light-element.ts';
 import { errorMessage, type Toast } from '../../shared/toast.ts';
 import { sessionRows } from '../session-list-view.ts';
-import { dialogStatus, type DialogStatus } from './dialog-status.ts';
+import { dialogStatus, type DialogStatus } from '../../shared/dialog-status.ts';
 
 export interface SwitchDialogDeps {
   readonly api: ApiClient;

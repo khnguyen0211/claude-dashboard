@@ -10,7 +10,7 @@ import type { Toast } from '../../shared/toast.ts';
 import { stateText, type ProfileRow } from '../account-row-view.ts';
 import type { TokenUsageState } from '../dashboard-store.ts';
 import { accountProfile } from './account-profile.ts';
-import { dialogStatus, type DialogStatus } from './dialog-status.ts';
+import { dialogStatus, type DialogStatus } from '../../shared/dialog-status.ts';
 
 export interface DeleteDialogDeps {
   readonly api: ApiClient;

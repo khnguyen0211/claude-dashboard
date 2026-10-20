@@ -62,11 +62,7 @@
 /* ---- Other accounts: card grid ---- */
 .acc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; perspective: 900px; align-items: start; }
 .acc-grid > .empty { grid-column: 1 / -1; padding: 18px; text-align: center; }
-.acc-card { position: relative; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 12px; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s, border-color .2s, box-shadow .25s; }
-.acc-card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s; background: radial-gradient(260px circle at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%); }
-.acc-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--accent) 60%, transparent); }
-.acc-card:hover::before { opacity: 1; }
-.acc-card > * { position: relative; }
+.acc-card { padding: 16px; display: flex; flex-direction: column; gap: 12px; } /* hover: .glow-card (page-frame.css) */
 .card-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .card-name { flex: 1; min-width: 0; }
 .card-name b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

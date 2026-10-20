@@ -1,0 +1,89 @@
+// One project card (mockup v2): identical structure for every card — top (icon, name, folder, running),
+// one line of facts, a flexible gap, the actions on the bottom edge — so cards of a row line up
+// (design-guidelines §7.1). Buttons come from the API's allowedActions only.
+import { html, nothing, type TemplateResult } from 'lit';
+import type { ProjectView } from '../../shared/api-types.ts';
+import { canProject, initials, lastUsedLabel } from '../../shared/project-format.ts';
+
+export interface CardHandlers {
+  readonly launch: (p: ProjectView, mode: 'continue' | 'new') => void;
+  readonly edit: (p: ProjectView) => void;
+}
+
+/** Faded shape of a card while the list loads (real shapes, no fake text). */
+export const ghostCard = (i: number): TemplateResult =>
+  html`<article class="p-card glass is-ghost" aria-hidden="true" style="--i:${i}">
+    <div class="p-top"><span class="p-icon sk"></span><span class="sk ghost-line"></span><span></span></div>
+    <div class="p-facts"><span class="sk ghost-line short"></span></div>
+    <span></span>
+    <div class="p-actions"><span class="sk ghost-btn"></span><span class="sk ghost-btn"></span></div>
+  </article>`;
+
+function facts(p: ProjectView): TemplateResult {
+  if (p.state === 'missing') return html`<span class="p-warn">⚠ Không tìm thấy thư mục</span>`;
+  const last = lastUsedLabel(p.lastUsedAt);
+  const lastTitle = p.lastLaunch?.accountEmail
+    ? `Mở gần nhất từ dashboard bằng ${p.lastLaunch.accountEmail}`
+    : 'Lần Claude Code ghi conversation gần nhất';
+  return html`<span title=${lastTitle}>${last ? `Lần cuối ${last}` : 'Chưa mở Claude Code ở đây'}</span>
+    ${p.branch ? html`<span class="p-branch" title="Nhánh git hiện tại">⎇ ${p.branch}</span>` : nothing}`;
+}
+
+function actions(p: ProjectView, busy: ReadonlySet<string>, on: CardHandlers): TemplateResult {
+  const running = (mode: string) => busy.has(`${p.id}:${mode}`);
+  const any = running('continue') || running('new');
+  const edit = html`<button
+    class="btn ghost sm icon push"
+    type="button"
+    data-cmd="edit"
+    title="Sửa · ghim · bỏ khỏi danh sách"
+    aria-label="Sửa ${p.name}"
+    @click=${() => on.edit(p)}
+  >
+    ⋯
+  </button>`;
+  if (!canProject(p, 'launch')) {
+    return canProject(p, 'edit')
+      ? html`<button class="btn sm" type="button" data-cmd="fix-path" @click=${() => on.edit(p)}>Sửa đường dẫn</button>${edit}`
+      : edit;
+  }
+  // Never used here: one "open" button (there is nothing to continue)
+  if (!p.lastUsedAt) {
+    return html`<button class="btn primary sm" type="button" data-cmd="new" ?disabled=${any} @click=${() => on.launch(p, 'new')}>
+        ${running('new') ? 'Đang mở…' : '▶ Mở Claude'}</button
+      >${edit}`;
+  }
+  return html`<button
+      class="btn primary sm"
+      type="button"
+      data-cmd="continue"
+      ?disabled=${any}
+      title="Tiếp tục conversation gần nhất có trả lời"
+      @click=${() => on.launch(p, 'continue')}
+    >
+      ${running('continue') ? 'Đang mở…' : '↻ Tiếp tục'}
+    </button>
+    <button class="btn sm" type="button" data-cmd="new" ?disabled=${any} title="Conversation mới" @click=${() => on.launch(p, 'new')}>
+      ${running('new') ? 'Đang mở…' : '+ Mới'}</button
+    >${edit}`;
+}
+
+export function projectCard(p: ProjectView, i: number, running: number, busy: ReadonlySet<string>, on: CardHandlers): TemplateResult {
+  return html`<article
+    class="p-card glow-card glass rise ${p.state === 'missing' ? 'is-missing' : ''}"
+    data-project=${p.id}
+    style="--i:${i}"
+  >
+    <div class="p-top">
+      <span class="p-icon" style="--pc:${p.color}" aria-hidden="true">${initials(p.name)}</span>
+      <div class="p-name">
+        <b class="one-line">${p.name}${p.pinned ? html` <span class="p-pin" title="Đã ghim">★</span>` : nothing}</b>
+        <span class="p-path one-line" title=${p.path}><bdi>${p.path}</bdi></span>
+      </div>
+      ${running ? html`<span class="p-run" title="${running} session Claude Code đang chạy trong thư mục này">${running}</span>` : html`<span></span>`}
+    </div>
+    <div class="p-facts">${facts(p)}</div>
+    <span></span>
+    <div class="p-actions">${actions(p, busy, on)}</div>
+  </article>`;
+}

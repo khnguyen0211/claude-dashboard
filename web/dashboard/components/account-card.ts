@@ -55,7 +55,7 @@ export function accountCard(ctx: AccountRowContext, a: AccountView, index: numbe
   const plan = planLabel(a);
   const note = NOTES[a.state];
   return html`<article
-    class="acc-card glass rise ${open ? 'is-open' : ''}"
+    class="acc-card glow-card glass rise ${open ? 'is-open' : ''}"
     style="--i:${3 + index * 0.6}"
     data-account=${a.id}
     data-id=${a.id}
@@ -85,7 +85,7 @@ export function accountCard(ctx: AccountRowContext, a: AccountView, index: numbe
 /** First load (account list not here yet): two cards' real shape, faded. */
 export const cardSkeletons = html`${[0, 1].map(
   () =>
-    html`<article class="acc-card glass" aria-hidden="true">
+    html`<article class="acc-card glow-card glass" aria-hidden="true">
       <div class="card-top">
         <span class="avatar sk"></span>
         <div class="card-name">

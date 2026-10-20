@@ -15,6 +15,19 @@ export type { ProjectMemoryEnabled, ProjectMemoryOwnerView, ProjectMemoryStatus 
 export type { TerminalLaunch, TerminalMode } from '../../src/application/ports/terminal-launcher.ts';
 export type { UsageLimit, UsageLimitsReport } from '../../src/application/ports/usage-sources.ts';
 export type { TokenUsageSummary, TokenUsageTotals } from '../../src/domain/usage/usage-summary.ts';
+export type { FolderSuggestion, PathInspection, ProjectView } from '../../src/application/projects/project-queries.ts';
+export type { LaunchRequestMode, LaunchResult } from '../../src/application/projects/launch-project.ts';
+export type { LimitsReading } from '../../src/application/ports/usage-limit-history.ts';
+export type { Settings, TerminalApp } from '../../src/domain/settings/app-settings.ts';
+export type { ProjectAction, ProjectState } from '../../src/domain/project/project-policy.ts';
+
+/** POST /api/projects and …/update: the fields the forms send. */
+export interface ProjectInput {
+  readonly path?: string;
+  readonly name?: string;
+  readonly color?: string;
+  readonly pinned?: boolean;
+}
 
 /** GET /api/system/compatibility: the report plus a Vietnamese message per issue. */
 export interface CompatibilityView extends Omit<CompatibilityReport, 'issues'> {

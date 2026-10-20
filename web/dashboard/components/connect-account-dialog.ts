@@ -11,7 +11,7 @@ import { errorMessage, type Toast } from '../../shared/toast.ts';
 import type { DashboardState, DashboardStore } from '../dashboard-store.ts';
 import type { LoginFlows } from '../login-flows.ts';
 import { accountProfile } from './account-profile.ts';
-import { dialogStatus, type DialogStatus } from './dialog-status.ts';
+import { dialogStatus, type DialogStatus } from '../../shared/dialog-status.ts';
 import { loginPanel, type LoginPanelActions } from './login-panel.ts';
 
 export interface ConnectDialogDeps {

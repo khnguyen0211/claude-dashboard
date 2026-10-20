@@ -12,6 +12,10 @@
 //   7. buttons keep their label on one line
 //   8. text is never squeezed into a sliver (more than 3 lines in a box narrower than 140px)
 //   9. text cut with an ellipsis still shows something readable (at least 120px of it)
+//  10. in a grid marked data-align-last, cards of one row end their LAST part (the actions) on one line
+//      (design-guidelines §7.1: a card whose facts wrapped once pushed its buttons below its neighbours')
+//  11. chips, pills, counters, nav links and keys keep one line (§7.2)
+//  12. a bar marked data-one-row keeps its items on one row (§7.3: the top bar once dropped its lock button)
 // Overlays (open dialogs, toasts, fixed/absolute elements) are checked against the viewport only.
 // Layers marked `data-decorative` (animated backgrounds drawn larger than the screen) are skipped.
 export function auditLayout() {
@@ -150,6 +154,46 @@ export function auditLayout() {
   for (const el of all) {
     if (getComputedStyle(el).textOverflow !== 'ellipsis' || el.scrollWidth <= el.clientWidth + TOL) continue;
     if (el.clientWidth < 120) problems.push(`ellipsis leaves only ${el.clientWidth}px of text: ${name(el)}`);
+  }
+  // 10
+  for (const grid of document.querySelectorAll('[data-align-last]')) {
+    if (!isVisible(grid)) continue;
+    const rows = new Map();
+    for (const card of [...grid.children].filter(isVisible)) {
+      const last = [...card.children].filter(isVisible).at(-1);
+      if (!last) continue;
+      const top = Math.round(card.getBoundingClientRect().top);
+      rows.set(top, [...(rows.get(top) ?? []), { card, bottom: last.getBoundingClientRect().bottom }]);
+    }
+    for (const row of rows.values()) {
+      const bottoms = row.map((r) => r.bottom);
+      if (Math.max(...bottoms) - Math.min(...bottoms) > TOL) problems.push(`cards of one row do not line up their actions: ${row.map((r) => name(r.card)).join(' | ')}`);
+    }
+  }
+  // 11
+  for (const el of all) {
+    if (!el.matches('.chip, .pill, .badge, .count, .tag, kbd, .nav a, .p-run')) continue;
+    // Lines = groups of text boxes that overlap vertically (a dot and a word side by side have different tops)
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const boxes = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0).sort((a, b) => a.top - b.top);
+    let lines = 0;
+    let bottom = -Infinity;
+    for (const r of boxes) {
+      if (r.top >= bottom - TOL) lines++;
+      bottom = Math.max(bottom, r.bottom);
+    }
+    if (lines > 1) problems.push(`chip / label wraps onto ${lines} lines: ${name(el)}`);
+  }
+  // 12
+  for (const bar of document.querySelectorAll('[data-one-row]')) {
+    if (!isVisible(bar)) continue;
+    // A component host with display: contents has no box: look through it to what it renders
+    const items = [...bar.children].flatMap((c) => (getComputedStyle(c).display === 'contents' ? [...c.children] : [c]));
+    const tops = items.filter(isVisible).map((c) => c.getBoundingClientRect());
+    const first = Math.min(...tops.map((r) => r.top));
+    const below = tops.filter((r) => r.top >= first + Math.max(...tops.map((t) => t.height)) - TOL);
+    if (below.length) problems.push(`${name(bar)} does not fit on one row (${below.length} item(s) wrapped)`);
   }
   return [...new Set(problems)];
 }

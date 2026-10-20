@@ -12,6 +12,13 @@
   --warn: #b26b00;
   --bar: #d9a48f;
   --radius: 12px;
+  /* Motion: the SAME on every page (design-guidelines §4, §7.7): entrance, hover, transitions */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease-rise: cubic-bezier(.2, .7, .2, 1);
+  --t-fast: .15s;
+  --t: .25s;
+  --t-rise: .7s;
+  --stagger: 70ms;
 }
 @media (prefers-color-scheme: dark) {
   :root {

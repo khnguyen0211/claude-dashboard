@@ -46,6 +46,19 @@ Thứ tự: **Đang dùng → Token usage → Account khác → Memory dùng chu
 - **Lúc tải:** số liệu thật của lần trước hiện ngay ở dạng mờ kèm "đang cập nhật…"; lần đầu là hình dáng mờ. Không bao giờ có số giả. Số mới về thì số **chạy** từ số cũ sang (vd 6% → 60%), vòng đo và thanh trượt theo (tắt khi Windows bật "giảm chuyển động").
 - Banner chỉ xuất hiện khi switch **bị khoá** để tránh mất token.
 
+### Trang Projects (`/manage/projects/`)
+
+Lối tắt tới thư mục dự án: bấm một nút là mở terminal chạy Claude Code đúng chỗ, bằng account đang dùng cho cả máy.
+
+- **Thanh trên cùng**: chuyển trang Accounts / Projects; chip account cho biết terminal sẽ mở bằng email nào + % Phiên / Tuần lần đo gần nhất (bấm để sang Accounts). Chưa có account trên máy: chip vàng, không mở được.
+- **Thẻ project**: tên, thư mục, nhánh git, "Lần cuối" (lần Claude Code ghi conversation hoặc lần mở từ dashboard, lấy cái mới hơn), số session đang chạy trong thư mục.
+  - **↻ Tiếp tục**: mở lại conversation gần nhất có trả lời (`--resume`). **+ Mới**: conversation mới. Chưa từng dùng: một nút **▶ Mở Claude**.
+  - **⋯**: đổi tên, thư mục, màu, ghim lên đầu, **Bỏ khỏi danh sách** (bấm 2 lần; chỉ xoá lối tắt, thư mục và conversation không bị đụng).
+  - Thư mục bị dời / xoá: thẻ xám + **Sửa đường dẫn**.
+- **+ Thêm project**: dán đường dẫn (tự kiểm tra, gợi ý tên, báo nếu nằm trong repo git để dùng gốc repo) hoặc chọn từ các thư mục Claude Code từng mở. Lần đầu: trang gợi ý sẵn các thư mục này, một cú bấm để thêm.
+- **Ctrl K** (mọi trang quản lý): gõ tên project (không cần dấu) → **Enter** tiếp tục, **Shift Enter** mới.
+- **Nút terminal** (góc phải): mở bằng PowerShell hoặc Windows Terminal (tab mới). Ẩn trên điện thoại vì terminal chỉ mở trên máy tính.
+
 ### Switch account: một account cho cả máy (`claude-switch`)
 
 Tại một thời điểm **chỉ một account đang dùng**, áp dụng cho mọi terminal (PowerShell, cmd, Git Bash), VS Code, mọi session mới, tới lần switch sau. Không còn mỗi cửa sổ một account.

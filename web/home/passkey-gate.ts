@@ -85,9 +85,10 @@ export class PasskeyGate {
     document.querySelector('.gate-icon')?.classList.toggle('busy', on);
   }
 
+  /** Every app tile shows whether the managed pages are unlocked. */
   #setLockPill(unlocked: boolean): void {
-    $('lock-pill').classList.toggle('open', unlocked);
-    $('lock-text').textContent = unlocked ? 'Đã mở khóa' : 'Đã khóa';
+    for (const pill of document.querySelectorAll('.lock-pill')) pill.classList.toggle('open', unlocked);
+    for (const text of document.querySelectorAll('.lock-text')) text.textContent = unlocked ? 'Đã mở khóa' : 'Đã khóa';
   }
 
   #friendlyError(err: unknown): string {

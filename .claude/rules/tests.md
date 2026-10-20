@@ -12,7 +12,7 @@ paths:
   change a characterization test only for an intended behaviour change and say why in the commit.
 - Layers: `test/unit/<area>/` (pure logic, use cases with fakes from `test/support/*-fakes.ts`),
   `test/characterization/` (every HTTP endpoint + CLI through the real composition root), `test/ui/` (real
-  browser: layout at 4 widths in `*-layout.ui.js`, real clicks in `dashboard-actions.ui.js`).
+  browser: layout at 4 widths in `*-layout.ui.js`, real clicks in `*-actions.ui.js`).
 - UI tests run with reduced motion and save screenshots to `test-output/ui/`: open and look at them.
 - A new layout rule must be proven red on the broken layout before it is trusted.
 - Unit tests in TypeScript import modules without DOM types only (root `tsc` has no DOM).
