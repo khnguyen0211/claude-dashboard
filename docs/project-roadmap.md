@@ -26,7 +26,7 @@ _Cập nhật: 20/10/2026._
 | Việc | Ghi chú |
 |---|---|
 | **Sao lưu** | Chưa có remote ngoài máy |
-| **Conversations — Phase 2 (Đọc và mở)** | `plans/05-conversations-implementation.md` bước 6–8: đọc lượt (nhánh đang dùng, qua mốc compact), Tiếp tục / Bản sao / popup đang chạy (cả session nền), picker "Tiếp tục" dùng index, số conversation trên thẻ project, đo hiệu năng. **Chờ chủ dự án review Phase 1** |
+| **Conversations — Phase 2 (Đọc và mở)** | `plans/05-conversations-implementation.md` bước 6–8: đọc lượt (nhánh đang dùng, qua mốc compact), Tiếp tục / Bản sao / popup đang chạy (cả session nền), gỡ "Tiếp tục mới nhất" ở thẻ / Ctrl K / Accounts / CLI và ẩn dòng không tiêu đề (quyết định 53), số conversation trên thẻ project, đo hiệu năng. **Plan đã cập nhật 21/10/2026, chủ dự án duyệt** |
 | **Sổ tay Claude Code mới** | Chờ plan của chủ dự án (bản cũ: commit `9cb195c`) |
 | **Design system** | Gom mọi màu / bo góc / chuyển động thành token, trang mẫu UI, đổi "vibe" ở một chỗ (bước đầu đã làm: `public/ambient-sky.css`, `web/shared/`) |
 

@@ -40,7 +40,7 @@ quyết định 48–49):
 |---|---|
 | `/resume` ẩn session `-p` / SDK / mở đầu bằng `/loop` | Danh sách ẩn y như vậy |
 | Tiêu đề: tên đặt > tiêu đề AI > tóm tắt > prompt đầu | Cùng thứ tự |
-| `--continue` = conversation gần nhất của thư mục hiện tại | "Tiếp tục" trên thẻ = thư mục gốc |
+| `--resume` không id = picker `/resume` để người dùng tự chọn | Dashboard không tự đoán "mới nhất"; khi chưa biết sid thì chạy đúng lệnh đó (quyết định 53) |
 | Xoá transcript sau `cleanupPeriodDays` | Xoá theo, không lưu riêng |
 | `/cd` chuyển session | Index đi theo |
 
