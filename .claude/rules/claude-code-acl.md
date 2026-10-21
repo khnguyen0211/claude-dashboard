@@ -8,6 +8,10 @@ paths:
 
 # Claude Code anti-corruption layer (files, flags, processes)
 
+The two criteria every Claude-related feature follows (documented first; do what Claude Code does) and the procedure for
+a new one (Harness…): `docs/claude-code-integration.md`. The boundary is machine-checked by
+`test/unit/project/claude-code-boundary.test.ts`: add new Claude Code vocabulary to its list.
+
 - Everything about Claude Code's files (`.credentials.json`, `~/.claude.json` keys, transcripts), flags and
   output formats lives in `src/infrastructure/claude-code/`. Other layers use its ports/types only.
 - **Only rely on what Claude Code documents or prints** (`claude --help`, `claude agents --json`,

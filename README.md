@@ -153,6 +153,8 @@ Trạng thái của dashboard nằm **ngoài thư mục code** (không đồng b
 | `docs/design-guidelines.md` | Mọi thay đổi giao diện (vibe, quy ước hiển thị) |
 | `docs/system-architecture.md` | Các tầng, switch, ACL Claude Code, dữ liệu |
 | `docs/code-standards.md` | OOP/SOLID ở dự án này, cách thêm tính năng |
+| `docs/claude-code-integration.md` | **Mọi tính năng đụng Claude Code** (Harness…): 2 tiêu chí bắt buộc + quy trình |
+| `docs/feature-workflow.md` | **Mọi feature**: plan ↔ test, mỗi việc một cách làm, tự review trước khi báo xong |
 | `docs/decisions.md` | Vì sao một thứ hoạt động như vậy |
 | `docs/project-roadmap.md` | Đã xong / tiếp theo / câu hỏi mở |
 | `docs/codebase-summary.md` | File nào làm gì |

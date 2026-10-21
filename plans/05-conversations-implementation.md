@@ -492,6 +492,37 @@ interface ConversationView {
 | Thật | Resume, fork, mới, đang chạy, chạy nền — chỉ tiến trình test tự mở, Haiku | `test/real-claude/conversations.real.js` |
 | Hiệu năng | §10 | `test/perf/conversations.perf.js` (chạy tay) |
 
+### 11.1 Ma trận hành vi ↔ test (luật 12, `docs/feature-workflow.md`)
+Mỗi hành vi một dòng; "có" = test đang có trong repo và xanh. Phase 2 điền tên test khi viết, không dòng nào được thiếu khi báo xong.
+
+| Hành vi | Test | Trạng thái |
+|---|---|---|
+| **Phase 1** | | |
+| Claude Code thật trả lời K1–K14 (resume cùng file, `-p` = sdk-cli, fork `--session-id`, `/clear`, `/branch`, `/cd` + `relocated`, compact, nền) | `test/real-claude/transcript-contract.real.js` (opt-in) | có |
+| Mọi dòng fixture 2.1.304 là loại đã biết; prompt / lệnh / prompt hệ thống / bị ngắt; tool chỉ có tên file | `test/unit/claude-code/transcript-line-parser.test.ts` | có |
+| `entrypoint` → `SessionOrigin` chỉ trong ACL; từ vựng Claude Code không lọt ra ngoài ACL | `transcript-line-parser.test.ts`, `test/unit/project/claude-code-boundary.test.ts` | có |
+| Đọc tăng dần: chỉ dòng đủ, nối tiếp đúng byte, UTF-8 ở ranh giới khối, nhường event loop | `test/unit/claude-code/transcript-incremental-reader.test.ts` | có |
+| Liệt kê file: slug, thư mục con, anh em cùng tiền tố, slug > 200, bỏ `agent-*` / `.from-*` | `test/unit/claude-code/transcript-file-list.test.ts` | có |
+| Gộp tăng dần = một lần (mọi điểm cắt); usage lặp / vắt qua 2 lần đọc; tiêu đề / ẩn như `/resume`; policy | `test/unit/domain/conversation-summary.test.ts` | có |
+| Index + ★ / ẩn trên DB thật; migration v3, v4 (trên file v3); tìm kiếm literal | `test/unit/persistence/conversation-stores.test.ts` | có |
+| Indexer: mới / lớn lên / viết lại / `/cd` chuyển chỗ / đổi bộ đọc / Claude xoá (xoá ★) / single-flight | `test/unit/application/conversations.test.ts` | có |
+| Danh sách: project sâu nhất, ẩn `-p`, tìm không dấu, ★ / ● / `ẩn:`, lần mở gần nhất, `unreadable` vẫn resume; mark giữ trường không gửi | `test/unit/application/conversations.test.ts` | có |
+| API qua composition root + fixture thật; 401 / 404 / 400 | `test/characterization/conversations.test.js` | có |
+| Probe định dạng: im lặng với 2.1.304, cảnh báo loại lạ, chỉ đọc 512 KB cuối | `test/unit/claude-code/transcript-structure-probe.test.ts` | có |
+| UI: danh sách (mọi loại dòng), tìm không khớp, đang tải, đang đọc (không hiện số dở), trống, sáng / tối, 4 khổ | `test/ui/project-conversations.ui.js` | có |
+| UI: Harness, bấm thật (★, ẩn, `ẩn:`, + Mới), tab trong URL (Back / F5), luật `[data-wide]` đỏ trước | `test/ui/project-conversations.ui.js` | có |
+| Source v3 trong khung v4 (`?tab=source`) | `test/ui/project-detail.ui.js` | có |
+| Nhóm ngày, dòng thông tin, nhãn nguồn; tab trong URL; dòng Harness | `test/unit/web/conversation-row-view.test.ts`, `test/unit/web/harness-rows.test.ts` | có |
+| **Phase 2** | | |
+| Chuỗi `parentUuid` đang dùng (bỏ nhánh rewind), qua compact bằng `logicalParentUuid`, trang lượt | `test/unit/claude-code/transcript-active-chain.test.ts` (mới) | chưa |
+| `GET …/conversations/:sid` (lượt, xem cũ hơn, 404 / 422) | `test/characterization/conversations.test.js` | chưa |
+| `LaunchProject` resume / fork / `ifRunning` / `homeCwd` / nền | `test/unit/application/projects.test.ts` | chưa |
+| Picker "Tiếp tục" đọc index sau khi làm mới, chỉ thư mục gốc | `test/unit/application/conversations.test.ts` | chưa |
+| Resume / fork / mới / đang chạy / nền với Claude thật | `test/real-claude/conversations.real.js` (mới) | chưa |
+| UI khung lượt, nút Tiếp tục / Bản sao, popup đang chạy (2 biến thể), 4 khổ | `test/ui/project-conversations.ui.js` | chưa |
+| Số conversation trên thẻ project | `test/unit/application/projects.test.ts`, `test/ui/projects-layout.ui.js` | chưa |
+| Ngân sách hiệu năng §10 | `test/perf/conversations.perf.js` (chạy tay) | chưa |
+
 ---
 
 ## 12. Triển khai: 2 phase

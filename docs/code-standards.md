@@ -68,7 +68,9 @@ Thêm:
   `database/erd.html` ✔ (`test/unit/project/database-erd.test.ts` đỏ nếu quên). Adapter `Sqlite*` mới chỉ dùng `SqliteDatabase`.
 - **Phản ứng khi có chuyện với account:** subscriber trên `EventBus`, không sửa use case.
 - **Chỉ số usage mới:** `src/domain/usage/usage-summary.ts` + test → render ở `web/dashboard/components/token-usage.ts`.
-- **Hiểu biết mới về Claude Code:** chỉ trong `src/infrastructure/claude-code/`, ghi version đã kiểm.
+- **Hiểu biết mới về Claude Code:** chỉ trong `src/infrastructure/claude-code/`, ghi version đã kiểm, đổi sang khái niệm của dashboard;
+  theo đúng 2 tiêu chí và quy trình của `docs/claude-code-integration.md` (từ vựng mới thêm vào `test/unit/project/claude-code-boundary.test.ts`).
+- **Mỗi feature:** plan có ma trận hành vi ↔ test, dùng đúng mẫu của từng việc, tự review trước khi báo xong: `docs/feature-workflow.md`.
 - **Khối giao diện mới:** theo `docs/design-guidelines.md`; component trong `web/<trang>/components/`, luật
   thuần trong `*-view.ts` có unit test; kịch bản trong `test/ui/`.
 - **Ô ứng dụng mới ở trang chủ:** `.app-tile data-target="<trang>"` trong `public/home.html` (cổng passkey tự áp dụng).

@@ -4,6 +4,18 @@
 > (§0.3, §2, §2.4, §12), `docs/decisions.md` #47–51. Handoff trước: `handoffs/2026-10-20_1143-project-management.md`.
 > Commit cuối: `9e09839` trên `master` (chưa push). Working tree sạch. `npm run check` xanh: 346 test unit/API + 38 test UI.
 
+## 0. Cập nhật 21/10/2026: luật mới cho MỌI feature (đọc trước khi làm Phase 2 hay Harness)
+Chủ dự án yêu cầu và không muốn nhắc lại (quyết định 52):
+- **`AGENTS.md` luật 11**, chi tiết ở `docs/claude-code-integration.md`:
+  - (a) Dựa trên thứ Claude Code có tài liệu trước. Thứ nội bộ chỉ để hiển thị, nằm sau ACL, xuống cấp êm, đọc qua bộ đọc có phiên bản.
+  - (b) **Làm giống Claude Code**, không cơ chế song song. Plan có bảng "Claude Code làm gì → dashboard làm gì".
+  - Máy kiểm: `test/unit/project/claude-code-boundary.test.ts`. Từ vựng của Claude Code mà nằm ngoài `src/infrastructure/claude-code/` thì test đỏ.
+- **`AGENTS.md` luật 12**, chi tiết ở `docs/feature-workflow.md`:
+  - Mỗi việc một cách làm (bảng mẫu §2).
+  - Plan có **ma trận hành vi ↔ test**. Plan 05 §11.1 đã có ma trận: dòng Phase 1 "có", dòng Phase 2 "chưa", điền khi làm.
+  - Tự review theo checklist §3 trước khi báo xong.
+- `.claude/rules/feature-workflow.md` tự nạp khi đụng plan / code / test.
+
 ## 1. Đang ở đâu
 - Feature: **Conversations của một project**, theo `plans/05-conversations-implementation.md` (bản 2), chia **2 phase**, chủ dự án
   review cuối mỗi phase.

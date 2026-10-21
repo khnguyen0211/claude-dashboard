@@ -14,6 +14,25 @@ import { MIGRATIONS } from '../../src/infrastructure/persistence/sqlite/migratio
 import { SqliteAccountRepository } from '../../src/infrastructure/persistence/sqlite/sqlite-account-repository.ts';
 import { SqliteDatabase } from '../../src/infrastructure/persistence/sqlite/sqlite-database.ts';
 
+const HELD = new Set(['EPERM', 'EBUSY', 'ENOTEMPTY']);
+
+/**
+ * Deletes a folder that the previous scenario's background work may still hold for a moment on Windows (a `git
+ * check-ignore` the Source tab started, the conversation indexer reading a transcript): retried for up to 5 s, only
+ * for "held" errors; anything else, or still held after that, fails the test.
+ */
+function removeHeldDir(dir) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      fs.rmSync(dir, { recursive: true, force: true });
+      return;
+    } catch (err) {
+      if (!HELD.has(err.code) || attempt >= 50) throw err;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+    }
+  }
+}
+
 const SUPPORT_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const FAKE_CLAUDE_BIN = path.join(SUPPORT_DIR, 'fake-claude-bin');
 export const APP_ROOT = path.resolve(SUPPORT_DIR, '..', '..');
@@ -113,8 +132,7 @@ export class Sandbox {
 
   /** Empty home, data dir (app.db: every table emptied, the open file kept), legacy files, fake-claude log. */
   reset() {
-    // Retries: on Windows a file the server's background work (e.g. the conversation indexer) still holds blocks the delete
-    fs.rmSync(this.home, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    removeHeldDir(this.home);
     fs.mkdirSync(this.home, { recursive: true });
     fs.mkdirSync(this.dataDir, { recursive: true });
     for (const name of fs.readdirSync(this.dataDir)) {

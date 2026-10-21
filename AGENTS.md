@@ -33,6 +33,14 @@ Vision, users, non-goals: `docs/project-overview-pdr.md`.
    never throw Vietnamese text, never show internals.
 10. **Don't change behaviour silently.** A change of behaviour the owner did not ask for is proposed first;
    a decided behaviour is not "fixed back" (read `docs/decisions.md` before changing how something works).
+11. **Build on Claude Code's own mechanisms** (every Claude-related feature, Harness included; `docs/claude-code-integration.md`):
+   (a) rely on what Claude Code documents first; undocumented formats only for display, behind the ACL, degrading
+   gracefully, read through a versioned reader; Claude Code's vocabulary never leaves `src/infrastructure/claude-code/`
+   (machine-checked: `test/unit/project/claude-code-boundary.test.ts`); (b) do what Claude Code does, never a parallel
+   mechanism: the plan maps "Claude Code does X (docs) → the dashboard does X". Goal: a Claude Code change is fixed in one place.
+12. **One way per concern, plan ↔ test ↔ review** (`docs/feature-workflow.md`): reuse the existing pattern for each concern
+   (use case, policy, store, adapter, route, page); the plan has a behaviour ↔ test matrix that the tests match; before
+   saying "done", self-review against its checklist and report what was checked and what is still unsure.
 
 ## How to work here
 - **Before planning**: read `README.md` (what the app does) and the doc for your area:
@@ -41,6 +49,8 @@ Vision, users, non-goals: `docs/project-overview-pdr.md`.
   | UI, pages, CSS, loading states | `docs/design-guidelines.md` + `mockups/account-management-v1.html` |
   | New feature, new account action, API | `docs/code-standards.md` (§ "Adding things") + `docs/system-architecture.md` |
   | Switch, tokens, vaults, Claude Code files | `docs/system-architecture.md` (§ switch, ACL) |
+  | Anything that reads / shows / changes Claude Code things (Harness, conversations, settings…) | `docs/claude-code-integration.md` |
+  | Planning or finishing any feature | `docs/feature-workflow.md` (plan ↔ test matrix, one way per concern, self-review) |
   | Why something is the way it is | `docs/decisions.md` |
   | What is done / next / open | `docs/project-roadmap.md` |
   | Where a file is | `docs/codebase-summary.md` |
@@ -65,7 +75,8 @@ Vision, users, non-goals: `docs/project-overview-pdr.md`.
 4. Docs updated in the same change when you changed: architecture → `docs/system-architecture.md`;
    a decision → `docs/decisions.md`; status/plan → `docs/project-roadmap.md`; files → `docs/codebase-summary.md`;
    user-visible feature → `README.md`. `npm test` fails if a doc points to a file that does not exist.
-5. Report to the owner in Vietnamese: what changed, how it was verified, what is left / open questions.
+5. Every row of the plan's behaviour ↔ test matrix has a real test; the self-review of `docs/feature-workflow.md` §3 is done.
+6. Report to the owner in Vietnamese: what changed, how it was verified (and what was NOT), what is left / open questions.
 
 ## Commands
 ```bash
