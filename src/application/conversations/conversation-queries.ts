@@ -58,20 +58,24 @@ export class ConversationQueries {
   /** One conversation of the project; CONVERSATION_NOT_FOUND when it is not one (or not one Claude Code lists). */
   async get(projectId: string, sessionId: string): Promise<ConversationView> {
     const project = this.#project(projectId);
-    const row = this.#deps.index.get(sessionId.toLowerCase());
-    if (!row || !this.#belongs(project, row)) throw new DomainError('CONVERSATION_NOT_FOUND');
-    const [view] = await this.#views(project, [row]);
+    const [view] = await this.#views(project, [this.#row(project, sessionId)]);
     return view as ConversationView;
   }
 
   /** Up to TURN_PAGE_SIZE turns before turn `before` (null = the latest); TRANSCRIPT_UNREADABLE in an unknown format. */
   async read(projectId: string, sessionId: string, before: number | null = null): Promise<TurnPageView> {
-    const conversation = await this.get(projectId, sessionId);
-    const row = this.#deps.index.get(conversation.sessionId) as IndexedConversation;
+    const row = this.#row(this.#project(projectId), sessionId);
     if (!row.readable) throw new DomainError('TRANSCRIPT_UNREADABLE');
     if (!this.#deps.transcripts.exists(row.file)) throw new DomainError('CONVERSATION_NOT_FOUND'); // deleted since indexed
     const page = await this.#deps.transcripts.readPage(row.file, before, TURN_PAGE_SIZE);
-    return { conversation, turns: foldTurns(page.facts, page.first), total: page.total, hasMore: page.first > 0 };
+    return { turns: foldTurns(page.facts, page.first), total: page.total, hasMore: page.first > 0 };
+  }
+
+  /** The index row of one of the project's listed conversations; CONVERSATION_NOT_FOUND otherwise. */
+  #row(project: Project, sessionId: string): IndexedConversation {
+    const row = this.#deps.index.get(sessionId.toLowerCase());
+    if (!row || !this.#belongs(project, row)) throw new DomainError('CONVERSATION_NOT_FOUND');
+    return row;
   }
 
   #project(projectId: string): Project {

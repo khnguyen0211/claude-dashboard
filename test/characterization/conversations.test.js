@@ -85,7 +85,8 @@ test('reading turns: the real transcript as the owner saw it (tools by name, no 
   await indexed(id);
   const read = await app.get(`/api/projects/${id}/conversations/${TOOLS}`);
   assert.equal(read.status, 200);
-  assert.deepEqual([read.body.conversation.sessionId, read.body.total, read.body.hasMore], [TOOLS, 1, false]);
+  assert.deepEqual(Object.keys(read.body).sort(), ['hasMore', 'total', 'turns']);
+  assert.deepEqual([read.body.total, read.body.hasMore], [1, false]);
   assert.deepEqual(
     read.body.turns.map((t) => [t.index, t.tools.map((x) => x.name), t.reply]),
     [[0, ['Write', 'Read', 'Bash'], ['ok']]],

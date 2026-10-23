@@ -70,7 +70,7 @@ index + ★/ẩn + session đang chạy; ngữ nghĩa giống Claude Code (quy�
 Đọc lượt: `TranscriptStore.readPage` → `transcript-turn-reader.ts` (LRU 8 file, quét tiếp khi file dài thêm) dựng cây
 `uuid`/`parentUuid` (`transcript-active-chain.ts`, quyết định 54: prompt trên đường từ lá cuối + dòng của các lượt đó) và chỉ đọc lại
 các dòng của trang theo byte → dữ kiện → `foldTurns` (domain). Mở terminal: `LaunchProject` (new / resume / fork conversation chủ máy
-chọn; `resumeAs` của policy: đang chạy thì `CONVERSATION_RUNNING` để UI hỏi, chạy nền chỉ bản sao) → `TerminalLauncher.open`
+chọn; `openAs` của policy (một luật cho Tiếp tục / Bản sao): đang chạy thì `CONVERSATION_RUNNING` để UI hỏi, chạy nền chỉ bản sao) → `TerminalLauncher.open`
 (`claude-session-opener.ts` dựng lệnh `--resume` / `--fork-session --session-id`); dùng chung cache "đang chạy" với danh sách.
 Không chỗ nào đoán "conversation mới nhất" (quyết định 53): chưa biết sid thì chạy `claude --resume` (picker của Claude Code).
 

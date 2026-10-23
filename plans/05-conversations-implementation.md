@@ -380,7 +380,7 @@ request = { mode: 'new' | 'resume' | 'fork', sessionId?, ifRunning?: 'fork' | 'o
 kiểm chung (có sẵn): project tồn tại + ready · có account đang dùng · không đang switch
 new      → spec {new, uuid mới}                                    cwd = project.path
 resume   → s = ConversationQueries.get(sid) (thuộc project, listed) else CONVERSATION_NOT_FOUND
-           resumeAs(state, ifRunning) (domain policy): no-reply → CONVERSATION_ACTION_NOT_ALLOWED
+           openAs(state, mode, ifRunning) (domain policy, cả resume lẫn fork): no-reply → CONVERSATION_ACTION_NOT_ALLOWED
            (format unknown KHÔNG chặn — quyết định 50)
            r = running.get(sid):
              r.kind background → CONVERSATION_RUNNING_BACKGROUND (409; chỉ ⑂ Bản sao)  -- resume kèm cờ sẽ thoát mã 1
@@ -400,7 +400,7 @@ Lệnh do adapter dựng (kiểm UUID + `--dangerously-skip-permissions`); thêm
 |---|---|---|---|
 | `GET /api/projects` (~) | | `ProjectView` + `conversationCount` (listed, có trả lời, chưa ẩn) | |
 | `GET /api/projects/:id/conversations` | `q` (`ẩn:` ở đầu = đã ẩn), `starred=1`, `running=1` | `{ items: ConversationView[], indexing: {done,total} \| null }` | `PROJECT_NOT_FOUND` 404 |
-| `GET /api/projects/:id/conversations/:sid` | `before` | `{ conversation: ConversationView, turns: Turn[], hasMore, total }` | `CONVERSATION_NOT_FOUND` 404 · `TRANSCRIPT_UNREADABLE` 422 · `INVALID_REQUEST` 400 |
+| `GET /api/projects/:id/conversations/:sid` | `before` | `{ turns: Turn[], hasMore, total }` (review 23/10: view của conversation đã có trong danh sách; trả lại thì phải hỏi `claude agents --json`) | `CONVERSATION_NOT_FOUND` 404 · `TRANSCRIPT_UNREADABLE` 422 · `INVALID_REQUEST` 400 |
 | `POST /api/projects/:id/conversations/:sid/mark` | `{ starred?, hidden? }` | `ConversationView` | 404 · `CONVERSATION_ACTION_NOT_ALLOWED` 409 |
 | `POST /api/projects/:id/launch` (~) | `{ mode, sessionId?, ifRunning? }` | `LaunchResult` (+ `forkedFrom`) | `CONVERSATION_RUNNING` 409 · `CONVERSATION_RUNNING_BACKGROUND` 409 · `CONVERSATION_NOT_FOUND` 404 · `SWITCH_IN_PROGRESS` · `NO_ACTIVE_ACCOUNT` · `WORK_DIR_NOT_FOUND` |
 ```ts
@@ -524,6 +524,8 @@ Mỗi hành vi một dòng; "có" = test đang có trong repo và xanh. Phase 2 
 | `ConversationQueries.read`: trang mới nhất, `before`, 422 định dạng lạ, 404 project khác / transcript đã xoá | `test/unit/application/conversations.test.ts` | có |
 | `GET …/conversations/:sid` (lượt thật, `before`, 400 `before` sai, 404 sid lạ / `-p` / `../`) | `test/characterization/conversations.test.js` | có |
 | `LaunchProject` resume / fork (id bản sao tạo trước) / `homeCwd` (mất → gốc project) / `unreadable` vẫn mở; đang chạy → `CONVERSATION_RUNNING`, `ifRunning` open / fork; nền → chỉ fork; `no-reply` → `CONVERSATION_ACTION_NOT_ALLOWED`; project khác → 404; bị từ chối thì không mở gì | `test/unit/application/conversations.test.ts` | có |
+| `openAs` (domain): mọi tổ hợp trạng thái × resume / fork × câu trả lời popup | `test/unit/domain/conversation-summary.test.ts` | có |
+| Đọc lượt không hỏi `claude agents --json` | `test/unit/application/conversations.test.ts` | có |
 | Lệnh: `--resume <id>`, `--resume <id> --fork-session --session-id <copy>`, cả 2 id phải là UUID | `test/unit/claude-code/project-launch-adapters.test.ts` | có |
 | `POST …/launch` qua HTTP: resume / fork trên fixture thật, cwd thư mục con, `lastLaunch`; `continue` / thiếu mode / thiếu sid / `ifRunning` lạ → 400 | `test/characterization/conversations.test.js`, `test/characterization/projects.test.js` | có |
 | Dòng không tiêu đề bị ẩn, `unreadable` vẫn hiện (Q7, đỏ trước) | `test/unit/domain/conversation-summary.test.ts`, `test/unit/application/conversations.test.ts` | có |
@@ -634,7 +636,7 @@ Kết quả K đổi thiết kế kỹ thuật (K4, K6, K10, K13, K14) → sửa
 
 **Phase 2 xong 23/10/2026** (chờ chủ dự án review). Khác dự kiến:
 - 6.0: 279 transcript, 23 có rewind; `leafUuid` nằm trên đường từ lá cuối ở 278/279 (23/23 rewind). Nhưng **179 dòng chữ / tool của nhánh tool song song nằm ngoài đường đi** → chỉ đi theo `parentUuid` sẽ mất chúng. Luật cuối (quyết định 54): lượt = prompt trên đường; dòng thuộc lượt của prompt tổ tiên gần nhất. Không có liên kết cây → thứ tự file.
-- Port: `TranscriptStore.readPage(file, before, size)` trả **dữ kiện** của trang, `foldTurns` (domain) chạy trong `ConversationQueries.read` (không để adapter gọi domain fold). API trả `{ conversation, turns, total, hasMore }` (`conversation` thay cho `summary` của §6 bản đầu: tránh trùng tên với `ConversationSummary`).
+- Port: `TranscriptStore.readPage(file, before, size)` trả **dữ kiện** của trang, `foldTurns` (domain) chạy trong `ConversationQueries.read` (không để adapter gọi domain fold). API trả `{ turns, total, hasMore }` (review code 23/10/2026: bỏ view của conversation mà web không dùng, vì dựng nó phải hỏi `claude agents --json`, tới ~1 s mỗi lần đọc lượt).
 - `ClaudeSessionSpec` có biến thể `fork { sessionId, copyId }` (thay cờ `fork: boolean`); `LaunchProject` nối dây ở `conversation-services.ts` để dùng chung **một** cache session đang chạy + index với danh sách.
 - Resume `no-reply` → `CONVERSATION_ACTION_NOT_ALLOWED` (policy, một cách cho mọi thao tác) thay vì `CONVERSATION_NOT_FOUND` của §5.9 bản đầu.
 - Popup: UI luôn gọi server; 409 `CONVERSATION_RUNNING` / `CONVERSATION_RUNNING_BACKGROUND` mở popup (không tự suy từ `state` ở client). Trả lời popup chạy nền = `mode: 'fork'`.
@@ -643,6 +645,10 @@ Kết quả K đổi thiết kế kỹ thuật (K4, K6, K10, K13, K14) → sửa
 - `test/ui/support/transcript-writer.js` giờ ghi `parentUuid` như Claude Code thật; `openPage` bỏ qua dòng console "Failed to load resource" chỉ của URL kịch bản khai báo trong `allowHttpErrors`.
 - 8.1 (máy chủ dự án, Node 24.13): index lần đầu 54 MB + 299 file 712 ms (request khác chờ tối đa 6 ms); quét lại 17 ms; danh sách 300 dòng 4 ms; trang lượt đầu file 54 MB 97 ms (chờ tối đa 5 ms), lần sau 3–5 ms; bộ nhớ RSS +24–34 MB giữa các lần chạy (dao động quanh ngân sách 30 MB), heap còn giữ sau GC ≈ 0.
 - Số conversation trên thẻ project: **chưa làm**, không có trên mockup đã duyệt → hỏi chủ dự án.
+- Review code trước khi đóng feature (23/10/2026, không đổi hành vi): một luật `openAs` cho resume / fork (domain); `LaunchProject#what`;
+  `ConversationQueries#row` (đọc lượt không dựng view, không hỏi `claude agents`); lượt lỗi chỉ đọc lại khi conversation đổi;
+  `MarkdownCache` là instance của pane (không cache toàn cục); mỗi loại khối Markdown một hàm đọc; parser transcript tách
+  `transcript-message-content.ts` (199 → 171 dòng); `ActiveChain` tách thành các method có tên.
 
 Tổng ~19 ngày công agent. Thứ tự trong Phase 1: 0 → (1 song song 2–3) → 4 → 5; Phase 2: 6 → 7 → 8.
 

@@ -41,13 +41,15 @@ export function assertConversationAllowed(state: ConversationState, action: Conv
 export type IfRunning = 'open' | 'fork';
 
 /**
- * What "Tiếp tục" opens (decision 38): a conversation running in a terminal asks first (CONVERSATION_RUNNING, the
- * owner answers with `ifRunning`), a background one can only be copied (CONVERSATION_RUNNING_BACKGROUND).
+ * What opening a conversation in a terminal really does (decision 38), the one rule for every caller:
+ *   fork   = a copy, whenever the state allows it
+ *   resume = the conversation itself; one running in a terminal asks first (CONVERSATION_RUNNING, the owner answers
+ *            with `ifRunning`: open anyway, or a copy), a background one can only be copied (CONVERSATION_RUNNING_BACKGROUND)
  */
-export function resumeAs(state: ConversationState, ifRunning: IfRunning | null): 'resume' | 'fork' {
-  if (state === 'running-background') throw new DomainError('CONVERSATION_RUNNING_BACKGROUND');
-  if (state === 'running' && ifRunning === null) throw new DomainError('CONVERSATION_RUNNING');
-  const action = state === 'running' && ifRunning === 'fork' ? 'fork' : 'resume';
+export function openAs(state: ConversationState, requested: 'resume' | 'fork', ifRunning: IfRunning | null): 'resume' | 'fork' {
+  if (requested === 'resume' && state === 'running-background') throw new DomainError('CONVERSATION_RUNNING_BACKGROUND');
+  if (requested === 'resume' && state === 'running' && ifRunning === null) throw new DomainError('CONVERSATION_RUNNING');
+  const action = requested === 'resume' && state === 'running' && ifRunning === 'fork' ? 'fork' : requested;
   assertConversationAllowed(state, action);
   return action;
 }

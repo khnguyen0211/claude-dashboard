@@ -46,22 +46,47 @@ export class ActiveChain {
   /** The shown lines of the conversation, in file order (a missing parent or a loop ends a walk). */
   lines(): readonly ChainLine[] {
     if (this.#lines) return this.#lines;
-    const live = new Set<string>(); // prompts on the active path
-    const path = new Set<string>();
-    for (let id = this.#leaf; id !== null && !path.has(id);) {
+    const kept = this.#hasTree() ? this.#inLiveTurn() : () => true;
+    this.#lines = [...this.#nodes]
+      .filter(([id, node]) => node.shown && kept(id))
+      .map(([, n]) => ({ offset: n.offset, bytes: n.bytes, prompt: n.prompt }));
+    return this.#lines;
+  }
+
+  /**
+   * False when no line names a parent: there is no tree to follow (a format without parent links), and every line is
+   * kept in file order rather than showing a single one (rule 11a; a rewound branch may then show: display only).
+   */
+  #hasTree(): boolean {
+    for (const node of this.#nodes.values()) if (node.parent !== null) return true;
+    return false;
+  }
+
+  /** The prompts on the path from the leaf back to the root. */
+  #livePrompts(): Set<string> {
+    const live = new Set<string>();
+    const seen = new Set<string>();
+    for (let id = this.#leaf; id !== null && !seen.has(id);) {
       const node = this.#nodes.get(id);
       if (!node) break;
-      path.add(id);
+      seen.add(id);
       if (node.prompt) live.add(id);
       id = node.parent;
     }
-    const nearest = new Map<string, string | null>(); // line -> its nearest prompt ancestor (itself for a prompt)
+    return live;
+  }
+
+  /** Line id -> true when its nearest prompt ancestor (itself for a prompt) is live; walks are shared (memoized). */
+  #inLiveTurn(): (id: string) => boolean {
+    const live = this.#livePrompts();
+    const nearest = new Map<string, string | null>();
     const promptOf = (id: string): string | null => {
-      const trail = new Set<string>();
+      const trail = new Set<string>(); // lines walked: they share the answer (and a loop ends the walk)
       let found: string | null = null;
       for (let at: string | null = id; at !== null;) {
-        if (nearest.has(at)) {
-          found = nearest.get(at) ?? null;
+        const known = nearest.get(at);
+        if (known !== undefined) {
+          found = known;
           break;
         }
         const node = this.#nodes.get(at);
@@ -76,14 +101,6 @@ export class ActiveChain {
       for (const t of trail) nearest.set(t, found);
       return found;
     };
-    // No line names a parent: there is no tree to follow (a format without parent links). Degrade to file order rather
-    // than showing one line (rule 11a); a rewound branch may then show, which only affects display.
-    const linked = [...this.#nodes.values()].some((n) => n.parent !== null);
-    const kept = linked ? (id: string) => live.has(promptOf(id) ?? '') : () => true;
-    this.#lines = [];
-    for (const [id, node] of this.#nodes) {
-      if (node.shown && kept(id)) this.#lines.push({ offset: node.offset, bytes: node.bytes, prompt: node.prompt });
-    }
-    return this.#lines;
+    return (id) => live.has(promptOf(id) ?? '');
   }
 }

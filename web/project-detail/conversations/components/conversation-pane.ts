@@ -12,6 +12,7 @@ import type { ProjectsState, ProjectsStore } from '../../../projects/projects-st
 import type { DetailState, DetailStore } from '../../detail-store.ts';
 import type { ConversationsData } from '../conversations-data.ts';
 import { conversationLabel, rowMeta, sourceLabel } from '../conversation-row-view.ts';
+import { MarkdownCache } from '../markdown/markdown-cache.ts';
 import { conversationTurns } from './conversation-turns.ts';
 
 export interface ConversationPaneDeps {
@@ -30,6 +31,8 @@ export class ConversationPane extends WiredElement<ConversationPaneDeps> {
   /** Which turns are on screen (session + first turn): new ones scroll to the latest, an older page keeps its place. */
   #shown = '';
   #fromBottom: number | null = null;
+  /** Claude's replies, parsed once each (this pane re-renders on every store change). */
+  readonly #markdown = new MarkdownCache();
 
   protected override wire(deps: ConversationPaneDeps): void {
     this.#view = new StoreController(this, deps.store);
@@ -156,6 +159,7 @@ export class ConversationPane extends WiredElement<ConversationPaneDeps> {
         content = html`${this.#head(chosen, c.busy.has(chosen.sessionId))}${conversationTurns(
           c.turns?.sessionId === chosen.sessionId ? c.turns : null,
           () => this.#older(),
+          this.#markdown,
         )}`;
       else if (nothingYet) content = this.#empty();
       else content = html`<div class="vbody"><span class="muted">Chọn một conversation bên trái.</span></div>`;

@@ -246,7 +246,9 @@ test('read: the latest turns first, older ones with before; unreadable format an
   await t.indexer.refresh();
   const latest = await t.queries.read('p-c0000001', A);
   assert.deepEqual([latest.total, latest.hasMore, latest.turns.length, latest.turns[0]?.index], [23, true, 20, 3]);
-  assert.deepEqual([latest.conversation.sessionId, latest.turns.at(-1)?.prompt, latest.turns.at(-1)?.reply], [A, 'câu 22', ['ok']]);
+  assert.deepEqual([latest.turns.at(-1)?.prompt, latest.turns.at(-1)?.reply], ['câu 22', ['ok']]);
+  t.running.bySessionId = () => Promise.reject(new Error('claude agents must not be asked to read turns'));
+  assert.equal((await t.queries.read('p-c0000001', A)).total, 23);
   const older = await t.queries.read('p-c0000001', A, 3);
   assert.deepEqual([older.hasMore, older.turns.map((x) => x.prompt)], [false, ['câu 0', 'câu 1', 'câu 2']]);
   await assert.rejects(t.queries.read('p-c0000001', C), { code: 'TRANSCRIPT_UNREADABLE' });

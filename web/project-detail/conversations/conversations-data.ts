@@ -80,31 +80,32 @@ export class ConversationsData {
     this.#syncTurns();
   }
 
-  /** Reads the chosen conversation's latest turns when it was not read yet or Claude Code wrote more. */
+  /**
+   * Reads the chosen conversation's latest turns unless what is on screen (or on the way, or failed) is of this very
+   * content: a failure (e.g. an unknown format) is asked again only once Claude Code wrote more.
+   */
   #syncTurns(): void {
     const { load, selected, turns } = this.#state;
     const chosen = load.status === 'ok' ? load.items.find((c) => c.sessionId === selected) : undefined;
     if (!chosen) {
       if (turns) this.#set({ turns: null });
-      return;
-    }
-    if (turns?.sessionId === chosen.sessionId && turns.status !== 'error' && (turns.status === 'loading' || turns.seen === seen(chosen)))
-      return;
-    void this.#readTurns(chosen);
+    } else if (turns?.sessionId !== chosen.sessionId || turns.seen !== seen(chosen)) void this.#readTurns(chosen);
   }
 
   async #readTurns(c: ConversationView): Promise<void> {
     const request = ++this.#turnsRequest;
-    const { sessionId } = c;
-    // The same conversation grew: its turns stay on screen until the new page arrives
-    if (this.#state.turns?.sessionId !== sessionId || this.#state.turns.status !== 'ok')
-      this.#set({ turns: { status: 'loading', sessionId } });
+    const key = { sessionId: c.sessionId, seen: seen(c) };
+    // The same conversation grew: its turns stay on screen until the new page arrives (marked as being read, so the
+    // next refresh does not ask again meanwhile)
+    const shown = this.#state.turns;
+    if (shown?.sessionId === c.sessionId && shown.status === 'ok') this.#set({ turns: { ...shown, seen: key.seen } });
+    else this.#set({ turns: { status: 'loading', ...key } });
     try {
-      const page = await this.#api.projectConversation(this.#store.state.projectId, sessionId);
+      const page = await this.#api.projectConversation(this.#store.state.projectId, c.sessionId);
       if (request === this.#turnsRequest)
-        this.#set({ turns: { status: 'ok', sessionId, turns: page.turns, hasMore: page.hasMore, older: false, seen: seen(c) } });
+        this.#set({ turns: { status: 'ok', ...key, turns: page.turns, hasMore: page.hasMore, older: false } });
     } catch (err) {
-      if (request === this.#turnsRequest) this.#set({ turns: { status: 'error', sessionId, message: errorMessage(err) } });
+      if (request === this.#turnsRequest) this.#set({ turns: { status: 'error', ...key, message: errorMessage(err) } });
     }
   }
 

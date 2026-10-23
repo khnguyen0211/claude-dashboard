@@ -1,8 +1,9 @@
 // Markdown of Claude's replies (decision 55): every construct Claude writes (measured on real replies), nesting,
-// broken syntax staying text, HTML staying text, only safe links; the cache returns the same tree.
+// broken syntax staying text, HTML staying text, only safe links; the cache returns the same tree and stays bounded.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { markdown, parseBlocks } from '../../../web/project-detail/conversations/markdown/markdown-blocks.ts';
+import { parseBlocks } from '../../../web/project-detail/conversations/markdown/markdown-blocks.ts';
+import { MarkdownCache } from '../../../web/project-detail/conversations/markdown/markdown-cache.ts';
 import { parseInline } from '../../../web/project-detail/conversations/markdown/markdown-inline.ts';
 
 const t = (text: string) => ({ kind: 'text', text });
@@ -98,5 +99,11 @@ test("the reply of the owner's screenshot: heading, table, list with bold + code
     parseBlocks(reply).map((b) => b.kind),
     ['paragraph', 'heading', 'table', 'heading', 'list'],
   );
-  assert.equal(markdown(reply), markdown(reply));
+  const md = new MarkdownCache(2);
+  const parsed = md.blocks(reply);
+  assert.equal(md.blocks(reply), parsed, 'parsed once');
+  md.blocks('a');
+  md.blocks(reply); // used again: now the most recent
+  md.blocks('b'); // over the size: the least recently used ("a") goes
+  assert.equal(md.blocks(reply), parsed, 'still cached');
 });

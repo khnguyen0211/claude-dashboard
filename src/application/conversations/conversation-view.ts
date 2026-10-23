@@ -35,7 +35,6 @@ export interface ConversationListView {
 
 /** A page of a conversation's turns (its active branch: rewound branches are not the conversation). */
 export interface TurnPageView {
-  readonly conversation: ConversationView;
   /** Oldest first; `turns[0].index` is what "Xem cũ hơn" sends as `before`. */
   readonly turns: readonly Turn[];
   /** Turns on the branch. */

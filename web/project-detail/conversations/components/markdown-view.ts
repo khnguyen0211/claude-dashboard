@@ -2,7 +2,7 @@
 // only, so every piece of text is escaped (raw HTML in a reply shows as text) and links can only be http(s) / mailto,
 // opened in a new tab without access to this page. Wide tables and code scroll inside their own box.
 import { html, nothing, type TemplateResult } from 'lit';
-import { markdown, type Block, type ListItem } from '../markdown/markdown-blocks.ts';
+import type { Block, ListItem } from '../markdown/markdown-blocks.ts';
 import type { Inline } from '../markdown/markdown-inline.ts';
 
 function inline(nodes: readonly Inline[]): TemplateResult {
@@ -83,5 +83,5 @@ function block(b: Block): TemplateResult {
 
 const blocks = (list: readonly Block[]): TemplateResult => html`${list.map(block)}`;
 
-/** A reply's text as Markdown (parsed once per text: markdown() caches). */
-export const markdownView = (text: string): TemplateResult => html`<div class="md">${blocks(markdown(text))}</div>`;
+/** A reply's parsed Markdown (MarkdownCache parses each text once). */
+export const markdownView = (parsed: readonly Block[]): TemplateResult => html`<div class="md">${blocks(parsed)}</div>`;

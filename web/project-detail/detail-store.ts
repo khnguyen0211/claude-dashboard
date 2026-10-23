@@ -18,20 +18,21 @@ export type ConversationsLoad =
   | { readonly status: 'error'; readonly message: string }
   | ({ readonly status: 'ok' } & ConversationListView);
 
-/** The chosen conversation's turns (the latest page first, older pages prepended by "Xem cũ hơn"). */
-export type TurnsLoad =
-  | { readonly status: 'loading'; readonly sessionId: string }
-  | { readonly status: 'error'; readonly sessionId: string; readonly message: string }
+/**
+ * The chosen conversation's turns (the latest page first, older pages prepended by "Xem cũ hơn"). `seen` = what the
+ * list said about its content when they were asked for: when it changes (Claude Code wrote more), they are read again.
+ */
+export type TurnsLoad = { readonly sessionId: string; readonly seen: string } & (
+  | { readonly status: 'loading' }
+  | { readonly status: 'error'; readonly message: string }
   | {
       readonly status: 'ok';
-      readonly sessionId: string;
       readonly turns: readonly Turn[];
       readonly hasMore: boolean;
       /** An older page is on the way. */
       readonly older: boolean;
-      /** What the list said when they were read: a change (Claude Code wrote more) reads them again. */
-      readonly seen: string;
-    };
+    }
+);
 
 /** "Tiếp tục" answered CONVERSATION_RUNNING (a terminal has it open) or CONVERSATION_RUNNING_BACKGROUND. */
 export interface RunningQuestion {

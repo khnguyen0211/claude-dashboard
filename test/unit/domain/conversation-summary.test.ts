@@ -8,6 +8,9 @@ import {
   allowedConversationActions,
   assertConversationAllowed,
   conversationState,
+  openAs,
+  type ConversationState,
+  type IfRunning,
 } from '../../../src/domain/conversation/conversation-policy.ts';
 import { excerpt } from '../../../src/domain/conversation/excerpt.ts';
 import { foldFacts, searchText } from '../../../src/domain/conversation/fold-facts.ts';
@@ -145,4 +148,31 @@ test('policy: state from reply / running / format; resume never blocked by an un
   assert.deepEqual(allowedConversationActions('running-background'), ['fork', 'star', 'hide']);
   assert.throws(() => assertConversationAllowed('no-reply', 'resume'), { code: 'CONVERSATION_ACTION_NOT_ALLOWED' });
   assertConversationAllowed('ready', 'star');
+});
+
+test('opening (decision 38): a running one asks before a resume, a background one only copies, no-reply opens nothing', () => {
+  const opens = (state: ConversationState, requested: 'resume' | 'fork', ifRunning: IfRunning | null = null) => {
+    try {
+      return openAs(state, requested, ifRunning);
+    } catch (err) {
+      return (err as { code: string }).code;
+    }
+  };
+  assert.deepEqual(
+    [opens('ready', 'resume'), opens('ready', 'fork'), opens('unreadable', 'resume'), opens('ready', 'resume', 'fork')],
+    ['resume', 'fork', 'resume', 'resume'],
+    'not running: the answer to the question is ignored',
+  );
+  assert.deepEqual(
+    [opens('running', 'resume'), opens('running', 'resume', 'open'), opens('running', 'resume', 'fork'), opens('running', 'fork')],
+    ['CONVERSATION_RUNNING', 'resume', 'fork', 'fork'],
+  );
+  assert.deepEqual(
+    [opens('running-background', 'resume', 'open'), opens('running-background', 'fork')],
+    ['CONVERSATION_RUNNING_BACKGROUND', 'fork'],
+  );
+  assert.deepEqual(
+    [opens('no-reply', 'resume'), opens('no-reply', 'fork')],
+    ['CONVERSATION_ACTION_NOT_ALLOWED', 'CONVERSATION_ACTION_NOT_ALLOWED'],
+  );
 });

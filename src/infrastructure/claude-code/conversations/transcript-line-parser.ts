@@ -1,5 +1,6 @@
-// One transcript line -> the facts the dashboard reads (plans/05 §5.1). This is the ONLY place that knows
-// Claude Code's line format, which is internal to Claude Code and changes between versions (decision 50).
+// One transcript line -> the facts the dashboard reads (plans/05 §5.1). This file (with transcript-message-content.ts
+// for what a message's content says) is the ONLY place that knows Claude Code's line format, which is internal to
+// Claude Code and changes between versions (decision 50).
 // Shapes checked against real transcripts of 2.1.304 (test/fixtures/claude-code/2.1.304):
 //   user prompt   {type:"user", message:{content: string | [{type:"text"}…]}, origin:{kind:"human"}?}
 //   not a prompt  tool results (toolUseResult / tool_result blocks), isMeta, isCompactSummary,
@@ -14,10 +15,10 @@
 // Known line types the dashboard does not need are DATA (transcript-line-types.json): only a type that is
 // in neither list counts as unknown, which is what tells Claude Code changed its format.
 import fs from 'node:fs';
-import path from 'node:path';
 import type { TranscriptFact } from '../../../domain/conversation/transcript-fact.ts';
 import { usageOfEntry, type TranscriptLine } from '../transcript-usage-reader.ts';
 import { sessionOrigin } from './session-origin.ts';
+import { briefOf, commandOf, isGeneratedText, textOf, type ContentBlock } from './transcript-message-content.ts';
 
 /** conversation = a user / assistant line understood; other = a known line; unknown = not understood. */
 export type LineShape = 'conversation' | 'other' | 'unknown';
@@ -37,13 +38,6 @@ export interface ParsedLine {
 interface LineTypesData {
   readonly read: readonly string[];
   readonly ignored: readonly string[];
-}
-
-interface ContentBlock {
-  readonly type?: string;
-  readonly text?: string;
-  readonly name?: string;
-  readonly input?: { readonly file_path?: string; readonly notebook_path?: string };
 }
 
 interface Line extends TranscriptLine {
@@ -66,33 +60,11 @@ interface Line extends TranscriptLine {
   readonly message?: TranscriptLine['message'] & { readonly content?: string | readonly ContentBlock[] };
 }
 
-const COMMAND_TAG = /<command-name>\s*(\/[^<\s]+)\s*<\/command-name>/;
-const BARE_COMMAND = /^(\/[A-Za-z][\w:.-]*)(?:\s|$)/;
-/** Text Claude Code itself puts in a user line (command output, bash mode, notices): never a prompt. */
-const GENERATED_TEXT = /^(<(local-command-|command-|bash-|task-notification|system-reminder)|\[Request interrupted by user)/;
-/** Tools whose detail shown is a file path (never a shell command: it may hold secrets). */
-const FILE_TOOLS = new Set(['Read', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
-
 /**
  * Version of what this parser reads out of a line. Bump it whenever the parsing changes (e.g. Claude Code changed its
  * format): every transcript indexed by an older version is read again from the start (ConversationIndexer).
  */
 export const READER_VERSION = 1;
-
-/** The text of a message: a string, or its text blocks (a pasted image adds other blocks). */
-function textOf(content: string | readonly ContentBlock[] | undefined): string | null {
-  if (typeof content === 'string') return content;
-  if (!Array.isArray(content)) return null;
-  const parts = content.filter((b) => b.type === 'text' && typeof b.text === 'string').map((b) => b.text);
-  return parts.length ? parts.join('\n') : null;
-}
-
-function briefOf(block: ContentBlock, cwd: string | undefined): string | null {
-  const file = block.input?.file_path ?? block.input?.notebook_path;
-  if (!block.name || !FILE_TOOLS.has(block.name) || typeof file !== 'string') return null;
-  const rel = cwd ? path.relative(cwd, file) : '';
-  return rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel : path.basename(file);
-}
 
 export class TranscriptLineParser {
   readonly #read: ReadonlySet<string>;
@@ -165,9 +137,9 @@ export class TranscriptLineParser {
     const body = textOf(line.message?.content)?.trim();
     if (!body) return [];
     const at = line.timestamp ?? null;
-    const command = COMMAND_TAG.exec(body)?.[1] ?? BARE_COMMAND.exec(body)?.[1];
+    const command = commandOf(body);
     if (command) return [{ kind: 'command', at, name: command }];
-    if (GENERATED_TEXT.test(body)) return [];
+    if (isGeneratedText(body)) return [];
     return [{ kind: 'prompt', at, text: body }];
   }
 

@@ -5,20 +5,21 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import type { Turn } from '../../../shared/api-types.ts';
 import type { TurnsLoad } from '../../detail-store.ts';
+import type { MarkdownCache } from '../markdown/markdown-cache.ts';
 import { toolsLine } from '../turn-view.ts';
 import { markdownView } from './markdown-view.ts';
 
-function turn(t: Turn): TemplateResult {
+function turn(t: Turn, md: MarkdownCache): TemplateResult {
   const tools = toolsLine(t.tools);
   return html`<div class="msg you" data-turn=${t.index}><p>${t.prompt}</p></div>
-    ${t.reply.map((r) => html`<div class="msg ai">${markdownView(r)}</div>`)}
+    ${t.reply.map((r) => html`<div class="msg ai">${markdownView(md.blocks(r))}</div>`)}
     ${tools ? html`<div class="turn-note">${tools}</div>` : nothing}
     ${t.cut ? html`<div class="turn-note">Một phần chữ quá dài đã được cắt, xem đầy đủ trong Claude Code.</div>` : nothing}
     ${t.compacted ? html`<div class="turn-mark">Claude Code đã tóm tắt hội thoại tới đây</div>` : nothing}`;
 }
 
-/** The turns area; `older` asks for the previous page. */
-export function conversationTurns(load: TurnsLoad | null, older: () => void): TemplateResult {
+/** The turns area; `older` asks for the previous page; `md` parses each reply once. */
+export function conversationTurns(load: TurnsLoad | null, older: () => void, md: MarkdownCache): TemplateResult {
   if (!load || load.status === 'loading')
     return html`<div class="turns" aria-busy="true">
       <span class="sk ghost-line turn-ghost you"></span><span class="sk ghost-line turn-ghost"></span>
@@ -33,6 +34,6 @@ export function conversationTurns(load: TurnsLoad | null, older: () => void): Te
           </button>`
         : nothing
     }
-    ${load.turns.map(turn)}
+    ${load.turns.map((t) => turn(t, md))}
   </div>`;
 }

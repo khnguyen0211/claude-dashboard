@@ -6,8 +6,9 @@
 //      first, a background one only copies) -> where: the folder Claude Code keeps it under, else the project folder
 //      (Claude Code finds a session by id in any project since 2.1.223)
 //   -> open the terminal -> record the launch (project, account, conversation) -> ProjectLaunched
-import { assertConversationAllowed, resumeAs, type IfRunning } from '../../domain/conversation/conversation-policy.ts';
+import { openAs, type IfRunning } from '../../domain/conversation/conversation-policy.ts';
 import { assertProjectAllowed, projectState } from '../../domain/project/project-policy.ts';
+import type { Project } from '../../domain/project/project.ts';
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import type { TerminalApp } from '../../domain/settings/app-settings.ts';
 import type { ConversationQueries } from '../conversations/conversation-queries.ts';
@@ -67,17 +68,7 @@ export class LaunchProject {
     if (!owner.email) throw new DomainError('NO_ACTIVE_ACCOUNT');
     if (d.lock.holder()) throw new DomainError('SWITCH_IN_PROGRESS');
 
-    const newId = d.newSessionId ?? (() => globalThis.crypto.randomUUID());
-    let session: ClaudeSessionSpec = { kind: 'new', sessionId: newId() };
-    let cwd = project.path;
-    if (request.mode !== 'new') {
-      const chosen = await d.conversations.get(project.id, request.sessionId);
-      if (request.mode === 'fork') assertConversationAllowed(chosen.state, 'fork');
-      const kind = request.mode === 'fork' ? 'fork' : resumeAs(chosen.state, request.ifRunning ?? null);
-      session = kind === 'fork' ? { kind, sessionId: chosen.sessionId, copyId: newId() } : { kind, sessionId: chosen.sessionId };
-      const home = d.index.get(chosen.sessionId)?.summary.homeCwd;
-      if (home && d.folders.exists(home)) cwd = home;
-    }
+    const { session, cwd } = await this.#what(project, request);
     const terminal = d.settings.all().terminal;
     await d.launcher.open({
       target: { id: owner.id, envConfigDir: null, profile: { email: owner.email } },
@@ -95,5 +86,19 @@ export class LaunchProject {
     d.events.publish({ type: 'ProjectLaunched', projectId: project.id, sessionId: opened, mode });
     const forkedFrom = session.kind === 'fork' ? session.sessionId : null;
     return { mode, sessionId: opened, cwd, terminal, accountEmail: owner.email, forkedFrom };
+  }
+
+  /** Which conversation Claude Code opens and where: a new one in the project, or the chosen one where it lives. */
+  async #what(project: Project, request: LaunchRequest): Promise<{ session: ClaudeSessionSpec; cwd: string }> {
+    const d = this.#deps;
+    const newId = d.newSessionId ?? (() => globalThis.crypto.randomUUID());
+    if (request.mode === 'new') return { session: { kind: 'new', sessionId: newId() }, cwd: project.path };
+    const chosen = await d.conversations.get(project.id, request.sessionId);
+    const kind = openAs(chosen.state, request.mode, request.ifRunning ?? null);
+    const session: ClaudeSessionSpec =
+      kind === 'fork' ? { kind, sessionId: chosen.sessionId, copyId: newId() } : { kind, sessionId: chosen.sessionId };
+    // Where Claude Code keeps it; gone (a deleted worktree…) -> the project folder, Claude Code finds it by id
+    const home = d.index.get(chosen.sessionId)?.summary.homeCwd;
+    return { session, cwd: home && d.folders.exists(home) ? home : project.path };
   }
 }
