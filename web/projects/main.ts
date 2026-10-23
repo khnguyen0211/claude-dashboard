@@ -30,11 +30,12 @@ const form = element('project-form-dialog', ProjectFormDialog);
 const settings = element('terminal-settings-dialog', TerminalSettingsDialog);
 const launcher = element('quick-launcher', QuickLauncher);
 
-async function launch(p: ProjectView, mode: 'continue' | 'new'): Promise<void> {
-  const key = `${p.id}:${mode}`;
+/** A new conversation in the project's folder (to continue one, the owner picks it on the project's page). */
+async function launch(p: ProjectView): Promise<void> {
+  const key = `${p.id}:new`;
   store.update((s) => ({ busy: new Set([...s.busy, key]) }));
   try {
-    toast(launchedMessage(p, await api.launchProject(p.id, mode)));
+    toast(launchedMessage(p, await api.launchProject(p.id, { mode: 'new' })));
   } catch (err) {
     toast(`Không mở được ${p.name}: ${errorMessage(err)}`);
   } finally {
@@ -47,7 +48,7 @@ startAmbientSky(element('#sky', HTMLCanvasElement), PAGE_SKY);
 element('account-chip', AccountChip).init({ store });
 element('project-list', ProjectList).init({
   store,
-  launch: (p, mode) => void launch(p, mode),
+  launch: (p) => void launch(p),
   edit: (p) => void form.open(p),
   add: (path) => void form.open(null, path),
   retry: () => void data.loadProjects(),

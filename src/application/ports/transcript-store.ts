@@ -21,6 +21,15 @@ export interface TranscriptRead {
   readonly readable: boolean;
 }
 
+/** Turns `first`… of a conversation's active branch (rewound branches left out), as the facts of their lines. */
+export interface TranscriptPage {
+  readonly facts: readonly TranscriptFact[];
+  /** Index of the page's first turn on the branch. */
+  readonly first: number;
+  /** Turns on the branch. */
+  readonly total: number;
+}
+
 export interface TranscriptStore {
   /** Version of what `read` extracts: a transcript indexed by another version is read again from the start. */
   readonly readerVersion: number;
@@ -29,4 +38,6 @@ export interface TranscriptStore {
   /** Facts of the complete lines from byte `from` on; yields to other requests while reading big files. */
   read(file: string, from: number): Promise<TranscriptRead>;
   exists(file: string): boolean;
+  /** Up to `size` turns before turn `before` (null = the latest ones); rejects when the file is gone. */
+  readPage(file: string, before: number | null, size: number): Promise<TranscriptPage>;
 }

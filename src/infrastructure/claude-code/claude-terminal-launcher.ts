@@ -9,10 +9,8 @@ import { openConsoleWindow } from '../os/open-console-window.ts';
 import { homeDir } from '../system/home-dir.ts';
 import type { TerminalLaunch, TerminalLauncher, TerminalMode, TerminalTarget } from '../../application/ports/terminal-launcher.ts';
 import { claudeEnvFor } from './claude-cli-env.ts';
-import { currentLayout } from './claude-config-layout.ts';
 import { SKIP_PERMISSIONS_FLAG } from './claude-launch-flags.ts';
-import { pickLatestConversation } from './claude-project-dirs.ts';
-import { SESSION_ID_RE, openClaudeSession } from './claude-session-opener.ts';
+import { openClaudeSession } from './claude-session-opener.ts';
 
 const CLAUDE = `claude ${SKIP_PERMISSIONS_FLAG}`;
 /** Characters PowerShell or cmd would interpret, removed from the window title. */
@@ -20,21 +18,17 @@ const TITLE_UNSAFE = /['"`$;&|<>^%!]/g;
 
 export type { TerminalMode };
 
+/**
+ * continue = `--resume` without an id: Claude Code shows its own session picker and the owner chooses (decision 53;
+ * CLI reference + plans/05 §2.1, 2.1.304). Nothing here guesses "the latest".
+ */
 export const MODES: Readonly<Record<TerminalMode, { readonly cmd: string; readonly hint: string }>> = {
   login: { cmd: CLAUDE, hint: 'Go /login trong Claude Code de dang nhap account nay.' },
   run: { cmd: CLAUDE, hint: '' },
-  continue: { cmd: `${CLAUDE} --continue`, hint: 'Tiep tuc session gan nhat trong thu muc hien tai.' },
+  continue: { cmd: `${CLAUDE} --resume`, hint: 'Chon conversation de tiep tuc.' },
 };
 
 const isMode = (mode: unknown): mode is TerminalMode => typeof mode === 'string' && Object.hasOwn(MODES, mode);
-
-/** "continue" resumes the latest conversation that has a reply (plain --continue may pick an empty one). */
-export function commandFor(mode: TerminalMode, workDir: string): string {
-  const spec = MODES[mode];
-  if (mode !== 'continue') return spec.cmd;
-  const id = pickLatestConversation(currentLayout().live().projectsDir, workDir);
-  return id && SESSION_ID_RE.test(id) ? `${CLAUDE} --resume ${id}` : spec.cmd;
-}
 
 export function launchTerminal(account: TerminalTarget, mode: string | undefined, cwd: string | undefined): TerminalLaunch {
   if (!isMode(mode)) throw new DomainError('UNKNOWN_TERMINAL_MODE', { mode: String(mode) });
@@ -48,7 +42,7 @@ export function launchTerminal(account: TerminalTarget, mode: string | undefined
     `$Host.UI.RawUI.WindowTitle = '${title}'`,
     mode === 'login' ? `Write-Host '[${title}] CLAUDE_CONFIG_DIR =' $env:CLAUDE_CONFIG_DIR -ForegroundColor Cyan` : '',
     spec.hint ? `Write-Host '${spec.hint}' -ForegroundColor Yellow` : '',
-    commandFor(mode, workDir),
+    spec.cmd,
   ]
     .filter(Boolean)
     .join('; ');

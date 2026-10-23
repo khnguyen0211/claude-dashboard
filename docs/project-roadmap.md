@@ -3,7 +3,7 @@
 Trạng thái hiện tại và việc tiếp theo. Cập nhật khi một việc xong hoặc phát sinh (Definition of Done).
 Lịch sử chi tiết các phase refactor: `plans/02-clean-code-refactor.md`.
 
-_Cập nhật: 20/10/2026._
+_Cập nhật: 23/10/2026._
 
 ## Đã xong
 | Khi | Việc |
@@ -16,17 +16,19 @@ _Cập nhật: 20/10/2026._
 | 10/10/2026 | Kiểm chứng agent tuân luật: hook chặn cứng (luật 1, 8, commit, check khi dừng), eval với Claude thật, rà lịch sử phiên (`docs/agent-evals.md`) |
 | 18/10/2026 | Dọn code chết (quét bằng TypeScript language service: export / member / file / CSS / mã lỗi / route không ai dùng); hợp đồng API `AccountView` bỏ `isActive`, `identityMismatch`, `everConnected`, `loggedIn`, `configDirExists` (dùng `state`, `accountUuid`); `connected` giữ cho popup kết nối (draft) |
 | 18/10/2026 | **Plan 04 Phase 0 (SQLite)**: `app.db` thay `accounts.json`, `session-activations.json`, `shared-memory-projects.json`, `audit.jsonl` (chuyển một lần, đã thử trên bản copy dữ liệu thật: 2/2 account, 2/2 activation, 13/13 audit khớp); lịch sử `/usage` (`GET /api/accounts/limits/latest`), cài đặt (`/api/settings`); UI giống hệt (so pixel) |
-
+| 20/10/2026 | **Plan 04 Phase 1 (Projects)**: bảng `projects`, `launches`; API `/api/projects*` (memory chuyển sang `/api/memory-shares/*`); trang `/manage/projects/`: thẻ project, Tiếp tục / Mới, thêm từ gợi ý, sửa / ghim / bỏ, Ctrl K, chọn PowerShell / Windows Terminal; test bấm thật + bố cục 4 độ rộng |
 | 20/10/2026 | **Chọn thư mục + tab Cấu trúc**: hộp thoại chọn thư mục Windows, gợi ý gọn, `restart.bat`; trang `/manage/projects/detail/?id=`: cây thư mục chỉ đọc, xem file, VS Code / Explorer, danh sách lọc (quyết định 43–45) |
 | 20/10/2026 | **Trang project v3** (mockup `mockups/project-detail-v3.html`): bỏ khung header, một dòng tên + một nút `▶ Tiếp tục`, cây + file cao hết màn hình, đầu cây là gốc thư mục (bỏ chip), thanh cuộn mảnh; topbar giống hệt trang Projects (thêm nút ⌨) + test vị trí topbar giữa các trang (quyết định 46) |
 | 20/10/2026 | **Plan 05 Phase 1 — Xem (conversations)**: Claude Code thật 2.1.304 trả lời bảng K (test hợp đồng + fixture đã làm sạch); đọc transcript tăng dần vào index SQLite (v3), giống `/resume` (quyết định 47–51); API danh sách + ★/ẩn; trang project v4: tab Conversations / Source / Harness trong URL, khung 1200px (`[data-wide]`); probe định dạng transcript trong `doctor`; sửa bug: `claude` mở từ trong một session Claude Code không ghi transcript (biến môi trường kế thừa) |
-| 20/10/2026 | **Plan 04 Phase 1 (Projects)**: bảng `projects`, `launches`; API `/api/projects*` (memory chuyển sang `/api/memory-shares/*`); trang `/manage/projects/`: thẻ project, Tiếp tục / Mới, thêm từ gợi ý, sửa / ghim / bỏ, Ctrl K, chọn PowerShell / Windows Terminal; test bấm thật + bố cục 4 độ rộng |
+| 21/10/2026 | Luật 11–12 cho mọi feature (quyết định 52); plan 05 Phase 2 bỏ "Tiếp tục mới nhất" (quyết định 53) |
+| 23/10/2026 | **Plan 05 Phase 2 — Đọc và mở (conversations)**, chờ chủ dự án review: đọc lại các lượt (nhánh đang dùng, nhánh tool song song, qua mốc compact; quyết định 54, đo trên 279 transcript thật), Xem cũ hơn; ▶ Tiếp tục / ⑂ Bản sao conversation đã chọn ở thư mục Claude Code cất nó; popup đang chạy (terminal / nền); gỡ mọi chỗ đoán "mới nhất" (thẻ, Ctrl K, Accounts, `claude-switch`); ẩn dòng không tiêu đề; kiểm bằng Claude thật; đo hiệu năng §10 |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 | Việc | Ghi chú |
 |---|---|
 | **Sao lưu** | Chưa có remote ngoài máy |
-| **Conversations — Phase 2 (Đọc và mở)** | `plans/05-conversations-implementation.md` bước 6–8: đọc lượt (nhánh đang dùng, qua mốc compact), Tiếp tục / Bản sao / popup đang chạy (cả session nền), gỡ "Tiếp tục mới nhất" ở thẻ / Ctrl K / Accounts / CLI và ẩn dòng không tiêu đề (quyết định 53), số conversation trên thẻ project, đo hiệu năng. **Plan đã cập nhật 21/10/2026, chủ dự án duyệt** |
+| **Conversations — review Phase 2** | Chủ dự án review (`plans/05-conversations-implementation.md` §12 "Phase 2 xong"); còn chờ quyết định: số conversation trên thẻ project (chưa có trên mockup) |
+| **Harness** | Feature riêng, theo `docs/claude-code-integration.md` |
 | **Sổ tay Claude Code mới** | Chờ plan của chủ dự án (bản cũ: commit `9cb195c`) |
 | **Design system** | Gom mọi màu / bo góc / chuyển động thành token, trang mẫu UI, đổi "vibe" ở một chỗ (bước đầu đã làm: `public/ambient-sky.css`, `web/shared/`) |
 

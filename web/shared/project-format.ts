@@ -61,8 +61,17 @@ export function splitFolder(path: string): { name: string; parent: string } {
   return { name: trimmed.slice(cut + 1), parent: trimmed.slice(0, cut) };
 }
 
+/** The project's own page (its conversations first; the owner picks one there to continue it). */
+export const projectPageUrl = (p: Pick<ProjectView, 'id'>): string => `/manage/projects/detail/?id=${encodeURIComponent(p.id)}`;
+
+const LAUNCHED: Readonly<Record<LaunchResult['mode'], string>> = {
+  new: 'Session mới',
+  resume: 'Tiếp tục conversation',
+  fork: 'Bản sao conversation',
+  continue: 'Tiếp tục conversation', // launches recorded before decision 53
+};
+
 /** Toast after opening a terminal: what was opened, with which account. */
 export function launchedMessage(project: Pick<ProjectView, 'name'>, r: Pick<LaunchResult, 'mode' | 'accountEmail'>): string {
-  const what = r.mode === 'continue' ? 'Tiếp tục conversation gần nhất' : 'Session mới';
-  return `${what} · ${project.name} · ${r.accountEmail}`;
+  return `${LAUNCHED[r.mode]} · ${project.name} · ${r.accountEmail}`;
 }

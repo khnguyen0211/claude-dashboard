@@ -88,7 +88,7 @@ test('the add form: suggestions from Claude Code\'s state, path inspection with 
   assert.equal((await app.post('/api/projects/inspect', { path: path.join(sandbox.home, 'gone') })).body.code, 'PROJECT_DIR_NOT_FOUND');
 });
 
-test('launch: new / continue in the project folder with the machine\'s account; recorded; refused when it cannot', async () => {
+test('launch: new in the project folder with the machine\'s account; recorded; no "continue the latest"; refused when it cannot', async () => {
   sandbox.seed([A]);
   const crm = folder('crm');
   const { id } = (await app.post('/api/projects', { path: crm, name: 'Dự án CRM' })).body;
@@ -100,19 +100,18 @@ test('launch: new / continue in the project folder with the machine\'s account; 
   assert.deepEqual([opened.session, opened.cwd, opened.title, opened.target.envConfigDir], [{ kind: 'new', sessionId: fresh.sessionId }, crm, 'Dự án CRM', null]);
 
   conversation(crm, 'bbbbbbbb-0000-4000-8000-000000000001', '2026-10-19T09:00:00Z');
-  conversation(crm, 'bbbbbbbb-0000-4000-8000-000000000002', '2026-10-19T10:00:00Z', { reply: false }); // a /usage run
-  const cont = (await app.post(`/api/projects/${id}/launch`, { mode: 'continue' })).body;
-  assert.deepEqual([cont.mode, cont.sessionId], ['continue', 'bbbbbbbb-0000-4000-8000-000000000001']);
+  // Nothing guesses "the latest" (decision 53): the owner picks a conversation (resume / fork: conversations.test.js)
+  for (const body of [{ mode: 'continue' }, {}, { mode: 'resume' }, { mode: 'resume', sessionId: 'x', ifRunning: 'maybe' }])
+    assert.equal((await app.post(`/api/projects/${id}/launch`, body)).body.code, 'INVALID_REQUEST', JSON.stringify(body));
 
   await app.post('/api/settings', { terminal: 'windows-terminal' });
-  assert.equal((await app.post(`/api/projects/${id}/launch`, {})).body.terminal, 'windows-terminal', 'default mode: continue');
+  assert.equal((await app.post(`/api/projects/${id}/launch`, { mode: 'new' })).body.terminal, 'windows-terminal');
   let listed = (await app.get('/api/projects')).body[0];
-  assert.deepEqual([listed.lastLaunch.mode, listed.lastLaunch.accountEmail], ['continue', 'a@x.com']);
+  assert.deepEqual([listed.lastLaunch.mode, listed.lastLaunch.accountEmail], ['new', 'a@x.com']);
   assert.equal(listed.lastUsedAt, listed.lastLaunch.at, 'the launch is the newest use');
   conversation(crm, 'bbbbbbbb-0000-4000-8000-000000000003', '2099-01-01T00:00:00Z'); // Claude Code used outside the dashboard later
   listed = (await app.get('/api/projects')).body[0];
   assert.equal(listed.lastUsedAt, '2099-01-01T00:00:00.000Z', 'Claude Code activity counts too');
-  assert.equal((await app.post(`/api/projects/${id}/launch`, { mode: 'resume' })).body.code, 'INVALID_REQUEST');
 
   const lockFile = path.join(sandbox.dataDir, 'account-switch.lock');
   sandbox.writeFile(lockFile, { pid: process.pid, purpose: 'switch', acquiredAt: new Date().toISOString(), token: 't' });

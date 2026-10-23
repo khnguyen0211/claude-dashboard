@@ -2,12 +2,13 @@
 // calls one use case, returns its result; rules live in the use cases and ProjectPolicy.
 import type { AddProject } from '../../../application/projects/add-project.ts';
 import type { BrowseProject } from '../../../application/projects/browse-project.ts';
-import type { LaunchProject } from '../../../application/projects/launch-project.ts';
+import type { LaunchProject, LaunchRequest } from '../../../application/projects/launch-project.ts';
 import type { PickProjectFolder } from '../../../application/projects/pick-project-folder.ts';
 import type { ProjectQueries } from '../../../application/projects/project-queries.ts';
 import type { RemoveProject } from '../../../application/projects/remove-project.ts';
 import type { UpdateProject } from '../../../application/projects/update-project.ts';
 import { DomainError } from '../../../domain/shared/domain-error.ts';
+import type { JsonObject } from '../request-body.ts';
 import { ok, type Router } from '../router.ts';
 import { maybeBoolean, optionalString, requiredString } from '../request-fields.ts';
 
@@ -21,7 +22,6 @@ export interface ProjectRouteDeps {
   readonly browseProject: Pick<BrowseProject, 'tree' | 'file' | 'open'>;
 }
 
-const LAUNCH_MODES = new Set(['new', 'continue']);
 const OPEN_APPS = new Set(['vscode', 'explorer']);
 
 export function registerProjectRoutes(router: Router, d: ProjectRouteDeps): void {
@@ -69,10 +69,18 @@ export function registerProjectRoutes(router: Router, d: ProjectRouteDeps): void
       await d.browseProject.open(ctx.params.id as string, optionalString(body, 'path') ?? '', app as 'vscode' | 'explorer');
       return ok({ ok: true });
     })
-    // Opens Claude Code in the project's folder with the machine's account
-    .post('/api/projects/:id/launch', async (ctx) => {
-      const mode = optionalString(await ctx.body(), 'mode') ?? 'continue';
-      if (!LAUNCH_MODES.has(mode)) throw new DomainError('INVALID_REQUEST');
-      return ok(await d.launchProject.execute(ctx.params.id as string, mode as 'new' | 'continue'));
-    });
+    // Opens Claude Code in the project's folder with the machine's account: a new conversation, or the one the owner
+    // chose (resume / fork; ifRunning = the answer when it runs in another terminal). No "latest" (decision 53).
+    .post('/api/projects/:id/launch', async (ctx) =>
+      ok(await d.launchProject.execute(ctx.params.id as string, launchRequest(await ctx.body()))),
+    );
+}
+
+function launchRequest(body: JsonObject): LaunchRequest {
+  const mode = requiredString(body, 'mode');
+  if (mode === 'new') return { mode };
+  const ifRunning = optionalString(body, 'ifRunning') ?? null;
+  if ((mode !== 'resume' && mode !== 'fork') || (ifRunning !== null && ifRunning !== 'open' && ifRunning !== 'fork'))
+    throw new DomainError('INVALID_REQUEST');
+  return { mode, sessionId: requiredString(body, 'sessionId'), ifRunning };
 }

@@ -36,7 +36,7 @@ Chế độ phát triển, chạy thử an toàn trên sandbox, xử lý sự c�
 
 Thứ tự: **Đang dùng → Token usage → Account khác → Memory dùng chung**. Giải thích, nguồn số liệu để trong ⓘ (rê chuột).
 
-- **Thẻ "Đang dùng cho cả máy"**: account có token trong `~/.claude`. Hai vòng đo **Phiên / Tuần** từ `/usage` (≥80% vàng, ≥95% đỏ), đếm ngược tới giờ reset Claude báo, hạn mức khác (vd Opus) ở chân thẻ. Nút **Mở Claude** · **Tiếp tục session** · **Đăng xuất** (luôn `--dangerously-skip-permissions`). Nút **↻** cạnh "Cập nhật HH:MM" lấy lại ngay hạn mức (bỏ qua cache) và token usage.
+- **Thẻ "Đang dùng cho cả máy"**: account có token trong `~/.claude`. Hai vòng đo **Phiên / Tuần** từ `/usage` (≥80% vàng, ≥95% đỏ), đếm ngược tới giờ reset Claude báo, hạn mức khác (vd Opus) ở chân thẻ. Nút **Mở Claude** · **Tiếp tục session** (`claude --resume` không id: picker `/resume` của chính Claude Code, bạn tự chọn) · **Đăng xuất** (luôn `--dangerously-skip-permissions`). Nút **↻** cạnh "Cập nhật HH:MM" lấy lại ngay hạn mức (bỏ qua cache) và token usage.
 - **Token usage** của account đang dùng: hôm nay / 7 ngày / 30 ngày, biểu đồ 14 ngày, tỷ lệ theo model.
 - **Account khác** (lưới thẻ): trạng thái **Sẵn sàng / Mất kết nối / Sai account**, 2 thanh đo Phiên / Tuần.
   - **⇄ Dùng account này**: popup liệt kê **mọi tiến trình Claude Code** sẽ bị đóng → **Đóng hết & chuyển**. Có session mới trong lúc xem thì server từ chối (409) và hiện danh sách mới. Không cần Windows Hello.
@@ -53,18 +53,20 @@ Lối tắt tới thư mục dự án: bấm một nút là mở terminal chạy
 
 - **Thanh trên cùng**: chuyển trang Accounts / Projects; chip account cho biết terminal sẽ mở bằng email nào + % Phiên / Tuần lần đo gần nhất (bấm để sang Accounts). Chưa có account trên máy: chip vàng, không mở được.
 - **Thẻ project**: tên, thư mục, nhánh git, "Lần cuối" (lần Claude Code ghi conversation hoặc lần mở từ dashboard, lấy cái mới hơn), số session đang chạy trong thư mục.
-  - **↻ Tiếp tục**: mở lại conversation gần nhất có trả lời (`--resume`). **+ Mới**: conversation mới. Chưa từng dùng: một nút **▶ Mở Claude**.
+  - **+ Mới**: conversation mới (chưa từng dùng: **▶ Mở Claude**). Tiếp tục một conversation: bấm tên project rồi chọn nó (không còn "↻ Tiếp tục" đoán conversation gần nhất, quyết định 53).
   - **⋯**: đổi tên, thư mục, màu, ghim lên đầu, **Bỏ khỏi danh sách** (bấm 2 lần; chỉ xoá lối tắt, thư mục và conversation không bị đụng).
   - Thư mục bị dời / xoá: thẻ xám + **Sửa đường dẫn**.
 - **+ Thêm project**: **Chọn thư mục…** mở hộp thoại chọn thư mục của Windows (trên máy chạy dashboard), hoặc chọn từ các thư mục Claude Code từng mở (3 dòng gọn, "Xem thêm" cho phần còn lại); "Dán đường dẫn" để dự phòng (điện thoại luôn dùng cách này). Thư mục được kiểm tra (dùng được, nằm trong repo git → gợi ý dùng gốc repo, đã có trong danh sách); chỉ cần gõ **tên gợi nhớ** (mặc định = tên thư mục). Lần đầu: trang gợi ý sẵn các thư mục này, một cú bấm để thêm.
-- **Ctrl K** (mọi trang quản lý): gõ tên project (không cần dấu) → **Enter** tiếp tục, **Shift Enter** mới.
+- **Ctrl K** (mọi trang quản lý): gõ tên project (không cần dấu) → **Enter** mở trang project (chọn conversation), **Shift Enter** conversation mới.
 - **Nút terminal** (góc phải): mở bằng PowerShell hoặc Windows Terminal (tab mới). Ẩn trên điện thoại vì terminal chỉ mở trên máy tính.
 - **Bấm tên (hoặc biểu tượng) project** → trang của project (thanh trên cùng giống hệt trang Projects). Cột trái: tên project, nút **+ Mới** (conversation mới, ở mọi tab) và 3 tab **Conversations · Source · Harness**; tab nằm trong địa chỉ trang (Back / F5 giữ tab). Khung làm việc rộng tối đa 1200px.
   - **Conversations** (mặc định): các conversation Claude Code đang giữ cho thư mục này và thư mục con, **giống `/resume` của Claude Code** (bỏ session `claude -p` / Agent SDK / mở đầu bằng `/loop`; tiêu đề = tên đã đặt > tiêu đề Claude Code tự đặt > prompt đầu). Nhóm Hôm nay / Hôm qua / Tuần này / Cũ hơn; mỗi dòng: giờ · số lượt · nhánh git · thư mục con, "Đang chạy", ★, nhãn VS Code. Ô tìm không cần dấu; nút ★ / ● lọc; gõ **`ẩn:`** để xem conversation đã ẩn. Khung phải: ★ và **Ẩn** (chỉ là dữ liệu của dashboard, không đụng transcript). Project lồng nhau: conversation thuộc project sâu nhất. Lần đầu dashboard đọc transcript ở nền ("Đang đọc conversation (12/63)…").
   - **Source**: cây thư mục cao hết màn hình (tag **Claude** / **Agent** cho file Claude Code đọc), thư mục trước, bấm ▶ mới tải tầng con, chỉ đọc. Bấm file → xem nội dung (chữ, có số dòng, ≤ 200 KB; lớn hơn hoặc không phải chữ → nút mở VS Code). Nút **VS Code**, **Explorer**, **copy đường dẫn**.
   - **Harness**: Claude Code đọc gì trong project: CLAUDE.md / AGENTS.md…, `.claude/` rules · skills · agents · commands (kèm số lượng, mục chưa có thì mờ), settings; bấm file → xem như Source, bấm thư mục → mở ngay tại chỗ (cây Source cũng mở theo).
   - **Không bao giờ hiện**: file nhạy cảm (`.env*`, khoá, chứng chỉ, `.credentials.json`…), rác (`.git`, `node_modules`, `dist`…) và mọi thứ `.gitignore` loại. Danh sách: `src/infrastructure/project-files/excluded-entries.json` (quyết định 45).
-  - Đọc lại các lượt, **Tiếp tục** / **Bản sao** một conversation đã chọn: đang làm (plan 05, Phase 2).
+  - Chọn một conversation → khung phải hiện **các lượt gần nhất** (prompt của bạn, chữ của Claude, dòng `🔧 Read × 6 · Edit × 2`; không bao giờ hiện kết quả tool / thinking), **Xem cũ hơn** ở trên. Giống `/resume` của Claude Code: chỉ nhánh đang dùng (nhánh đã rewind không hiện), qua cả mốc tóm tắt hội thoại. Dòng không có tiêu đề (chỉ chạy `/usage`…) bị ẩn (quyết định 53).
+  - **▶ Tiếp tục** (`claude --resume <id>`) / **⑂ Bản sao** (`--fork-session`, bản gốc giữ nguyên) mở **đúng conversation đã chọn**, ở thư mục Claude Code cất nó (mất thì ở gốc project). Đang mở ở terminal khác → hỏi **Vẫn mở / ⑂ Mở bản sao / Huỷ**; đang chạy nền (`--bg`) → chỉ mở được bản sao. Claude Code đổi định dạng → không đọc được lượt nhưng vẫn Tiếp tục / Bản sao được.
+- Dashboard **không tự đoán "conversation mới nhất"** ở đâu cả (quyết định 53): thẻ project chỉ có **+ Mới**, bấm tên để vào chọn conversation; Ctrl K **Enter** mở trang project, **Shift Enter** mới.
 
 ### Switch account: một account cho cả máy (`claude-switch`)
 
@@ -87,7 +89,7 @@ Tại một thời điểm **chỉ một account đang dùng**, áp dụng cho m
 . "<đường dẫn>\claude-account-dashboard\scripts\claude-switch.ps1"
 
 claude-switch                          # danh sách, * = đang dùng
-claude-switch pnknguyen                # switch cả máy + resume conversation có trả lời gần nhất của thư mục này
+claude-switch pnknguyen                # switch cả máy + picker /resume của Claude Code (tự chọn conversation)
 claude-switch pnknguyen -New           # switch + conversation mới
 claude-switch pnknguyen -Session <id>  # switch + resume đúng conversation đó
 claude-switch pnknguyen -Yes           # không hỏi [y/N] trước khi đóng các tiến trình Claude Code
@@ -123,7 +125,7 @@ Nguyên tắc: chỉ hiển thị số liệu **lấy trực tiếp** từ Claud
 | "Đang kết nối" | Có token trong `.credentials.json` | Chỉ kiểm tra trên máy, không hỏi Anthropic token còn hiệu lực |
 | Token usage | Tổng `usage` mà API trả về, trong log `~/.claude/projects/**/*.jsonl` | Số đúng. **Toàn máy, mọi account** (log dùng chung, Claude Code không ghi account nào gửi), nên chỉ hiện ở account đang dùng. Không gồm claude.ai / máy khác. Log bị Claude Code xoá sau ~30 ngày |
 | Số lớn ở ô usage | Input + Output + Cache write (không tính Cache read) | Tổng dùng để hiển thị, **không phải** chỉ số hạn mức của Anthropic |
-| Conversation của project | Transcript `~/.claude/projects/<slug>/<id>.jsonl` (vị trí, tên file theo tài liệu Claude Code; nội dung dòng là định dạng nội bộ, đọc trong ACL, kiểm theo version) | Tiêu đề, prompt, số lượt: đúng như Claude Code ghi. Định dạng đổi → dòng hiện "(Claude Code đổi định dạng)", vẫn Tiếp tục được. Claude Code xoá transcript (~30 ngày) → dashboard xoá theo |
+| Conversation của project | Transcript `~/.claude/projects/<slug>/<id>.jsonl` (vị trí, tên file theo tài liệu Claude Code; nội dung dòng là định dạng nội bộ, đọc trong ACL, kiểm theo version) | Tiêu đề, prompt, số lượt, các lượt đọc lại: đúng như Claude Code ghi (chữ rất dài bị cắt, xem đủ trong Claude Code). Nhánh đang dùng theo cây `parentUuid` (kiểm trên 279 transcript thật: khớp lá của Claude Code 278/279). Định dạng đổi → dòng hiện "(Claude Code đổi định dạng)", vẫn Tiếp tục được. Claude Code xoá transcript (~30 ngày) → dashboard xoá theo |
 | Hạn mức phiên / tuần (% + giờ reset) | Lệnh `/usage` của Claude Code (`claude -p "/usage"`, 0 token) | Cao: số của Anthropic, gồm claude.ai + máy khác. Dashboard chỉ đổi định dạng (giờ địa phương, "còn X giờ"). Cache ~90s; nút **↻** đọc lại ngay |
 
 Hạn mức **chỉ** lấy từ `/usage`, không bao giờ suy ra từ log (log không thấy usage trên claude.ai hay máy khác). `/usage` trả về chữ, được tách thành số trong `src/infrastructure/claude-code/usage-text-parser.ts`; nếu Claude Code đổi định dạng, dashboard hiện nguyên văn thay vì số sai.

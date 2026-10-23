@@ -1,21 +1,25 @@
 // TranscriptStore over the files Claude Code writes: which transcripts a folder has (transcript-file-list),
 // reading the complete lines of one from a byte offset (transcript-incremental-reader) and turning each line
-// into facts (transcript-line-parser). The projects folder is asked for on each call: it is the live config's.
+// into facts (transcript-line-parser), and a page of turns of its active branch (transcript-turn-reader).
+// The projects folder is asked for on each call: it is the live config's.
 import fs from 'node:fs';
-import type { TranscriptFile, TranscriptRead, TranscriptStore } from '../../../application/ports/transcript-store.ts';
+import type { TranscriptFile, TranscriptPage, TranscriptRead, TranscriptStore } from '../../../application/ports/transcript-store.ts';
 import type { TranscriptFact } from '../../../domain/conversation/transcript-fact.ts';
 import { listTranscripts } from './transcript-file-list.ts';
 import { readCompleteLines } from './transcript-incremental-reader.ts';
 import { READER_VERSION, type TranscriptLineParser } from './transcript-line-parser.ts';
+import { TranscriptTurnReader } from './transcript-turn-reader.ts';
 
 export class FsTranscriptStore implements TranscriptStore {
   readonly readerVersion = READER_VERSION;
   readonly #projectsDir: () => string;
   readonly #parser: TranscriptLineParser;
+  readonly #turns: TranscriptTurnReader;
 
   constructor(projectsDir: () => string, parser: TranscriptLineParser) {
     this.#projectsDir = projectsDir;
     this.#parser = parser;
+    this.#turns = new TranscriptTurnReader(parser);
   }
 
   list(folder: string): Promise<TranscriptFile[]> {
@@ -37,5 +41,9 @@ export class FsTranscriptStore implements TranscriptStore {
 
   exists(file: string): boolean {
     return fs.existsSync(file);
+  }
+
+  readPage(file: string, before: number | null, size: number): Promise<TranscriptPage> {
+    return this.#turns.page(file, before, size);
   }
 }

@@ -4,7 +4,7 @@
 // in the URL (Back / F5). Coming back to the browser tab re-lists what is shown (files change in the editor, Claude
 // Code writes conversations); the Conversations tab also refreshes every 30 s; never while a popup is open.
 import { ApiClient } from '../shared/api-client.ts';
-import type { ProjectView } from '../shared/api-types.ts';
+import type { IfRunning, ProjectView } from '../shared/api-types.ts';
 import { PAGE_SKY, startAmbientSky } from '../shared/ambient-sky.ts';
 import { launchedMessage } from '../shared/project-format.ts';
 import { QuickLauncher } from '../shared/quick-launcher.ts';
@@ -18,6 +18,7 @@ import { ProjectSideHead } from './components/project-side-head.ts';
 import { ProjectTree } from './components/project-tree.ts';
 import { ConversationList } from './conversations/components/conversation-list.ts';
 import { ConversationPane } from './conversations/components/conversation-pane.ts';
+import { RunningDialog } from './conversations/components/running-dialog.ts';
 import { ConversationsData } from './conversations/conversations-data.ts';
 import { DetailData } from './detail-data.ts';
 import { createDetailStore } from './detail-store.ts';
@@ -47,20 +48,34 @@ const conversations = new ConversationsData(api, store);
 const toast = createToast(element('#toast', HTMLElement));
 const launcher = element('quick-launcher', QuickLauncher);
 const settings = element('terminal-settings-dialog', TerminalSettingsDialog);
+const running = element('running-dialog', RunningDialog);
 const project = () => projects.state.projects?.find((p) => p.id === projectId);
-const popupOpen = () => launcher.isOpen() || settings.isOpen();
+const popupOpen = () => launcher.isOpen() || settings.isOpen() || running.isOpen();
 
 async function launchNew(p: ProjectView): Promise<void> {
   const key = `${p.id}:new`;
   projects.update((s) => ({ busy: new Set([...s.busy, key]) }));
   try {
-    toast(launchedMessage(p, await api.launchProject(p.id, 'new')));
+    toast(launchedMessage(p, await api.launchProject(p.id, { mode: 'new' })));
   } catch (err) {
     toast(`Không mở được ${p.name}: ${errorMessage(err)}`);
   } finally {
     projects.update((s) => ({ busy: new Set([...s.busy].filter((k) => k !== key)) }));
     void projectsData.loadProjects();
     void conversations.load(true);
+  }
+}
+
+/** ▶ Tiếp tục / ⑂ Bản sao of a conversation; when it runs elsewhere the popup asks first (decision 38). */
+async function launchConversation(sessionId: string, mode: 'resume' | 'fork', ifRunning: IfRunning | null = null): Promise<void> {
+  const p = project();
+  try {
+    const r = await conversations.launch(sessionId, mode, ifRunning);
+    if (r && p) toast(launchedMessage(p, r));
+  } catch (err) {
+    toast(`Không mở được: ${errorMessage(err)}`);
+  } finally {
+    void projectsData.loadProjects();
   }
 }
 
@@ -111,7 +126,21 @@ startAmbientSky(element('#sky', HTMLCanvasElement), PAGE_SKY);
 element('account-chip', AccountChip).init({ store: projects });
 element('project-side-head', ProjectSideHead).init({ projects, store, launchNew: (p) => void launchNew(p), selectTab });
 element('conversation-list', ConversationList).init({ store, data: conversations, chosen: scrollTo('#conversation-pane') });
-element('conversation-pane', ConversationPane).init({ store, data: conversations, projects, launchNew: (p) => void launchNew(p), toast });
+element('conversation-pane', ConversationPane).init({
+  store,
+  data: conversations,
+  projects,
+  launchNew: (p) => void launchNew(p),
+  launch: (c, mode) => void launchConversation(c.sessionId, mode),
+  toast,
+});
+running.init({
+  store,
+  // A background session can only be copied; one open in a terminal: open it anyway, or a copy
+  answer: (q, ifRunning) =>
+    void (q.background ? launchConversation(q.sessionId, 'fork') : launchConversation(q.sessionId, 'resume', ifRunning)),
+  dismiss: () => conversations.dismiss(),
+});
 element('project-tree', ProjectTree).init({
   store,
   data,

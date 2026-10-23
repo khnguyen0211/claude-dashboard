@@ -1,6 +1,7 @@
 // The Projects page's buttons really work in a browser, end to end on the real server and API (sandbox home +
-// fake `claude`, fake terminal that records what it would open): add from a suggestion, open Claude (new /
-// continue), rename, remove with the two-step confirm, Ctrl+K launch, the terminal setting.
+// fake `claude`, fake terminal that records what it would open): add from a suggestion, open Claude (new; to continue
+// one the owner picks it on the project's page, decision 53), rename, remove with the two-step confirm, Ctrl+K, the
+// terminal setting.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -54,7 +55,7 @@ async function projectsPage(width = 1366) {
 const toast = (ui, text) => ui.page.locator('#toast.show', { hasText: text }).waitFor();
 const card = (ui, name) => ui.page.locator('.p-card', { hasText: name });
 
-test('first visit: add a folder Claude Code opened in one click, open Claude there, then continue it', async () => {
+test('first visit: add a folder Claude Code opened in one click, open Claude there, then its page lists what to continue', async () => {
   sandbox.seed([ACTIVE]);
   const crm = folder('hiptech-crm');
   const state = JSON.parse(fs.readFileSync(sandbox.live.stateFile, 'utf8'));
@@ -79,12 +80,14 @@ test('first visit: add a folder Claude Code opened in one click, open Claude the
     assert.match(first.session.sessionId, /^[0-9a-f-]{36}$/);
     assert.equal(first.terminal, 'powershell');
 
-    // Once Claude Code wrote a conversation there: "↻ Tiếp tục" resumes it
+    // Once Claude Code wrote a conversation there: no guessing "the latest" (decision 53) — the card offers a new one,
+    // its name opens the project's conversations to pick from
     conversation(crm);
     await ui.page.reload();
-    await card(ui, 'hiptech-crm').locator('[data-cmd="continue"]').click();
-    await toast(ui, 'Tiếp tục conversation gần nhất · hiptech-crm');
-    assert.deepEqual(opened.at(-1).session, { kind: 'resume', sessionId: SESSION, fork: false });
+    await card(ui, 'hiptech-crm').locator('[data-cmd="new"]', { hasText: '+ Mới' }).waitFor();
+    assert.equal(await card(ui, 'hiptech-crm').locator('[data-cmd="continue"]').count(), 0);
+    await card(ui, 'hiptech-crm').locator('.p-link').click();
+    await ui.page.waitForURL(/\/manage\/projects\/detail\/\?id=/);
     assert.deepEqual(ui.errors, []);
   } finally {
     await ui.close();
@@ -145,7 +148,7 @@ test('edit: rename and pin through ⋯, then remove from the list (asks twice, t
   }
 });
 
-test('Ctrl+K: type without diacritics, Enter opens; the terminal setting is remembered and used', async () => {
+test('Ctrl+K: type without diacritics, Shift+Enter opens a new one, Enter the project page; the terminal setting is used', async () => {
   sandbox.seed([ACTIVE]);
   const dir = folder('scripts');
   await app.post('/api/projects', { path: dir, name: 'Scripts cá nhân' });
@@ -160,10 +163,18 @@ test('Ctrl+K: type without diacritics, Enter opens; the terminal setting is reme
     await ui.page.keyboard.press('Control+k');
     await ui.page.locator('#ql-input').fill('ca nhan');
     await ui.page.locator('.ql-item', { hasText: 'Scripts cá nhân' }).waitFor();
-    await ui.page.keyboard.press('Enter');
+    await ui.page.keyboard.press('Shift+Enter');
     await toast(ui, 'Session mới · Scripts cá nhân');
     assert.equal(opened.at(-1).cwd, dir);
     assert.equal(opened.at(-1).terminal, 'windows-terminal');
+
+    const before = opened.length;
+    await ui.page.keyboard.press('Control+k');
+    await ui.page.locator('#ql-input').fill('scripts');
+    await ui.page.locator('.ql-item', { hasText: 'Scripts cá nhân' }).waitFor();
+    await ui.page.keyboard.press('Enter');
+    await ui.page.waitForURL(/\/manage\/projects\/detail\/\?id=/);
+    assert.equal(opened.length, before, 'Enter opens the page, nothing is launched (decision 53)');
     assert.deepEqual(ui.errors, []);
   } finally {
     await ui.close();

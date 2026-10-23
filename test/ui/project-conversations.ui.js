@@ -1,7 +1,8 @@
 // A project's page v4 (mockups/project-detail-v4.html), Conversations and Harness tabs, in a real browser on the
 // real server and API (sandbox home, transcripts shaped like real Claude Code 2.1.304): every state at every width
-// (screenshots test-output/ui/conv-*.png, harness-*.png), then real clicks (choose, ★, hide, "ẩn:", + Mới, tabs in
-// the URL with Back / F5), and the [data-wide] layout rule proven red on a broken work area.
+// (screenshots test-output/ui/conv-*.png, harness-*.png) — the list, the chosen one's turns, older pages, the "running
+// elsewhere" popup — then real clicks (choose, ★, hide, "ẩn:", + Mới, ▶ Tiếp tục / ⑂ Bản sao and the popup's answers,
+// tabs in the URL with Back / F5), and the [data-wide] layout rule proven red on a broken work area.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -48,16 +49,25 @@ async function seed(name, { conversations = true } = {}) {
   sessions.agents = [];
   if (conversations) {
     const live = sandbox.live.dir;
-    const t = (h, prompt) => ({ at: ago(h), prompt });
-    writeTranscript(live, dir, S(1), [t(3, 'Làm trang project v4'), t(0.2, 'Thêm tab Harness')], { title: 'Project page v4: tabs Conversations / Source / Harness' });
+    const t = (h, prompt, more = {}) => ({ at: ago(h), prompt, ...more });
+    const answer = 'Xong: thêm tab `Harness` vào trang project.\n```bash\nnpm run check\n```\nTopbar giữ nguyên ở 4 khổ.';
+    writeTranscript(
+      live,
+      dir,
+      S(1),
+      [t(3, 'Làm trang project v4', { tools: ['Read', 'Read', 'Grep'] }), t(0.2, 'Thêm tab Harness', { answer, tools: ['Edit', 'Bash', 'Edit'] })],
+      { title: 'Project page v4: tabs Conversations / Source / Harness' },
+    );
     writeTranscript(live, dir, S(2), [t(1, 'x')], {
       title: 'Một tiêu đề rất dài để xem dòng có bị cắt gọn bằng dấu ba chấm hay không, kể cả trên điện thoại',
       branch: 'feature/a-very-long-branch-name-to-cut',
     });
     writeTranscript(live, dir, S(3), [t(26, 'Sửa lỗi đăng nhập trong VS Code')], { entrypoint: 'claude-vscode' });
     writeTranscript(live, path.join(dir, 'apps', 'web'), S(4), [t(27, 'Chạy test của web')], { title: 'Test của apps/web' });
-    writeTranscript(live, dir, S(5), [t(75, '/usage')], { reply: false });
-    writeTranscript(live, dir, S(6), [t(240, 'Plan 03: Projects + Conversations')], { title: 'Plan 03: Projects + Conversations' });
+    writeTranscript(live, dir, S(5), [t(75, '/clear')], { reply: false, title: 'Đăng nhập (sau /clear)' }); // no reply yet
+    writeTranscript(live, dir, S(9), [t(76, '/usage')], { reply: false }); // nothing to name it by: hidden (decision 53)
+    const plan = Array.from({ length: 25 }, (_, i) => t(240 + 25 - i, `Bước ${i + 1} của plan 03`));
+    writeTranscript(live, dir, S(6), plan, { title: 'Plan 03: Projects + Conversations' });
     writeTranscript(live, dir, S(7), [t(2, 'script run')], { entrypoint: 'sdk-cli' }); // hidden like /resume
     writeTranscript(live, dir, S(8), [t(30, 'x')], { unknown: true });
     sessions.processes = [claudeProcess(4200)];
@@ -77,10 +87,10 @@ async function visit(ui, id, tab = '') {
 }
 
 /** `settle: false` for a scenario that keeps a request open on purpose (the page never goes network-idle). */
-async function atEveryWidth(label, scenario, { settle = true, colorScheme = 'dark' } = {}) {
+async function atEveryWidth(label, scenario, { settle = true, colorScheme = 'dark', allowHttpErrors = [] } = {}) {
   const failures = [];
   for (const size of WIDTHS) {
-    const ui = await openPage(browser, { ...size, colorScheme });
+    const ui = await openPage(browser, { ...size, colorScheme, allowHttpErrors });
     try {
       await scenario(ui);
       if (settle) await ui.page.waitForLoadState('networkidle');
@@ -103,8 +113,15 @@ test('the list: days, a running ★ one, long title / branch, VS Code, a sub-fol
     assert.deepEqual(await ui.page.locator('.day').allTextContents(), ['Hôm nay', 'Hôm qua', 'Tuần này', 'Cũ hơn']);
     assert.equal(await ui.page.locator(`.conv[data-session="${S(1)}"] .p-run`).count(), 1);
     assert.equal(await ui.page.locator(`.conv[data-session="${S(7)}"]`).count(), 0);
+    assert.equal(await ui.page.locator(`.conv[data-session="${S(9)}"]`).count(), 0, 'nothing to name it by');
     assert.equal(await ui.page.locator('.pd-tabs .count').innerText(), '7');
+    // The newest one is chosen: its turns, latest at the bottom; tools by name; code as code
     await ui.page.locator('#conversation-pane .vhead .t', { hasText: 'Project page v4' }).waitFor();
+    await ui.page.locator('#conversation-pane .msg.you').nth(1).waitFor();
+    assert.deepEqual(await ui.page.locator('#conversation-pane .turn-note').allTextContents(), ['🔧 Read × 2 · Grep', '🔧 Edit × 2 · Bash']);
+    assert.equal(await ui.page.locator('#conversation-pane .msg-code').innerText(), 'npm run check');
+    assert.equal(await ui.page.locator('#conversation-pane [data-cmd="resume"]').count(), 1);
+    assert.equal(await ui.page.locator('#conversation-pane .more').count(), 0, 'two turns: nothing older');
   });
   await atEveryWidth(
     'conv-light',
@@ -143,6 +160,96 @@ test('search with no match; the first load (faded rows, never fake titles); stil
     await visit(ui, none);
     await ui.page.locator('#conversation-pane [data-cmd="first"]', { hasText: 'Mở Claude' }).waitFor();
   });
+});
+
+test('turns: older pages on top ("Xem cũ hơn"), no reply yet, an unknown format (still Tiếp tục), turns loading', async () => {
+  const id = await seed('claude-account-dashboard');
+  await atEveryWidth('conv-older', async (ui) => {
+    await visit(ui, id);
+    await ui.page.locator(`.conv[data-session="${S(6)}"]`).click();
+    await ui.page.locator('#conversation-pane .msg.you', { hasText: 'Bước 25 của plan 03' }).waitFor();
+    assert.equal(await ui.page.locator('#conversation-pane .msg.you').count(), 20, 'the latest 20 first');
+    await ui.page.locator('#conversation-pane [data-cmd="older"]').click();
+    await ui.page.locator('#conversation-pane .msg.you', { hasText: 'Bước 1 của plan 03' }).waitFor();
+    assert.equal(await ui.page.locator('#conversation-pane .msg.you').count(), 25);
+    assert.equal(await ui.page.locator('#conversation-pane [data-cmd="older"]').count(), 0);
+  });
+  await atEveryWidth('conv-no-reply', async (ui) => {
+    await visit(ui, id);
+    await ui.page.locator(`.conv[data-session="${S(5)}"]`).click();
+    await ui.page.locator('#conversation-pane .turn-note', { hasText: 'Chưa có lượt nào' }).waitFor();
+    assert.equal(await ui.page.locator('#conversation-pane [data-cmd="resume"]').count(), 0, 'no-reply: nothing to resume');
+  });
+  await atEveryWidth('conv-unreadable', async (ui) => {
+    await visit(ui, id);
+    await ui.page.locator(`.conv[data-session="${S(8)}"]`).click();
+    await ui.page.locator('#conversation-pane .turn-note', { hasText: 'Claude Code đổi định dạng' }).waitFor();
+    assert.equal(await ui.page.locator('#conversation-pane [data-cmd="resume"]').count(), 1, 'resume never blocked (decision 50)');
+  }, { allowHttpErrors: [`/conversations/${S(8)}`] });
+  await atEveryWidth('conv-turns-loading', async (ui) => {
+    await ui.page.route('**/conversations/*-*', () => {}); // the turns never come: faded shapes stay
+    await visit(ui, id);
+    await ui.page.locator('#conversation-pane .turns[aria-busy="true"]').waitFor();
+  }, { settle: false });
+});
+
+test('Tiếp tục a conversation running in a terminal asks (Vẫn mở / ⑂ Mở bản sao); a background one only offers a copy', async () => {
+  const id = await seed('claude-account-dashboard');
+  await atEveryWidth('conv-running', async (ui) => {
+    await visit(ui, id);
+    await ui.page.locator('#conversation-pane .vhead .t', { hasText: 'Project page v4' }).waitFor();
+    await ui.page.locator('#conversation-pane [data-cmd="resume"]').click();
+    await ui.page.locator('#running-dialog[open] [data-cmd="open"]').waitFor();
+  }, { allowHttpErrors: ['/launch'] });
+  await atEveryWidth('conv-running-background', async (ui) => {
+    await ui.page.route('**/launch', (route) =>
+      route.fulfill({ status: 409, json: { code: 'CONVERSATION_RUNNING_BACKGROUND', error: 'Conversation này đang chạy nền: chỉ mở được bản sao.' } }),
+    );
+    await visit(ui, id);
+    await ui.page.locator('#conversation-pane .vhead .t', { hasText: 'Project page v4' }).waitFor();
+    await ui.page.locator('#conversation-pane [data-cmd="resume"]').click();
+    await ui.page.locator('#running-dialog[open] [data-cmd="fork"]').waitFor();
+    assert.equal(await ui.page.locator('#running-dialog [data-cmd="open"]').count(), 0, 'background: only a copy');
+  }, { allowHttpErrors: ['/launch'] });
+});
+
+test('clicks: ▶ Tiếp tục / ⑂ Bản sao open the chosen conversation; the running popup answers open anyway / a copy / cancel', async () => {
+  const id = await seed('claude-account-dashboard');
+  const ui = await openPage(browser, { width: 1366, height: 900, allowHttpErrors: ['/launch'] });
+  const pane = (sel) => ui.page.locator(`#conversation-pane ${sel}`);
+  const opened = () => app.opened.at(-1).session;
+  try {
+    await visit(ui, id);
+    await ui.page.locator(`.conv[data-session="${S(6)}"]`).click();
+    await pane('.vhead .t').filter({ hasText: 'Plan 03' }).waitFor();
+    let launched = app.opened.length;
+    await pane('[data-cmd="resume"]').click();
+    await ui.page.locator('#toast.show', { hasText: 'Tiếp tục conversation · Claude dashboard' }).waitFor();
+    assert.deepEqual([app.opened.length, opened()], [launched + 1, { kind: 'resume', sessionId: S(6) }]);
+    await pane('[data-cmd="fork"]').click();
+    await ui.page.locator('#toast.show', { hasText: 'Bản sao conversation' }).waitFor();
+    assert.deepEqual([opened().kind, opened().sessionId], ['fork', S(6)]);
+
+    // Running in a terminal (claude agents --json says so): the server asks, the owner answers
+    await ui.page.locator(`.conv[data-session="${S(1)}"]`).click();
+    await pane('.vhead .t').filter({ hasText: 'Project page v4' }).waitFor();
+    launched = app.opened.length;
+    await pane('[data-cmd="resume"]').click();
+    await ui.page.locator('#running-dialog[open] [data-cmd="cancel"]').click();
+    await ui.page.locator('#running-dialog[open]').waitFor({ state: 'detached' });
+    assert.equal(app.opened.length, launched, 'Huỷ opens nothing');
+    await pane('[data-cmd="resume"]').click();
+    await ui.page.locator('#running-dialog[open] [data-cmd="open"]').click();
+    await waitFor(() => app.opened.length === launched + 1, 'opened anyway');
+    assert.deepEqual(opened(), { kind: 'resume', sessionId: S(1) });
+    await pane('[data-cmd="resume"]').click();
+    await ui.page.locator('#running-dialog[open] [data-cmd="fork"]').click();
+    await waitFor(() => app.opened.length === launched + 2, 'a copy opened');
+    assert.deepEqual([opened().kind, opened().sessionId], ['fork', S(1)]);
+    assert.deepEqual(ui.errors, []);
+  } finally {
+    await ui.close();
+  }
 });
 
 test('Harness: guides, .claude parts with counts (empty ones faded), settings; a folder opens in place', async () => {

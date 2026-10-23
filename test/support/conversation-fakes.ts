@@ -4,7 +4,7 @@
 import type { ConversationIndex, IndexedConversation } from '../../src/application/ports/conversation-index.ts';
 import { NO_MARK, type ConversationMark, type ConversationMarks } from '../../src/application/ports/conversation-marks.ts';
 import type { RunningSessions } from '../../src/application/ports/running-sessions.ts';
-import type { TranscriptFile, TranscriptRead, TranscriptStore } from '../../src/application/ports/transcript-store.ts';
+import type { TranscriptFile, TranscriptPage, TranscriptRead, TranscriptStore } from '../../src/application/ports/transcript-store.ts';
 import type { RunningKind } from '../../src/domain/conversation/conversation-policy.ts';
 import type { SessionOrigin } from '../../src/domain/conversation/transcript-fact.ts';
 import { searchText } from '../../src/domain/conversation/fold-facts.ts';
@@ -48,6 +48,17 @@ export class FakeTranscripts implements TranscriptStore {
   }
   exists(file: string) {
     return this.files.has(file);
+  }
+  /** Every line is on the active branch here (branches are the real adapter's business, tested on its own). */
+  async readPage(file: string, before: number | null, size: number): Promise<TranscriptPage> {
+    const t = this.files.get(file);
+    if (!t) throw new Error(`ENOENT ${file}`);
+    const facts = t.lines.flat();
+    const starts = facts.flatMap((f, i) => (f.kind === 'prompt' ? [i] : []));
+    const total = starts.length;
+    const end = Math.min(before ?? total, total);
+    const first = Math.max(0, end - size);
+    return { facts: first === end ? [] : facts.slice(starts[first], starts[end] ?? facts.length), first, total };
   }
 }
 

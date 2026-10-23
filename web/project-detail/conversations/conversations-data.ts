@@ -1,13 +1,18 @@
 // Loads the Conversations tab into the page store: the list with the owner's filters (search debounced 200 ms,
 // ★ / ● toggles), polling while the server is still reading transcripts for the first time ("Đang đọc…"), quiet
-// refreshes (back to the browser tab, every 30 s) that keep the rows on screen, and ★ / hidden marks.
-import type { ApiClient } from '../../shared/api-client.ts';
-import type { ConversationListView, MarkChange } from '../../shared/api-types.ts';
+// refreshes (back to the browser tab, every 30 s) that keep the rows on screen, ★ / hidden marks; the chosen
+// conversation's turns (read again quietly when Claude Code wrote more, older pages on demand); opening one in a
+// terminal (resume / fork), where the server's "it runs elsewhere" answer becomes the owner's question.
+import { ApiError, type ApiClient } from '../../shared/api-client.ts';
+import type { ConversationListView, ConversationView, IfRunning, LaunchResult, MarkChange } from '../../shared/api-types.ts';
 import { errorMessage } from '../../shared/toast.ts';
 import type { ConversationsState, DetailStore } from '../detail-store.ts';
 
 const SEARCH_DEBOUNCE_MS = 200;
 const INDEXING_POLL_MS = 1500;
+
+/** What the list says about a conversation's content: when it changes, its turns are read again. */
+const seen = (c: ConversationView) => `${c.lastActivityAt}|${c.turns}`;
 
 export class ConversationsData {
   readonly #api: ApiClient;
@@ -15,6 +20,7 @@ export class ConversationsData {
   #searchTimer: ReturnType<typeof setTimeout> | undefined;
   #pollTimer: ReturnType<typeof setTimeout> | undefined;
   #request = 0;
+  #turnsRequest = 0;
 
   constructor(api: ApiClient, store: DetailStore) {
     this.#api = api;
@@ -53,6 +59,7 @@ export class ConversationsData {
       // The number on the tab only once every transcript was read: a partial count would read as the real one
       ...(unfiltered ? { total: list.indexing ? null : list.items.length } : {}),
     });
+    this.#syncTurns();
     clearTimeout(this.#pollTimer);
     if (list.indexing) this.#pollTimer = setTimeout(() => void this.load(true), INDEXING_POLL_MS);
   }
@@ -70,6 +77,73 @@ export class ConversationsData {
 
   select(sessionId: string): void {
     this.#set({ selected: sessionId });
+    this.#syncTurns();
+  }
+
+  /** Reads the chosen conversation's latest turns when it was not read yet or Claude Code wrote more. */
+  #syncTurns(): void {
+    const { load, selected, turns } = this.#state;
+    const chosen = load.status === 'ok' ? load.items.find((c) => c.sessionId === selected) : undefined;
+    if (!chosen) {
+      if (turns) this.#set({ turns: null });
+      return;
+    }
+    if (turns?.sessionId === chosen.sessionId && turns.status !== 'error' && (turns.status === 'loading' || turns.seen === seen(chosen)))
+      return;
+    void this.#readTurns(chosen);
+  }
+
+  async #readTurns(c: ConversationView): Promise<void> {
+    const request = ++this.#turnsRequest;
+    const { sessionId } = c;
+    // The same conversation grew: its turns stay on screen until the new page arrives
+    if (this.#state.turns?.sessionId !== sessionId || this.#state.turns.status !== 'ok')
+      this.#set({ turns: { status: 'loading', sessionId } });
+    try {
+      const page = await this.#api.projectConversation(this.#store.state.projectId, sessionId);
+      if (request === this.#turnsRequest)
+        this.#set({ turns: { status: 'ok', sessionId, turns: page.turns, hasMore: page.hasMore, older: false, seen: seen(c) } });
+    } catch (err) {
+      if (request === this.#turnsRequest) this.#set({ turns: { status: 'error', sessionId, message: errorMessage(err) } });
+    }
+  }
+
+  /** "Xem cũ hơn": the page before the oldest turn shown, put on top. */
+  async older(): Promise<void> {
+    const t = this.#state.turns;
+    if (t?.status !== 'ok' || !t.hasMore || t.older) return;
+    const request = this.#turnsRequest; // a newer read of the turns wins over this page
+    this.#set({ turns: { ...t, older: true } });
+    try {
+      const page = await this.#api.projectConversation(this.#store.state.projectId, t.sessionId, t.turns[0]?.index ?? 0);
+      if (request === this.#turnsRequest) this.#set({ turns: { ...t, turns: [...page.turns, ...t.turns], hasMore: page.hasMore } });
+    } catch {
+      if (request === this.#turnsRequest) this.#set({ turns: t });
+    }
+  }
+
+  /**
+   * Opens the conversation in a terminal. Resolves with what was opened, or null when the server answered that it
+   * runs elsewhere (the popup then asks the owner, who answers with `ifRunning`); rejects with other errors.
+   */
+  async launch(sessionId: string, mode: 'resume' | 'fork', ifRunning: IfRunning | null = null): Promise<LaunchResult | null> {
+    this.#set({ busy: new Set([...this.#state.busy, sessionId]), asking: null });
+    try {
+      return await this.#api.launchProject(this.#store.state.projectId, { mode, sessionId, ifRunning });
+    } catch (err) {
+      const code = err instanceof ApiError ? err.body?.code : undefined;
+      if (code !== 'CONVERSATION_RUNNING' && code !== 'CONVERSATION_RUNNING_BACKGROUND') throw err;
+      this.#set({ asking: { sessionId, background: code === 'CONVERSATION_RUNNING_BACKGROUND' } });
+      return null;
+    } finally {
+      this.#set({ busy: new Set([...this.#state.busy].filter((s) => s !== sessionId)) });
+      void this.load(true); // "Mở từ dashboard lần cuối", running marks
+    }
+  }
+
+  /** The popup closed without an answer. */
+  dismiss(): void {
+    this.#set({ asking: null });
   }
 
   /** ★ / hidden; resolves with an error message for the toast, or null. */

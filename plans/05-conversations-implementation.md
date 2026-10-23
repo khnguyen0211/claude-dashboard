@@ -357,8 +357,9 @@ session", CLI `claude-switch <account>`) chạy `claude --resume` không id: Cla
 
 ### 5.6 Đọc lượt — `transcript-active-chain.ts` + `transcript-turn-reader.ts`
 - Lần đầu mở file: quét một lần, mỗi dòng không sidechain giữ `{uuid, parentUuid, offset, isPrompt}`; **lá** = dòng có uuid cuối
-  cùng; đi ngược `parentUuid` → chuỗi đang dùng (bỏ nhánh đã rewind, K11); ở mốc compact (`parentUuid` null) đi tiếp theo trường
-  nối nếu K4 có, không thì dừng và thêm lượt "— đã tóm tắt hội thoại —". Kết quả: mốc byte các prompt trên chuỗi.
+  cùng; đi ngược `parentUuid` → các **prompt** đang dùng (bỏ nhánh đã rewind, K11); ở mốc compact (`parentUuid` null) đi tiếp theo
+  `logicalParentUuid` (K4). Dòng chữ / tool hiện khi prompt tổ tiên gần nhất của nó đang dùng (giữ nhánh tool song song; quyết định
+  54, đo ở 6.0). Lượt có compact sau nó được đánh dấu "Claude Code đã tóm tắt hội thoại tới đây".
 - LRU 8 file theo `(file, size, mtime)`; file lớn lên → quét tiếp từ offset cuối rồi tính lại chuỗi.
 - Trang: `before` = chỉ số lượt trên chuỗi; mặc định 20 lượt cuối; parse đúng các dòng trên chuỗi trong khoảng → `foldTurns`
   (reply nối theo `messageId`, tool gom theo tên `🔧 Bash × 6 · Edit × 2`).
@@ -378,7 +379,8 @@ Có → cảnh báo `transcript-format-changed` trong `doctor` + log (không hi�
 request = { mode: 'new' | 'resume' | 'fork', sessionId?, ifRunning?: 'fork' | 'open' }   -- 'continue' gỡ (Q7) → INVALID_REQUEST
 kiểm chung (có sẵn): project tồn tại + ready · có account đang dùng · không đang switch
 new      → spec {new, uuid mới}                                    cwd = project.path
-resume   → s = index.get(sid) ; thuộc project (owningProjectKey) ; hasReply   else CONVERSATION_NOT_FOUND
+resume   → s = ConversationQueries.get(sid) (thuộc project, listed) else CONVERSATION_NOT_FOUND
+           resumeAs(state, ifRunning) (domain policy): no-reply → CONVERSATION_ACTION_NOT_ALLOWED
            (format unknown KHÔNG chặn — quyết định 50)
            r = running.get(sid):
              r.kind background → CONVERSATION_RUNNING_BACKGROUND (409; chỉ ⑂ Bản sao)  -- resume kèm cờ sẽ thoát mã 1
@@ -398,7 +400,7 @@ Lệnh do adapter dựng (kiểm UUID + `--dangerously-skip-permissions`); thêm
 |---|---|---|---|
 | `GET /api/projects` (~) | | `ProjectView` + `conversationCount` (listed, có trả lời, chưa ẩn) | |
 | `GET /api/projects/:id/conversations` | `q` (`ẩn:` ở đầu = đã ẩn), `starred=1`, `running=1` | `{ items: ConversationView[], indexing: {done,total} \| null }` | `PROJECT_NOT_FOUND` 404 |
-| `GET /api/projects/:id/conversations/:sid` | `before` | `{ summary, turns: Turn[], hasMore, total }` | `CONVERSATION_NOT_FOUND` 404 · `TRANSCRIPT_UNREADABLE` 422 |
+| `GET /api/projects/:id/conversations/:sid` | `before` | `{ conversation: ConversationView, turns: Turn[], hasMore, total }` | `CONVERSATION_NOT_FOUND` 404 · `TRANSCRIPT_UNREADABLE` 422 · `INVALID_REQUEST` 400 |
 | `POST /api/projects/:id/conversations/:sid/mark` | `{ starred?, hidden? }` | `ConversationView` | 404 · `CONVERSATION_ACTION_NOT_ALLOWED` 409 |
 | `POST /api/projects/:id/launch` (~) | `{ mode, sessionId?, ifRunning? }` | `LaunchResult` (+ `forkedFrom`) | `CONVERSATION_RUNNING` 409 · `CONVERSATION_RUNNING_BACKGROUND` 409 · `CONVERSATION_NOT_FOUND` 404 · `SWITCH_IN_PROGRESS` · `NO_ACTIVE_ACCOUNT` · `WORK_DIR_NOT_FOUND` |
 ```ts
@@ -516,16 +518,21 @@ Mỗi hành vi một dòng; "có" = test đang có trong repo và xanh. Phase 2 
 | Source v3 trong khung v4 (`?tab=source`) | `test/ui/project-detail.ui.js` | có |
 | Nhóm ngày, dòng thông tin, nhãn nguồn; tab trong URL; dòng Harness | `test/unit/web/conversation-row-view.test.ts`, `test/unit/web/harness-rows.test.ts` | có |
 | **Phase 2** | | |
-| Chuỗi `parentUuid` đang dùng: lá = uuid ghi cuối, bỏ nhánh rewind, bỏ qua rẽ do tool song song, qua compact bằng `logicalParentUuid`; file lớn lên → quét tiếp | `test/unit/claude-code/transcript-active-chain.test.ts` (mới) | chưa |
-| Trang lượt: 20 lượt cuối, `before`, reply nối theo `messageId`, tool gom theo tên, cắt > 20 000 ký tự, không kết quả tool / thinking; LRU | `test/unit/claude-code/transcript-turn-reader.test.ts` (mới), `test/unit/domain/conversation-turns.test.ts` (mới) | chưa |
-| `GET …/conversations/:sid` (lượt, xem cũ hơn, 404 sid lạ / project khác / `-p`, 422) | `test/characterization/conversations.test.js` | chưa |
-| `LaunchProject` resume / fork (`--fork-session --session-id`) / `ifRunning` / `homeCwd` (mất → gốc project) / nền / `unreadable` vẫn mở / `continue` bị từ chối | `test/unit/application/projects.test.ts`, `test/unit/claude-code/project-launch-adapters.test.ts` | chưa |
-| Dòng không tiêu đề bị ẩn, `unreadable` vẫn hiện (Q7) | `test/unit/domain/conversation-summary.test.ts`, `test/unit/application/conversations.test.ts` | chưa |
-| Không còn tự chọn "mới nhất" (Q7): thẻ không có ↻ Tiếp tục; Ctrl K Enter mở trang project; Accounts "Tiếp tục session" + `claude-switch <account>` chạy `claude --resume` không id; `-Session <id>` / `-New` giữ | `test/unit/claude-code/claude-launch-flags.test.js`, `test/characterization/projects.test.js`, `test/characterization/accounts-actions.test.js`, `test/ui/projects-actions.ui.js` | chưa |
-| Resume / fork / mới / đang chạy / nền với Claude thật | `test/real-claude/conversations.real.js` (mới) | chưa |
-| UI khung lượt, nút Tiếp tục / Bản sao, popup đang chạy (2 biến thể), 4 khổ | `test/ui/project-conversations.ui.js` | chưa |
-| Số conversation trên thẻ project | `test/unit/application/projects.test.ts`, `test/ui/projects-layout.ui.js` | chưa |
-| Ngân sách hiệu năng §10 | `test/perf/conversations.perf.js` (chạy tay) | chưa |
+| Dòng của conversation hiện tại (#54): prompt trên đường từ lá (uuid ghi cuối), bỏ nhánh rewind, **giữ** nhánh tool song song, qua compact bằng `logicalParentUuid` (fixture thật), cây hỏng / vòng không treo, không liên kết cây → thứ tự file | `test/unit/claude-code/transcript-active-chain.test.ts` | có |
+| Trang lượt trên file: 20 lượt cuối, `before`, đúng dòng của trang, không kết quả tool; file lớn lên → quét tiếp, nhỏ đi → quét lại, bị xoá → lỗi; fixture thật (tool theo tên, `/rename` không phải lượt, lượt bị compact) | `test/unit/claude-code/transcript-turn-reader.test.ts` | có |
+| `foldTurns`: lượt theo prompt, reply nối theo `messageId`, tool gom theo tên, cắt > 20 000 ký tự (không cắt giữa cặp surrogate), dấu compact | `test/unit/domain/conversation-turns.test.ts` | có |
+| `ConversationQueries.read`: trang mới nhất, `before`, 422 định dạng lạ, 404 project khác / transcript đã xoá | `test/unit/application/conversations.test.ts` | có |
+| `GET …/conversations/:sid` (lượt thật, `before`, 400 `before` sai, 404 sid lạ / `-p` / `../`) | `test/characterization/conversations.test.js` | có |
+| `LaunchProject` resume / fork (id bản sao tạo trước) / `homeCwd` (mất → gốc project) / `unreadable` vẫn mở; đang chạy → `CONVERSATION_RUNNING`, `ifRunning` open / fork; nền → chỉ fork; `no-reply` → `CONVERSATION_ACTION_NOT_ALLOWED`; project khác → 404; bị từ chối thì không mở gì | `test/unit/application/conversations.test.ts` | có |
+| Lệnh: `--resume <id>`, `--resume <id> --fork-session --session-id <copy>`, cả 2 id phải là UUID | `test/unit/claude-code/project-launch-adapters.test.ts` | có |
+| `POST …/launch` qua HTTP: resume / fork trên fixture thật, cwd thư mục con, `lastLaunch`; `continue` / thiếu mode / thiếu sid / `ifRunning` lạ → 400 | `test/characterization/conversations.test.js`, `test/characterization/projects.test.js` | có |
+| Dòng không tiêu đề bị ẩn, `unreadable` vẫn hiện (Q7, đỏ trước) | `test/unit/domain/conversation-summary.test.ts`, `test/unit/application/conversations.test.ts` | có |
+| Không còn tự chọn "mới nhất" (Q7): thẻ không có ↻; Ctrl K Enter mở trang project, Shift Enter mới; Accounts "Tiếp tục session" = `claude --resume`; `claude-switch` không còn `pick`, `.ps1` chạy `--resume` không id (`-Session` / `-New` giữ) | `test/unit/claude-code/claude-launch-flags.test.js`, `test/characterization/claude-switch-cli.test.js`, `test/ui/projects-actions.ui.js` | có |
+| Resume / fork / mới bằng đúng lệnh của dashboard với Claude thật; `claude agents --json` báo đúng id đang chạy (bản sao = id dashboard tạo); bản gốc chỉ được ghi thêm | `test/real-claude/conversations.real.js` (opt-in) | có |
+| UI: khung lượt (code, dòng tool), Xem cũ hơn (giữ vị trí cuộn), chưa có lượt, định dạng lạ (vẫn Tiếp tục), đang tải lượt, popup đang chạy + chạy nền, 4 khổ; bấm thật Tiếp tục / Bản sao / Huỷ / Vẫn mở / Mở bản sao | `test/ui/project-conversations.ui.js` | có |
+| Chữ + khối code + `inline code`, dòng tool | `test/unit/web/turn-view.test.ts` | có |
+| Số conversation trên thẻ project | — | **chờ chủ dự án** (chưa có trên mockup đã duyệt) |
+| Ngân sách hiệu năng §10 | `test/perf/conversations.perf.js` (chạy tay) | có (số đo ở bước 8) |
 
 ---
 
@@ -622,6 +629,18 @@ Kết quả K đổi thiết kế kỹ thuật (K4, K6, K10, K13, K14) → sửa
 | 8.2 | Checklist §7 trên code (ảnh sáng / tối), docs §14, báo cáo | S | |
 
 **Review cuối Phase 2:** bằng chứng chạy thật (resume / fork / mới / đang chạy / chạy nền), số đo hiệu năng, ảnh, checklist §7, docs.
+
+**Phase 2 xong 23/10/2026** (chờ chủ dự án review). Khác dự kiến:
+- 6.0: 279 transcript, 23 có rewind; `leafUuid` nằm trên đường từ lá cuối ở 278/279 (23/23 rewind). Nhưng **179 dòng chữ / tool của nhánh tool song song nằm ngoài đường đi** → chỉ đi theo `parentUuid` sẽ mất chúng. Luật cuối (quyết định 54): lượt = prompt trên đường; dòng thuộc lượt của prompt tổ tiên gần nhất. Không có liên kết cây → thứ tự file.
+- Port: `TranscriptStore.readPage(file, before, size)` trả **dữ kiện** của trang, `foldTurns` (domain) chạy trong `ConversationQueries.read` (không để adapter gọi domain fold). API trả `{ conversation, turns, total, hasMore }` (`conversation` thay cho `summary` của §6 bản đầu: tránh trùng tên với `ConversationSummary`).
+- `ClaudeSessionSpec` có biến thể `fork { sessionId, copyId }` (thay cờ `fork: boolean`); `LaunchProject` nối dây ở `conversation-services.ts` để dùng chung **một** cache session đang chạy + index với danh sách.
+- Resume `no-reply` → `CONVERSATION_ACTION_NOT_ALLOWED` (policy, một cách cho mọi thao tác) thay vì `CONVERSATION_NOT_FOUND` của §5.9 bản đầu.
+- Popup: UI luôn gọi server; 409 `CONVERSATION_RUNNING` / `CONVERSATION_RUNNING_BACKGROUND` mở popup (không tự suy từ `state` ở client). Trả lời popup chạy nền = `mode: 'fork'`.
+- Q7 còn gỡ cả lệnh con `claude-switch pick` (CLI) mà `.ps1` dùng.
+- Trên điện thoại khung phải đặt tiêu đề một hàng, nút một hàng (luật layout bắt tiêu đề bị ép còn 76px).
+- `test/ui/support/transcript-writer.js` giờ ghi `parentUuid` như Claude Code thật; `openPage` bỏ qua dòng console "Failed to load resource" chỉ của URL kịch bản khai báo trong `allowHttpErrors`.
+- 8.1 (máy chủ dự án, Node 24.13): index lần đầu 54 MB + 299 file 712 ms (request khác chờ tối đa 6 ms); quét lại 17 ms; danh sách 300 dòng 4 ms; trang lượt đầu file 54 MB 97 ms (chờ tối đa 5 ms), lần sau 3–5 ms; bộ nhớ RSS +24–34 MB giữa các lần chạy (dao động quanh ngân sách 30 MB), heap còn giữ sau GC ≈ 0.
+- Số conversation trên thẻ project: **chưa làm**, không có trên mockup đã duyệt → hỏi chủ dự án.
 
 Tổng ~19 ngày công agent. Thứ tự trong Phase 1: 0 → (1 song song 2–3) → 4 → 5; Phase 2: 6 → 7 → 8.
 

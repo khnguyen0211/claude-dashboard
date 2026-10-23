@@ -11,7 +11,6 @@ import { stripDiacritics } from '../src/domain/shared/text.ts';
 import { formatErrorAscii } from '../src/i18n/format-error.ts';
 import { AccountScopedKeyPolicy } from '../src/infrastructure/claude-code/account-scoped-key-policy.ts';
 import { currentLayout } from '../src/infrastructure/claude-code/claude-config-layout.ts';
-import { pickLatestConversation } from '../src/infrastructure/claude-code/claude-project-dirs.ts';
 import { readState } from '../src/infrastructure/claude-code/state-file.ts';
 import { resolveAppPaths } from '../src/infrastructure/system/app-paths.ts';
 import { runClaudeSwitch } from '../src/interfaces/cli/claude-switch-cli.ts';
@@ -41,9 +40,7 @@ async function main(args) {
       say,
       out: (line) => console.log(line),
       confirm,
-      pickConversation: (dir) => pickLatestConversation(currentLayout().live().projectsDir, dir),
       doctor: () => runDoctor({ compatibility: app.compatibility, keyPolicy, print: say }),
-      cwd: process.cwd(),
     });
   } finally {
     app.dispose();

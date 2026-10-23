@@ -1,9 +1,10 @@
 // <conversation-pane>: right side of the Conversations tab (mockups/project-detail-v4.html) — the chosen
-// conversation: its title, one line of facts ("Đang chạy" · time · turns · branch · sub-folder · source), and the
-// owner's marks (★, hide) from allowedActions only. Reading its turns and Tiếp tục / Bản sao come with plan 05
-// Phase 2. Nothing in the project yet: Claude Code never ran here, "▶ Mở Claude" opens a first conversation.
+// conversation: its title, one line of facts ("Đang chạy" · time · turns · branch · sub-folder · source; the
+// dashboard's last launch in its tooltip), the buttons its allowedActions give (▶ Tiếp tục, ⑂ Bản sao, Ẩn, ★) and its
+// latest turns (newest at the bottom, "Xem cũ hơn" on top). Nothing in the project yet: Claude Code never ran here,
+// "▶ Mở Claude" opens a first conversation.
 import { html, nothing, type TemplateResult } from 'lit';
-import type { ConversationView, ProjectView } from '../../../shared/api-types.ts';
+import type { ConversationAction, ConversationView, ProjectView } from '../../../shared/api-types.ts';
 import { WiredElement } from '../../../shared/light-element.ts';
 import { canProject, lastUsedLabel } from '../../../shared/project-format.ts';
 import { StoreController } from '../../../shared/store.ts';
@@ -11,22 +12,46 @@ import type { ProjectsState, ProjectsStore } from '../../../projects/projects-st
 import type { DetailState, DetailStore } from '../../detail-store.ts';
 import type { ConversationsData } from '../conversations-data.ts';
 import { conversationLabel, rowMeta, sourceLabel } from '../conversation-row-view.ts';
+import { conversationTurns } from './conversation-turns.ts';
 
 export interface ConversationPaneDeps {
   readonly store: DetailStore;
   readonly data: ConversationsData;
   readonly projects: ProjectsStore;
   readonly launchNew: (p: ProjectView) => void;
+  /** ▶ Tiếp tục / ⑂ Bản sao of the chosen conversation. */
+  readonly launch: (c: ConversationView, mode: 'resume' | 'fork') => void;
   readonly toast: (message: string) => void;
 }
 
 export class ConversationPane extends WiredElement<ConversationPaneDeps> {
   #view: StoreController<DetailState> | null = null;
   #projects: StoreController<ProjectsState> | null = null;
+  /** Which turns are on screen (session + first turn): new ones scroll to the latest, an older page keeps its place. */
+  #shown = '';
+  #fromBottom: number | null = null;
 
   protected override wire(deps: ConversationPaneDeps): void {
     this.#view = new StoreController(this, deps.store);
     this.#projects = new StoreController(this, deps.projects);
+  }
+
+  protected override updated(): void {
+    const box = this.querySelector<HTMLElement>('.turns');
+    const t = this.#view?.state.conversations.turns;
+    if (!box || t?.status !== 'ok') return;
+    const shown = `${t.sessionId}|${t.turns[0]?.index ?? ''}|${t.turns.length}`;
+    if (shown === this.#shown) return;
+    const sameConversation = this.#shown.startsWith(`${t.sessionId}|`);
+    box.scrollTop = sameConversation && this.#fromBottom !== null ? box.scrollHeight - this.#fromBottom : box.scrollHeight;
+    this.#shown = shown;
+    this.#fromBottom = null;
+  }
+
+  #older(): void {
+    const box = this.querySelector<HTMLElement>('.turns');
+    this.#fromBottom = box ? box.scrollHeight - box.scrollTop : null;
+    void this.deps.data.older();
   }
 
   async #mark(c: ConversationView, change: { starred?: boolean; hidden?: boolean }): Promise<void> {
@@ -36,16 +61,46 @@ export class ConversationPane extends WiredElement<ConversationPaneDeps> {
   }
 
   #head(c: ConversationView, busy: boolean): TemplateResult {
-    const can = (a: 'star' | 'hide') => c.allowedActions.includes(a);
+    const can = (a: ConversationAction) => c.allowedActions.includes(a);
     const source = sourceLabel(c);
+    const launched = c.lastLaunch
+      ? `Mở từ dashboard lần cuối ${lastUsedLabel(c.lastLaunch.at)}${c.lastLaunch.accountEmail ? ` · ${c.lastLaunch.accountEmail}` : ''}`
+      : '';
     return html`<div class="vhead">
       <div class="vtitle">
         <span class="t one-line" title=${conversationLabel(c)}>${conversationLabel(c)}</span>
-        <span class="s one-line"
+        <span class="s one-line" title=${launched}
           >${c.running ? html`<span class="p-run">Đang chạy</span> · ` : nothing}${rowMeta(c)}${source ? ` · ${source}` : ''}</span
         >
       </div>
       <div class="acts">
+        ${
+          can('resume')
+            ? html`<button
+                class="btn primary sm"
+                type="button"
+                data-cmd="resume"
+                ?disabled=${busy}
+                @click=${() => this.deps.launch(c, 'resume')}
+              >
+                ▶ Tiếp tục
+              </button>`
+            : nothing
+        }
+        ${
+          can('fork')
+            ? html`<button
+                class="btn sm"
+                type="button"
+                data-cmd="fork"
+                title="Mở bản sao: làm tiếp hướng khác, giữ nguyên bản gốc"
+                ?disabled=${busy}
+                @click=${() => this.deps.launch(c, 'fork')}
+              >
+                ⑂ Bản sao
+              </button>`
+            : nothing
+        }
         ${
           can('hide')
             ? html`<button
@@ -79,16 +134,6 @@ export class ConversationPane extends WiredElement<ConversationPaneDeps> {
     </div>`;
   }
 
-  #body(c: ConversationView): TemplateResult {
-    const launched = c.lastLaunch
-      ? `Mở từ dashboard lần cuối ${lastUsedLabel(c.lastLaunch.at)}${c.lastLaunch.accountEmail ? ` · ${c.lastLaunch.accountEmail}` : ''}`
-      : null;
-    return html`<div class="vbody">
-      ${launched ? html`<span>${launched}</span>` : nothing}
-      <span class="muted">Đọc lại các lượt và Tiếp tục / Bản sao: plan 05, Phase 2.</span>
-    </div>`;
-  }
-
   #empty(): TemplateResult {
     const p = this.#projects?.state.projects?.find((x) => x.id === this.deps.store.state.projectId);
     return html`<div class="vbody">
@@ -107,7 +152,11 @@ export class ConversationPane extends WiredElement<ConversationPaneDeps> {
     if (load.status === 'ok') {
       const chosen = load.items.find((x) => x.sessionId === c.selected);
       const nothingYet = !load.items.length && !load.indexing && !c.query.trim() && !c.starred && !c.running;
-      if (chosen) content = html`${this.#head(chosen, c.busy.has(chosen.sessionId))}${this.#body(chosen)}`;
+      if (chosen)
+        content = html`${this.#head(chosen, c.busy.has(chosen.sessionId))}${conversationTurns(
+          c.turns?.sessionId === chosen.sessionId ? c.turns : null,
+          () => this.#older(),
+        )}`;
       else if (nothingYet) content = this.#empty();
       else content = html`<div class="vbody"><span class="muted">Chọn một conversation bên trái.</span></div>`;
     }

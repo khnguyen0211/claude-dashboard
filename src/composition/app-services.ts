@@ -13,7 +13,6 @@ import { SwitchAccount } from '../application/accounts/switch/switch-account.ts'
 import { InProcessEventBus } from '../application/events/in-process-event-bus.ts';
 import { ProjectMemory } from '../application/memory/project-memory.ts';
 import { AddProject } from '../application/projects/add-project.ts';
-import { LaunchProject } from '../application/projects/launch-project.ts';
 import { ProjectQueries } from '../application/projects/project-queries.ts';
 import { RemoveProject } from '../application/projects/remove-project.ts';
 import { PickProjectFolder } from '../application/projects/pick-project-folder.ts';
@@ -108,6 +107,7 @@ export function composeAppServices({
   const transcripts = new TranscriptUsageReader(); // caches parsed files by (mtime, size)
   const events = new InProcessEventBus();
   const reader = new AccountReader({ accounts, configs, activations });
+  const owner = () => reader.configOwner();
   const legacy = new FsLegacyConfigMerge({ live: () => configs.live() });
   const vault = new FileTokenVault({ live: () => configs.live() });
   const journal = new JsonOperationJournal(file('operations'));
@@ -120,6 +120,7 @@ export function composeAppServices({
     events.subscribe(type, (e) => limits.invalidate(e.accountId));
   const NOT_AUDITED = new Set(['UsageWindowStarted', 'ProjectLaunched']); // frequent; launches has its own table
   events.subscribeAll((e) => (NOT_AUDITED.has(e.type) ? undefined : audit.record(e)));
+  const projectArea = { db, projects, folders, launches, accounts, settings, events, owner }; // shared by the project wiring
 
   return {
     queries: new AccountQueries({ reader, accounts }),
@@ -143,7 +144,7 @@ export function composeAppServices({
     projectMemory: new ProjectMemory({
       files: new FsProjectMemoryFiles(currentLayout),
       registry: new SqliteMemoryShareRegistry(db),
-      owner: () => reader.configOwner(),
+      owner,
       stepUp,
       events,
     }),
@@ -161,18 +162,8 @@ export function composeAppServices({
       opener: fileOpener,
       filter: new EntryFilter(loadExcludedEntries()),
     }),
-    launchProject: new LaunchProject({
-      projects,
-      folders,
-      owner: () => reader.configOwner(),
-      lock,
-      picker: folders,
-      launcher: terminal,
-      launches,
-      settings,
-      events,
-    }),
-    ...composeConversationServices({ db, projects, folders, launches, accounts, claudeSessions, configs }),
+    // Conversations + launching Claude Code for a project (new / resume / fork)
+    ...composeConversationServices({ ...projectArea, claudeSessions, configs, lock, terminal }),
     /** Startup, before anything reads state: accounts.json & co. move into app.db once (plan 04 T0.9). */
     importJsonState: () => importJsonState(db, { accountsFile: paths.accountsFile, dataDir: paths.dataDir }, currentLayout),
     /** Startup: `/usage` readings older than 30 days are dropped. */

@@ -40,6 +40,13 @@ export function optionalObject(body: JsonObject, key: string): JsonObject | unde
   return typeof value === 'object' && !Array.isArray(value) ? (value as JsonObject) : invalid();
 }
 
+/** A whole number ≥ 0 in the query string (`?before=20`), or null when absent. */
+export function optionalQueryIndex(query: URLSearchParams, key: string): number | null {
+  const value = query.get(key);
+  if (value === null || value === '') return null;
+  return /^\d{1,9}$/.test(value) ? Number(value) : invalid();
+}
+
 /** Boolean when present, undefined when absent (an "unchanged" field of an update). */
 export function maybeBoolean(body: JsonObject, key: string): boolean | undefined {
   const value = body[key];

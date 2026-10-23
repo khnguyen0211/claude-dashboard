@@ -9,6 +9,8 @@
 //   titles        custom-title.customTitle, ai-title.aiTitle, summary.summary (older versions)
 //   compaction    {type:"system", subtype:"compact_boundary"}
 //   /cd           {type:"relocated"}, then lines carry the new cwd (the file moved to that folder's storage)
+//   tree          `uuid` + `parentUuid` (/rewind branches off an older line; sidechains are not in it); a compact_boundary
+//                 has parentUuid null and `logicalParentUuid` pointing back across it
 // Known line types the dashboard does not need are DATA (transcript-line-types.json): only a type that is
 // in neither list counts as unknown, which is what tells Claude Code changed its format.
 import fs from 'node:fs';
@@ -20,9 +22,16 @@ import { sessionOrigin } from './session-origin.ts';
 /** conversation = a user / assistant line understood; other = a known line; unknown = not understood. */
 export type LineShape = 'conversation' | 'other' | 'unknown';
 
+/** Where a line sits in the conversation's tree: its id and the line it follows (null = a root). */
+export interface LineLink {
+  readonly id: string;
+  readonly parent: string | null;
+}
+
 export interface ParsedLine {
   readonly facts: TranscriptFact[];
   readonly shape: LineShape;
+  readonly link: LineLink | null; // null: not in the tree (titles, bookkeeping, sidechains, unparsable)
 }
 
 interface LineTypesData {
@@ -38,6 +47,8 @@ interface ContentBlock {
 }
 
 interface Line extends TranscriptLine {
+  readonly parentUuid?: string | null;
+  readonly logicalParentUuid?: string | null;
   readonly subtype?: string;
   readonly cwd?: string;
   readonly gitBranch?: string;
@@ -101,8 +112,13 @@ export class TranscriptLineParser {
     try {
       line = JSON.parse(raw) as Line;
     } catch {
-      return { facts: [], shape: 'unknown' };
+      return { facts: [], shape: 'unknown', link: null };
     }
+    const link = line.uuid && !line.isSidechain ? { id: line.uuid, parent: line.parentUuid ?? line.logicalParentUuid ?? null } : null;
+    return { ...this.#parsed(line), link };
+  }
+
+  #parsed(line: Line): Omit<ParsedLine, 'link'> {
     const type = line.type ?? '';
     if (this.#ignored.has(type)) return { facts: [], shape: 'other' };
     if (!this.#read.has(type)) return { facts: [], shape: 'unknown' };

@@ -7,6 +7,7 @@
 //                        Code exit with status 1 (docs "Manage sessions"), only a copy can be opened
 //   unreadable         = the transcript format is unknown: no title / turns, but resume and fork only need
 //                        the session id, so they stay allowed (decision 50)
+// A refused action is CONVERSATION_ACTION_NOT_ALLOWED (e.g. resuming a no-reply one), the same for every action.
 import { DomainError } from '../shared/domain-error.ts';
 import type { ConversationSummary } from './conversation-summary.ts';
 
@@ -34,4 +35,19 @@ export const allowedConversationActions = (state: ConversationState): readonly C
 
 export function assertConversationAllowed(state: ConversationState, action: ConversationAction): void {
   if (!ALLOWED[state].includes(action)) throw new DomainError('CONVERSATION_ACTION_NOT_ALLOWED', { action, state });
+}
+
+/** The owner's answer when the conversation is open in another terminal: open it anyway, or open a copy. */
+export type IfRunning = 'open' | 'fork';
+
+/**
+ * What "Tiếp tục" opens (decision 38): a conversation running in a terminal asks first (CONVERSATION_RUNNING, the
+ * owner answers with `ifRunning`), a background one can only be copied (CONVERSATION_RUNNING_BACKGROUND).
+ */
+export function resumeAs(state: ConversationState, ifRunning: IfRunning | null): 'resume' | 'fork' {
+  if (state === 'running-background') throw new DomainError('CONVERSATION_RUNNING_BACKGROUND');
+  if (state === 'running' && ifRunning === null) throw new DomainError('CONVERSATION_RUNNING');
+  const action = state === 'running' && ifRunning === 'fork' ? 'fork' : 'resume';
+  assertConversationAllowed(state, action);
+  return action;
 }

@@ -9,8 +9,15 @@ const CHUNK_BYTES = 256 * 1024;
 const YIELD_EVERY_BYTES = 2 * 1024 * 1024;
 const NEWLINE = 0x0a;
 
-/** Calls `visit` for each complete line from byte `from` on; resolves with the byte right after the last newline. */
-export async function readCompleteLines(file: string, from: number, visit: (line: string) => void): Promise<number> {
+/**
+ * Calls `visit` for each complete line from byte `from` on, with the byte it starts at and its length in bytes (without
+ * the newline); resolves with the byte right after the last newline.
+ */
+export async function readCompleteLines(
+  file: string,
+  from: number,
+  visit: (line: string, offset: number, bytes: number) => void,
+): Promise<number> {
   const stream = fs.createReadStream(file, { start: from, highWaterMark: CHUNK_BYTES });
   let pending: Buffer = Buffer.alloc(0);
   let consumed = from; // bytes before `pending`
@@ -19,7 +26,7 @@ export async function readCompleteLines(file: string, from: number, visit: (line
     const data = pending.length ? Buffer.concat([pending, chunk]) : chunk;
     let start = 0;
     for (let nl = data.indexOf(NEWLINE, start); nl !== -1; nl = data.indexOf(NEWLINE, start)) {
-      if (nl > start) visit(data.toString('utf8', start, nl));
+      if (nl > start) visit(data.toString('utf8', start, nl), consumed + start, nl - start);
       start = nl + 1;
     }
     consumed += start;

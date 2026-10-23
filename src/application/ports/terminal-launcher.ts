@@ -18,9 +18,14 @@ export interface TerminalLaunch {
   readonly title: string;
 }
 
-/** What `claude` opens. Session ids are UUIDs checked by the adapter before they reach a command line. */
+/**
+ * What `claude` opens. Session ids are UUIDs checked by the adapter before they reach a command line. A copy (fork)
+ * gets the id made here (`copyId`), so the dashboard knows it before Claude Code writes it.
+ */
 export type ClaudeSessionSpec =
-  { readonly kind: 'new'; readonly sessionId: string } | { readonly kind: 'resume'; readonly sessionId: string; readonly fork: boolean };
+  | { readonly kind: 'new'; readonly sessionId: string }
+  | { readonly kind: 'resume'; readonly sessionId: string }
+  | { readonly kind: 'fork'; readonly sessionId: string; readonly copyId: string };
 
 export interface OpenRequest {
   readonly target: TerminalTarget;

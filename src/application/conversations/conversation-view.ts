@@ -2,6 +2,7 @@
 // facts only: Claude Code's own title rule, the owner's marks, the dashboard's launches; the UI renders
 // buttons from `allowedActions` and never re-derives a rule (AGENTS.md rule 6).
 import type { ConversationAction, ConversationState } from '../../domain/conversation/conversation-policy.ts';
+import type { Turn } from '../../domain/conversation/conversation-turns.ts';
 import type { SessionOrigin } from '../../domain/conversation/transcript-fact.ts';
 import type { IndexProgress } from './conversation-indexer.ts';
 
@@ -30,6 +31,17 @@ export interface ConversationListView {
   readonly items: readonly ConversationView[];
   /** Transcripts are still being read for the first time (the list grows): "Đang đọc…". */
   readonly indexing: IndexProgress | null;
+}
+
+/** A page of a conversation's turns (its active branch: rewound branches are not the conversation). */
+export interface TurnPageView {
+  readonly conversation: ConversationView;
+  /** Oldest first; `turns[0].index` is what "Xem cũ hơn" sends as `before`. */
+  readonly turns: readonly Turn[];
+  /** Turns on the branch. */
+  readonly total: number;
+  /** Older turns exist before this page. */
+  readonly hasMore: boolean;
 }
 
 export interface ConversationFilter {

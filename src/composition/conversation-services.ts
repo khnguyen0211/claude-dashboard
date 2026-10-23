@@ -1,14 +1,21 @@
-// Part of the composition root: the conversations of a project (plans/05-conversations-implementation.md).
-// Wiring only, kept apart from app-services.ts (size limit). Shares app-services' app.db and adapters.
+// Part of the composition root: the conversations of a project (plans/05-conversations-implementation.md) and opening
+// Claude Code for a project (new / resume / fork a conversation). Wiring only, kept apart from app-services.ts (size
+// limit). Shares app-services' app.db and adapters; the list and the launcher share ONE running-sessions cache.
 import { ConversationIndexer } from '../application/conversations/conversation-indexer.ts';
 import { ConversationQueries } from '../application/conversations/conversation-queries.ts';
 import { MarkConversation } from '../application/conversations/mark-conversation.ts';
 import type { AccountRepository } from '../application/ports/account-repository.ts';
+import type { AppSettings } from '../application/ports/app-settings.ts';
 import type { ClaudeConfigs } from '../application/ports/claude-configs.ts';
 import type { ClaudeSessionManager } from '../application/ports/claude-session-manager.ts';
+import type { EventPublisher } from '../application/ports/event-bus.ts';
 import type { LaunchLog } from '../application/ports/launch-log.ts';
+import type { MachineLockPort } from '../application/ports/machine-lock.ts';
 import type { ProjectFolders } from '../application/ports/project-folders.ts';
+import type { ConfigOwner } from '../application/ports/project-memory.ts';
 import type { ProjectRepository } from '../application/ports/project-repository.ts';
+import type { TerminalLauncher } from '../application/ports/terminal-launcher.ts';
+import { LaunchProject } from '../application/projects/launch-project.ts';
 import { CachedRunningSessions } from '../infrastructure/claude-code/cached-running-sessions.ts';
 import { FsTranscriptStore } from '../infrastructure/claude-code/conversations/fs-transcript-store.ts';
 import { TranscriptLineParser } from '../infrastructure/claude-code/conversations/transcript-line-parser.ts';
@@ -24,34 +31,46 @@ export interface ConversationServiceDeps {
   readonly accounts: Pick<AccountRepository, 'findById'>;
   readonly claudeSessions: Pick<ClaudeSessionManager, 'list'>;
   readonly configs: Pick<ClaudeConfigs, 'live'>;
+  /** Who ~/.claude belongs to (AccountReader.configOwner). */
+  readonly owner: () => ConfigOwner;
+  readonly lock: Pick<MachineLockPort, 'holder'>;
+  readonly terminal: Pick<TerminalLauncher, 'open'>;
+  readonly settings: Pick<AppSettings, 'all'>;
+  readonly events: EventPublisher;
 }
 
-export function composeConversationServices({
-  db,
-  projects,
-  folders,
-  launches,
-  accounts,
-  claudeSessions,
-  configs,
-}: ConversationServiceDeps) {
+export function composeConversationServices(d: ConversationServiceDeps) {
+  const { db, projects, folders, launches, accounts } = d;
   const index = new SqliteConversationIndex(db);
   const marks = new SqliteConversationMarks(db);
-  const transcripts = new FsTranscriptStore(() => configs.live().projectsDir, TranscriptLineParser.load());
+  const transcripts = new FsTranscriptStore(() => d.configs.live().projectsDir, TranscriptLineParser.load());
   const indexer = new ConversationIndexer({ projects, folders, transcripts, index, marks });
   const conversationQueries = new ConversationQueries({
     projects,
     folders,
     index,
     marks,
-    running: new CachedRunningSessions(claudeSessions),
+    running: new CachedRunningSessions(d.claudeSessions),
     launches,
     accounts,
     indexer,
+    transcripts,
   });
   return {
     conversationQueries,
     markConversation: new MarkConversation({ conversations: conversationQueries, marks }),
+    launchProject: new LaunchProject({
+      projects,
+      folders,
+      owner: d.owner,
+      lock: d.lock,
+      conversations: conversationQueries,
+      index,
+      launcher: d.terminal,
+      launches,
+      settings: d.settings,
+      events: d.events,
+    }),
     /** Startup, in the background: index every project's transcripts once (failures only mean a cold index). */
     warmUpConversations: (): Promise<void> => indexer.refresh().catch(() => undefined),
   };

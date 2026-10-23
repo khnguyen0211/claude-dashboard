@@ -52,10 +52,8 @@ test('quick launcher search: name start first, then name, then folder; no diacri
 });
 
 test('launch toast says what was opened and with which account', () => {
-  assert.equal(
-    launchedMessage({ name: 'CRM' }, { mode: 'continue', accountEmail: 'a@x.com' }),
-    'Tiếp tục conversation gần nhất · CRM · a@x.com',
-  );
+  assert.equal(launchedMessage({ name: 'CRM' }, { mode: 'resume', accountEmail: 'a@x.com' }), 'Tiếp tục conversation · CRM · a@x.com');
+  assert.equal(launchedMessage({ name: 'CRM' }, { mode: 'fork', accountEmail: 'a@x.com' }), 'Bản sao conversation · CRM · a@x.com');
   assert.equal(launchedMessage({ name: 'CRM' }, { mode: 'new', accountEmail: 'a@x.com' }), 'Session mới · CRM · a@x.com');
 });
 

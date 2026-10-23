@@ -132,6 +132,9 @@ export const ERROR_MESSAGES_VI: MessageTable = {
   CONVERSATION_NOT_FOUND: () => 'Không còn conversation này trong project (Claude Code có thể đã xoá nó).',
   CONVERSATION_ACTION_NOT_ALLOWED: ({ action, state }) =>
     `Không thể ${CONVERSATION_ACTION_LABELS[action] ?? action} khi conversation ${CONVERSATION_STATE_LABELS[state] ?? state}.`,
+  TRANSCRIPT_UNREADABLE: () => 'Claude Code đổi định dạng nên chưa đọc được các lượt. Vẫn Tiếp tục / mở Bản sao được.',
+  CONVERSATION_RUNNING: () => 'Conversation này đang mở ở một terminal khác.',
+  CONVERSATION_RUNNING_BACKGROUND: () => 'Conversation này đang chạy nền: chỉ mở được bản sao.',
 
   PASSKEY_NEEDS_SESSION: () => 'Đã có passkey. Hãy xác thực trước khi thêm thiết bị mới.',
   SETUP_CODE_INVALID: () => 'Mã setup không đúng (xem console của server).',

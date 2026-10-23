@@ -97,6 +97,12 @@ export interface ErrorParams {
   /** Not a conversation of this project that Claude Code still keeps (or one it hides, like `claude -p`). */
   CONVERSATION_NOT_FOUND: None;
   CONVERSATION_ACTION_NOT_ALLOWED: { action: string; state: string };
+  /** Claude Code wrote it in a format the dashboard does not read: its turns cannot be shown (resume still works). */
+  TRANSCRIPT_UNREADABLE: None;
+  /** A terminal has it open: resuming it here too would interleave two conversations in one file (decision 38). */
+  CONVERSATION_RUNNING: None;
+  /** A background session runs it: Claude Code refuses to resume it with our flags, only a copy can be opened. */
+  CONVERSATION_RUNNING_BACKGROUND: None;
 
   // Passkey (Windows Hello)
   PASSKEY_NEEDS_SESSION: None;

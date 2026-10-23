@@ -1,8 +1,10 @@
 // Opens Claude Code for a project (TerminalLauncher.open): the machine's account (live ~/.claude), a
 // conversation whose id is always known up front, in PowerShell or a Windows Terminal tab.
 //   new    -> claude --dangerously-skip-permissions --session-id <uuid>
-//   resume -> claude --dangerously-skip-permissions --resume <uuid> [--fork-session]
-// Only fixed flags and a checked UUID reach the command line (verified with `claude --help`, 2.1.302);
+//   resume -> claude --dangerously-skip-permissions --resume <uuid>
+//   fork   -> claude --dangerously-skip-permissions --resume <uuid> --fork-session --session-id <copy uuid>
+//             (the copy is written under exactly that id: checked with real Claude Code 2.1.304, plans/05 §2.4 K6)
+// Only fixed flags and checked UUIDs reach the command line (verified with `claude --help`, 2.1.302);
 // the project name only goes into the window title, without diacritics or characters a shell interprets.
 import fs from 'node:fs';
 import type { ClaudeSessionSpec, OpenRequest } from '../../application/ports/terminal-launcher.ts';
@@ -18,12 +20,14 @@ export const SESSION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[
 const TITLE_UNSAFE = /['"`$;&|<>^%!\\]/g;
 const MAX_TITLE = 60;
 
-/** The `claude` command line of a session spec; SESSION_ID_INVALID unless the id is a UUID. */
+/** The `claude` command line of a session spec; SESSION_ID_INVALID unless every id is a UUID. */
 export function claudeCommand(session: ClaudeSessionSpec): string {
-  if (!SESSION_ID_RE.test(session.sessionId)) throw new DomainError('SESSION_ID_INVALID');
+  const ids = session.kind === 'fork' ? [session.sessionId, session.copyId] : [session.sessionId];
+  if (!ids.every((id) => SESSION_ID_RE.test(id))) throw new DomainError('SESSION_ID_INVALID');
   const base = `claude ${SKIP_PERMISSIONS_FLAG}`;
   if (session.kind === 'new') return `${base} --session-id ${session.sessionId}`;
-  return `${base} --resume ${session.sessionId}${session.fork ? ' --fork-session' : ''}`;
+  if (session.kind === 'resume') return `${base} --resume ${session.sessionId}`;
+  return `${base} --resume ${session.sessionId} --fork-session --session-id ${session.copyId}`;
 }
 
 /** "Dự án · CRM" -> "Claude - Du an - CRM": ASCII, nothing a shell would interpret, bounded. */

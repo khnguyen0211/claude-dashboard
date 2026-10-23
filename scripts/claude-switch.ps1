@@ -3,7 +3,7 @@
 # (all of them use ~/.claude). It stays active until the next switch.
 #
 #   claude-switch                         list accounts (* = active)
-#   claude-switch <email>                 switch + resume the latest real conversation of this folder
+#   claude-switch <email>                 switch + Claude Code's /resume picker (choose the conversation)
 #   claude-switch <email> -New            switch + start a fresh conversation
 #   claude-switch <email> -Session <id>   switch + resume a specific conversation
 #   claude-switch <email> -Yes            do not ask before closing the running Claude Code processes
@@ -49,12 +49,9 @@ function claude-switch {
 
   $skip = '--dangerously-skip-permissions'
   if ($new) { claude $skip @claudeArgs; return }
-  if (-not $session) { $session = [string](node $global:ClaudeSwitchCli pick (Get-Location).ProviderPath) }
-  if ($session.Trim()) { claude $skip --resume $session.Trim() @claudeArgs }
-  else {
-    Write-Host 'No conversation in this folder yet, starting a new one.'
-    claude $skip @claudeArgs
-  }
+  # No id: Claude Code's own /resume picker, the owner chooses (decision 53: nothing guesses "the latest")
+  if ($session) { claude $skip --resume $session.Trim() @claudeArgs }
+  else { claude $skip --resume @claudeArgs }
 }
 
 # Tab completion of emails (-Native: works without a param() block)

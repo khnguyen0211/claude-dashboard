@@ -1,22 +1,20 @@
-// ProjectFolders + ConversationPicker over the file system and Claude Code's own files (ACL):
+// ProjectFolders over the file system and Claude Code's own files (ACL):
 //   - usable folder: absolute, exists, not home, not a drive root (same rules as project-shared memory)
 //   - launched folders: keys of `projects` in the live ~/.claude.json (Claude Code 2.1.302)
 //   - last conversation: newest mtime of <live config>/projects/<slug>/*.jsonl (stat only, never read)
-//   - continue: newest transcript of the folder WITH an assistant reply (pickLatestConversation)
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ConversationPicker } from '../../application/ports/conversation-picker.ts';
 import type { FolderInfo, GitInfo, ProjectFolders } from '../../application/ports/project-folders.ts';
 import { readGitHead } from '../system/git-head.ts';
 import { pathKey } from '../system/path-key.ts';
 import type { ClaudeConfigLayout } from './claude-config-layout.ts';
-import { pickLatestConversation, projectDirsFor } from './claude-project-dirs.ts';
+import { projectDirsFor } from './claude-project-dirs.ts';
 import { assertUsableProjectDir } from './project-memory-files.ts';
 import { readState } from './state-file.ts';
 
 const isTranscript = (name: string) => name.endsWith('.jsonl') && !name.startsWith('agent-');
 
-export class FsProjectFolders implements ProjectFolders, ConversationPicker {
+export class FsProjectFolders implements ProjectFolders {
   readonly #layout: () => ClaudeConfigLayout;
 
   constructor(layout: () => ClaudeConfigLayout) {
@@ -69,13 +67,5 @@ export class FsProjectFolders implements ProjectFolders, ConversationPicker {
       }
     }
     return newest ? new Date(newest).toISOString() : null;
-  }
-
-  latestWithReply(folder: string): string | null {
-    try {
-      return pickLatestConversation(this.#layout().live().projectsDir, folder);
-    } catch {
-      return null; // no transcript folder yet
-    }
   }
 }

@@ -99,7 +99,7 @@ test('title follows /resume: name > AI title > summary > first prompt; null when
 test('listed like /resume: claude -p / SDK sessions and sessions opened with /loop are left out', () => {
   const opened = (facts: TranscriptFact[]) => foldFacts(emptySummary('sid'), facts);
   assert.equal(isListed(opened([meta('t'), { kind: 'prompt', at: 't', text: 'hi' }])), true);
-  assert.equal(isListed(opened([meta('t', { startedFrom: 'vscode' })])), true);
+  assert.equal(isListed(opened([meta('t', { startedFrom: 'vscode' }), { kind: 'prompt', at: 't', text: 'hi' }])), true);
   assert.equal(isListed(opened([meta('t', { startedFrom: 'script' })])), false);
   assert.equal(
     isListed(
@@ -119,6 +119,14 @@ test('listed like /resume: claude -p / SDK sessions and sessions opened with /lo
     ),
     true,
   );
+});
+
+test('nothing to name it by (no name, AI title, summary or prompt) = left out (decision 53), unless the format is unknown', () => {
+  const opened = (facts: TranscriptFact[]) => foldFacts(emptySummary('sid'), facts);
+  const onlyUsage = opened([meta('t'), { kind: 'command', at: 't', name: '/usage' }]);
+  assert.equal(isListed(onlyUsage), false);
+  assert.equal(isListed(opened([meta('t'), { kind: 'customTitle', text: 'đặt tên' }, { kind: 'command', at: 't', name: '/clear' }])), true);
+  assert.equal(isListed(opened([meta('t')]), false), true, 'unreadable: still listed, it can be resumed (decision 50)');
 });
 
 test('search text: titles and prompts, lower case, without diacritics', () => {

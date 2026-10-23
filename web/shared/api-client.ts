@@ -10,7 +10,7 @@ import type {
   ConversationListView,
   ConversationView,
   FolderSuggestion,
-  LaunchRequestMode,
+  LaunchRequest,
   LaunchResult,
   LimitsReading,
   MarkChange,
@@ -30,6 +30,7 @@ import type {
   TerminalLaunch,
   TerminalMode,
   TokenUsageSummary,
+  TurnPageView,
   UsageLimitsReport,
 } from './api-types.ts';
 
@@ -120,13 +121,16 @@ export class ApiClient {
   addProject = (input: ProjectInput) => this.request<ProjectView>('/api/projects', input);
   updateProject = (id: string, changes: ProjectInput) => this.request<ProjectView>(`/api/projects/${id}/update`, changes);
   removeProject = (id: string) => this.request<{ ok: true }>(`/api/projects/${id}/remove`, {});
-  launchProject = (id: string, mode: LaunchRequestMode) => this.request<LaunchResult>(`/api/projects/${id}/launch`, { mode });
+  launchProject = (id: string, request: LaunchRequest) => this.request<LaunchResult>(`/api/projects/${id}/launch`, request);
 
   // A project's conversations (Claude Code's transcripts, indexed on the server)
   projectConversations = (id: string, { q = '', starred = false, running = false }: ConversationFilter = {}) =>
     this.request<ConversationListView>(
       `/api/projects/${id}/conversations?q=${encodeURIComponent(q)}${starred ? '&starred=1' : ''}${running ? '&running=1' : ''}`,
     );
+  /** A page of its turns: the latest ones, or those before turn `before` ("Xem cũ hơn"). */
+  projectConversation = (id: string, sessionId: string, before: number | null = null) =>
+    this.request<TurnPageView>(`/api/projects/${id}/conversations/${sessionId}${before === null ? '' : `?before=${before}`}`);
   markConversation = (id: string, sessionId: string, change: MarkChange) =>
     this.request<ConversationView>(`/api/projects/${id}/conversations/${sessionId}/mark`, change);
 

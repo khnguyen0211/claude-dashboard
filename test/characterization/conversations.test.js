@@ -80,6 +80,42 @@ test('a nested project owns its folder\'s conversations; search without diacriti
   assert.deepEqual((await list(id, `?q=${encodeURIComponent('ẩn:')}`)).items.map((c) => c.sessionId), [TOOLS]);
 });
 
+test('reading turns: the real transcript as the owner saw it (tools by name, no tool output); before pages; 404 / 400', async () => {
+  const { id } = await setup();
+  await indexed(id);
+  const read = await app.get(`/api/projects/${id}/conversations/${TOOLS}`);
+  assert.equal(read.status, 200);
+  assert.deepEqual([read.body.conversation.sessionId, read.body.total, read.body.hasMore], [TOOLS, 1, false]);
+  assert.deepEqual(
+    read.body.turns.map((t) => [t.index, t.tools.map((x) => x.name), t.reply]),
+    [[0, ['Write', 'Read', 'Bash'], ['ok']]],
+  );
+  assert.deepEqual((await app.get(`/api/projects/${id}/conversations/${TOOLS}?before=0`)).body.turns, []);
+  assert.equal((await app.get(`/api/projects/${id}/conversations/${TOOLS}?before=-1`)).status, 400);
+  for (const sid of [PRINT, '00000000-0000-4000-8000-000000000000', '..%2F..%2Fsecret']) {
+    const res = await app.get(`/api/projects/${id}/conversations/${sid}`);
+    assert.deepEqual([res.status, res.body.code], [404, 'CONVERSATION_NOT_FOUND'], sid);
+  }
+});
+
+test('launch the chosen conversation: resume where Claude Code keeps it, a copy under an id made here; -p / unknown 404', async () => {
+  const { project, id } = await setup();
+  await indexed(id);
+  const resumed = await app.post(`/api/projects/${id}/launch`, { mode: 'resume', sessionId: TOOLS });
+  assert.deepEqual([resumed.status, resumed.body.mode, resumed.body.sessionId, resumed.body.cwd], [200, 'resume', TOOLS, project]);
+  assert.deepEqual(app.opened.at(-1).session, { kind: 'resume', sessionId: TOOLS });
+  const copy = await app.post(`/api/projects/${id}/launch`, { mode: 'fork', sessionId: SUB });
+  assert.deepEqual([copy.body.mode, copy.body.forkedFrom, copy.body.cwd], ['fork', SUB, path.join(project, 'sub')]);
+  assert.deepEqual(app.opened.at(-1).session, { kind: 'fork', sessionId: SUB, copyId: copy.body.sessionId });
+  assert.notEqual(copy.body.sessionId, SUB);
+  const listed = (await list(id)).items.find((c) => c.sessionId === TOOLS);
+  assert.deepEqual(listed.lastLaunch, { at: listed.lastLaunch.at, accountEmail: 'a@x.com' });
+  for (const sid of [PRINT, '00000000-0000-4000-8000-000000000000']) {
+    const res = await app.post(`/api/projects/${id}/launch`, { mode: 'resume', sessionId: sid });
+    assert.deepEqual([res.status, res.body.code], [404, 'CONVERSATION_NOT_FOUND'], sid);
+  }
+});
+
 test('errors: unknown project 404, a conversation of another project / a -p one / a bad id 404, wrong body 400, signed out 401', async () => {
   const { id } = await setup();
   await indexed(id);

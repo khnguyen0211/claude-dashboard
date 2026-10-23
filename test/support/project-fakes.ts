@@ -1,5 +1,4 @@
 // In-memory ports of the project use cases (implement the real ports, so tests catch contract drift).
-import type { ConversationPicker } from '../../src/application/ports/conversation-picker.ts';
 import type { Launch, LaunchLog } from '../../src/application/ports/launch-log.ts';
 import type { FolderInfo, GitInfo, ProjectFolders } from '../../src/application/ports/project-folders.ts';
 import type { ProjectRepository } from '../../src/application/ports/project-repository.ts';
@@ -32,10 +31,9 @@ export class MemoryProjects implements ProjectRepository {
 }
 
 /** Folders that "exist" are the ones listed; C:\ and C:\Users\me are refused like the real adapter. */
-export class FakeFolders implements ProjectFolders, ConversationPicker {
+export class FakeFolders implements ProjectFolders {
   readonly existing = new Set<string>();
   readonly lastConversation = new Map<string, string>();
-  readonly latestReply = new Map<string, string>();
   readonly git = new Map<string, GitInfo>();
   launched: string[] = [];
 
@@ -62,9 +60,6 @@ export class FakeFolders implements ProjectFolders, ConversationPicker {
   }
   lastConversationAt(path: string) {
     return this.lastConversation.get(key(path)) ?? null;
-  }
-  latestWithReply(path: string) {
-    return this.latestReply.get(key(path)) ?? null;
   }
 }
 

@@ -2,8 +2,8 @@
 //   list                         accounts, "*" = active
 //   emails                       one email per line (tab completion)
 //   switch <email|part> [--yes]  close EVERY Claude Code process, make the account active
-//   pick <dir>                   session id to resume in <dir> (empty if none)
 //   doctor                       Claude Code compatibility + unclassified state keys
+// Which conversation to open after a switch is Claude Code's own /resume picker (claude-switch.ps1, decision 53).
 // `switch` lists the processes it will close first and asks on a terminal; without one it needs --yes.
 // Exit codes: 0 ok, 1 error, 2 usage, 3 cancelled, 4 sessions changed meanwhile.
 import type { AccountQueries } from '../../application/accounts/account-queries.ts';
@@ -24,9 +24,7 @@ export interface CliIo {
   readonly out: (line: string) => void;
   /** Ask a yes/no question; null when there is no terminal to ask on. */
   readonly confirm: (question: string) => Promise<boolean | null>;
-  readonly pickConversation: (dir: string) => string | null;
   readonly doctor: () => Promise<number>;
-  readonly cwd: string;
 }
 
 const STATE_TEXT: Readonly<Record<string, string>> = {
@@ -89,13 +87,10 @@ export async function runClaudeSwitch([cmd, ...rest]: readonly string[], app: Cl
       return 0;
     case 'switch':
       return switchCommand(app, rest, io);
-    case 'pick':
-      io.out(io.pickConversation(rest[0] || io.cwd) ?? '');
-      return 0;
     case 'doctor':
       return io.doctor();
     default:
-      io.say('Usage: claude-switch.mjs list | emails | switch <email> [--yes] | pick <dir> | doctor');
+      io.say('Usage: claude-switch.mjs list | emails | switch <email> [--yes] | doctor');
       return 2;
   }
 }

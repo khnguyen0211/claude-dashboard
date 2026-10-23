@@ -1,13 +1,14 @@
 // One project card (mockup v2): identical structure for every card — top (icon, name, folder, running),
 // one line of facts, a flexible gap, the actions on the bottom edge — so cards of a row line up
 // (design-guidelines §7.1). Buttons come from the API's allowedActions only. Name and icon open the project's
-// page ("Cấu trúc") when its folder exists.
+// page (its conversations: pick one there to continue it — no "continue the latest" here, decision 53).
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ProjectView } from '../../shared/api-types.ts';
-import { canProject, initials, lastUsedLabel } from '../../shared/project-format.ts';
+import { canProject, initials, lastUsedLabel, projectPageUrl } from '../../shared/project-format.ts';
 
 export interface CardHandlers {
-  readonly launch: (p: ProjectView, mode: 'continue' | 'new') => void;
+  /** A new conversation in the project's folder. */
+  readonly launch: (p: ProjectView) => void;
   readonly edit: (p: ProjectView) => void;
 }
 
@@ -31,8 +32,7 @@ function facts(p: ProjectView): TemplateResult {
 }
 
 function actions(p: ProjectView, busy: ReadonlySet<string>, on: CardHandlers): TemplateResult {
-  const running = (mode: string) => busy.has(`${p.id}:${mode}`);
-  const any = running('continue') || running('new');
+  const opening = busy.has(`${p.id}:new`);
   const edit = html`<button
     class="btn ghost sm icon push"
     type="button"
@@ -48,34 +48,24 @@ function actions(p: ProjectView, busy: ReadonlySet<string>, on: CardHandlers): T
       ? html`<button class="btn sm" type="button" data-cmd="fix-path" @click=${() => on.edit(p)}>Sửa đường dẫn</button>${edit}`
       : edit;
   }
-  // Never used here: one "open" button (there is nothing to continue)
-  if (!p.lastUsedAt) {
-    return html`<button class="btn primary sm" type="button" data-cmd="new" ?disabled=${any} @click=${() => on.launch(p, 'new')}>
-        ${running('new') ? 'Đang mở…' : '▶ Mở Claude'}</button
-      >${edit}`;
-  }
+  // Never used here: "▶ Mở Claude"; used: "+ Mới" (to continue one, open the project and pick it)
   return html`<button
-      class="btn primary sm"
+      class="btn ${p.lastUsedAt ? '' : 'primary'} sm"
       type="button"
-      data-cmd="continue"
-      ?disabled=${any}
-      title="Tiếp tục conversation gần nhất có trả lời"
-      @click=${() => on.launch(p, 'continue')}
+      data-cmd="new"
+      ?disabled=${opening}
+      title="Conversation mới"
+      @click=${() => on.launch(p)}
     >
-      ${running('continue') ? 'Đang mở…' : '↻ Tiếp tục'}
-    </button>
-    <button class="btn sm" type="button" data-cmd="new" ?disabled=${any} title="Conversation mới" @click=${() => on.launch(p, 'new')}>
-      ${running('new') ? 'Đang mở…' : '+ Mới'}</button
+      ${opening ? 'Đang mở…' : p.lastUsedAt ? '+ Mới' : '▶ Mở Claude'}</button
     >${edit}`;
 }
 
-/** The project's own page (folder tree, file view). */
-const detailUrl = (p: ProjectView) => `/manage/projects/detail/?id=${encodeURIComponent(p.id)}`;
 const name = (p: ProjectView) => html`${p.name}${p.pinned ? html` <span class="p-pin" title="Đã ghim">★</span>` : nothing}`;
 const icon = (p: ProjectView) => {
   const shape = html`<span class="p-icon" style="--pc:${p.color}" aria-hidden="true">${initials(p.name)}</span>`;
   return canProject(p, 'browseFiles')
-    ? html`<a class="p-icon-link" href=${detailUrl(p)} tabindex="-1" aria-hidden="true">${shape}</a>`
+    ? html`<a class="p-icon-link" href=${projectPageUrl(p)} tabindex="-1" aria-hidden="true">${shape}</a>`
     : shape;
 };
 
@@ -90,7 +80,7 @@ export function projectCard(p: ProjectView, i: number, running: number, busy: Re
       <div class="p-name">
         ${
           canProject(p, 'browseFiles')
-            ? html`<a class="p-link one-line" href=${detailUrl(p)} title="Xem cấu trúc project">${name(p)}</a>`
+            ? html`<a class="p-link one-line" href=${projectPageUrl(p)} title="Xem cấu trúc project">${name(p)}</a>`
             : html`<b class="one-line">${name(p)}</b>`
         }
         <span class="p-path one-line" title=${p.path}><bdi>${p.path}</bdi></span>

@@ -23,6 +23,7 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
     account/                      Account (entity, snapshot hồ sơ), account-state (draft/active/ready/disconnected/mismatch, tính chứ không lưu), account-policy (thao tác nào được phép ở trạng thái nào)
     shared/                       error-codes (mã lỗi + kiểu tham số), domain-error, text (stripDiacritics)
     usage/usage-summary.ts        Tổng hợp token usage: hôm nay / 7d / 30d / theo ngày / theo model
+    conversation/                 Conversation (plan 05): transcript-fact (dữ kiện thuần do ACL sinh), fold-facts + conversation-summary (gộp tăng dần), conversation-rules (tiêu đề, luật hiện giống /resume + ẩn dòng không tiêu đề), conversation-policy (state, allowedActions, resumeAs: đang chạy thì hỏi, chạy nền chỉ bản sao), conversation-turns (lượt để đọc lại: foldTurns, cắt chữ dài), excerpt
     settings/app-settings.ts      Cài đặt của chủ máy + giá trị hợp lệ (bảng: thêm cài đặt = một dòng)
   application/                    Use case (chỉ phụ thuộc domain + ports)
     ports/                        Interface mà use case cần: AccountRepository, ClaudeConfigs, VaultStorage, TokenVault, ClaudeLogins, ClaudeCli, ClaudeSessionManager, OperationJournal, MachineLockPort, LegacyConfigMerge, StepUpVerifier, EventBus, ProjectMemoryFiles, UsageLimitHistory, AppSettings…
@@ -39,8 +40,8 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
     events/in-process-event-bus.ts  EventBus đồng bộ; subscriber lỗi không làm hỏng use case
     memory/project-memory.ts      Memory dùng chung theo dự án: trạng thái, bật/tắt (Windows Hello), danh sách
     settings/manage-settings.ts   Đọc / đổi cài đặt (kiểm hết trước khi lưu)
-    conversations/                Conversation của project (plan 05): ConversationIndexer (đọc transcript vào index ở nền, tăng dần, theo dõi /cd, xoá theo Claude Code), ConversationQueries (danh sách: project sâu nhất, giống /resume, tìm không dấu, ★ / ẩn / đang chạy), MarkConversation, conversation-view (kiểu API)
-    projects/                     Lối tắt tới thư mục dự án: ProjectQueries (danh sách, gợi ý, kiểm tra thư mục, session đang chạy), Add/Update/RemoveProject, LaunchProject (mở Claude Code: mới / tiếp tục), PickProjectFolder (hộp thoại chọn thư mục, một cái mỗi lúc), BrowseProject (tab Cấu trúc: một tầng thư mục, xem file chỉ đọc, mở VS Code / Explorer; bỏ mục bị lọc + bị .gitignore)
+    conversations/                Conversation của project (plan 05): ConversationIndexer (đọc transcript vào index ở nền, tăng dần, theo dõi /cd, xoá theo Claude Code), ConversationQueries (danh sách: project sâu nhất, giống /resume, tìm không dấu, ★ / ẩn / đang chạy; read = một trang lượt), MarkConversation, conversation-view (kiểu API)
+    projects/                     Lối tắt tới thư mục dự án: ProjectQueries (danh sách, gợi ý, kiểm tra thư mục, session đang chạy), Add/Update/RemoveProject, LaunchProject (mở Claude Code: mới / Tiếp tục / Bản sao conversation chủ máy chọn, ở thư mục Claude Code cất nó; không đoán "mới nhất"), PickProjectFolder (hộp thoại chọn thư mục, một cái mỗi lúc), BrowseProject (tab Cấu trúc: một tầng thư mục, xem file chỉ đọc, mở VS Code / Explorer; bỏ mục bị lọc + bị .gitignore)
   i18n/                           Câu tiếng Việt: lỗi (thiếu mã = lỗi biên dịch), kiểm tra tương thích, khôi phục switch, chuyển JSON → app.db; ASCII cho CLI
   infrastructure/                 Tầng duy nhất được đụng fs / child_process / os
     claude-code/                  Lớp cách ly Claude Code (ACL): MỌI hiểu biết về file/lệnh/định dạng của Claude Code
@@ -60,10 +61,10 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
       claude-login-sessions.ts    Port ClaudeLogins: `claude auth login` chạy nền
       claude-session-inventory.ts, claude-session-manager.ts, claude-process-detection.ts, claude-agents-reader.ts  Tiến trình Claude Code: liệt kê + đóng
       compatibility-probe.ts      Kiểm tra tương thích: khoá switch khi giả định sai, cảnh báo version, cảnh báo định dạng transcript lạ
-      conversations/              Transcript (quyết định 50: định dạng nội bộ của Claude Code, chỉ để hiển thị): transcript-file-list (file theo slug + thư mục con), transcript-incremental-reader (đọc từ byte, chỉ dòng đủ), transcript-line-parser + transcript-line-types.json (dòng → dữ kiện; loại dòng là DỮ LIỆU; READER_VERSION: tăng khi sửa parser → index đọc lại), session-origin (entrypoint của Claude Code → nơi mở session của dashboard), fs-transcript-store, transcript-structure-probe (đếm loại dòng lạ cho doctor)
+      conversations/              Transcript (quyết định 50: định dạng nội bộ của Claude Code, chỉ để hiển thị): transcript-file-list (file theo slug + thư mục con), transcript-incremental-reader (đọc từ byte, chỉ dòng đủ), transcript-line-parser + transcript-line-types.json (dòng → dữ kiện; loại dòng là DỮ LIỆU; READER_VERSION: tăng khi sửa parser → index đọc lại), session-origin (entrypoint của Claude Code → nơi mở session của dashboard), fs-transcript-store, transcript-structure-probe (đếm loại dòng lạ cho doctor), transcript-active-chain (dòng nào là conversation hiện tại: prompt trên đường từ lá cuối, bỏ nhánh rewind, giữ nhánh tool song song, qua mốc compact), transcript-turn-reader (một trang lượt: LRU 8 file, quét tiếp khi file dài thêm, đọc lại đúng các dòng theo byte)
       cached-running-sessions.ts  Session đang chạy theo sessionId (claude agents --json), cache 5 s
       project-memory-files.ts     Port ProjectMemoryFiles: setting autoMemoryDirectory, gộp memory riêng, .git/info/exclude
-      claude-project-dirs.ts      projects/<slug>/: slug, thư mục dự án, conversation để resume
+      claude-project-dirs.ts      projects/<slug>/: slug, thư mục transcript của một thư mục dự án
       transcript-usage-reader.ts, usage-text-parser.ts, usage-limits-reader.ts  Token usage từ transcript; hạn mức từ /usage
       claude-terminal-launcher.ts Cửa sổ PowerShell chạy `claude --dangerously-skip-permissions`
       vault-onboarding.ts         Đánh dấu onboarding trong kho sau `claude auth login`
@@ -76,7 +77,7 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
     web/                          DiskStaticFiles (file tĩnh), watcher file giao diện (dev)
   interfaces/
     http/                         create-request-handler, router (bảng route), controllers/ (accounts, projects, auth, system, settings: chỉ map HTTP ↔ use case), request-body/fields, http-error-mapper
-    cli/                          claude-switch-cli (list | emails | switch | pick | doctor, mã thoát), doctor-command
+    cli/                          claude-switch-cli (list | emails | switch | doctor, mã thoát), doctor-command
 database/                         Để review DB (DB thật ở <data>/app.db, không bao giờ trong repo): erd.sql (SINH từ migrations: `npm run db:erd`), erd.html (sơ đồ ERD tương tác: rê chuột xem ý nghĩa cột, liên kết; có cả bảng kế hoạch). Test giữ cả hai khớp schema thật
 public/                           Trang công khai (không cần đăng nhập): home.html + home.css (trang chủ), theme.css (màu, nút), ambient-sky.css (nền trời dùng chung mọi trang: màu theo giờ, aurora; mỗi trang chỉ đặt --sky-strength), icons/; dist/ = bundle trang chủ (sinh ra, không commit)
 dashboard/                        Trang quản lý (chỉ phục vụ khi có session): index.html + accounts-*.css (nền, kính mờ, thẻ, usage, popup); projects/index.html + projects.css (trang Projects); projects/detail/index.html + project-detail.css (trang của một project: khung, tab Source) + project-conversations.css (tab Conversations, Harness); page-frame.css (khung chung: nav, hover thẻ .glow-card, Ctrl K); dist/ = bundle do `npm run build` sinh ra (không sửa, không commit)
@@ -95,7 +96,7 @@ web/                              Code giao diện MỌI trang: TypeScript (+ Li
   projects/                       Trang Projects
     main.ts, projects-store.ts, projects-data.ts  Nối component; state (projects, gợi ý, account của máy = hạn mức đầu tiên mỗi loại, session đang chạy, nút đang bận); nạp + tải lại khi focus
     components/                   <account-chip> (account terminal sẽ dùng + % lần đo gần nhất) · <project-list> (đang tải / lỗi / lần đầu có gợi ý / lưới thẻ) · project-card (cấu trúc thẻ cố định, nút theo allowedActions) · <project-form-dialog> + project-form-parts (thêm / sửa / bỏ: chọn thư mục trước, rồi tên gợi nhớ / màu / ghim) · folder-suggestion-list (thư mục Claude Code từng mở: một dòng gọn mỗi thư mục, cột thẳng hàng, "Xem thêm") · <terminal-settings-dialog>
-  project-detail/                 Trang của một project (/manage/projects/detail/?id=&tab=, mockup v4): main, page-tabs (tab trong URL: thuần, có test), detail-store (MỘT store của trang: tab, thư mục / file, conversation) / detail-data, tree-rows (thuần, có test); components/ <project-side-head> (tên, + Mới, tab) · <project-tree> · <file-view>; conversations/ conversations-data, conversation-row-view (nhóm ngày, dòng thông tin: thuần, có test), components <conversation-list> · <conversation-pane>; harness/ harness-rows (thuần, có test), components <harness-list>
+  project-detail/                 Trang của một project (/manage/projects/detail/?id=&tab=, mockup v4): main, page-tabs (tab trong URL: thuần, có test), detail-store (MỘT store của trang: tab, thư mục / file, conversation) / detail-data, tree-rows (thuần, có test); components/ <project-side-head> (tên, + Mới, tab) · <project-tree> · <file-view>; conversations/ conversations-data (danh sách, lượt, mở terminal), conversation-row-view (nhóm ngày, dòng thông tin: thuần, có test), turn-view (chữ + khối code + dòng tool: thuần, có test), components <conversation-list> · <conversation-pane> · conversation-turns · <running-dialog> (đang chạy ở terminal khác / chạy nền); harness/ harness-rows (thuần, có test), components <harness-list>
 scripts/claude-switch.mjs         Điểm vào CLI: cùng đồ thị use case với server (cùng khoá, cùng journal), xem src/interfaces/cli
 scripts/claude-switch.ps1         Lệnh PowerShell claude-switch <email>: switch cả máy + mở Claude (skip permissions)
 scripts/write-erd-sql.mjs         `npm run db:erd`: sinh database/erd.sql từ migrations
@@ -107,6 +108,7 @@ test/unit/project/                Luật dự án tự động: module < 200 dò
 test/agent-evals/                 Eval agent với Claude Code thật (npm run agent:eval) + rà lịch sử phiên (npm run agent:audit): docs/agent-evals.md
 test/characterization/           Ghi lại hành vi hiện tại của mọi API + CLI (lưới an toàn cho refactor)
 test/support/                     Sandbox (home/data tạm, chặn home thật), `claude` giả đặt đầu PATH, server test
-test/real-claude/                 Test với Claude Code thật (`npm run test:real-claude`)
+test/real-claude/                 Test với Claude Code thật (`npm run test:real-claude`): chuyển session, quyền, hợp đồng transcript (K1–K14), mở conversation (conversations.real.js)
+test/perf/                        Đo hiệu năng chạy tay (conversations.perf.js: ngân sách plans/05 §10)
 test/ui/                          Test giao diện trong trình duyệt thật: dashboard-actions.ui.js, projects-actions.ui.js, project-detail.ui.js (tab Source), project-conversations.ui.js (tab Conversations / Harness, tab trong URL, luật data-wide đỏ trước), topbar-layout.ui.js (thanh trên cùng cùng toạ độ trên mọi trang quản lý), compare-screenshots.mjs (so ảnh từng pixel với một thư mục ảnh gốc khi chuyển màn hình), layout-audit.js (luật bố cục: không cuộn ngang, một cột, không chồng/cắt/ép chữ, nút không xuống dòng), kịch bản từng trang + từng trạng thái
 ```

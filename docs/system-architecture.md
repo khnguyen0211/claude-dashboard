@@ -67,6 +67,12 @@ Luồng: `ConversationIndexer` (nền, single-flight) → `TranscriptStore.list/
 sửa parser thì tăng `READER_VERSION`, mọi transcript được đọc lại — không có bước này cache giữ mãi kết quả cũ; domain và
 DB không chứa giá trị nào của Claude Code, ACL `session-origin.ts` đổi `entrypoint` thành `SessionOrigin`); `ConversationQueries` đọc
 index + ★/ẩn + session đang chạy; ngữ nghĩa giống Claude Code (quyết định 48: ẩn `-p`/SDK/`/loop`, tiêu đề như `/resume`).
+Đọc lượt: `TranscriptStore.readPage` → `transcript-turn-reader.ts` (LRU 8 file, quét tiếp khi file dài thêm) dựng cây
+`uuid`/`parentUuid` (`transcript-active-chain.ts`, quyết định 54: prompt trên đường từ lá cuối + dòng của các lượt đó) và chỉ đọc lại
+các dòng của trang theo byte → dữ kiện → `foldTurns` (domain). Mở terminal: `LaunchProject` (new / resume / fork conversation chủ máy
+chọn; `resumeAs` của policy: đang chạy thì `CONVERSATION_RUNNING` để UI hỏi, chạy nền chỉ bản sao) → `TerminalLauncher.open`
+(`claude-session-opener.ts` dựng lệnh `--resume` / `--fork-session --session-id`); dùng chung cache "đang chạy" với danh sách.
+Không chỗ nào đoán "conversation mới nhất" (quyết định 53): chưa biết sid thì chạy `claude --resume` (picker của Claude Code).
 
 ## 5. Dữ liệu
 - Trạng thái của app ở `%LOCALAPPDATA%\claude-account-dashboard` (ngoài OneDrive). Danh sách chi tiết: `README.md`

@@ -21,15 +21,17 @@ function tempDir(t: { after: (fn: () => void) => void }) {
   return dir;
 }
 
-test('claude command: fixed flags + a checked UUID, always skipping permission prompts', () => {
+test('claude command: fixed flags + checked UUIDs, always skipping permission prompts; a copy is made under a known id', () => {
+  const COPY = '0405fe3d-fe27-4853-b2f0-47146a55d9ff';
   assert.equal(claudeCommand({ kind: 'new', sessionId: UUID }), `claude --dangerously-skip-permissions --session-id ${UUID}`);
-  assert.equal(claudeCommand({ kind: 'resume', sessionId: UUID, fork: false }), `claude --dangerously-skip-permissions --resume ${UUID}`);
+  assert.equal(claudeCommand({ kind: 'resume', sessionId: UUID }), `claude --dangerously-skip-permissions --resume ${UUID}`);
   assert.equal(
-    claudeCommand({ kind: 'resume', sessionId: UUID, fork: true }),
-    `claude --dangerously-skip-permissions --resume ${UUID} --fork-session`,
+    claudeCommand({ kind: 'fork', sessionId: UUID, copyId: COPY }),
+    `claude --dangerously-skip-permissions --resume ${UUID} --fork-session --session-id ${COPY}`,
   );
   for (const bad of ['', 'x; calc', `${UUID} --evil`, UUID.toUpperCase().replace(/-/g, '')]) {
     assert.throws(() => claudeCommand({ kind: 'new', sessionId: bad }), { code: 'SESSION_ID_INVALID' }, bad);
+    assert.throws(() => claudeCommand({ kind: 'fork', sessionId: UUID, copyId: bad }), { code: 'SESSION_ID_INVALID' }, bad);
   }
 });
 
@@ -88,7 +90,7 @@ test('git branch read from files: repository, sub-folder, worktree, detached hea
   assert.equal(readGitHead(plain).branch, null);
 });
 
-test('project folders: usable folder check, last conversation time of exactly that folder, continue picks one with a reply', (t) => {
+test('project folders: usable folder check, last conversation time of exactly that folder', (t) => {
   const home = tempDir(t);
   const layout = new ClaudeConfigLayout(home);
   const folders = new FsProjectFolders(() => layout);
@@ -107,6 +109,4 @@ test('project folders: usable folder check, last conversation time of exactly th
   fs.utimesSync(real, new Date('2026-10-19T01:00:00Z'), new Date('2026-10-19T01:00:00Z'));
   fs.utimesSync(empty, new Date('2026-10-19T02:00:00Z'), new Date('2026-10-19T02:00:00Z'));
   assert.equal(folders.lastConversationAt(project), '2026-10-19T02:00:00.000Z');
-  assert.equal(folders.latestWithReply(project), 'aaaaaaaa-0000-4000-8000-000000000002', 'the newer one has no reply');
-  assert.equal(folders.latestWithReply(path.join(home, 'nowhere')), null);
 });

@@ -8,6 +8,7 @@ import { ProjectQueries } from '../../../src/application/projects/project-querie
 import { RemoveProject } from '../../../src/application/projects/remove-project.ts';
 import { UpdateProject } from '../../../src/application/projects/update-project.ts';
 import type { ClaudeSession } from '../../../src/application/ports/claude-session-manager.ts';
+import { DomainError } from '../../../src/domain/shared/domain-error.ts';
 import { MemoryAccounts, RecordingEvents, account } from '../../support/account-fakes.ts';
 import { FakeFolders, MemoryLaunches, MemoryProjects, RecordingLauncher } from '../../support/project-fakes.ts';
 
@@ -46,7 +47,9 @@ function setup() {
       launcher,
       owner: () => owner,
       lock: { holder: () => lockHolder },
-      picker: folders,
+      // Resuming / copying a chosen conversation: test/unit/application/conversations.test.ts
+      conversations: { get: () => Promise.reject(new DomainError('CONVERSATION_NOT_FOUND')) },
+      index: { get: () => null },
       settings: { all: () => ({ terminal: 'powershell' }) },
       newSessionId: () => UUID,
       now: at('03:00'),
@@ -99,7 +102,7 @@ test("update: rename / pin / colour; a moved folder can be fixed; another projec
 test('remove: only the shortcut goes, launch history stays; a missing folder can still be removed', async () => {
   const t = setup();
   const crm = t.add.execute({ path: 'C:\\work\\crm' });
-  await t.launch.execute(crm, 'new');
+  await t.launch.execute(crm, { mode: 'new' });
   t.folders.existing.delete('c:/work/crm');
   t.remove.execute(crm);
   assert.equal(t.projects.findById(crm), null);
@@ -114,7 +117,7 @@ test('list: pinned first then most recent; lastUsedAt = newest of Claude Code ac
   const other = t.add.execute({ path: 'C:\\work\\other', pinned: true });
   t.folders.lastConversation.set('c:/work/crm', '2026-10-19T05:00:00.000Z'); // opened outside the dashboard
   t.folders.git.set('c:/work/crm', { root: 'C:\\work\\crm', branch: 'main' });
-  await t.launch.execute(landing, 'new'); // 03:00
+  await t.launch.execute(landing, { mode: 'new' }); // 03:00
   t.folders.existing.delete('c:/work/other');
 
   const list = t.queries.list();
@@ -171,51 +174,46 @@ test('running: Claude Code processes counted for the deepest project containing 
   assert.deepEqual(await t.queries.running(), { [crm]: 2, [web]: 1 });
 });
 
-test('launch: new conversation with an id made here; continue resumes the latest with a reply, else new', async () => {
+test('launch: a new conversation with an id made here, in the live ~/.claude, titled by the project, recorded', async () => {
   const t = setup();
   const crm = t.add.execute({ path: 'C:\\work\\crm', name: 'CRM' });
-  const fresh = await t.launch.execute(crm, 'new');
-  assert.deepEqual(fresh, { mode: 'new', sessionId: UUID, cwd: 'C:\\work\\crm', terminal: 'powershell', accountEmail: 'a@x.com' });
+  const fresh = await t.launch.execute(crm, { mode: 'new' });
+  assert.deepEqual(fresh, {
+    mode: 'new',
+    sessionId: UUID,
+    cwd: 'C:\\work\\crm',
+    terminal: 'powershell',
+    accountEmail: 'a@x.com',
+    forkedFrom: null,
+  });
   assert.deepEqual(t.launcher.opened[0]?.session, { kind: 'new', sessionId: UUID });
   assert.deepEqual(
     [t.launcher.opened[0]?.title, t.launcher.opened[0]?.target.envConfigDir],
     ['CRM', null],
     'the live ~/.claude, titled by the project',
   );
-
-  assert.equal((await t.launch.execute(crm, 'continue')).mode, 'new', 'no conversation with a reply yet');
-  t.folders.latestReply.set('c:/work/crm', 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee');
-  const cont = await t.launch.execute(crm, 'continue');
-  assert.deepEqual(
-    [cont.mode, t.launcher.opened.at(-1)?.session],
-    ['continue', { kind: 'resume', sessionId: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', fork: false }],
-  );
   assert.deepEqual(
     t.launches.items.map((l) => [l.mode, l.accountId, l.sessionId.slice(0, 4)]),
-    [
-      ['new', 'a', '1111'],
-      ['new', 'a', '1111'],
-      ['continue', 'a', 'aaaa'],
-    ],
+    [['new', 'a', '1111']],
   );
-  assert.equal(t.events.events.filter((e) => e.type === 'ProjectLaunched').length, 3);
+  assert.equal(t.events.events.filter((e) => e.type === 'ProjectLaunched').length, 1);
 });
 
 test('launch refused: no account on the machine, a switch running, a missing folder (nothing opened or recorded)', async () => {
   const t = setup();
   const crm = t.add.execute({ path: 'C:\\work\\crm' });
   t.setOwner({ id: 'live', email: null });
-  await assert.rejects(t.launch.execute(crm, 'new'), { code: 'NO_ACTIVE_ACCOUNT' });
+  await assert.rejects(t.launch.execute(crm, { mode: 'new' }), { code: 'NO_ACTIVE_ACCOUNT' });
   t.setOwner({ id: 'a', email: 'a@x.com' });
   t.setLock({ pid: 7, purpose: 'switch to b' });
-  await assert.rejects(t.launch.execute(crm, 'new'), { code: 'SWITCH_IN_PROGRESS' });
+  await assert.rejects(t.launch.execute(crm, { mode: 'new' }), { code: 'SWITCH_IN_PROGRESS' });
   t.setLock(null);
   t.folders.existing.delete('c:/work/crm');
-  await assert.rejects(t.launch.execute(crm, 'new'), { code: 'WORK_DIR_NOT_FOUND', params: { dir: 'C:\\work\\crm' } });
+  await assert.rejects(t.launch.execute(crm, { mode: 'new' }), { code: 'WORK_DIR_NOT_FOUND', params: { dir: 'C:\\work\\crm' } });
   assert.deepEqual([t.launcher.opened.length, t.launches.items.length], [0, 0]);
 
   t.folders.existing.add('c:/work/crm');
   t.setOwner({ id: 'live', email: 'someone@x.com' }); // logged in, but not an account of the dashboard
-  await t.launch.execute(crm, 'new');
+  await t.launch.execute(crm, { mode: 'new' });
   assert.equal(t.launches.items[0]?.accountId, null);
 });

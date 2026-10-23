@@ -38,7 +38,9 @@ export async function openPage(browser, { width = 1366, height = 768, allowHttpE
   const page = await context.newPage();
   const errors = [];
   page.on('console', (msg) => {
-    if (msg.type() === 'error') errors.push(`console: ${msg.text()}`);
+    // The browser's own "Failed to load resource" line for an HTTP error the scenario expects is not a page error
+    const expected = allowHttpErrors.some((part) => (msg.location().url ?? '').includes(part));
+    if (msg.type() === 'error' && !expected) errors.push(`console: ${msg.text()}`);
   });
   page.on('pageerror', (err) => errors.push(`uncaught: ${err.message}`));
   page.on('response', (res) => {

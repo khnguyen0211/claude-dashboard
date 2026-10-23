@@ -80,20 +80,12 @@ test('ambiguous or unknown account -> exit 1, ASCII message listing the accounts
   assert.equal(cli(['switch', 'zzz']).err.trim(), 'Khong co account "zzz". Co: pnk.a@x.com, pnk.b@x.com');
 });
 
-test('pick: latest conversation of a folder that has an assistant reply; usage on bad command', () => {
+test('usage on a bad command; "pick" (guessing the latest conversation) is gone: Claude Code\'s /resume picker chooses (decision 53)', () => {
   sandbox.seed([A]);
-  const work = path.join(sandbox.root, 'work');
-  fs.mkdirSync(work, { recursive: true });
-  const dir = path.join(sandbox.live.dir, 'projects', path.resolve(work).replace(/[^a-zA-Z0-9]/g, '-'));
-  const id1 = '11111111-1111-1111-1111-111111111111';
-  const id2 = '22222222-2222-2222-2222-222222222222';
-  sandbox.writeFile(path.join(dir, `${id1}.jsonl`), '{"type":"assistant"}\n');
-  sandbox.writeFile(path.join(dir, `${id2}.jsonl`), '{"type":"user"}\n'); // newer, no reply
-  fs.utimesSync(path.join(dir, `${id1}.jsonl`), new Date(1000), new Date(1000));
-  assert.equal(cli(['pick', work]).out, `${id1}\n`);
-  assert.equal(cli(['pick', sandbox.root]).out, '\n');
-  const bad = cli(['nope']);
-  assert.deepEqual([bad.code, bad.out.trim()], [2, 'Usage: claude-switch.mjs list | emails | switch <email> [--yes] | pick <dir> | doctor']);
+  for (const args of [['nope'], ['pick', sandbox.root]]) {
+    const bad = cli(args);
+    assert.deepEqual([bad.code, bad.out.trim()], [2, 'Usage: claude-switch.mjs list | emails | switch <email> [--yes] | doctor'], args[0]);
+  }
 });
 
 test('CAD_PROCESS_FIXTURE is refused without a sandboxed CAD_HOME (a real switch never skips closing sessions)', () => {

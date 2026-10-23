@@ -1,9 +1,11 @@
 // Read side of a project's conversations (plan 05 §6). The list answers at once from the index and starts a
 // background refresh (its progress is returned as `indexing`), so a first visit shows rows as they come.
+// `read` gives a page of one conversation's turns, from its transcript (only the active branch, plan 05 §5.6).
 // Which conversations: started in the project folder or below it, owned by the DEEPEST project (nested
 // projects), and only those Claude Code's own /resume lists (decision 48).
 import { conversationState, allowedConversationActions, type RunningKind } from '../../domain/conversation/conversation-policy.ts';
 import { conversationTitle, isListed } from '../../domain/conversation/conversation-rules.ts';
+import { foldTurns, TURN_PAGE_SIZE } from '../../domain/conversation/conversation-turns.ts';
 import { normalizeSearch } from '../../domain/conversation/fold-facts.ts';
 import { owningProjectKey } from '../../domain/project/project-ownership.ts';
 import { assertProjectAllowed, projectState } from '../../domain/project/project-policy.ts';
@@ -16,8 +18,9 @@ import type { LaunchLog } from '../ports/launch-log.ts';
 import type { ProjectFolders } from '../ports/project-folders.ts';
 import type { ProjectRepository } from '../ports/project-repository.ts';
 import type { RunningSessions } from '../ports/running-sessions.ts';
+import type { TranscriptStore } from '../ports/transcript-store.ts';
 import type { ConversationIndexer } from './conversation-indexer.ts';
-import type { ConversationFilter, ConversationListView, ConversationView } from './conversation-view.ts';
+import type { ConversationFilter, ConversationListView, ConversationView, TurnPageView } from './conversation-view.ts';
 
 export interface ConversationQueriesDeps {
   readonly projects: Pick<ProjectRepository, 'findAll' | 'findById'>;
@@ -28,6 +31,7 @@ export interface ConversationQueriesDeps {
   readonly launches: Pick<LaunchLog, 'lastBySession'>;
   readonly accounts: Pick<AccountRepository, 'findById'>;
   readonly indexer: Pick<ConversationIndexer, 'refresh' | 'progress'>;
+  readonly transcripts: Pick<TranscriptStore, 'readPage' | 'exists'>;
 }
 
 /** "ẩn:" typed in the search box lists hidden conversations (with or without the diacritic). */
@@ -60,6 +64,16 @@ export class ConversationQueries {
     return view as ConversationView;
   }
 
+  /** Up to TURN_PAGE_SIZE turns before turn `before` (null = the latest); TRANSCRIPT_UNREADABLE in an unknown format. */
+  async read(projectId: string, sessionId: string, before: number | null = null): Promise<TurnPageView> {
+    const conversation = await this.get(projectId, sessionId);
+    const row = this.#deps.index.get(conversation.sessionId) as IndexedConversation;
+    if (!row.readable) throw new DomainError('TRANSCRIPT_UNREADABLE');
+    if (!this.#deps.transcripts.exists(row.file)) throw new DomainError('CONVERSATION_NOT_FOUND'); // deleted since indexed
+    const page = await this.#deps.transcripts.readPage(row.file, before, TURN_PAGE_SIZE);
+    return { conversation, turns: foldTurns(page.facts, page.first), total: page.total, hasMore: page.first > 0 };
+  }
+
   #project(projectId: string): Project {
     const { projects, folders } = this.#deps;
     const project = projects.findById(projectId);
@@ -76,7 +90,7 @@ export class ConversationQueries {
 
   #belongs(project: Project, c: IndexedConversation, keys = this.#projectKeys()): boolean {
     const key = this.#deps.folders.keyOf(project.path);
-    return c.homeCwdKey !== null && owningProjectKey(c.homeCwdKey, keys) === key && isListed(c.summary);
+    return c.homeCwdKey !== null && owningProjectKey(c.homeCwdKey, keys) === key && isListed(c.summary, c.readable);
   }
 
   #projectKeys(): string[] {

@@ -4,10 +4,10 @@
 import type { ConversationQueries } from '../../../application/conversations/conversation-queries.ts';
 import type { MarkConversation } from '../../../application/conversations/mark-conversation.ts';
 import { ok, type Router } from '../router.ts';
-import { maybeBoolean } from '../request-fields.ts';
+import { maybeBoolean, optionalQueryIndex } from '../request-fields.ts';
 
 export interface ConversationRouteDeps {
-  readonly conversationQueries: Pick<ConversationQueries, 'list'>;
+  readonly conversationQueries: Pick<ConversationQueries, 'list' | 'read'>;
   readonly markConversation: Pick<MarkConversation, 'execute'>;
 }
 
@@ -22,6 +22,10 @@ export function registerConversationRoutes(router: Router, d: ConversationRouteD
           running: ctx.query.get('running') === '1',
         }),
       ),
+    )
+    // A page of its turns (latest first page; before = the index of the oldest turn shown, for older ones)
+    .get('/api/projects/:id/conversations/:sid', async (ctx) =>
+      ok(await d.conversationQueries.read(ctx.params.id as string, ctx.params.sid as string, optionalQueryIndex(ctx.query, 'before'))),
     )
     // ★ / hidden: the dashboard's own marks, Claude Code's transcript is never touched
     .post('/api/projects/:id/conversations/:sid/mark', async (ctx) => {

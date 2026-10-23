@@ -1,11 +1,12 @@
 // <quick-launcher>: Ctrl+K on every managed page — type a project's name (or folder, no diacritics needed),
-// Enter = continue its latest conversation, Shift+Enter = a new one, ↑↓ to choose, Esc to close.
+// Enter = open the project's page (its conversations: pick the one to continue, decision 53), Shift+Enter = a new
+// conversation, ↑↓ to choose, Esc to close.
 // The list is loaded when it opens (always current); only projects that can be opened are offered.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ApiClient } from './api-client.ts';
 import type { ProjectView } from './api-types.ts';
 import { WiredElement } from './light-element.ts';
-import { findProjects, initials, lastUsedLabel, launchedMessage } from './project-format.ts';
+import { findProjects, initials, lastUsedLabel, launchedMessage, projectPageUrl } from './project-format.ts';
 import { errorMessage, type Toast } from './toast.ts';
 
 export interface QuickLauncherDeps {
@@ -56,10 +57,15 @@ export class QuickLauncher extends WiredElement<QuickLauncherDeps> {
     return this.#projects ? findProjects(this.#projects, this.#query) : [];
   }
 
-  async #launch(p: ProjectView, mode: 'continue' | 'new'): Promise<void> {
+  #openPage(p: ProjectView): void {
+    this.querySelector('dialog')?.close();
+    location.href = projectPageUrl(p);
+  }
+
+  async #launchNew(p: ProjectView): Promise<void> {
     this.querySelector('dialog')?.close();
     try {
-      const r = await this.deps.api.launchProject(p.id, p.lastUsedAt ? mode : 'new');
+      const r = await this.deps.api.launchProject(p.id, { mode: 'new' });
       this.deps.toast(launchedMessage(p, r));
       this.deps.onLaunched?.();
     } catch (err) {
@@ -77,7 +83,8 @@ export class QuickLauncher extends WiredElement<QuickLauncherDeps> {
     } else if (e.key === 'Enter') {
       e.preventDefault();
       const p = list[this.#selected];
-      if (p) void this.#launch(p, e.shiftKey ? 'new' : 'continue');
+      if (p && e.shiftKey) void this.#launchNew(p);
+      else if (p) this.#openPage(p);
     }
   }
 
@@ -102,7 +109,7 @@ export class QuickLauncher extends WiredElement<QuickLauncherDeps> {
               this.#selected = i;
               this.requestUpdate();
             }}
-            @click=${() => void this.#launch(p, 'continue')}
+            @click=${() => this.#openPage(p)}
           >
             <span class="p-icon sm" style="--pc:${p.color}" aria-hidden="true">${initials(p.name)}</span>
             <span class="ql-text"
@@ -134,7 +141,7 @@ export class QuickLauncher extends WiredElement<QuickLauncherDeps> {
       />
       ${this.#results()}
       <div class="ql-foot">
-        <span><kbd>Enter</kbd> Tiếp tục</span><span><kbd>Shift Enter</kbd> Mới</span><span><kbd>Esc</kbd> Đóng</span>
+        <span><kbd>Enter</kbd> Mở project</span><span><kbd>Shift Enter</kbd> Mới</span><span><kbd>Esc</kbd> Đóng</span>
       </div>
     </dialog>`;
   }
