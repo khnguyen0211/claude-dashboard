@@ -23,7 +23,7 @@ fork, xoá sau 30 ngày) thì dashboard làm y như vậy; dashboard chỉ thêm
 | Sửa / xoá / copy transcript | Claude Code là chủ transcript (quyết định 38) |
 | Gửi prompt từ web, chat trong dashboard | Dashboard mở Claude Code, không thay nó |
 | Hiện kết quả tool, thinking, nội dung file Claude đọc | Có thể chứa bí mật; quá dài |
-| Markdown đầy đủ | Chữ thuần + khối code + `inline code` (quyết định 39) |
+| ~~Markdown đầy đủ~~ | ~~Chữ thuần + khối code + `inline code` (quyết định 39)~~ → từ 23/10/2026 chữ trả lời của Claude hiện Markdown (quyết định 55); HTML thô vẫn không bao giờ render |
 | Lưu trữ conversation lâu hơn Claude Code | Quyết định 49: Claude Code xoá thì dashboard xoá theo. Cơ chế dọn / lưu nâng cao: để sau |
 | Session `claude -p` / Agent SDK / `/loop` | Claude Code ẩn chúng khỏi `/resume` và `--continue` (quyết định 48) |
 | Conversation trên claude.ai / cloud / máy khác | Không có nguồn trên máy này |
@@ -530,7 +530,9 @@ Mỗi hành vi một dòng; "có" = test đang có trong repo và xanh. Phase 2 
 | Không còn tự chọn "mới nhất" (Q7): thẻ không có ↻; Ctrl K Enter mở trang project, Shift Enter mới; Accounts "Tiếp tục session" = `claude --resume`; `claude-switch` không còn `pick`, `.ps1` chạy `--resume` không id (`-Session` / `-New` giữ) | `test/unit/claude-code/claude-launch-flags.test.js`, `test/characterization/claude-switch-cli.test.js`, `test/ui/projects-actions.ui.js` | có |
 | Resume / fork / mới bằng đúng lệnh của dashboard với Claude thật; `claude agents --json` báo đúng id đang chạy (bản sao = id dashboard tạo); bản gốc chỉ được ghi thêm | `test/real-claude/conversations.real.js` (opt-in) | có |
 | UI: khung lượt (code, dòng tool), Xem cũ hơn (giữ vị trí cuộn), chưa có lượt, định dạng lạ (vẫn Tiếp tục), đang tải lượt, popup đang chạy + chạy nền, 4 khổ; bấm thật Tiếp tục / Bản sao / Huỷ / Vẫn mở / Mở bản sao | `test/ui/project-conversations.ui.js` | có |
-| Chữ + khối code + `inline code`, dòng tool | `test/unit/web/turn-view.test.ts` | có |
+| Dòng tool | `test/unit/web/turn-view.test.ts` | có |
+| Markdown của câu trả lời (#55): inline (code, đậm, nghiêng, gạch, link an toàn, URL trần, escape, cú pháp hỏng = chữ, HTML = chữ), khối (tiêu đề, đoạn, kẻ, trích dẫn, code có ngôn ngữ / chưa đóng, bảng có căn lề / thiếu ô / `\|`, danh sách lồng nhau / số / checklist), cache | `test/unit/web/markdown.test.ts` | có |
+| UI: câu trả lời Markdown (tiêu đề, bảng, danh sách lồng, khối code + nhãn, `<div>` là chữ), 4 khổ × sáng / tối | `test/ui/project-conversations.ui.js` | có |
 | Số conversation trên thẻ project | — | **chờ chủ dự án** (chưa có trên mockup đã duyệt) |
 | Ngân sách hiệu năng §10 | `test/perf/conversations.perf.js` (chạy tay) | có (số đo ở bước 8) |
 

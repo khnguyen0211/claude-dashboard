@@ -50,12 +50,33 @@ async function seed(name, { conversations = true } = {}) {
   if (conversations) {
     const live = sandbox.live.dir;
     const t = (h, prompt, more = {}) => ({ at: ago(h), prompt, ...more });
-    const answer = 'Xong: thêm tab `Harness` vào trang project.\n```bash\nnpm run check\n```\nTopbar giữ nguyên ở 4 khổ.';
+    // Claude's Markdown as it writes it (decision 55): heading, table, list with bold + code, fenced code, raw HTML as text
+    const answer = [
+      'Xong: thêm tab `Harness` vào trang project.',
+      '',
+      '## Cấu trúc',
+      '| Tab | Nội dung |',
+      '|---|---|',
+      '| **Conversations** | Danh sách + các lượt, một dòng rất dài để xem bảng cuộn trong khung của nó mà trang không cuộn ngang |',
+      '| **Harness** | CLAUDE.md, `.claude/` |',
+      '',
+      '## Lưu ý',
+      '- **Q-01:** topbar giữ nguyên ở 4 khổ',
+      '  - kể cả điện thoại',
+      '- Thẻ `<div>` trong chữ vẫn là chữ',
+      '',
+      '```bash',
+      'npm run check',
+      '```',
+    ].join('\n');
     writeTranscript(
       live,
       dir,
       S(1),
-      [t(3, 'Làm trang project v4', { tools: ['Read', 'Read', 'Grep'] }), t(0.2, 'Thêm tab Harness', { answer, tools: ['Edit', 'Bash', 'Edit'] })],
+      [
+        t(3, 'Làm trang project v4', { tools: ['Read', 'Read', 'Grep'] }),
+        t(0.2, 'Thêm tab Harness', { answer, tools: ['Edit', 'Bash', 'Edit'] }),
+      ],
       { title: 'Project page v4: tabs Conversations / Source / Harness' },
     );
     writeTranscript(live, dir, S(2), [t(1, 'x')], {
@@ -118,8 +139,18 @@ test('the list: days, a running ★ one, long title / branch, VS Code, a sub-fol
     // The newest one is chosen: its turns, latest at the bottom; tools by name; code as code
     await ui.page.locator('#conversation-pane .vhead .t', { hasText: 'Project page v4' }).waitFor();
     await ui.page.locator('#conversation-pane .msg.you').nth(1).waitFor();
-    assert.deepEqual(await ui.page.locator('#conversation-pane .turn-note').allTextContents(), ['🔧 Read × 2 · Grep', '🔧 Edit × 2 · Bash']);
-    assert.equal(await ui.page.locator('#conversation-pane .msg-code').innerText(), 'npm run check');
+    assert.deepEqual(await ui.page.locator('#conversation-pane .turn-note').allTextContents(), [
+      '🔧 Read × 2 · Grep',
+      '🔧 Edit × 2 · Bash',
+    ]);
+    const md = (sel) => ui.page.locator(`#conversation-pane .msg.ai .md ${sel}`);
+    assert.equal(await md('.md-code pre').innerText(), 'npm run check');
+    assert.equal(await md('.md-lang').innerText(), 'bash');
+    assert.deepEqual(await md('h4').allTextContents(), ['Cấu trúc', 'Lưu ý']);
+    assert.deepEqual(await md('.md-table th').allTextContents(), ['Tab', 'Nội dung']);
+    assert.equal(await md('.md-table td strong').first().innerText(), 'Conversations');
+    assert.equal(await md('ul ul li').innerText(), 'kể cả điện thoại');
+    assert.equal(await md('li code').nth(0).innerText(), '<div>', 'HTML in a reply stays text');
     assert.equal(await ui.page.locator('#conversation-pane [data-cmd="resume"]').count(), 1);
     assert.equal(await ui.page.locator('#conversation-pane .more').count(), 0, 'two turns: nothing older');
   });
@@ -141,11 +172,15 @@ test('search with no match; the first load (faded rows, never fake titles); stil
     await ui.page.locator('.search input').fill('không có gì khớp');
     await ui.page.locator('.conv-note', { hasText: 'Không có conversation nào khớp' }).waitFor();
   });
-  await atEveryWidth('conv-loading', async (ui) => {
-    await ui.page.route('**/conversations?*', () => {}); // never answered: faded rows stay
-    await visit(ui, id);
-    await ui.page.locator('.conv-ghost').first().waitFor();
-  }, { settle: false });
+  await atEveryWidth(
+    'conv-loading',
+    async (ui) => {
+      await ui.page.route('**/conversations?*', () => {}); // never answered: faded rows stay
+      await visit(ui, id);
+      await ui.page.locator('.conv-ghost').first().waitFor();
+    },
+    { settle: false },
+  );
   await atEveryWidth('conv-indexing', async (ui) => {
     await ui.page.route('**/conversations?*', async (route) => {
       const real = await (await route.fetch()).json();
@@ -180,37 +215,56 @@ test('turns: older pages on top ("Xem cũ hơn"), no reply yet, an unknown forma
     await ui.page.locator('#conversation-pane .turn-note', { hasText: 'Chưa có lượt nào' }).waitFor();
     assert.equal(await ui.page.locator('#conversation-pane [data-cmd="resume"]').count(), 0, 'no-reply: nothing to resume');
   });
-  await atEveryWidth('conv-unreadable', async (ui) => {
-    await visit(ui, id);
-    await ui.page.locator(`.conv[data-session="${S(8)}"]`).click();
-    await ui.page.locator('#conversation-pane .turn-note', { hasText: 'Claude Code đổi định dạng' }).waitFor();
-    assert.equal(await ui.page.locator('#conversation-pane [data-cmd="resume"]').count(), 1, 'resume never blocked (decision 50)');
-  }, { allowHttpErrors: [`/conversations/${S(8)}`] });
-  await atEveryWidth('conv-turns-loading', async (ui) => {
-    await ui.page.route('**/conversations/*-*', () => {}); // the turns never come: faded shapes stay
-    await visit(ui, id);
-    await ui.page.locator('#conversation-pane .turns[aria-busy="true"]').waitFor();
-  }, { settle: false });
+  await atEveryWidth(
+    'conv-unreadable',
+    async (ui) => {
+      await visit(ui, id);
+      await ui.page.locator(`.conv[data-session="${S(8)}"]`).click();
+      await ui.page.locator('#conversation-pane .turn-note', { hasText: 'Claude Code đổi định dạng' }).waitFor();
+      assert.equal(await ui.page.locator('#conversation-pane [data-cmd="resume"]').count(), 1, 'resume never blocked (decision 50)');
+    },
+    { allowHttpErrors: [`/conversations/${S(8)}`] },
+  );
+  await atEveryWidth(
+    'conv-turns-loading',
+    async (ui) => {
+      await ui.page.route('**/conversations/*-*', () => {}); // the turns never come: faded shapes stay
+      await visit(ui, id);
+      await ui.page.locator('#conversation-pane .turns[aria-busy="true"]').waitFor();
+    },
+    { settle: false },
+  );
 });
 
 test('Tiếp tục a conversation running in a terminal asks (Vẫn mở / ⑂ Mở bản sao); a background one only offers a copy', async () => {
   const id = await seed('claude-account-dashboard');
-  await atEveryWidth('conv-running', async (ui) => {
-    await visit(ui, id);
-    await ui.page.locator('#conversation-pane .vhead .t', { hasText: 'Project page v4' }).waitFor();
-    await ui.page.locator('#conversation-pane [data-cmd="resume"]').click();
-    await ui.page.locator('#running-dialog[open] [data-cmd="open"]').waitFor();
-  }, { allowHttpErrors: ['/launch'] });
-  await atEveryWidth('conv-running-background', async (ui) => {
-    await ui.page.route('**/launch', (route) =>
-      route.fulfill({ status: 409, json: { code: 'CONVERSATION_RUNNING_BACKGROUND', error: 'Conversation này đang chạy nền: chỉ mở được bản sao.' } }),
-    );
-    await visit(ui, id);
-    await ui.page.locator('#conversation-pane .vhead .t', { hasText: 'Project page v4' }).waitFor();
-    await ui.page.locator('#conversation-pane [data-cmd="resume"]').click();
-    await ui.page.locator('#running-dialog[open] [data-cmd="fork"]').waitFor();
-    assert.equal(await ui.page.locator('#running-dialog [data-cmd="open"]').count(), 0, 'background: only a copy');
-  }, { allowHttpErrors: ['/launch'] });
+  await atEveryWidth(
+    'conv-running',
+    async (ui) => {
+      await visit(ui, id);
+      await ui.page.locator('#conversation-pane .vhead .t', { hasText: 'Project page v4' }).waitFor();
+      await ui.page.locator('#conversation-pane [data-cmd="resume"]').click();
+      await ui.page.locator('#running-dialog[open] [data-cmd="open"]').waitFor();
+    },
+    { allowHttpErrors: ['/launch'] },
+  );
+  await atEveryWidth(
+    'conv-running-background',
+    async (ui) => {
+      await ui.page.route('**/launch', (route) =>
+        route.fulfill({
+          status: 409,
+          json: { code: 'CONVERSATION_RUNNING_BACKGROUND', error: 'Conversation này đang chạy nền: chỉ mở được bản sao.' },
+        }),
+      );
+      await visit(ui, id);
+      await ui.page.locator('#conversation-pane .vhead .t', { hasText: 'Project page v4' }).waitFor();
+      await ui.page.locator('#conversation-pane [data-cmd="resume"]').click();
+      await ui.page.locator('#running-dialog[open] [data-cmd="fork"]').waitFor();
+      assert.equal(await ui.page.locator('#running-dialog [data-cmd="open"]').count(), 0, 'background: only a copy');
+    },
+    { allowHttpErrors: ['/launch'] },
+  );
 });
 
 test('clicks: ▶ Tiếp tục / ⑂ Bản sao open the chosen conversation; the running popup answers open anyway / a copy / cancel', async () => {
@@ -313,18 +367,33 @@ test('the [data-wide] rule is red on a broken work area (too wide, off centre) a
   try {
     await visit(ui, id);
     const wide = /wide block breaks its limits/;
-    assert.equal((await ui.page.evaluate(auditLayout)).some((p) => wide.test(p)), false);
+    assert.equal(
+      (await ui.page.evaluate(auditLayout)).some((p) => wide.test(p)),
+      false,
+    );
     await ui.page.locator('.pd-work').evaluate((el) => (el.style.width = '1400px'));
-    assert.ok((await ui.page.evaluate(auditLayout)).some((p) => wide.test(p)), 'red when wider than 1200px');
+    assert.ok(
+      (await ui.page.evaluate(auditLayout)).some((p) => wide.test(p)),
+      'red when wider than 1200px',
+    );
     await ui.page.locator('.pd-work').evaluate((el) => ((el.style.width = ''), (el.style.marginLeft = '60px')));
-    assert.ok((await ui.page.evaluate(auditLayout)).some((p) => wide.test(p)), 'red when off centre');
+    assert.ok(
+      (await ui.page.evaluate(auditLayout)).some((p) => wide.test(p)),
+      'red when off centre',
+    );
     await ui.page.locator('.pd-work').evaluate((el) => ((el.style.marginLeft = ''), (el.style.width = '')));
     await ui.page.locator('.topbar').evaluate((el) => (el.style.width = '1150px')); // the wide block's exception covers only itself
     const others = await ui.page.evaluate(auditLayout);
-    assert.ok(others.some((p) => /wider than the page column: header/.test(p)) && others.some((p) => /content wider than its box/.test(p)), others.join('\n'));
+    assert.ok(
+      others.some((p) => /wider than the page column: header/.test(p)) && others.some((p) => /content wider than its box/.test(p)),
+      others.join('\n'),
+    );
     await ui.page.locator('.topbar').evaluate((el) => (el.style.width = ''));
     await ui.page.locator('.pd-work').evaluate((el) => (el.removeAttribute('data-wide'), (el.style.width = '1150px')));
-    assert.ok((await ui.page.evaluate(auditLayout)).some((p) => /wider than the page column/.test(p)), 'red without data-wide');
+    assert.ok(
+      (await ui.page.evaluate(auditLayout)).some((p) => /wider than the page column/.test(p)),
+      'red without data-wide',
+    );
   } finally {
     await ui.close();
   }

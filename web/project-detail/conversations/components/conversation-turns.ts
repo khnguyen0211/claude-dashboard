@@ -1,22 +1,18 @@
 // The chosen conversation's turns (mockups/project-detail-v4.html): "Xem cũ hơn" on top, then each turn — the owner's
-// prompt, Claude's text, one quiet line of the tools used, a note when text was cut or the conversation was summarized.
-// Text is plain + code (turn-view.ts); never tool output or thinking (the API never returns them).
+// prompt as typed (Claude Code shows it verbatim), Claude's text as the Markdown it is (markdown-view.ts, decision 55),
+// one quiet line of the tools used, a note when text was cut or the conversation was summarized. Never tool output or
+// thinking (the API never returns them).
 import { html, nothing, type TemplateResult } from 'lit';
 import type { Turn } from '../../../shared/api-types.ts';
 import type { TurnsLoad } from '../../detail-store.ts';
-import { textBlocks, toolsLine } from '../turn-view.ts';
-
-const text = (value: string): TemplateResult =>
-  html`${textBlocks(value).map((b) =>
-    b.kind === 'code'
-      ? html`<pre class="msg-code">${b.text}</pre>`
-      : html`<p>${b.pieces.map((p) => (p.code ? html`<code>${p.text}</code>` : p.text))}</p>`,
-  )}`;
+import { toolsLine } from '../turn-view.ts';
+import { markdownView } from './markdown-view.ts';
 
 function turn(t: Turn): TemplateResult {
   const tools = toolsLine(t.tools);
-  return html`<div class="msg you" data-turn=${t.index}>${text(t.prompt)}</div>
-    ${t.reply.map((r) => html`<div class="msg ai">${text(r)}</div>`)} ${tools ? html`<div class="turn-note">${tools}</div>` : nothing}
+  return html`<div class="msg you" data-turn=${t.index}><p>${t.prompt}</p></div>
+    ${t.reply.map((r) => html`<div class="msg ai">${markdownView(r)}</div>`)}
+    ${tools ? html`<div class="turn-note">${tools}</div>` : nothing}
     ${t.cut ? html`<div class="turn-note">Một phần chữ quá dài đã được cắt, xem đầy đủ trong Claude Code.</div>` : nothing}
     ${t.compacted ? html`<div class="turn-mark">Claude Code đã tóm tắt hội thoại tới đây</div>` : nothing}`;
 }
