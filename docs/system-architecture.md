@@ -102,14 +102,16 @@ Không chỗ nào đoán "conversation mới nhất" (quyết định 53): chưa
   (nút → lệnh → hành động policy), dữ liệu nạp ở `dashboard-data.ts`, số liệu lần trước ở `last-known-figures.ts`.
 - Dùng chung mọi trang (`web/shared/`): API client, store, định dạng, nền trời, mốc giờ, hiệu ứng theo chuột,
   passkey. CSS chung: `public/theme.css` (màu, nút), `public/ambient-sky.css` (nền).
-- Trang chủ: TypeScript thường (không Lit), cổng passkey `web/home/passkey-gate.ts`; nút "Giao diện" là `<appearance-menu>` (Lit).
+- Trang chủ: TypeScript thường (không Lit), cổng passkey `web/home/passkey-gate.ts`; nút "Giao diện" là `<appearance-menu>` (Lit,
+  `web/shared/appearance-menu.ts`, cùng component, cùng vị trí góc màn hình trên mọi trang quản lý: quyết định 63).
 - **Giao diện** (plan 08, quyết định 61): cài đặt `ui` (`sky` | `console`) + `mode` (`system` | `light` | `dark`) trong
   `app_settings`. Mỗi trang HTML đi qua `applyAppearance` (`src/interfaces/http/appearance-html.ts`, trong `transformHtml`
   của request handler): `<html data-ui data-mode>` + chỉ giữ `<link data-ui>` của giao diện đang chọn → không nháy màu,
   mỗi giao diện một bộ CSS độc lập. `public/dist/appearance-boot.js` (script thường, đầu `<head>`) đặt `data-theme` =
   light | dark (giải "Theo máy", theo dõi Windows); CSS chỉ đọc `data-theme`. Đổi màu: `applyMode` ngay + POST; đổi giao
-  diện: POST rồi tải lại. Template giống nhau cho hai giao diện; chỗ markup khác thật chọn bằng `byUi()`
-  (`web/shared/theme-parts.ts`, hiện có: đồng hồ hạn mức).
+  diện: POST rồi tải lại. Lưu xong, `announceAppearance` báo các tab khác qua `BroadcastChannel` (`appearance.ts`, quyết định
+  63): tab khác áp màu ngay, tải lại khi giao diện đổi. Template giống nhau cho hai giao diện; chỗ markup khác thật chọn bằng
+  `byUi()` (`web/shared/theme-parts.ts`, hiện có: đồng hồ hạn mức).
 
 ## 7. Kiểm chứng
 | Lớp | Công cụ | Ở đâu |

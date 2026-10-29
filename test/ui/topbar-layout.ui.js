@@ -1,6 +1,7 @@
 // The top bar never moves when the owner changes page (design-guidelines §5, checklist §7 #10): at every width the
 // three managed pages (Accounts, Projects, a project's page) have the very same top bar, item for item: home link, page
-// switch, account chip, Ctrl K, "Cài đặt", lock (plan 08 Q5: the Accounts page lost its folder box and ↻). Run by
+// switch, account chip, Ctrl K, "Cài đặt", lock (plan 08 Q5: the Accounts page lost its folder box and ↻); the "Giao diện" key
+// is fixed in the screen's top right corner, at the same place on these pages and the home page (decision 63). Run by
 // `npm run test:ui:console` too, so it holds in both UIs.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -59,6 +60,50 @@ test('the top bar sits at the same place on every managed page, at every width',
       const page = await topbar(ui, `${base}/manage/projects/detail/?id=${id}`, TOP_BAR);
       assert.deepEqual(page, list, `${size.name}: a project's page vs Projects`);
       assert.deepEqual(accounts, list, `${size.name}: Accounts vs Projects`);
+    } catch (err) {
+      failures.push(err.message);
+    } finally {
+      await ui.close();
+    }
+  }
+  if (failures.length) throw new Error(failures.join('\n'));
+});
+
+/** Box of the "Giao diện" key and of every top bar item it must never cover. */
+async function cornerKey(ui, url) {
+  await ui.page.goto(url);
+  await ui.page.waitForLoadState('networkidle');
+  await ui.page.evaluate(() => document.fonts.ready);
+  return ui.page.evaluate((items) => {
+    const box = (el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    };
+    const key = box(document.querySelector('#appearance-open'));
+    const shown = items.flatMap((s) => [...document.querySelectorAll(s)]).filter((el) => el.getClientRects().length);
+    const covered = shown.filter((el) => {
+      const b = box(el);
+      return b.left < key.right && b.right > key.left && b.top < key.bottom && b.bottom > key.top;
+    });
+    return { key, fromRight: document.documentElement.clientWidth - key.right, covered: covered.map((el) => el.id || el.className) };
+  }, TOP_BAR);
+}
+
+// Decision 63: the owner wants the home page's "Giao diện" key on every page at the very same place, the screen's top
+// right corner; the managed pages' top bar leaves it room instead of the key moving into it
+test('the "Giao diện" key sits in the top right corner at the same place on every page, never over the top bar', async () => {
+  const id = (await app.get('/api/projects')).body[0]?.id;
+  const failures = [];
+  for (const size of WIDTHS) {
+    const ui = await openPage(browser, size);
+    try {
+      const home = await cornerKey(ui, `${base}/`);
+      for (const url of ['/manage/', '/manage/projects/', `/manage/projects/detail/?id=${id}`]) {
+        const k = await cornerKey(ui, `${base}${url}`);
+        assert.deepEqual(k.key, home.key, `${size.name} ${url}: the same place as on the home page`);
+        assert.ok(k.fromRight <= 16, `${size.name} ${url}: at the right edge of the screen (${k.fromRight}px)`);
+        assert.deepEqual(k.covered, [], `${size.name} ${url}: covers nothing of the top bar`);
+      }
     } catch (err) {
       failures.push(err.message);
     } finally {

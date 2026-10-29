@@ -1,5 +1,22 @@
-/* "Bầu trời": the appearance choices (web/shared/appearance-picker.ts, plan 08) in the "Cài đặt" popup of the managed
-   pages and the "Giao diện" popup of the home page (mockups/theme-switch-home-v1.html). Pictures: appearance-previews.css. */
+/* "Bầu trời": the "Giao diện" key + popup, the same on every page (web/shared/appearance-menu.ts, decision 63;
+   mockups/theme-switch-home-v1.html), and its choices (web/shared/appearance-picker.ts). The managed pages' top bar leaves
+   it room where the column reaches the corner (page-frame.css). Pictures: appearance-previews.css. */
+.ui-switch { position: fixed; z-index: 30; top: 16px; right: 16px; } /* the screen's top right corner, every page (decision 63) */
+.uis-btn { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px 0 12px; border-radius: 999px; cursor: pointer; font: 600 13px/1 system-ui, "Segoe UI", sans-serif; color: var(--text); border: 1px solid color-mix(in srgb, var(--border) 85%, transparent); background: color-mix(in srgb, var(--surface) 70%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: border-color .2s; }
+.uis-btn:hover, .uis-btn[aria-expanded="true"] { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+.uis-btn svg { color: var(--accent); }
+/* A popover (top layer, never covered by the page): placed under its key by appearance-menu.ts (top / right) */
+.uis-pop { position: fixed; inset: auto; margin: 0; width: min(304px, calc(100vw - 24px)); padding: 14px; border-radius: 18px; text-align: left; color: var(--text); border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .5); animation: ap-pop .25s cubic-bezier(.2, .9, .3, 1.2) both; }
+@media (max-width: 480px) {
+  .ui-switch { top: 12px; right: 12px; }
+  .uis-txt { display: none; }
+  .uis-btn { width: 36px; padding: 0; justify-content: center; }
+}
+@keyframes ap-pop { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+.uis-pop .ap-label:first-child { margin-top: 0; }
+.ap-locked { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 2px 0; font-size: 12.5px; color: var(--muted); }
+.ap-locked .btn { padding: 6px 12px; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .uis-pop { animation: none; } }
 .ap { display: grid; gap: 8px; }
 .ap-label { margin: 10px 2px 0; font-size: 11.5px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .ap-uis { display: grid; gap: 6px; }

@@ -1,10 +1,9 @@
-// <settings-dialog>: the "Cài đặt" popup of every managed page (top bar key #settings): the appearance (plan 08: UI and
-// colour mode, web/shared/appearance-picker.ts) and which terminal opens Claude Code (decision 39: a PowerShell window,
-// the default, or a new tab in Windows Terminal). Every choice is saved at once (POST /api/settings).
+// <settings-dialog>: the "Cài đặt" popup of every managed page (top bar key #settings): which terminal opens Claude Code
+// (decision 39: a PowerShell window, the default, or a new tab in Windows Terminal), saved at once (POST /api/settings).
+// The appearance has its own top bar key, "Giao diện" (web/shared/appearance-menu.ts, decision 63).
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ApiClient } from '../../shared/api-client.ts';
 import type { TerminalApp } from '../../shared/api-types.ts';
-import { appearancePicker, changeMode, changeUi } from '../../shared/appearance-picker.ts';
 import { WiredElement } from '../../shared/light-element.ts';
 import { StoreController } from '../../shared/store.ts';
 import { errorMessage, type Toast } from '../../shared/toast.ts';
@@ -48,17 +47,9 @@ export class SettingsDialog extends WiredElement<SettingsDialogDeps> {
   protected override render(): TemplateResult | typeof nothing {
     const state = this.#view?.state;
     if (!state) return nothing;
-    const { api, toast } = this.deps;
     const current = state.settings?.terminal ?? 'powershell';
     return html`<dialog class="modal settings-modal" id="settings-dialog" aria-labelledby="sd-title">
       <h2 id="sd-title">Cài đặt</h2>
-      ${appearancePicker({
-        onUi: (ui) => void changeUi(api, toast, ui),
-        onMode: (mode) => {
-          void changeMode(api, toast, mode).then(() => this.requestUpdate()); // again: a refused save put the old mode back
-          this.requestUpdate(); // the new mode is already on screen
-        },
-      })}
       <div class="ap-label" id="ts-title">Mở Claude Code bằng</div>
       <div class="ts-choices" role="radiogroup" aria-labelledby="ts-title">
         ${CHOICES.map(

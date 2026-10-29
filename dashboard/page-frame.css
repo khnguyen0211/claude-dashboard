@@ -44,6 +44,11 @@ body { --sky-strength: .5; --sky-particles: .6; }
 
 /* ---- Top bar ---- */
 .topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+/* The "Giao diện" key is fixed in the screen's top right corner on every page, as on the home page (decision 63): where the
+   page column reaches that corner, the top bar leaves it room (the key ~113px + a gap; on phones a 36px icon) */
+@media (max-width: 1340px) { .topbar { padding-right: 124px; } }
+@media (max-width: 900px) { .home-text { display: none; } } /* tablets: the logo alone links home, so the bar stays one row */
+@media (max-width: 480px) { .topbar { padding-right: 40px; } }
 .home-link { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); text-decoration: none; font-size: 13px; padding: 6px 12px 6px 6px; border-radius: 999px; }
 .home-link:hover { color: var(--text); background: var(--glass); }
 .logo { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, var(--accent-2))); box-shadow: 0 6px 14px -6px var(--accent); }
@@ -121,7 +126,12 @@ kbd { font: 11px ui-monospace, Consolas, monospace; padding: 1px 6px; border-rad
 
 @media (max-width: 480px) {
   .home-text { display: none; } /* the logo alone links home: the top bar stays on one line */
-  .home-link { padding: 4px; }
+  .home-link { padding: 2px; }
+  /* Phones keep "Giao diện" in the top bar (decision 63): a little tighter so it stays one row, as in "Bàn điều khiển" */
+  .topbar { gap: 5px; }
+  .topbar-spacer { display: none; } /* the chip's auto margin (below, with the chip's other rules) does its job without one more gap */
+  .topbar .icon-btn { width: 34px; height: 34px; }
+  .nav a { padding: 5px 7px; font-size: 12px; }
 }
 /* ---- Account chip (top bar): the account terminals open with (moved from projects.css: every top bar has it, plan 08) ---- */
 .topbar .chip { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; text-decoration: none; color: var(--text); white-space: nowrap; max-width: min(420px, 60vw); transition: border-color var(--t); }
@@ -137,7 +147,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; padding: 1px 6px; border-rad
 .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent); }
 .dot.warn { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 20%, transparent); }
 
-/* ---- "Cài đặt" popup (top bar key #settings): appearance (plan 08) + terminal ---- */
+/* ---- "Cài đặt" popup (top bar key #settings): the terminal Claude Code opens in ---- */
 .ts-choices { display: grid; gap: 8px; margin-top: 12px; }
 .ts-choice { display: grid; gap: 2px; text-align: left; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: color-mix(in srgb, var(--surface) 50%, transparent); color: var(--text); font: inherit; cursor: pointer; transition: border-color var(--t), background var(--t); }
 .ts-choice:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
@@ -158,6 +168,7 @@ kbd { font: 11px ui-monospace, Consolas, monospace; padding: 1px 6px; border-rad
   #quick-open, #settings { display: none; } /* a keyboard shortcut; terminals only open on the computer */
 }
 @media (max-width: 480px) {
+  .topbar .chip { margin-left: auto; padding: 6px 8px; font-size: 12px; } /* one row with the "Giao diện" key (decision 63) */
   .topbar .chip.is-warn .chip-text { display: none; } /* the warning dot stays, its title says why */
 }
 

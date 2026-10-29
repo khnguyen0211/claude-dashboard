@@ -7,7 +7,7 @@ import { HOME_SKY, startAmbientSky } from '../shared/ambient-sky.ts';
 import { followPointer } from '../shared/pointer-follow.ts';
 import { startClock } from './home-clock.ts';
 import { PasskeyGate } from './passkey-gate.ts';
-import { AppearanceMenu } from './appearance-menu.ts';
+import { AppearanceMenu } from '../shared/appearance-menu.ts';
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 startClock({ reducedMotion });

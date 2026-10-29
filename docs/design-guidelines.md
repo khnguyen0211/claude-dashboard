@@ -27,7 +27,7 @@ bảng quản trị doanh nghiệp.
 - Thao tác chậm: nút bị khoá + nhãn đang chạy ("Đang gửi…", icon xoay), không bấm trùng được.
 
 ## 3. Ngôn ngữ hình ảnh
-**Hai giao diện** (plan 08, quyết định 61), chủ máy chọn trong popup "Cài đặt" (trang quản lý) hoặc "Giao diện" (trang chủ),
+**Hai giao diện** (plan 08, quyết định 61), chủ máy chọn ở nút "Giao diện" cố định sát góc trên phải màn hình, cùng một chỗ trên mọi trang (quyết định 63),
 mỗi giao diện có Theo máy / Sáng / Tối. Bảng dưới là **"Bầu trời"** (mặc định). **"Bàn điều khiển"** = `mockups/redesign-v3.html`:
 khung nhôm Braun (sáng) / graphite (tối), `.panel` nổi + ốc vít, `.well` lõm, nút là phím vật lý có đế (nhấn lún 2px), đèn LED
 cho trạng thái, biển số `.plate`, đồng hồ kim analog cho hạn mức, cột VU cho token, font Space Grotesk / JetBrains Mono / Be
@@ -40,6 +40,9 @@ Vietnam Pro (tự lưu, `public/fonts/console/`), trời chỉ trong cửa sổ 
 - Phần tử chỉ một giao diện dùng: `data-only="console"` / `data-only="sky"`; CSS của giao diện kia ẩn nó.
 - **Custom property chỉ được giải ở chỗ nó được khai báo**: `--cells: …var(--c)…` đặt trên `.bars` mà `--c` đặt trên `.bar`
   thì `--cells` rỗng, cột VU trống mà không luật layout nào báo. Khai báo biến dẫn xuất ngay trên phần tử có biến gốc.
+- **Popup thả xuống từ một phím = popover** (`popover="auto"` + `popovertarget`, như "Giao diện"): lớp trên cùng, không khung
+  nào che / cắt được. Không dùng `absolute` + `overflow` / `z-index` trên khung cha: test (giảm chuyển động) xanh mà trình duyệt
+  thật (animation `rise`) cắt mất popup. Thao tác hay hỏng theo animation thì có thêm test `openPage({ motion: true })`.
 - Phím của "Bàn điều khiển" giữ quy ước **khung nội dung = một dòng** (`padding` dọc tính từ `--h`, `console-controls.css`):
   đổi cỡ phím thì chỉ đổi `--h` / `padding-inline`, không ghi đè `padding` dọc về 0.
 

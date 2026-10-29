@@ -35,12 +35,12 @@ Chế độ phát triển, chạy thử an toàn trên sandbox, xử lý sự c�
 ### Giao diện: "Bầu trời" hoặc "Bàn điều khiển", Sáng / Tối
 
 - Hai giao diện hoàn chỉnh: **Bầu trời** (mặc định: kính mờ, trời đổi màu theo giờ) và **Bàn điều khiển** (nhôm / graphite như một bàn điều khiển: phím bấm, đèn LED, đồng hồ kim cho hạn mức, cột VU cho token). Mỗi giao diện có **Theo máy / Sáng / Tối**.
-- Chọn ở nút **Giao diện** góc trên phải trang chủ, hoặc nút **Cài đặt** (thanh trên cùng của mọi trang quản lý: giao diện, màu, terminal). Đổi màu áp ngay; đổi giao diện thì trang tải lại.
+- Chọn ở nút **Giao diện** (🎨) sát **góc trên bên phải màn hình**, cùng một chỗ trên **mọi trang** (trang chủ, Accounts, Projects, trang project; cả điện thoại). Đổi màu áp ngay; đổi giao diện thì trang tải lại. Các tab khác của app đang mở cũng đổi theo ngay.
 - Lưu trên server (`app.db`): mọi trang, mọi trình duyệt dùng chung một lựa chọn, không nháy màu khi mở trang. Trang chủ đang khoá: thấy lựa chọn nhưng phải **Mở khoá** (Windows Hello) mới đổi được.
 
 ### Trang Accounts (`/manage/`)
 
-Thanh trên cùng giống hệt trang Projects (chip account, Ctrl K, Cài đặt, Khoá). Thứ tự: **Đang dùng → Token usage → Account khác → Memory dùng chung**. Giải thích, nguồn số liệu để trong ⓘ (rê chuột).
+Thanh trên cùng giống hệt trang Projects (chip account, Ctrl K, Cài đặt, Khoá); nút Giao diện ở góc màn hình như mọi trang. Thứ tự: **Đang dùng → Token usage → Account khác → Memory dùng chung**. Giải thích, nguồn số liệu để trong ⓘ (rê chuột).
 
 - **Thẻ "Đang dùng cho cả máy"**: account có token trong `~/.claude`. Hai đồng hồ **Phiên / Tuần** từ `/usage` (vòng tròn ở "Bầu trời", kim ở "Bàn điều khiển") (≥80% vàng, ≥95% đỏ), đếm ngược tới giờ reset Claude báo, hạn mức khác (vd Opus) ở chân thẻ. Nút **Mở Claude** · **Tiếp tục session** (`claude --resume` không id: picker `/resume` của chính Claude Code, bạn tự chọn) · **Đăng xuất** (luôn `--dangerously-skip-permissions`); ô **Thư mục** ngay dưới các nút là nơi terminal mở (để trống = home, nhớ theo trình duyệt). Nút **↻** cạnh "Cập nhật HH:MM" lấy lại ngay hạn mức (bỏ qua cache) và token usage.
 - **Token usage** của account đang dùng: hôm nay / 7 ngày / 30 ngày, biểu đồ 14 ngày, tỷ lệ theo model.
@@ -64,7 +64,7 @@ Lối tắt tới thư mục dự án: bấm một nút là mở terminal chạy
   - Thư mục bị dời / xoá: thẻ xám + **Sửa đường dẫn**.
 - **+ Thêm project**: **Chọn thư mục…** mở hộp thoại chọn thư mục của Windows (trên máy chạy dashboard), hoặc chọn từ các thư mục Claude Code từng mở (3 dòng gọn, "Xem thêm" cho phần còn lại); "Dán đường dẫn" để dự phòng (điện thoại luôn dùng cách này). Thư mục được kiểm tra (dùng được, nằm trong repo git → gợi ý dùng gốc repo, đã có trong danh sách); chỉ cần gõ **tên gợi nhớ** (mặc định = tên thư mục). Lần đầu: trang gợi ý sẵn các thư mục này, một cú bấm để thêm.
 - **Ctrl K** (mọi trang quản lý): gõ tên project (không cần dấu) → **Enter** mở trang project (chọn conversation), **Shift Enter** conversation mới.
-- **Nút terminal** (góc phải): mở bằng PowerShell hoặc Windows Terminal (tab mới). Ẩn trên điện thoại vì terminal chỉ mở trên máy tính.
+- **Nút Cài đặt** (góc phải, icon thanh trượt): Claude Code mở bằng PowerShell hoặc Windows Terminal (tab mới). Ẩn trên điện thoại vì terminal chỉ mở trên máy tính.
 - **Bấm tên (hoặc biểu tượng) project** → trang của project (thanh trên cùng giống hệt trang Projects). Cột trái: tên project, nút **+ Mới** (conversation mới, ở mọi tab) và 3 tab **Conversations · Source · Harness**; tab nằm trong địa chỉ trang (Back / F5 giữ tab). Khung làm việc rộng tối đa 1200px.
   - **Conversations** (mặc định): các conversation Claude Code đang giữ cho thư mục này và thư mục con, **giống `/resume` của Claude Code** (bỏ session `claude -p` / Agent SDK / mở đầu bằng `/loop`; tiêu đề = tên đã đặt > tiêu đề Claude Code tự đặt > prompt đầu). Nhóm Hôm nay / Hôm qua / Tuần này / Cũ hơn; mỗi dòng: giờ · số lượt · nhánh git · thư mục con, "Đang chạy", ★, nhãn VS Code. Ô tìm không cần dấu; nút ★ / ● lọc; gõ **`ẩn:`** để xem conversation đã ẩn. Khung phải: ★ và **Ẩn** (chỉ là dữ liệu của dashboard, không đụng transcript). Project lồng nhau: conversation thuộc project sâu nhất. Lần đầu dashboard đọc transcript ở nền ("Đang đọc conversation (12/63)…").
   - **Source**: cây thư mục cao hết màn hình (tag **Claude** / **Agent** cho file Claude Code đọc), thư mục trước, bấm ▶ mới tải tầng con, chỉ đọc. Bấm file → xem nội dung (chữ, có số dòng, ≤ 200 KB; lớn hơn hoặc không phải chữ → nút mở VS Code). Nút **VS Code**, **Explorer**, **copy đường dẫn**.

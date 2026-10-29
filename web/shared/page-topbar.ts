@@ -1,7 +1,9 @@
 // The top bar's keys, wired the same way on every managed page (Accounts, Projects, a project's page; plan 08 Q5: the
-// three top bars are identical): Ctrl K opens the project launcher, the gear opens "Cài đặt", the lock ends the session.
-// The account chip is a component of its own (<account-chip>, web/projects/components/account-chip.ts).
+// three top bars are identical): Ctrl K opens the project launcher, the sliders open "Cài đặt", the lock ends the
+// session; plus the "Giao diện" key fixed in the screen's top right corner, as on the home page (decision 63). The
+// account chip is a component of its own (<account-chip>, web/projects/components/account-chip.ts).
 import type { ApiClient } from './api-client.ts';
+import { AppearanceMenu } from './appearance-menu.ts';
 
 interface Opens {
   open(): void | Promise<void>;
@@ -28,4 +30,8 @@ export function wireTopbar({ api, launcher, settings }: TopbarDeps): void {
     await api.lock().catch(() => {});
     location.href = '/';
   });
+  const menu = document.querySelector('appearance-menu');
+  if (!(menu instanceof AppearanceMenu)) throw new Error('page is missing <appearance-menu>');
+  // A managed page has a session; if it ended meanwhile, "Mở khoá" goes to the home page's Windows Hello gate
+  menu.init({ api, unlock: () => location.assign('/') });
 }

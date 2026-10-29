@@ -114,26 +114,9 @@ body { display: grid; place-items: center; padding: 40px 24px; }
 .app-arrow { grid-area: ar; font: 500 18px/1 var(--font-ui); color: var(--muted); transition: transform var(--t) var(--ease), color var(--t); }
 .app-tile:hover .app-arrow { transform: translateX(3px); color: var(--accent); }
 
-/* ---- "Giao diện": a key at the top right, a raised panel drops under it (choices: console-controls.css .ap*) ---- */
-.ui-switch { position: fixed; z-index: 30; top: 16px; right: 16px; }
-.uis-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; min-width: 36px; padding: 0 13px 0 11px;
-  border: 0; border-radius: var(--r-key); cursor: pointer; white-space: nowrap; font: 600 13px/1 var(--font-ui); color: var(--text);
-  background: linear-gradient(180deg, var(--key), var(--key-lo)); box-shadow: inset 0 1px 0 var(--edge-hi), 0 3px 0 var(--key-base), 0 6px 10px -4px rgba(0,0,0,.4);
-  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), filter var(--t-fast); }
-.uis-btn svg { color: var(--accent); flex: none; }
-.uis-btn:hover { filter: brightness(1.07); }
-.uis-btn:active, .uis-btn[aria-expanded="true"] { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--edge-hi), 0 1px 0 var(--key-base), 0 2px 4px -2px rgba(0,0,0,.4); }
-.uis-pop { position: absolute; right: 0; top: calc(100% + 10px); z-index: 31; width: 304px; padding: 14px; text-align: left; transform-origin: top right;
-  border-radius: var(--r-panel); background: linear-gradient(180deg, var(--panel-hi), var(--panel) 34%, var(--panel-lo));
-  box-shadow: inset 0 1px 0 var(--edge-hi), inset 0 -1px 0 var(--edge-lo), var(--drop); }
-.uis-pop:not([hidden]) { animation: drop var(--t) var(--ease) both; }
-@keyframes drop { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
-.uis-pop .ap-label:first-child { margin-top: 2px; }
-.ap-locked { gap: 10px; }
 /* Keys of a fixed height with line-height 1 read as "label wraps" to the layout audit (rule 7); a line box of 2/3 of the key
-   looks the same and keeps one label line measurable. TODO(console-controls.css): move this onto .btn / .ap-mode for every page */
-.uis-pop .btn, .gate-actions .btn { line-height: calc(var(--h) / 1.5); }
-.uis-pop .ap-mode { line-height: 20px; }
+   looks the same and keeps one label line measurable (the popup's keys: console-controls.css) */
+.gate-actions .btn { line-height: calc(var(--h) / 1.5); }
 
 /* ---- Passkey gate: a screwed panel, a recessed round sensor, an LED status line, physical keys ---- */
 dialog.gate { position: fixed; width: min(400px, calc(100vw - 32px)); padding: 22px 22px 18px; border: 0; border-radius: var(--r-panel); overflow: visible;
@@ -171,9 +154,5 @@ dialog.gate h2 { margin: 0 0 6px; font: 700 18px/1.25 var(--font-ui); }
   .app-tile { grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "ic tx ar" "ic st ar"; padding: 12px 14px; }
   .app-icon { width: 44px; height: 44px; }
   .lock-pill { justify-self: start; }
-  .ui-switch { top: 12px; right: 12px; }
-  .uis-txt { display: none; }
-  .uis-btn { width: 36px; padding: 0; }
-  .uis-pop { width: min(304px, calc(100vw - 24px)); }
   .gate-actions .btn { min-width: 0; flex: 1 1 0; }
 }

@@ -76,11 +76,8 @@
   background: var(--panel-lo); font: 12px var(--font-body); color: var(--muted); }
 .ql-foot span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 
-/* ---- "Cài đặt" (settings-dialog.ts): GIAO DIỆN / MÀU (.ap*, console-controls.css), MỞ CLAUDE CODE BẰNG as options with a lamp ---- */
-.settings-modal .ap { gap: 7px; }
-.settings-modal .ap-label { margin: 0 2px; }
-.settings-modal .ap-uis + .ap-label { margin-top: 9px; }
-.settings-modal > .ap-label { margin-top: 16px; }
+/* ---- "Cài đặt" (settings-dialog.ts): MỞ CLAUDE CODE BẰNG as options with a lamp (label / note: .ap-label / .ap-saved) ---- */
+.settings-modal > .ap-label { margin: 18px 2px 0; }
 .settings-modal > .ts-choices { margin-top: 7px; }
 .settings-modal > .ap-saved { margin: 16px 2px 0; }
 .ts-choices { display: grid; gap: 6px; padding: 4px; border-radius: var(--r-well); background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }

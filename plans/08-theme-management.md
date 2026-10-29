@@ -25,7 +25,7 @@
 |---|---|---|
 | Q1 | Bao nhiêu giao diện | 2: `sky` "Bầu trời" (mặc định) và `console` "Bàn điều khiển". Kiến trúc mở cho giao diện sau |
 | Q2 | Lưu ở đâu | **Server** (`app_settings`, 2 khoá `ui`, `mode`): một lựa chọn cho mọi trình duyệt |
-| Q3 | Nút ở đâu | Trang chủ: nút "Giao diện" góc trên phải (`mockups/theme-switch-home-v1.html`). Trang quản lý: **không thêm nút vào topbar**; nút cài đặt sẵn có (`#settings`) thành popup **"Cài đặt"** gồm Giao diện + Màu + Terminal (`mockups/theme-settings-v1.html`) |
+| Q3 | Nút ở đâu | ~~Trang quản lý: không thêm nút vào topbar; popup "Cài đặt" gồm Giao diện + Màu + Terminal~~ → **đổi 29/10 (quyết định 63)**: nút **"Giao diện" của trang chủ, đúng vị trí của nó (cố định sát góc trên phải màn hình), trên mọi trang** (`mockups/theme-switch-home-v1.html`, cả điện thoại; topbar chừa chỗ, không chứa nút); popup "Cài đặt" chỉ còn Terminal; các tab đang mở đổi theo ngay |
 | Q4 | Đổi xong thì sao | Đổi **màu**: áp ngay, không tải lại. Đổi **giao diện**: lưu, mờ dần 200 ms rồi **tải lại trang** (mỗi giao diện chỉ nạp CSS của nó) |
 | Q5 | Topbar Accounts | Giống hệt Projects (chip account, Ctrl K, Cài đặt, Khoá) ở **cả hai giao diện**. Bỏ ô "Thư mục làm việc" và ↻ khỏi topbar; ô thư mục chuyển vào khung account đang dùng (dưới các nút Mở Claude…); ↻ đã có sẵn trong khung đó |
 | Q6 | Font | Tự lưu `.woff2` trong `public/fonts/console/` (Space Grotesk, JetBrains Mono, Be Vietnam Pro; chỉ latin + latin-ext + vietnamese; giấy phép OFL). Chạy không cần mạng |
@@ -126,8 +126,8 @@ Token đầy đủ: `public/console/console-tokens.css` (sáng = nhôm Braun, t�
 | 3 | `applyAppearance` gắn `data-ui`/`data-mode` vào `<html>`, bỏ `<link data-ui>` của giao diện kia, giữ link không gắn nhãn | `test/unit/http/appearance-html.test.ts` |
 | 4 | Mọi trang (`/`, `/manage/…`) tới trình duyệt đã mang giao diện đang lưu (trang chủ khi khoá cũng vậy); font woff2 | `test/characterization/appearance-pages.test.js` |
 | 5 | `themeFor`: system → theo Windows; light/dark → ép | `test/unit/web/appearance.test.ts` |
-| 6 | Popup Cài đặt: chọn Tối → trang tối ngay (không tải lại), F5 vẫn tối | `test/ui/appearance.ui.js` |
-| 7 | Popup Cài đặt: chọn Bàn điều khiển → tải lại, trang Accounts / Projects / project / trang chủ đều là Bàn điều khiển | `test/ui/appearance.ui.js` |
+| 6 | Nút Giao diện trên topbar: chọn Tối → trang tối ngay (không tải lại), F5 vẫn tối | `test/ui/appearance.ui.js` |
+| 7 | Nút Giao diện trên topbar: chọn giao diện kia → tải lại, trang Accounts / Projects / trang chủ đều là giao diện đó | `test/ui/appearance.ui.js` |
 | 8 | Trang chủ đang khoá: lựa chọn bị khoá + "Mở khoá"; đã mở khoá: đổi được | `test/ui/appearance.ui.js` |
 | 9 | Topbar Accounts = Projects = trang project (vị trí từng phần tử) ở 4 khổ, ở cả 2 giao diện | `test/ui/topbar-layout.ui.js` |
 | 10 | Ô thư mục trong khung account: nhớ giá trị, "Mở Claude" mở terminal ở đó | `test/ui/dashboard-actions.ui.js` |
@@ -137,6 +137,9 @@ Token đầy đủ: `public/console/console-tokens.css` (sáng = nhôm Braun, t�
 | 14 | Layout test cũ của Bầu trời vẫn xanh | `npm run test:ui` |
 | 15 | Trang không qua `applyAppearance` (server chạy từ trước plan 08, file mở trực tiếp, §2.5): chỉ "Bầu trời", không bao giờ hai bộ CSS chồng nhau | `test/ui/appearance.ui.js` |
 | 16 | Biểu đồ 14 ngày vẽ cột "hôm nay" ở cả hai giao diện (cột VU của Bàn điều khiển từng trống vì chuỗi custom property) | `test/ui/dashboard-layout.ui.js` (typical) |
+| 17 | (#63) Nút Giao diện ở góc màn hình, cùng một chỗ trên trang chủ + 3 trang quản lý ở 4 khổ, không đè topbar; popup nằm trên trang, trong màn hình, qua luật layout; "Cài đặt" chỉ còn Terminal | `test/ui/appearance.ui.js`, `test/ui/topbar-layout.ui.js` |
+| 18 | (#63) Tab khác đang mở: đổi màu → tab đó đổi ngay, không tải lại; đổi giao diện → tab đó tải lại vào giao diện mới | `test/ui/appearance.ui.js` |
+| 19 | (#63) Có chuyển động thật (như trình duyệt của chủ máy): nút góc ở Projects + Accounts chuyển giao diện qua lại 3 lần, lựa chọn luôn nằm trên cùng (bấm được), đổi đủ 3 màu, Esc đóng | `test/ui/appearance.ui.js` |
 
 ## 5. Task (thứ tự làm; mỗi task xong chạy `npm run check:fast`)
 | # | Task | Xong khi |
@@ -163,6 +166,16 @@ T0–T14 xong. Ngoài dự kiến, phát hiện khi kiểm tay trên server th�
   (chữ đè avatar, nút nhảy). Sửa: `bootAppearance()` giữ đúng CSS của giao diện mặc định khi trang chưa được đánh dấu (§2.5,
   test 15). Sau khi cập nhật code: **khởi động lại server** (`restart.bat`).
 - Cột VU trống (test 16), nhãn phím "Kiểm tra" / ô màu bị luật "nút xuống dòng" bắt ở Bàn điều khiển.
+- Sau khi dùng thử, chủ dự án đổi Q3 (quyết định 63): `web/home/appearance-menu.ts` → `web/shared/appearance-menu.ts`, gắn
+  vào topbar bằng `wireTopbar()`; popup + lựa chọn ở `public/appearance-picker.css` / `public/console/console-controls.css`;
+  tab khác theo bằng `BroadcastChannel` (`appearance.ts`). Bản đầu đặt popup `absolute` trong topbar + `overflow-x: clip`:
+  trên trình duyệt thật (có animation `rise`) Chrome cắt luôn chiều dọc → popup dùng được một lần, không chuyển ngược lại
+  được. Sửa: popup là **popover** (top layer, `appearance-menu.ts` đặt top / right theo phím), một kiểu phím cho mọi trang;
+  test 19 chạy **có chuyển động thật** (`openPage({ motion: true })`), đỏ trước khi sửa. Chủ dự án chốt thêm: nút **không
+  vào topbar**, đứng đúng chỗ của trang chủ (cố định góc trên phải màn hình) trên mọi trang; topbar `padding-right` khi cột
+  trang chạm góc (≤ 1340px: 124px; ≤ 480px: 40px), test "same place on every page, never over the top bar". Để topbar vẫn
+  một hàng (đo bằng trình duyệt): ≤ 900px logo đứng một mình làm link về trang chủ (ẩn chữ "← Trang chủ"); ≤ 480px khoảng
+  cách 5px, bỏ khoảng của spacer (chip `margin-left: auto`), chữ nav / chip 12px.
 - Test 13 (so pixel Bầu trời): chỉ khác ở chỗ plan đổi có chủ đích (topbar + khung account Accounts theo Q5, popup Cài đặt,
   icon Cài đặt, nút Giao diện trang chủ) và nhiễu của hạt trời / đồng hồ; xem `test-output/ui-diff/`.
 

@@ -1,11 +1,13 @@
-// <appearance-menu>: the "Giao diện" key at the top right of the home page and the popup under it (plan 08,
-// mockups/theme-switch-home-v1.html): the same choices as the "Cài đặt" popup of the managed pages
-// (web/shared/appearance-picker.ts). Saving needs the passkey session (POST /api/settings): while the page is locked the
-// choices show but are disabled, and "Mở khoá" opens the Windows Hello gate, which comes back here.
+// <appearance-menu>: the "Giao diện" key and the popup under it, the SAME on every page and at the SAME place (decision 63):
+// fixed in the top right corner of the screen (mockups/theme-switch-home-v1.html; wired on the managed pages by
+// web/shared/page-topbar.ts). The choices: web/shared/appearance-picker.ts.
+// Saving needs the passkey session (POST /api/settings): while the page is locked the choices show but are disabled, and
+// "Mở khoá" opens the Windows Hello gate, which comes back here.
 import { html, nothing, type TemplateResult } from 'lit';
-import type { ApiClient } from '../shared/api-client.ts';
-import { appearancePicker, changeMode, changeUi } from '../shared/appearance-picker.ts';
-import { WiredElement } from '../shared/light-element.ts';
+import type { ApiClient } from './api-client.ts';
+import { APPEARANCE_CHANGED } from './appearance.ts';
+import { appearancePicker, changeMode, changeUi } from './appearance-picker.ts';
+import { WiredElement } from './light-element.ts';
 
 const PALETTE = html`<svg
   viewBox="0 0 24 24"
@@ -32,6 +34,9 @@ export interface AppearanceMenuDeps {
   readonly unlock: (target: string) => void;
 }
 
+/** The `beforetoggle` / `toggle` events of a popover. */
+type PopoverToggle = Event & { readonly newState?: string };
+
 export class AppearanceMenu extends WiredElement<AppearanceMenuDeps> {
   #open = false;
   /** null = not known yet (the choices stay disabled until the server answers). */
@@ -40,30 +45,44 @@ export class AppearanceMenu extends WiredElement<AppearanceMenuDeps> {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    document.addEventListener('click', this.#outside);
-    document.addEventListener('keydown', this.#escape);
+    document.addEventListener(APPEARANCE_CHANGED, this.#changed); // another tab chose a colour mode
+    window.addEventListener('resize', this.#place);
+    window.addEventListener('scroll', this.#place, { passive: true });
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    document.removeEventListener('click', this.#outside);
-    document.removeEventListener('keydown', this.#escape);
+    document.removeEventListener(APPEARANCE_CHANGED, this.#changed);
+    window.removeEventListener('resize', this.#place);
+    window.removeEventListener('scroll', this.#place);
   }
 
-  readonly #outside = (e: MouseEvent): void => {
-    if (this.#open && !this.contains(e.target as Node)) this.#toggle(false);
+  readonly #changed = (): void => this.requestUpdate();
+
+  /**
+   * The popup is a popover: the browser puts it in the top layer (never covered or cut off by the page, whatever its
+   * stacking or animations) and closes it on Esc or a click elsewhere. It is placed under its key, right edges aligned.
+   */
+  readonly #place = (): void => {
+    const key = this.querySelector('#appearance-open');
+    const pop = this.querySelector<HTMLElement>('#appearance-pop');
+    if (!this.#open || !key || !pop) return;
+    const r = key.getBoundingClientRect();
+    pop.style.top = `${Math.round(r.bottom + 10)}px`;
+    pop.style.right = `${Math.max(12, Math.round(document.documentElement.clientWidth - r.right))}px`;
   };
 
-  readonly #escape = (e: KeyboardEvent): void => {
-    if (this.#open && e.key === 'Escape') this.#toggle(false);
+  readonly #beforeToggle = (e: PopoverToggle): void => {
+    this.#open = e.newState === 'open';
+    this.#place(); // before it shows: never a frame at the browser's default place
   };
 
-  #toggle(open: boolean): void {
-    this.#open = open;
+  readonly #toggled = (e: PopoverToggle): void => {
+    this.#open = e.newState === 'open';
     this.#status = '';
     this.requestUpdate();
-    if (open) void this.#readLock();
-  }
+    if (this.#open) void this.#readLock();
+  };
 
   async #readLock(): Promise<void> {
     const status = await this.deps.api.authStatus().catch(() => null);
@@ -84,15 +103,24 @@ export class AppearanceMenu extends WiredElement<AppearanceMenuDeps> {
         class="uis-btn"
         id="appearance-open"
         type="button"
+        popovertarget="appearance-pop"
         aria-haspopup="dialog"
         aria-expanded=${String(this.#open)}
         aria-controls="appearance-pop"
-        title="Giao diện"
-        @click=${() => this.#toggle(!this.#open)}
+        title="Giao diện: Bầu trời / Bàn điều khiển, Sáng / Tối"
+        aria-label="Giao diện"
       >
         ${PALETTE}<span class="uis-txt">Giao diện</span>
       </button>
-      <div class="uis-pop" id="appearance-pop" role="dialog" aria-label="Chọn giao diện" ?hidden=${!this.#open}>
+      <div
+        class="uis-pop"
+        id="appearance-pop"
+        popover="auto"
+        role="dialog"
+        aria-label="Chọn giao diện"
+        @beforetoggle=${this.#beforeToggle}
+        @toggle=${this.#toggled}
+      >
         ${appearancePicker({
           disabled: this.#unlocked !== true,
           onUi: (ui) => void changeUi(api, this.#say, ui),

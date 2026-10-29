@@ -1,10 +1,11 @@
-// The appearance choice (plan 08), ONE template and ONE way to apply it, used by the "Cài đặt" popup of the managed pages
-// and the "Giao diện" popup of the home page: two radio groups — Giao diện (Bầu trời / Bàn điều khiển) and Màu
+// The appearance choice (plan 08), ONE template and ONE way to apply it, used by the "Giao diện" popup of every page
+// (web/shared/appearance-menu.ts, decision 63): two radio groups — Giao diện (Bầu trời / Bàn điều khiển) and Màu
 // (Theo máy / Sáng / Tối). A colour mode applies at once; another UI is saved, the page fades out and reloads (each UI
-// loads only its own stylesheets). Saved on the server (POST /api/settings), so every browser and page follows.
+// loads only its own stylesheets). Saved on the server (POST /api/settings), so every browser and page follows; the other
+// open tabs follow at once.
 import { html, type TemplateResult } from 'lit';
 import type { ApiClient } from './api-client.ts';
-import { applyMode, currentMode, currentUi } from './appearance.ts';
+import { announceAppearance, applyMode, currentMode, currentUi } from './appearance.ts';
 import { COLOR_MODES, UI_THEMES, uiName, type ColorMode, type UiTheme } from './appearance-modes.ts';
 import { errorMessage, type Toast } from './toast.ts';
 
@@ -68,7 +69,9 @@ export async function changeMode(api: ApiClient, toast: Toast, mode: ColorMode):
   } catch (err) {
     applyMode(previous);
     toast(`Không lưu được màu: ${errorMessage(err)}`);
+    return;
   }
+  announceAppearance({ mode });
 }
 
 /** Another UI: saved first (nothing changes if it fails), then the page fades out and reloads in it. */
@@ -80,6 +83,7 @@ export async function changeUi(api: ApiClient, toast: Toast, ui: UiTheme): Promi
     return;
   }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.documentElement.classList.add('ui-leaving');
+  document.documentElement.classList.add('ui-leaving'); // before announcing: this page reloads on its own timing
+  announceAppearance({ ui });
   setTimeout(() => location.reload(), still ? 0 : LEAVE_MS);
 }
