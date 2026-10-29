@@ -11,12 +11,10 @@ body { --c1: #8ec5ff; --c2: #9be8d1; --c3: #ffb48a; --c4: #c9b8ff; --particle: 9
 body[data-period="dawn"] { --c1: #ffb38a; --c2: #ff8fab; --c3: #c3a6ff; --c4: #ffd27a; --particle: 180,110,90; }
 body[data-period="dusk"] { --c1: #ff9a62; --c2: #e46aa8; --c3: #8f7cf0; --c4: #ffc46b; --particle: 150,90,110; }
 body[data-period="night"] { --c1: #3b4a8f; --c2: #6b4fc2; --c3: #2a7f9e; --c4: #c96442; --particle: 110,120,180; }
-@media (prefers-color-scheme: dark) {
-  body { --blob-alpha: .32; --particle: 225,225,255; }
-  body[data-period="dawn"] { --particle: 255,215,195; }
-  body[data-period="dusk"] { --particle: 255,205,225; }
-  body[data-period="night"] { --blob-alpha: .42; --particle: 205,215,255; }
-}
+[data-theme="dark"] body { --blob-alpha: .32; --particle: 225,225,255; }
+[data-theme="dark"] body[data-period="dawn"] { --particle: 255,215,195; }
+[data-theme="dark"] body[data-period="dusk"] { --particle: 255,205,225; }
+[data-theme="dark"] body[data-period="night"] { --blob-alpha: .42; --particle: 205,215,255; }
 
 /* ---- Aurora + particle canvas ---- */
 .bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }

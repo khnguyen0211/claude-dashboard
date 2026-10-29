@@ -139,7 +139,7 @@ test('popups: add (folder inside a git repo), edit a missing project, Ctrl+K lau
     async (ui) => {
       await loadPage(ui);
       await ui.page.locator('#settings').click();
-      await ui.page.locator('#terminal-settings[open] .ts-choice[aria-checked="true"]').waitFor();
+      await ui.page.locator('#settings-dialog[open] .ts-choice[aria-checked="true"]').waitFor();
     },
     {},
     WIDTHS.filter((w) => w.width > 760),

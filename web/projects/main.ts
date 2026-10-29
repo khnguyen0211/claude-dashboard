@@ -7,10 +7,11 @@ import { PAGE_SKY, startAmbientSky } from '../shared/ambient-sky.ts';
 import { launchedMessage } from '../shared/project-format.ts';
 import { QuickLauncher } from '../shared/quick-launcher.ts';
 import { createToast, errorMessage } from '../shared/toast.ts';
+import { wireTopbar } from '../shared/page-topbar.ts';
 import { AccountChip } from './components/account-chip.ts';
 import { ProjectFormDialog } from './components/project-form-dialog.ts';
 import { ProjectList } from './components/project-list.ts';
-import { TerminalSettingsDialog } from './components/terminal-settings-dialog.ts';
+import { SettingsDialog } from './components/settings-dialog.ts';
 import { ProjectsData } from './projects-data.ts';
 import { createProjectsStore } from './projects-store.ts';
 
@@ -27,7 +28,7 @@ const store = createProjectsStore();
 const data = new ProjectsData(api, store);
 const toast = createToast(element('#toast', HTMLElement));
 const form = element('project-form-dialog', ProjectFormDialog);
-const settings = element('terminal-settings-dialog', TerminalSettingsDialog);
+const settings = element('settings-dialog', SettingsDialog);
 const launcher = element('quick-launcher', QuickLauncher);
 
 /** A new conversation in the project's folder (to continue one, the owner picks it on the project's page). */
@@ -65,12 +66,7 @@ form.init({
 settings.init({ api, store, toast });
 launcher.init({ api, toast, onLaunched: () => void data.loadProjects() });
 
-element('#quick-open', HTMLButtonElement).addEventListener('click', () => void launcher.open());
-element('#settings', HTMLButtonElement).addEventListener('click', () => settings.open());
-element('#lock', HTMLButtonElement).addEventListener('click', async () => {
-  await api.lock().catch(() => {});
-  location.href = '/';
-});
+wireTopbar({ api, launcher, settings });
 
 const popupOpen = () => [form, settings, launcher].some((d) => d.isOpen());
 const autoLoad = () => {

@@ -47,11 +47,13 @@ test('row commands: start a usage window, open Claude in a terminal, switch the 
     await toast(ui, 'Đã bắt đầu phiên usage của ready@x.com');
     await row(ui, 'b').locator('dd', { hasText: 'hôm nay' }).waitFor();
 
-    // Mở Claude (active only), in the working folder of the top bar
-    await ui.page.locator('#cwd').fill(sandbox.home);
+    // Mở Claude (active only), in the working folder of the active account's panel (plan 08: moved from the top bar)
+    await ui.page.locator('.hero #cwd').fill(sandbox.home);
     await row(ui, 'a').locator('button[data-act="run"]').click();
     await toast(ui, 'Đã mở terminal tại');
     assert.deepEqual(terminals.at(-1), { id: 'a', mode: 'run', cwd: sandbox.home });
+    await ui.page.reload();
+    assert.equal(await ui.page.locator('.hero #cwd').inputValue(), sandbox.home, 'the folder is remembered');
 
     // ⇄ Dùng account này: lists the process it closes, then switches the whole machine
     await row(ui, 'b').locator('.btn-switch').click();

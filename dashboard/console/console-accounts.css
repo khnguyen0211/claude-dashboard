@@ -1,0 +1,198 @@
+/* "Bàn điều khiển" (plan 08, mockups/redesign-v3.html ACCOUNTS): the Accounts page — active account panel (head, keys, folder well, gauges),
+   token usage (readouts, VU meter, model meters), the rack of other accounts, shared memory. Same markup as "Bầu trời" (accounts-cards.css,
+   accounts-usage.css); materials and keys: /console/console-controls.css. */
+
+/* ---- Shared materials of this page: wells, small keys, engraved labels ---- */
+.hero-cwd, .hero-foot, .hero-limits > .empty, .gauge, .card-note, .card-details, .acc-card > .empty, .tile, .bars, .login-box, .folder, .chips .chip {
+  border-radius: var(--r-well); background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.mini-refresh, .more, .copy, .hero-actions .btn.ghost, .danger-row .btn.ghost, #connect.btn.primary { /* v3: plain keys (the accent stays for main actions) */
+  border: 0; cursor: pointer; color: var(--text); background: linear-gradient(180deg, var(--key), var(--key-lo));
+  box-shadow: inset 0 1px 0 var(--edge-hi), 0 3px 0 var(--key-base), 0 6px 10px -4px rgba(0,0,0,.4); transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), filter var(--t-fast); }
+.mini-refresh:hover:not(:disabled), .more:hover, .copy:hover { filter: brightness(1.07); }
+.mini-refresh:active:not(:disabled), .more:active, .more[aria-expanded="true"], .copy:active, .hero-actions .btn.ghost:active:not(:disabled), .danger-row .btn.ghost:active:not(:disabled) {
+  transform: translateY(2px); box-shadow: inset 0 1px 0 var(--edge-hi), 0 1px 0 var(--key-base), 0 2px 4px -2px rgba(0,0,0,.4); }
+.eyebrow, .hero-cwd .cwd-label, .extra-limit, .tile .label, .chart-head b, .badge { font: 600 10.5px/1.2 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.plan, .tag { display: inline-flex; align-items: center; height: 19px; padding: 0 6px; border-radius: 5px; white-space: nowrap; font: 700 10px/1 var(--font-mono); letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted); background: var(--well); box-shadow: var(--inset); }
+
+/* ---- Active account panel: a grid; the head row is drawn by absolutely placed parts (eyebrow, "Cập nhật", ↻) ---- */
+.hero { --pad-x: 22px; --pad-y: 20px; --head: 30px; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto 1fr;
+  column-gap: 22px; padding: calc(var(--pad-y) + var(--head) + 16px) var(--pad-x) 18px; }
+.hero::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; /* screws, like v3's .ua.screws */
+  background: radial-gradient(circle at 11px 11px, var(--screw) 0 1.8px, transparent 2.4px), radial-gradient(circle at calc(100% - 11px) 11px, var(--screw) 0 1.8px, transparent 2.4px),
+    radial-gradient(circle at 11px calc(100% - 11px), var(--screw) 0 1.8px, transparent 2.4px), radial-gradient(circle at calc(100% - 11px) calc(100% - 11px), var(--screw) 0 1.8px, transparent 2.4px); }
+.hero:not(:has(.eyebrow)) { padding-top: var(--pad-y); } /* skeleton, server error: no head */
+.hero.is-empty { grid-template-columns: minmax(0, 1fr); }
+.who { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 14px; min-width: 0; } .who-text { min-width: 0; }
+.eyebrow { position: absolute; top: var(--pad-y); left: var(--pad-x); height: var(--head); display: inline-flex; align-items: center; gap: 9px; color: var(--ok); }
+.eyebrow.warn { color: var(--warn); } .hero h2 { font: 700 24px/1.15 var(--font-ui); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.hero .plan, .card-name .plan { margin-left: 8px; vertical-align: 3px; }
+.hero .email { margin-top: 2px; font: 12.5px/1.5 var(--font-mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero.is-empty .email { white-space: normal; font-family: var(--font-body); }
+.hero-actions { grid-column: 1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+/* Work folder (theme-settings-v1 "THƯ MỤC"): a recessed row with a borderless input */
+.hero-cwd { grid-column: 1; grid-row: 3; display: flex; align-items: center; gap: 10px; height: 40px; margin-top: 14px; padding: 0 12px; min-width: 0; cursor: text; }
+.hero-cwd svg { flex: none; color: var(--muted); }
+.hero-cwd input { flex: 1 1 auto; min-width: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; outline: 0;
+  font: 12.5px var(--font-mono); font-variant-ligatures: none; color: var(--text); }
+.hero-cwd input::placeholder { font-family: var(--font-body); } .hero-cwd input:focus-visible { outline: 0; }
+.hero-cwd:focus-within { box-shadow: var(--inset), 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent); }
+/* Foot: the extra limits as a well; "Cập nhật …" and ↻ go up into the head (back into the foot on a phone) */
+.hero-foot { grid-column: 1; grid-row: 4; align-self: end; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 14px; padding: 10px 14px; min-width: 0; }
+.hero-foot:not(:has(.extra-limit)) { display: contents; }
+.hero-foot > :not(.extra-limit):not(.mini-refresh) { position: absolute; top: var(--pad-y); right: calc(var(--pad-x) + 40px); height: var(--head); display: inline-flex; align-items: center;
+  font: 12px/1 var(--font-mono); color: var(--muted); white-space: nowrap; }
+.extra-limit { display: flex; align-items: center; gap: 12px; flex: 1 1 220px; min-width: 0; }
+.extra-limit .meter.mini { flex: 1 1 auto; min-width: 40px; } .extra-limit b { font: 600 13px/1 var(--font-mono); letter-spacing: 0; color: var(--text); font-variant-numeric: tabular-nums; }
+.extra-limit.lv-warn b { color: var(--warn); } .extra-limit.lv-critical b { color: var(--danger); }
+.mini-refresh { position: absolute; top: var(--pad-y); right: var(--pad-x); --h: 30px; width: var(--h); height: var(--h); padding: calc((var(--h) - 1.3em) / 2) 0; line-height: 1.3;
+  border-radius: var(--r-key); display: inline-grid; place-items: center; }
+.mini-refresh:disabled { cursor: progress; }
+
+/* ---- Avatars: a turned knob in a ring ---- */
+.avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 700 16px/1 var(--font-ui); color: var(--text);
+  background: radial-gradient(circle at 35% 28%, var(--key), var(--key-lo) 70%); box-shadow: inset 0 1px 0 var(--edge-hi), 0 0 0 3px var(--well), 0 4px 10px -4px rgba(0,0,0,.5); }
+.avatar.lg { width: 60px; height: 60px; font-size: 24px; box-shadow: inset 0 1px 0 var(--edge-hi), 0 0 0 5px var(--well), 0 0 0 6px var(--edge-lo), 0 6px 14px -4px rgba(0,0,0,.5); }
+.hero.is-empty .avatar.lg { color: var(--warn); } .avatar.sk { background: var(--seg-off); box-shadow: none; }
+
+/* ---- Gauges: two analog dials in wells (needle-gauge.ts; first visit: loading-ghosts.ts' empty dials) ---- */
+.hero-limits { grid-column: 2; grid-row: 1 / -1; align-self: center; display: grid; grid-template-columns: repeat(2, 214px); gap: 14px; } .hero-limits:empty { display: none; }
+.hero-limits > .empty { grid-column: 1 / -1; max-width: 442px; padding: 12px 14px; overflow-wrap: anywhere; }
+.ghost-wrap { display: contents; }
+.gauge { position: relative; min-width: 0; padding: 12px 10px; display: flex; flex-direction: column; align-items: center; }
+.gauge > svg { width: 100%; height: auto; display: block; overflow: visible; margin-bottom: 8px; } .gauge .tick { stroke: var(--faint); stroke-width: 1.4; stroke-linecap: round; }
+.gauge .tick.maj { stroke: var(--muted); stroke-width: 2; } .gauge .zone { fill: none; stroke-width: 2.5; } .gauge .zone.warn { stroke: var(--led-warn); opacity: .75; }
+.gauge .zone.critical { stroke: var(--led-danger); } .gauge .track { stroke: var(--seg-off); stroke-width: 9; fill: none; }
+.gauge .val { stroke: var(--seg-on); stroke-width: 9; fill: none; stroke-dasharray: var(--pct) 100;
+  animation: gauge-val var(--t-sweep) var(--ease) backwards; transition: stroke-dasharray var(--t-sweep) var(--ease), stroke var(--t); }
+@keyframes gauge-val { from { stroke-dasharray: 0 100; } }
+.gauge .needle { transform-box: view-box; transform-origin: 100px 100px; transform: rotate(var(--angle));
+  animation: gauge-needle var(--t-sweep) var(--ease-spring) backwards; transition: transform var(--t-sweep) var(--ease-spring); }
+@keyframes gauge-needle { from { transform: rotate(-120deg); } }
+.gauge .needle line { stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; } .gauge .hub { fill: var(--key); stroke: var(--key-base); stroke-width: 1; }
+.gauge .glbl { font: 600 9.5px var(--font-ui); letter-spacing: .16em; fill: var(--muted); text-anchor: middle; }
+.gauge .read { font: 700 30px var(--font-mono); fill: var(--text); text-anchor: middle; font-variant-numeric: tabular-nums; } .gauge.lv-warn .val { stroke: var(--led-warn); }
+.gauge.lv-critical .val { stroke: var(--led-danger); } .gauge.lv-warn .read { fill: var(--warn); } .gauge.lv-critical .read { fill: var(--danger); }
+.lcd, .gauge-reset { align-self: stretch; margin-top: auto; padding: 7px 6px; border-radius: 7px; text-align: center; overflow-wrap: anywhere;
+  font: 500 11px/1.3 var(--font-mono); color: var(--muted); background: var(--panel-lo); box-shadow: inset 0 1px 3px rgba(0,0,0,.35), 0 1px 0 var(--edge-hi); }
+.lcd-at { display: block; color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.lcd b { color: var(--text); font-weight: 600; letter-spacing: .02em; white-space: nowrap; } .lcd:empty { display: none; }
+/* Empty dial while the figures are on their way: the same well, a 240° faint arc, the real name, "—" */
+.gauge.is-ghost .gauge-ring { position: relative; width: 100%; aspect-ratio: 200 / 158; margin-bottom: 8px; }
+.gauge.is-ghost .gauge-ring svg { position: absolute; left: 17%; top: 3%; width: 66%; height: auto; overflow: visible; }
+.gauge.is-ghost .track { stroke: var(--seg-off); stroke-width: 7; stroke-dasharray: 217.8 326.7; transform-box: view-box; transform-origin: 60px 60px; transform: rotate(150deg);
+  animation: ghost-pulse 1.6s ease-in-out infinite; }
+.gauge.is-ghost .gauge-center { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; }
+.gauge-name { font: 600 9.5px/1.2 var(--font-ui); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.ghost-value { font: 700 22px/1 var(--font-mono); color: var(--faint); opacity: .6; } .meter-label .ghost-value { font-size: 13px; }
+
+/* ---- Segmented meters (card limits, extra limits, model shares): a strip of cells, cut with a mask ---- */
+.meter, .share { position: relative; display: block; height: 8px; border-radius: 3px; background: var(--seg-off); overflow: hidden;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px); mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px); }
+.meter > span, .share > span { display: block; height: 100%; width: var(--pct); background: var(--seg-on);
+  animation: meter-fill var(--t-sweep) var(--ease) backwards; transition: width var(--t-sweep) var(--ease); }
+@keyframes meter-fill { from { width: 0; } }
+.lv-warn .meter > span, .meter.lv-warn > span { background: var(--led-warn); } .lv-critical .meter > span, .meter.lv-critical > span { background: var(--led-danger); }
+.meter.is-ghost, .share.is-ghost { animation: ghost-pulse 1.6s ease-in-out infinite; }
+.card-meters, .limit-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .card-meters > *, .limit-list > * { min-width: 0; }
+.meter-label { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 6px; font: 12.5px/1.3 var(--font-ui); color: var(--muted); }
+.meter-label span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meter-label b { font: 600 13px var(--font-mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.lv-warn .meter-label b { color: var(--warn); } .lv-critical .meter-label b { color: var(--danger); }
+.meter-sub { margin-top: 5px; font: 11.5px/1.3 var(--font-mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ghost-line { display: inline-block; height: 9px; max-width: 100%; border-radius: 4px; vertical-align: middle; background: var(--seg-off); animation: ghost-pulse 1.6s ease-in-out infinite; }
+.ghost-line.ghost-big { display: block; height: 28px; width: 70%; margin: 6px 0 4px; border-radius: 6px; } .is-stale { opacity: .55; transition: opacity var(--t); }
+.updating { display: inline-flex; align-items: center; gap: 7px; font: 500 12px/1 var(--font-mono); letter-spacing: 0; color: var(--muted); white-space: nowrap; }
+.updating-dot { --c: var(--led-warn); width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--c);
+  box-shadow: 0 0 0 1.5px rgba(0,0,0,.28), 0 0 8px 1px color-mix(in srgb, var(--c) 60%, transparent); animation: led-pulse 1.8s ease-in-out infinite; }
+
+/* ---- Token usage: readouts, VU meter (14 columns × 12 cells, today in accent), model meters ---- */
+.usage, .usage-ghost { display: grid; gap: 18px; } .usage { padding: 18px; }
+.usage-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .tile { min-width: 0; padding: 12px 14px; }
+.tile .value { margin-top: 6px; font: 700 28px/1.15 var(--font-mono); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+.tile .hint { font: 12px/1.4 var(--font-mono); color: var(--muted); } .chart-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.bars { --cell: 7px; --cell-gap: 3px; display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 6px; padding: 12px 12px 10px; }
+/* --cells is declared where --c is (a custom property resolves where it is declared: on .bars it would have no --c) */
+.bar, .bar::before { --cells: repeating-linear-gradient(to top, var(--c) 0 var(--cell), transparent var(--cell) calc(var(--cell) + var(--cell-gap))); }
+.bar { --c: var(--seg-off); position: relative; min-width: 0; height: calc(12 * var(--cell) + 11 * var(--cell-gap)); cursor: default; background: var(--cells); }
+.bar::before { --c: var(--seg-on); content: ""; position: absolute; left: 0; right: 0; bottom: 0; max-height: 100%; background: var(--cells);
+  height: round(nearest, var(--h), calc(var(--cell) + var(--cell-gap))); /* whole cells lit */
+  animation: vu-rise .9s steps(12, end) backwards; animation-delay: calc(var(--i, 0) * 25ms); }
+@keyframes vu-rise { from { clip-path: inset(100% 0 0 0); } }
+.bar.today::before { --c: var(--accent); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 60%, transparent)); }
+.bar:hover::before { filter: brightness(1.25); } .bar.is-ghost { animation: ghost-pulse 1.6s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 60ms); }
+.bar.is-ghost::before { content: none; } /* an empty meter: the shape, never a made-up level */
+.tip { display: none; position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); z-index: 2; pointer-events: none; padding: 6px 10px; border-radius: 8px;
+  white-space: nowrap; font: 12px/1.3 var(--font-mono); color: var(--text); background: linear-gradient(180deg, var(--panel-hi), var(--panel)); box-shadow: inset 0 1px 0 var(--edge-hi), var(--drop); }
+.bar:hover .tip { display: block; } .bar:nth-child(-n+4) .tip { left: 0; transform: none; } .bar:nth-last-child(-n+4) .tip { left: auto; right: 0; transform: none; }
+.axis { display: flex; justify-content: space-between; gap: 8px; margin: 6px 4px 0; font: 11.5px var(--font-mono); color: var(--muted); }
+.models { display: grid; gap: 10px; } .models .chart-head { margin-bottom: 0; }
+.model { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.model-name { font: 12.5px/1.3 var(--font-mono); overflow-wrap: anywhere; }
+.model-num { font: 600 12.5px var(--font-mono); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ---- Other accounts: a rack of modules; the state badge is the module's rail (LED + label), "Chi tiết" a key on it ---- */
+.acc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(296px, 1fr)); gap: 14px; } .acc-grid > .empty { grid-column: 1 / -1; padding: 18px; text-align: center; }
+.acc-card { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 0 16px 16px; } .acc-card > .empty { padding: 10px 12px; }
+.card-top { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: "rail rail" "av name"; align-items: center; gap: 0 12px; min-width: 0; }
+.card-top .avatar { grid-area: av; } .card-name { grid-area: name; min-width: 0; }
+.card-name b { display: block; font: 600 15px/1.3 var(--font-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-name > span { display: block; font: 12px/1.5 var(--font-mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge { grid-area: rail; display: flex; align-items: center; gap: 8px; height: 48px; margin-bottom: 14px; letter-spacing: .12em; }
+.badge::before { content: ""; --c: var(--led-off); width: 8px; height: 8px; flex: none; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.7) 0 1px, transparent 2.2px), var(--c);
+  box-shadow: 0 0 0 1.5px rgba(0,0,0,.28), 0 0 9px 1px color-mix(in srgb, var(--c) 65%, transparent); }
+.badge::after { content: ""; position: absolute; left: 0; right: 0; top: 48px; height: 1px; background: var(--line); } /* the rail's edge, card wide */
+.badge.ok { color: var(--ok); } .badge.ok::before { --c: var(--led-ok); } .badge.warn { color: var(--warn); } .badge.warn::before { --c: var(--led-warn); }
+.card-top:not(:has(.badge)) { padding-top: 16px; } /* skeleton: no rail yet */
+.card-note { padding: 10px 12px; font: 13px/1.5 var(--font-body); color: var(--muted); } .card-note b { color: var(--text); font-weight: 600; }
+.card-details { order: 1; } .login-box { order: 2; } /* v3: details above the keys, so keys line up at the module's foot */
+.card-actions { order: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
+.more { position: absolute; top: 9px; right: 16px; --h: 30px; height: var(--h); display: inline-flex; align-items: center; gap: 5px; padding: calc((var(--h) - 1.3em) / 2) 10px;
+  border-radius: var(--r-key); font: 600 12px/1.3 var(--font-ui); white-space: nowrap; }
+.more svg { transition: transform var(--t) var(--ease); } .acc-card.is-open .more svg { transform: rotate(180deg); }
+.card-details { display: grid; gap: 12px; padding: 12px; font-size: 12.5px; animation: rise var(--t-rise) var(--ease) backwards; }
+.kv { display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); align-items: center; gap: 8px 12px; margin: 0; } .kv dt { font: 12px/1.3 var(--font-ui); color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; font: 12px/1.4 var(--font-mono); overflow-wrap: anywhere; } .path { display: flex; align-items: center; gap: 8px; }
+.path code { flex: 1 1 auto; min-width: 0; padding: 0; background: none; box-shadow: none; color: var(--muted); direction: rtl; text-align: left;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* keeps the END of a long folder */
+.copy { flex: none; width: 26px; height: 26px; display: inline-grid; place-items: center; padding: calc((26px - 1.3em) / 2) 0; border-radius: 7px; font: 13px/1.3 var(--font-ui); }
+.limit-list { grid-template-columns: minmax(0, 1fr); } .danger-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+pre.limit-raw { margin: 8px 0 0; padding: 10px 12px; border-radius: 9px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 var(--font-mono); color: var(--text);
+  background: var(--panel-lo); box-shadow: inset 0 0 0 1px var(--line); }
+/* Web login (under a module, or in the connect popup) */
+.login-box { padding: 12px 14px; font: 13px/1.5 var(--font-body); box-shadow: var(--inset), inset 3px 0 0 var(--accent); }
+.login-box strong { font-family: var(--font-ui); } .login-box p { margin: 6px 0; color: var(--muted); } .login-box a { color: var(--accent); }
+.login-box.error { color: var(--warn); box-shadow: var(--inset), inset 3px 0 0 var(--led-warn); } .login-box .actions { display: flex; gap: 8px; margin-top: 10px; }
+.code-row { display: flex; flex-direction: column; gap: 6px; color: var(--muted); } .code-row span { display: flex; gap: 8px; }
+.code-row input { flex: 1; min-width: 0; font-family: var(--font-mono); }
+
+/* ---- Shared memory: rows with a folder well, the path's end, trust chips (v3 .tchip with an LED) ---- */
+.projects { padding: 6px 16px; } .projects > .empty { padding: 14px 0; } .projects > .sk { margin: 10px 0 !important; }
+.pm-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; padding: 12px 0; } .pm-row + .pm-row { border-top: 1px solid var(--line); }
+.folder { width: 42px; height: 42px; display: grid; place-items: center; color: var(--muted); }
+.pm-main { min-width: 0; } .pm-name { font: 600 14px/1.3 var(--font-ui); overflow-wrap: anywhere; } .tag { margin-left: 6px; vertical-align: 1px; }
+.pm-path { font: 12px/1.4 var(--font-mono); color: var(--muted); direction: rtl; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-ligatures: none; }
+.pm-side { display: flex; align-items: center; gap: 14px; font: 12.5px var(--font-mono); color: var(--muted); white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; min-width: 0; }
+.chips .chip { display: inline-block; height: 24px; max-width: 100%; min-width: 0; padding: 0 9px; border-radius: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: 500 11.5px/24px var(--font-mono); color: var(--muted); }
+.chips .chip::before { content: ""; --c: var(--led-ok); display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; vertical-align: 0; background: var(--c);
+  box-shadow: 0 0 0 1.5px rgba(0,0,0,.28), 0 0 8px 1px color-mix(in srgb, var(--c) 60%, transparent); }
+.chips .chip.warn { color: var(--warn); } .chips .chip.warn::before { --c: var(--led-warn); }
+
+/* ---- Narrower screens (v3 breakpoints; the hero and modules pass the layout audit at 768 and 390) ---- */
+@media (max-width: 1100px) { .hero-limits { grid-template-columns: repeat(2, 196px); } }
+@media (max-width: 960px) {
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } .hero-foot { align-self: auto; }
+  .hero-limits { grid-column: 1; grid-row: 5; margin-top: 18px; grid-template-columns: repeat(2, minmax(0, 240px)); justify-content: center; } .hero-limits > .empty { max-width: none; }
+}
+@media (max-width: 640px) {
+  .hero { --pad-x: 14px; --pad-y: 16px; padding-bottom: 16px; } .hero h2 { font-size: 20px; } .avatar.lg { width: 50px; height: 50px; font-size: 20px; } .hero-actions { gap: 8px; }
+  .hero-actions .btn, .card-actions .btn.primary { --h: 44px; } .hero-cwd { height: 44px; }
+  /* the head keeps only the LED + label; "Cập nhật …" and ↻ sit in the foot row */
+  .hero-foot, .hero-foot:not(:has(.extra-limit)) { display: flex; } .hero-foot > :not(.extra-limit):not(.mini-refresh), .mini-refresh { position: static; }
+  .hero-foot > :not(.extra-limit):not(.mini-refresh) { margin-left: auto; } .hero-limits { gap: 10px; } .gauge { padding: 8px 6px; } .lcd, .gauge-reset { padding: 6px 4px; font-size: 10.5px; }
+  .usage-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .usage-tiles .tile:first-child { grid-column: 1 / -1; } .tile .value { font-size: 24px; } .bars { gap: 3px; padding: 10px 8px; }
+  .model { grid-template-columns: minmax(0, 130px) minmax(0, 1fr) auto; gap: 10px; } .acc-grid { grid-template-columns: minmax(0, 1fr); } .pm-row { grid-template-columns: 42px minmax(0, 1fr); }
+  .pm-side { grid-column: 2; justify-content: space-between; }
+}

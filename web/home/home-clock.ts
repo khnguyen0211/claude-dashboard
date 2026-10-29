@@ -1,6 +1,6 @@
 // Home page clock: HH:MM:SS where each changed digit slides in, a seconds sweep bar, the time-of-day
 // greeting (time-of-day.ts, shared with every page) and day / week / year progress.
-import { periodOf } from '../shared/time-of-day.ts';
+import { PERIOD_NAMES, periodOf } from '../shared/time-of-day.ts';
 import { isoWeek, progressOf } from './calendar-progress.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -48,6 +48,7 @@ export function startClock({ reducedMotion }: { reducedMotion: boolean }): void 
     const period = periodOf(now.getHours());
     $('greeting').textContent = period.greeting;
     $('period-icon').textContent = period.icon;
+    $('period-name').textContent = PERIOD_NAMES[period.key]; // shown only by the "Bàn điều khiển" sky window
     $('date').textContent = now.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
     const p = progressOf(now);

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isoWeek, progressOf } from '../../../web/home/calendar-progress.ts';
-import { periodOf } from '../../../web/shared/time-of-day.ts';
+import { PERIOD_NAMES, periodOf } from '../../../web/shared/time-of-day.ts';
 
 test('greeting follows the real time of day (00:33 is late night, not morning)', () => {
   assert.equal(periodOf(0).key, 'night');
@@ -27,4 +27,11 @@ test('day and year progress', () => {
   assert.equal(p.dayOfYear, 277);
   assert.equal(p.daysInYear, 365);
   assert.equal(progressOf(new Date(2028, 11, 31)).daysInYear, 366); // leap year
+});
+
+test('every part of the day has a name (the console home page labels its sky window with it)', () => {
+  assert.deepEqual(
+    [0, 6, 12, 19].map((h) => PERIOD_NAMES[periodOf(h).key]),
+    ['Đêm', 'Sáng sớm', 'Ban ngày', 'Chiều tối'],
+  );
 });

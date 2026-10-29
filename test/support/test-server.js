@@ -97,6 +97,9 @@ export async function startTestServer({ auth = fakeAuth(), sessionManager = fake
     });
   }
 
+  // `npm run test:ui:console` (plan 08): the whole run in the "Bàn điều khiển" UI, every scenario, every layout rule
+  if (process.env.CAD_UI_THEME) await request('POST', '/api/settings', { ui: process.env.CAD_UI_THEME });
+
   return {
     port, auth, sessionManager, terminals, opened, folderPicker, openedFiles, request,
     get: (p, opts) => request('GET', p, undefined, opts),

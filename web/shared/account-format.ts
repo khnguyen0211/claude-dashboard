@@ -69,8 +69,8 @@ export function limitLabel(l: Pick<UsageLimit, 'kind' | 'scope' | 'label'>): str
 
 export type LimitLevel = { readonly cls: '' | 'lv-warn' | 'lv-critical'; readonly icon: string; readonly text: string };
 
-const WARN_AT = 80;
-const CRITICAL_AT = 95;
+export const WARN_AT = 80;
+export const CRITICAL_AT = 95;
 
 /** How close a limit is to running out. */
 export function limitLevel(percent: number): LimitLevel {

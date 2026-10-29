@@ -1,0 +1,106 @@
+/* "Bàn điều khiển" (plan 08, mockups/redesign-v3.html § PROJECT DETAIL): a project's page — the wide work frame under
+   the top bar down to the bottom of the screen: the left panel (name, + Mới, the tab switch with count plates, the
+   tab's list: conversations / tree / Harness) and the right panel (the chosen conversation's head, keys and turns, or
+   a file with line numbers). Same markup as "Bầu trời" (project-detail.css, project-conversations.css).
+   Conversations and Harness tabs: console-project-conversations.css. Running mark, ★, faded shapes: console-projects.css.
+   Keys, wells, LEDs: console-controls.css. */
+
+.page { padding-bottom: 16px; } /* the work frame ends at the bottom of the screen (the top bar does not move) */
+
+/* ---- Work frame: up to 1200px, centred on the column, at least 48px from the screen edges (decision 51) ---- */
+.pd-work { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 14px; height: max(480px, calc(100dvh - 126px)); } /* lists and panes scroll, not the page */
+.pd-work[data-wide] { width: max(100%, min(1200px, 100vw - 96px)); align-self: center; }
+.pd-side { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; padding: 14px; }
+.pd-pane, .pd-main { display: grid; min-height: 0; min-width: 0; }
+.pd-pane { grid-template-rows: auto minmax(0, 1fr); }
+.pd-pane[data-tab="source"], .pd-pane[data-tab="harness"] { grid-template-rows: minmax(0, 1fr); }
+.pd-pane[hidden], .pd-main[hidden] { display: none; }
+
+/* ---- Left head: name, ★, + Mới key; the tabs as a recessed switch, the open one a raised key ---- */
+.pd-head { display: grid; gap: 12px; margin-bottom: 12px; }
+.pd-name { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 30px; }
+.pd-name h1 { font: 700 17px/1.2 var(--font-ui); }
+.pd-name .p-pin { flex: none; }
+.pd-name.is-ghost .ghost-line { width: 55%; height: 14px; }
+.pd-name[role="alert"] { color: var(--muted); font: 13px/1.4 var(--font-body); }
+.pd-back { margin-left: auto; flex: none; color: var(--accent); white-space: nowrap; font: 600 12.5px var(--font-ui); }
+.pd-new { --h: 30px; margin-left: auto; padding-inline: 11px; font-size: 12.5px; }
+.pd-tabs { display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.pd-tabs a { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px;
+  text-decoration: none; white-space: nowrap; font: 600 12.5px/1 var(--font-ui); color: var(--muted); transition: color var(--t), background var(--t), box-shadow var(--t); }
+.pd-tabs a:hover { color: var(--text); }
+.pd-tabs a[aria-current="page"] { color: var(--text); background: linear-gradient(180deg, var(--key), var(--key-lo));
+  box-shadow: inset 0 1px 0 var(--edge-hi), 0 2px 0 var(--key-base), 0 3px 6px -2px rgba(0,0,0,.35); }
+.pd-tabs .count { height: 17px; padding: 0 5px; font-size: 10.5px; }
+
+/* ---- Source: the folder root and its two keys, then the tree ---- */
+.pd-tree { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.pd-tools { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 2px 10px 4px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+.pd-root { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 30px; margin-right: auto; font: 600 12.5px/1.2 var(--font-mono); color: var(--muted); }
+.pd-root svg { flex: none; color: var(--accent); }
+.pd-tool { --h: 30px; }
+.btn.ghost.pd-tool, .fhead .btn.ghost { color: var(--text); background: linear-gradient(180deg, var(--key), var(--key-lo)); /* raised keys, as v3 */
+  box-shadow: inset 0 1px 0 var(--edge-hi), 0 3px 0 var(--key-base), 0 6px 10px -4px rgba(0,0,0,.4); }
+.btn.ghost.pd-tool:active, .fhead .btn.ghost:active { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--edge-hi), 0 1px 0 var(--key-base); }
+
+/* Thin scrollbars, no track, no arrows; the thumb darkens while the pointer is over the box */
+.thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.thin-scroll::-webkit-scrollbar-button { display: none; }
+.thin-scroll::-webkit-scrollbar-track, .thin-scroll::-webkit-scrollbar-corner { background: transparent; }
+.thin-scroll::-webkit-scrollbar-thumb { border-radius: 6px; background: color-mix(in srgb, var(--muted) 25%, transparent); }
+.thin-scroll:hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--muted) 55%, transparent); }
+@supports not selector(::-webkit-scrollbar) {
+  .thin-scroll { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 30%, transparent) transparent; }
+}
+
+/* Tree rows: chevron, icon, name, tag, size / count; the chosen file sits in a well */
+.tree { overflow: auto; min-height: 0; display: grid; align-content: start; gap: 1px; padding-right: 2px; }
+.node { display: grid; grid-template-columns: 12px 16px minmax(0, 1fr) auto auto; gap: 6px; align-items: center; width: 100%; min-height: 34px;
+  padding: 0 8px 0 calc(8px + var(--d, 0) * 14px); border: 0; border-radius: 9px; background: none; color: var(--text);
+  font: 13.5px/1.3 var(--font-ui); text-align: left; cursor: pointer; transition: background var(--t-fast); }
+.node:hover, .node:focus-visible { background: var(--line); outline: none; }
+.node[aria-selected="true"] { background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.node .chev { color: var(--faint); font-size: 8px; transition: transform var(--t-fast); }
+.node[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.node .ic { display: grid; color: var(--muted); }
+.node .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.node.is-ai .nm { font-weight: 600; }
+.ai-tag { padding: 2px 5px; border-radius: 4px; white-space: nowrap; font: 600 10px/1.2 var(--font-mono); color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+.node .meta { grid-column: 5; white-space: nowrap; font: 11.5px/1 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tree-note { padding: 4px 8px 4px calc(32px + var(--d, 0) * 14px); font: 12px/1.4 var(--font-mono); color: var(--muted); }
+.tree-note.is-error { color: var(--warn); }
+.tree-ghost { height: 12px; margin: 11px 10px; }
+
+/* ---- Right panel: a file (Source, Harness) ---- */
+.pd-file { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); min-height: 0; overflow: hidden; }
+.pd-file:has(> .fstate:only-child) { grid-template-rows: minmax(0, 1fr); }
+/* Head: path (mono) over size · last change, keys at the end */
+.fhead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3px 14px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.crumbs { grid-column: 1; display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; font: 13.5px/1.35 var(--font-mono); color: var(--muted); }
+.crumbs b { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.fmeta { grid-column: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px/1.3 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.fmeta:empty { display: none; }
+.fhead .pd-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 8px; }
+.code { margin: 0; overflow: auto; min-height: 0; padding: 14px 0; counter-reset: ln; tab-size: 2; font: 12.5px/1.75 var(--font-mono); font-variant-ligatures: none; }
+.code span { display: block; padding-right: 16px; white-space: pre; }
+.code span::before { counter-increment: ln; content: counter(ln); display: inline-block; box-sizing: border-box; width: 52px; padding-right: 16px; text-align: right; color: var(--faint); user-select: none; }
+.code.is-ghost { display: grid; align-content: start; gap: 12px; padding: 18px; }
+.code.is-ghost .ghost-line::before { content: none; }
+.fstate { display: grid; place-items: center; align-content: center; gap: 8px; padding: 30px 20px; text-align: center; font: 13px/1.5 var(--font-body); color: var(--muted); }
+.fstate .big { font-size: 26px; }
+.fstate b { font: 600 15px/1.3 var(--font-ui); color: var(--text); }
+
+/* ---- Phones / tablets: one column, the list above the chosen item (the page scrolls to it under 760px) ---- */
+@media (max-width: 1100px) {
+  .pd-work { grid-template-columns: 300px minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .page { padding-bottom: 64px; }
+  .on-pc { display: none; }
+  .pd-work { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .pd-work[data-wide] { width: auto; align-self: stretch; }
+  .tree { max-height: 46vh; }
+  .pd-file { min-height: 420px; scroll-margin-top: 12px; }
+  .code { max-height: 70vh; }
+}

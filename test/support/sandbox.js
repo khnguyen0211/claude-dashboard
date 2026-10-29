@@ -12,6 +12,7 @@ import { Account } from '../../src/domain/account/account.ts';
 import { ClaudeConfigLayout } from '../../src/infrastructure/claude-code/claude-config-layout.ts';
 import { MIGRATIONS } from '../../src/infrastructure/persistence/sqlite/migrations.ts';
 import { SqliteAccountRepository } from '../../src/infrastructure/persistence/sqlite/sqlite-account-repository.ts';
+import { SqliteAppSettings } from '../../src/infrastructure/persistence/sqlite/sqlite-app-settings.ts';
 import { SqliteDatabase } from '../../src/infrastructure/persistence/sqlite/sqlite-database.ts';
 
 const HELD = new Set(['EPERM', 'EBUSY', 'ENOTEMPTY']);
@@ -143,6 +144,8 @@ export class Sandbox {
     const tables = db.all("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'");
     for (const { name } of tables) db.run(`DELETE FROM "${name}"`);
     db.run('PRAGMA foreign_keys = ON');
+    // `npm run test:ui:console` (plan 08): the run's UI survives every reset, as the owner's choice would
+    if (process.env.CAD_UI_THEME) new SqliteAppSettings(db).set('ui', process.env.CAD_UI_THEME);
     fs.rmSync(this.accountsFile, { force: true });
     fs.rmSync(this.claudeLog, { force: true });
   }

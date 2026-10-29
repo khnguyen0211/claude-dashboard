@@ -23,6 +23,8 @@ const COMMON = {
 export const BUILDS = [
   { ...COMMON, entryPoints: { dashboard: 'web/dashboard/main.ts', projects: 'web/projects/main.ts', 'project-detail': 'web/project-detail/main.ts' }, outdir: 'dashboard/dist' },
   { ...COMMON, entryPoints: { home: 'web/home/main.ts' }, outdir: 'public/dist' },
+  // Classic (non-module) script loaded first in <head> of every page: light / dark before the first paint (plan 08)
+  { ...COMMON, format: 'iife', entryPoints: { 'appearance-boot': 'web/appearance-boot.ts' }, outdir: 'public/dist' },
 ];
 
 if (process.argv[1] && path.resolve(process.argv[1]) === import.meta.filename) {

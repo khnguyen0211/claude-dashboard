@@ -1,0 +1,91 @@
+/* "Bàn điều khiển" UI (plan 08, mockups/redesign-v3.html): tokens, sky palettes, base. Light = Braun aluminium, dark =
+   graphite anodised; light / dark is data-theme on <html> (web/shared/appearance.ts). Loaded only when the owner chose this
+   UI (the server drops the other UI's <link>s: src/interfaces/http/appearance-html.ts). Materials and controls:
+   console-controls.css; pages: console-home.css, /manage/console/*.css. */
+:root {
+  --font-ui: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --font-body: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+  /* Motion: one set for every page */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.42, .55, 1);
+  --t-fast: .12s; --t: .22s; --t-rise: .6s; --t-sweep: 1.3s; --stagger: 60ms;
+  --r-panel: 16px; --r-well: 10px; --r-key: 9px;
+
+  --chassis: #d8d4cc; --chassis-2: #cbc6bc;
+  --panel: #e9e6e0; --panel-hi: #f5f3ef; --panel-lo: #dedad2;
+  --well: #d5d1c9; --well-lo: #cac5bc;
+  --edge-hi: rgba(255,255,255,.9); --edge-lo: rgba(80,68,50,.2);
+  --drop: 0 1px 0 rgba(255,255,255,.55), 0 16px 30px -16px rgba(70,58,40,.5), 0 2px 5px rgba(70,58,40,.16);
+  --inset: inset 0 2px 5px rgba(70,58,40,.24), inset 0 -1px 0 rgba(255,255,255,.75);
+  --text: #1f1e1b; --muted: #55524c; --faint: #67635c; --line: rgba(70,58,40,.14);
+  --key: #f6f4f0; --key-lo: #e4e0d8; --key-base: #b5afa4;
+  --accent: #e8591a; --accent-hi: #f57a3f; --accent-base: #a43f10; --accent-ink: #1b0c04;
+  --ok: #146b37; --warn: #8a5000; --danger: #b3271e;
+  --led-ok: #22b45c; --led-warn: #f0a020; --led-danger: #e5392d; --led-off: #b3ada2;
+  --seg-off: rgba(70,58,40,.13); --seg-on: #6d685f; --seg-ok: #6d685f;
+  --screw: rgba(70,58,40,.3);
+  --noise-op: .28;
+  --bubble: linear-gradient(180deg, #f8f6f2, #ece8e1);
+
+  /* The names the shared templates use in inline styles (project colours, model shares…), mapped onto this UI */
+  --bg: var(--chassis); --surface: var(--panel); --surface-2: var(--panel-lo); --border: var(--line);
+  --accent-2: var(--accent-hi); --glass-border: var(--line); --radius: var(--r-well); --radius-sm: var(--r-well); --radius-lg: var(--r-panel);
+  --mono: 12px var(--font-mono);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --chassis: #131416; --chassis-2: #0d0e0f;
+  --panel: #1f2023; --panel-hi: #292a2e; --panel-lo: #1a1b1d;
+  --well: #121315; --well-lo: #0c0d0e;
+  --edge-hi: rgba(255,255,255,.08); --edge-lo: rgba(0,0,0,.75);
+  --drop: 0 1px 0 rgba(255,255,255,.025), 0 20px 36px -16px rgba(0,0,0,.85), 0 2px 5px rgba(0,0,0,.5);
+  --inset: inset 0 2px 7px rgba(0,0,0,.75), inset 0 -1px 0 rgba(255,255,255,.05);
+  --text: #ecebe7; --muted: #a9a69f; --faint: #8f8c85; --line: rgba(255,255,255,.07);
+  --key: #34353a; --key-lo: #292a2e; --key-base: #08090a;
+  --accent: #ff6a2b; --accent-hi: #ff8b55; --accent-base: #8a3410; --accent-ink: #1b0c04;
+  --ok: #5ad68a; --warn: #f2b545; --danger: #ff6d60;
+  --led-ok: #39d572; --led-warn: #f5ac2a; --led-danger: #ff4a3d; --led-off: #3b3c40;
+  --seg-off: rgba(255,255,255,.055); --seg-on: #9a968e;
+  --screw: rgba(0,0,0,.7);
+  --noise-op: .45;
+  --bubble: linear-gradient(180deg, #303135, #27282c);
+  color-scheme: dark;
+}
+
+/* ---- Sky palettes: the same 4 periods as web/shared/time-of-day.ts (home sky window, strip under the top bar) ---- */
+body { --c1: #8ec5ff; --c2: #9be8d1; --c3: #ffb48a; --c4: #c9b8ff;
+  --sky: linear-gradient(180deg, #3f8fde 0%, #7dbff3 52%, #d4ecff 100%); --stars: 0; --orb: #fff4d2; --orb-glow: rgba(255,238,190,.75); --orb-top: 18%; --hill: rgba(36,62,84,.5); }
+body[data-period="dawn"] { --c1: #ffb38a; --c2: #ff8fab; --c3: #c3a6ff; --c4: #ffd27a;
+  --sky: linear-gradient(180deg, #2c2f63 0%, #7a5b9a 40%, #ff9a8a 76%, #ffd27a 100%); --stars: .3; --orb: #ffd9a0; --orb-glow: rgba(255,190,120,.6); --orb-top: 60%; --hill: rgba(40,28,60,.6); }
+body[data-period="dusk"] { --c1: #ff9a62; --c2: #e46aa8; --c3: #8f7cf0; --c4: #ffc46b;
+  --sky: linear-gradient(180deg, #24204a 0%, #6c4f9e 38%, #e46aa8 68%, #ff9a62 100%); --stars: .4; --orb: #ffb36b; --orb-glow: rgba(255,150,90,.6); --orb-top: 64%; --hill: rgba(36,22,48,.68); }
+body[data-period="night"] { --c1: #3b4a8f; --c2: #6b4fc2; --c3: #2a7f9e; --c4: #c96442;
+  --sky: linear-gradient(180deg, #060918 0%, #111938 46%, #2a2240 80%, #46302c 100%); --stars: 1; --orb: #ebe6da; --orb-glow: rgba(230,225,210,.28); --orb-top: 20%; --hill: rgba(4,6,14,.78); }
+
+/* ---- Base ---- */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+[data-only="sky"] { display: none !important; } /* parts only the "Bầu trời" UI shows */
+.bg { display: none !important; } /* the full-page sky is "Bầu trời"'s; here the chassis is the background (not drawn: ambient-sky.ts) */
+html { background: var(--chassis); }
+body { margin: 0; min-height: 100vh; font: 14px/1.5 var(--font-ui); color: var(--text); -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  background: radial-gradient(130% 90% at 50% -20%, var(--chassis) 30%, var(--chassis-2)); }
+body::before { /* fine machining grain over the whole chassis */
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: var(--noise-op); mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+h1, h2, h3 { margin: 0; letter-spacing: -.01em; font-family: var(--font-ui); }
+p { font-family: var(--font-body); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+/* Another UI was chosen: the page fades out, then reloads in it (web/shared/appearance-picker.ts) */
+html.ui-leaving body { opacity: 0; transition: opacity .2s ease; }
+
+/* Entrance: rise with stagger (same --i as "Bầu trời") */
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+.rise { animation: rise var(--t-rise) var(--ease) backwards; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

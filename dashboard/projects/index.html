@@ -5,11 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Claude Projects</title>
   <link rel="icon" type="image/svg+xml" href="/icons/claude-management.svg">
-  <link rel="stylesheet" href="/theme.css">
-  <link rel="stylesheet" href="/ambient-sky.css">
-  <link rel="stylesheet" href="/manage/page-frame.css">
-  <link rel="stylesheet" href="/manage/accounts-dialogs.css">
-  <link rel="stylesheet" href="/manage/projects.css">
+  <link rel="stylesheet" href="/theme.css" data-ui="sky">
+  <link rel="stylesheet" href="/ambient-sky.css" data-ui="sky">
+  <link rel="stylesheet" href="/appearance-picker.css" data-ui="sky">
+  <link rel="stylesheet" href="/manage/page-frame.css" data-ui="sky">
+  <link rel="stylesheet" href="/manage/accounts-dialogs.css" data-ui="sky">
+  <link rel="stylesheet" href="/manage/projects.css" data-ui="sky">
+  <link rel="stylesheet" href="/console/console-fonts.css" data-ui="console">
+  <link rel="stylesheet" href="/console/console-tokens.css" data-ui="console">
+  <link rel="stylesheet" href="/console/console-controls.css" data-ui="console">
+  <link rel="stylesheet" href="/manage/console/console-frame.css" data-ui="console">
+  <link rel="stylesheet" href="/manage/console/console-dialogs.css" data-ui="console">
+  <link rel="stylesheet" href="/manage/console/console-project-and-settings-dialogs.css" data-ui="console">
+  <link rel="stylesheet" href="/manage/console/console-projects.css" data-ui="console">
+  <link rel="stylesheet" href="/appearance-previews.css">
+  <!-- Light / dark before the first paint (plan 08); the server already put data-ui / data-mode on <html> -->
+  <script src="/dist/appearance-boot.js"></script>
 </head>
 <body data-period="day">
   <!-- Same calm sky as the Accounts page -->
@@ -31,20 +42,23 @@
       <button id="quick-open" class="icon-btn" type="button" title="Mở nhanh project (Ctrl K)" aria-label="Mở nhanh project">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       </button>
-      <button id="settings" class="icon-btn" type="button" title="Mở Claude Code bằng PowerShell hay Windows Terminal" aria-label="Cài đặt terminal">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg>
+      <button id="settings" class="icon-btn" type="button" title="Cài đặt: giao diện, màu, terminal" aria-label="Cài đặt">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
       </button>
       <button id="lock" class="icon-btn" type="button" title="Khoá và về trang chủ" aria-label="Khoá">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
       </button>
     </header>
 
+    <!-- "Bàn điều khiển" only: the time-of-day sky as a thin strip under the top bar (the full sky is "Bầu trời"'s) -->
+    <div class="sky-strip-slot" data-only="console" aria-hidden="true"><div class="sky-strip"></div></div>
+
     <project-list></project-list>
   </div>
 
   <!-- Popups: rendered by their components (web/projects/components/, web/shared/quick-launcher.ts) -->
   <project-form-dialog></project-form-dialog>
-  <terminal-settings-dialog></terminal-settings-dialog>
+  <settings-dialog></settings-dialog>
   <quick-launcher></quick-launcher>
 
   <div id="toast" class="toast" role="status"></div>

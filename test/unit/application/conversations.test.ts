@@ -18,6 +18,7 @@ import {
   turn,
 } from '../../support/conversation-fakes.ts';
 import { FakeFolders, MemoryLaunches, MemoryProjects, RecordingLauncher } from '../../support/project-fakes.ts';
+import { DEFAULT_SETTINGS } from '../../../src/domain/settings/app-settings.ts';
 
 const CRM = 'C:\\work\\crm';
 const WEB = 'C:\\work\\crm\\apps\\web';
@@ -70,7 +71,7 @@ function setup() {
     index,
     launcher,
     launches,
-    settings: { all: () => ({ terminal: 'powershell' }) },
+    settings: { all: () => DEFAULT_SETTINGS },
     events: new RecordingEvents(),
     newSessionId: () => COPY,
   });

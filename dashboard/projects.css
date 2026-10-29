@@ -1,21 +1,8 @@
 /* Projects page (/manage/projects/), mockup v2 (mockups/project-management-v2.html). Frame, buttons, glass,
    card hover (.glow-card), motion tokens: page-frame.css + /theme.css. Popups: accounts-dialogs.css (.modal).
+   The top bar's account chip and the "Cài đặt" popup are every managed page's: page-frame.css.
    Checklist (design-guidelines §7): cards share one structure with actions on the bottom edge; one line per
    fact; chips and buttons never wrap. */
-
-/* ---- Account chip (top bar): the account terminals open with ---- */
-.chip { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; text-decoration: none; color: var(--text); white-space: nowrap; max-width: min(420px, 60vw); transition: border-color var(--t); }
-.chip:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
-.chip .email { max-width: 220px; }
-.chip .pct { color: var(--muted); font-variant-numeric: tabular-nums; display: inline-flex; gap: 4px; }
-.chip .pct b { color: var(--text); font-weight: 650; }
-.chip .pct b.lv-warn { color: var(--warn); }
-.chip .pct b.lv-critical { color: var(--danger); }
-.chip.is-warn { color: var(--warn); }
-.chip.is-ghost .ghost-line { width: 180px; }
-.chip .initial { display: none; width: 20px; height: 20px; border-radius: 50%; place-items: center; font-size: 11px; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
-.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent); }
-.dot.warn { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 20%, transparent); }
 
 /* ---- Cards: 4 rows (top, facts, flexible gap, actions) so a row of cards lines up ---- */
 .p-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; perspective: 900px; }
@@ -94,31 +81,14 @@
 .pf-folder-text { min-width: 0; display: grid; }
 .pf-folder-text .p-path { font-size: 11.5px; }
 
-/* ---- Terminal setting ---- */
-.ts-choices { display: grid; gap: 8px; margin-top: 12px; }
-.ts-choice { display: grid; gap: 2px; text-align: left; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: color-mix(in srgb, var(--surface) 50%, transparent); color: var(--text); font: inherit; cursor: pointer; transition: border-color var(--t), background var(--t); }
-.ts-choice:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
-.ts-choice[aria-checked="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
-.ts-choice span { font-size: 12.5px; }
-
-/* ---- Narrower screens: the chip gives up words before the top bar gives up its row (checklist §7.3) ---- */
-@media (max-width: 1100px) {
-  .chip.has-figures .email { display: none; } /* figures say more than the email; without them the email stays */
-  .chip .email { max-width: 150px; }
-}
+/* ---- Narrower screens ---- */
 @media (max-width: 760px) {
-  .chip.has-figures .email, .chip .lbl { display: none; }
-  .chip .email { display: none; }
-  .chip:not(.has-figures) .initial { display: inline-grid; } /* no figures yet: the account's initial, email in the title */
-  .chip { padding: 6px 10px; gap: 6px; }
-  #quick-open, #settings { display: none; } /* a keyboard shortcut; terminals only open on the computer */
   .pf-browse { display: none; } /* the folder dialog opens on the computer: pick a suggestion or paste */
   .pf-folder { padding-right: 12px; }
 }
 @media (max-width: 480px) {
   .p-grid { grid-template-columns: minmax(0, 1fr); }
   .modal-actions .push-left { flex-basis: 100%; margin-right: 0; }
-  .chip.is-warn .chip-text { display: none; } /* the warning dot stays, its title says why */
   .fs-rows { grid-template-columns: minmax(0, 1fr) 0 auto auto; }
   .fs-row .p-path { display: none; } /* the row's title has the full folder */
 }

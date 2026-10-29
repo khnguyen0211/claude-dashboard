@@ -19,3 +19,6 @@ export function periodOf(hour: number): TimeOfDay {
   if (hour < 22) return { key: 'dusk', greeting: 'Chào buổi tối', icon: '🌆' };
   return { key: 'night', greeting: 'Chào buổi tối', icon: '🌙' };
 }
+
+/** Name of each part of the day (the "Bàn điều khiển" home page labels its sky window with it, plan 08). */
+export const PERIOD_NAMES: Readonly<Record<Period, string>> = { dawn: 'Sáng sớm', day: 'Ban ngày', dusk: 'Chiều tối', night: 'Đêm' };

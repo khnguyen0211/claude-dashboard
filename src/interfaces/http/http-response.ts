@@ -3,7 +3,7 @@
 import type { ServerResponse } from 'node:http';
 
 export interface ServeFileOptions {
-  /** Rewrites HTML pages before sending (dev mode: live reload script). */
+  /** Rewrites HTML pages before sending (the owner's appearance; dev mode: live reload script). */
   transformHtml?: (html: string) => string;
 }
 

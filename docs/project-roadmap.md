@@ -3,7 +3,7 @@
 Trạng thái hiện tại và việc tiếp theo. Cập nhật khi một việc xong hoặc phát sinh (Definition of Done).
 Lịch sử chi tiết các phase refactor: `plans/02-clean-code-refactor.md`.
 
-_Cập nhật: 23/10/2026._
+_Cập nhật: 29/10/2026._
 
 ## Đã xong
 | Khi | Việc |
@@ -22,6 +22,7 @@ _Cập nhật: 23/10/2026._
 | 20/10/2026 | **Plan 05 Phase 1 — Xem (conversations)**: Claude Code thật 2.1.304 trả lời bảng K (test hợp đồng + fixture đã làm sạch); đọc transcript tăng dần vào index SQLite (v3), giống `/resume` (quyết định 47–51); API danh sách + ★/ẩn; trang project v4: tab Conversations / Source / Harness trong URL, khung 1200px (`[data-wide]`); probe định dạng transcript trong `doctor`; sửa bug: `claude` mở từ trong một session Claude Code không ghi transcript (biến môi trường kế thừa) |
 | 21/10/2026 | Luật 11–12 cho mọi feature (quyết định 52); plan 05 Phase 2 bỏ "Tiếp tục mới nhất" (quyết định 53) |
 | 23/10/2026 | **Plan 05 Phase 2 — Đọc và mở (conversations)**, chờ chủ dự án review: đọc lại các lượt (nhánh đang dùng, nhánh tool song song, qua mốc compact; quyết định 54, đo trên 279 transcript thật), Xem cũ hơn; ▶ Tiếp tục / ⑂ Bản sao conversation đã chọn ở thư mục Claude Code cất nó; popup đang chạy (terminal / nền); gỡ mọi chỗ đoán "mới nhất" (thẻ, Ctrl K, Accounts, `claude-switch`); ẩn dòng không tiêu đề; kiểm bằng Claude thật; đo hiệu năng §10 |
+| 29/10/2026 | **Plan 08 — Quản lý giao diện**: 2 giao diện ("Bầu trời", "Bàn điều khiển" theo `mockups/redesign-v3.html`) × Theo máy / Sáng / Tối, lưu trên server, áp mọi trang không nháy màu; topbar Accounts = Projects, popup "Cài đặt" (quyết định 61–62); mọi test UI chạy ở cả hai giao diện |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 | Việc | Ghi chú |
@@ -30,7 +31,7 @@ _Cập nhật: 23/10/2026._
 | **Conversations — review Phase 2** | Chủ dự án review (`plans/05-conversations-implementation.md` §12 "Phase 2 xong"); còn chờ quyết định: số conversation trên thẻ project (chưa có trên mockup) |
 | **Harness** | Feature riêng, theo `docs/claude-code-integration.md` |
 | **Sổ tay Claude Code mới** | Chờ plan của chủ dự án (bản cũ: commit `9cb195c`) |
-| **Design system** | Gom mọi màu / bo góc / chuyển động thành token, trang mẫu UI, đổi "vibe" ở một chỗ (bước đầu đã làm: `public/ambient-sky.css`, `web/shared/`) |
+| **Design system** | Gom mọi màu / bo góc / chuyển động thành token, trang mẫu UI (đã có: 2 giao diện chọn được, plan 08; còn: màu riêng trong CSS/TS của "Bầu trời", icon SVG thay ký tự ↻ ⚠ ⇄) |
 
 ## Việc dở / nợ kỹ thuật
 - Eval agent: chạy lại khi đổi luật / model; kịch bản B có điểm yếu đã biết ở `docs/agent-evals.md` (mỗi kịch bản 1–2 lượt mỗi model là ít để kết luận chắc).

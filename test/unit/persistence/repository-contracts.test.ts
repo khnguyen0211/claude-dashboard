@@ -147,12 +147,13 @@ test('[sqlite] removing an account removes its activation (foreign key cascade)'
 test('[sqlite] settings: defaults, saved values, invalid values refused, stale values fall back', (t) => {
   const s = sandbox(t);
   const settings = new SqliteAppSettings(s.db());
-  assert.deepEqual(settings.all(), { terminal: 'powershell' });
+  const defaults = { terminal: 'powershell', ui: 'sky', mode: 'system' }; // plan 08 added ui + mode
+  assert.deepEqual(settings.all(), defaults);
   settings.set('terminal', 'windows-terminal');
-  assert.deepEqual(new SqliteAppSettings(s.db()).all(), { terminal: 'windows-terminal' });
+  assert.deepEqual(new SqliteAppSettings(s.db()).all(), { ...defaults, terminal: 'windows-terminal' });
   assert.throws(() => settings.set('terminal', 'cmd' as never), { code: 'SETTING_INVALID', params: { key: 'terminal' } });
   s.db().run(`UPDATE app_settings SET value = '"removed-option"' WHERE key = 'terminal'`);
-  assert.deepEqual(settings.all(), { terminal: 'powershell' });
+  assert.deepEqual(settings.all(), defaults);
 });
 
 test('[sqlite] audit log: one row per event with the account it is about; a failure never throws', (t) => {

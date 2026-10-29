@@ -1,0 +1,104 @@
+/* "Bàn điều khiển" (plan 08): the popups of the top bar and of Projects, as in mockups/console-theme-dialogs-v1.html —
+   add / edit project (folder key, chosen folder well, swatches), the folders Claude Code opened, Ctrl K, "Cài đặt". The
+   popup frame, fields and lamps they sit in: console-dialogs.css. Same markup as "Bầu trời" (projects.css, page-frame.css). */
+
+/* ---- Add / edit project (project-form-*.ts): folder key or chosen folder well, swatches as coloured keys ---- */
+.modal .pf-label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.modal .link-btn { flex: none; padding: 0; border: 0; background: none; cursor: pointer; white-space: nowrap; font: 600 12.5px/1.3 var(--font-ui); color: var(--accent); }
+.modal .link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+.modal .pf-pick { justify-self: start; display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px; border: 0; border-radius: var(--r-key); cursor: pointer; white-space: nowrap;
+  font: 600 13.5px/18px var(--font-ui); color: var(--accent-ink); background: linear-gradient(180deg, var(--accent-hi), var(--accent));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 3px 0 var(--accent-base), 0 8px 16px -6px color-mix(in srgb, var(--accent) 60%, transparent);
+  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), filter var(--t-fast); }
+.modal .pf-pick:hover:not(:disabled) { filter: brightness(1.06); }
+.modal .pf-pick:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 1px 0 var(--accent-base); }
+.modal .pf-pick:disabled { cursor: progress; opacity: .7; }
+.modal .pf-folder { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 48px; padding: 6px 6px 6px 12px; border-radius: var(--r-well);
+  font: 400 13px/1.35 var(--font-ui); color: var(--text); background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.modal .pf-folder-icon { display: grid; color: var(--muted); }
+.modal .pf-folder-text { min-width: 0; display: grid; }
+.modal .pf-folder-text b { font: 600 13.5px/1.35 var(--font-ui); }
+.modal .pf-folder-text .p-path { font-size: 11.5px; }
+.modal .pf-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 10px 12px; border-radius: var(--r-well); overflow-wrap: anywhere;
+  font: 12.5px/1.45 var(--font-body); color: var(--muted); background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.modal .pf-hint code { min-width: 0; background: none; box-shadow: none; padding: 0; }
+.modal .pf-hint .link-btn { margin-left: auto; padding: 7px 11px; border-radius: var(--r-key); font: 600 12.5px/16px var(--font-ui); color: var(--text);
+  background: linear-gradient(180deg, var(--key), var(--key-lo)); box-shadow: inset 0 1px 0 var(--edge-hi), 0 3px 0 var(--key-base), 0 6px 10px -4px rgba(0,0,0,.4); }
+.modal .pf-hint .link-btn:hover { text-decoration: none; filter: brightness(1.07); }
+.modal .swatches { display: flex; flex-wrap: wrap; gap: 12px; padding: 4px 2px 6px; }
+.modal .swatch { width: 34px; height: 34px; padding: 0; line-height: 34px; /* no label: one line box the key's size */ border: 0; border-radius: 9px; cursor: pointer; background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 82%, #fff), var(--pc));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 color-mix(in srgb, var(--pc) 55%, #000), 0 6px 10px -4px rgba(0,0,0,.45); transition: transform var(--t-fast) var(--ease); }
+.modal .swatch:active { transform: translateY(2px); }
+.modal .swatch[aria-checked="true"] { outline: 2px solid var(--text); outline-offset: 3px; }
+@media (max-width: 760px) { .pf-browse { display: none; } } /* the folder dialog opens on the computer: phones paste a path (as in "Bầu trời") */
+
+/* ---- Folders Claude Code opened (project form, first visit of Projects): one compact line each, in a well ---- */
+.fs { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; min-width: 0; text-align: left; }
+.p-suggest-title { font: 600 10.5px/1.2 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.fs-rows { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto auto; list-style: none; margin: 0; padding: 4px; border-radius: var(--r-well);
+  background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.fs-rows li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+.fs-rows .fs-extra { display: none; }
+.fs:has(.fs-more[open]) .fs-extra { display: grid; }
+.fs-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: 10px; align-items: center; height: 40px; padding: 0 10px; border: 0; border-radius: 9px;
+  background: none; color: var(--text); font: 13px var(--font-ui); text-align: left; white-space: nowrap; cursor: pointer; transition: background var(--t-fast); }
+.fs-row:hover, .fs-row:focus-visible { background: var(--line); outline: none; }
+.fs-name { font-weight: 600; max-width: 240px; }
+.fs-row .p-path { font-size: 11.5px; }
+.fs-when { grid-column: 3; font: 11.5px var(--font-mono); color: var(--muted); }
+.fs-act { grid-column: 4; font: 600 12.5px var(--font-ui); color: var(--accent); }
+.fs-more summary { cursor: pointer; list-style: none; padding: 2px 2px 4px; font: 12.5px var(--font-ui); color: var(--muted); }
+.fs-more summary::-webkit-details-marker { display: none; }
+.fs-more summary::before { content: "▸ "; }
+.fs-more[open] summary::before { content: "▾ "; }
+.fs-more summary:hover { color: var(--text); }
+.fs-more .opened, .fs-more[open] .closed { display: none; }
+.fs-more[open] .opened { display: inline; }
+
+/* ---- Ctrl K (quick-launcher.ts): a big search well, rows, the chosen one recessed with an accent bar ---- */
+.modal.ql { width: min(600px, calc(100% - 32px)); margin-top: 12vh; padding: 0; }
+.modal.ql > * { margin: 0; }
+.modal.ql > .ql-input { margin: 12px; height: 50px; padding: 0 14px 0 42px; font-size: 15px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23878279' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 15px 50% / 16px, linear-gradient(180deg, var(--well-lo), var(--well)); }
+.ql-list { list-style: none; padding: 2px 12px 12px; display: grid; gap: 2px; max-height: 50vh; overflow: auto; }
+.ql-item { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 8px 10px; border-radius: 10px; cursor: pointer; }
+.ql-item[aria-selected="true"] { background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.ql-item[aria-selected="true"]::before { content: ""; position: absolute; left: 3px; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 70%, transparent); }
+.ql-item .p-icon.sm { width: 36px; height: 36px; border-radius: 9px; font-size: 12px; }
+.ql-text { min-width: 0; display: grid; }
+.ql-text b { font: 600 13.5px/1.35 var(--font-ui); }
+.ql-text .p-path { font-size: 11.5px; }
+.ql-when { font: 11.5px var(--font-mono); white-space: nowrap; }
+.modal.ql > .ql-empty { padding: 6px 18px 16px; font: 13.5px/1.55 var(--font-body); color: var(--muted); }
+.ql-empty a { margin-left: 6px; color: var(--accent); font-weight: 600; }
+.modal.ql > .ql-foot { order: 1; position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 16px; border-top: 1px solid var(--line);
+  background: var(--panel-lo); font: 12px var(--font-body); color: var(--muted); }
+.ql-foot span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+/* ---- "Cài đặt" (settings-dialog.ts): GIAO DIỆN / MÀU (.ap*, console-controls.css), MỞ CLAUDE CODE BẰNG as options with a lamp ---- */
+.settings-modal .ap { gap: 7px; }
+.settings-modal .ap-label { margin: 0 2px; }
+.settings-modal .ap-uis + .ap-label { margin-top: 9px; }
+.settings-modal > .ap-label { margin-top: 16px; }
+.settings-modal > .ts-choices { margin-top: 7px; }
+.settings-modal > .ap-saved { margin: 16px 2px 0; }
+.ts-choices { display: grid; gap: 6px; padding: 4px; border-radius: var(--r-well); background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.ts-choice { display: grid; grid-template-columns: minmax(0, 1fr) 18px; gap: 2px 12px; align-items: center; width: 100%; padding: 11px 10px 11px 14px; border: 0; border-radius: 9px;
+  background: none; cursor: pointer; text-align: left; color: var(--text); font: inherit; transition: background var(--t); }
+.ts-choice:hover { background: var(--line); }
+.ts-choice[aria-checked="true"] { background: linear-gradient(180deg, var(--key), var(--key-lo)); box-shadow: inset 0 1px 0 var(--edge-hi), 0 2px 0 var(--key-base), 0 4px 8px -3px rgba(0,0,0,.35); }
+.ts-choice b { font: 600 13.5px/1.3 var(--font-ui); }
+.ts-choice span { grid-column: 1; font: 12px/1.4 var(--font-body); }
+.ts-choice::after { grid-column: 2; grid-row: 1 / span 2; justify-self: center; --c: var(--led-off); box-shadow: 0 0 0 1.5px rgba(0,0,0,.28); }
+.ts-choice[aria-checked="true"]::after { --c: var(--led-ok); box-shadow: 0 0 0 1.5px rgba(0,0,0,.28), 0 0 9px 1px color-mix(in srgb, var(--led-ok) 65%, transparent); }
+
+/* ---- Phones ---- */
+@media (max-width: 640px) {
+  .modal.ql { width: calc(100% - 24px); margin-top: 12px; padding: 0; }
+  .modal.ql > .ql-foot { display: none; } /* keyboard hints: no keyboard on a phone */
+}
+@media (max-width: 480px) {
+  .fs-rows { grid-template-columns: minmax(0, 1fr) 0 auto auto; }
+  .fs-row .p-path { display: none; } /* the row's title has the full folder */
+}

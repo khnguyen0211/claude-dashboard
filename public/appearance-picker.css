@@ -1,0 +1,18 @@
+/* "Bầu trời": the appearance choices (web/shared/appearance-picker.ts, plan 08) in the "Cài đặt" popup of the managed
+   pages and the "Giao diện" popup of the home page (mockups/theme-switch-home-v1.html). Pictures: appearance-previews.css. */
+.ap { display: grid; gap: 8px; }
+.ap-label { margin: 10px 2px 0; font-size: 11.5px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ap-uis { display: grid; gap: 6px; }
+.ap-ui { display: grid; grid-template-columns: 56px minmax(0, 1fr) 18px; align-items: center; gap: 2px 12px; width: 100%; padding: 8px 10px 8px 8px; text-align: left; cursor: pointer; font: inherit; color: var(--text); border: 1px solid var(--border); border-radius: 12px; background: color-mix(in srgb, var(--surface) 50%, transparent); transition: border-color var(--t), background var(--t); }
+.ap-ui:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.ap-ui[aria-checked="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.ap-ui .ap-preview { grid-row: 1 / span 2; }
+.ap-name { font-weight: 650; font-size: 14px; line-height: 1.25; }
+.ap-note { grid-column: 2; font-size: 12px; color: var(--muted); }
+.ap-check { grid-column: 3; grid-row: 1 / span 2; color: var(--accent); font-weight: 700; visibility: hidden; }
+.ap-ui[aria-checked="true"] .ap-check { visibility: visible; }
+.ap-modes { display: flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface-2) 80%, transparent); }
+.ap-mode { flex: 1 1 0; padding: 7px 8px; border: 0; border-radius: 999px; background: none; cursor: pointer; font: 600 12.5px/16px system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--muted); white-space: nowrap; transition: background var(--t), color var(--t); }
+.ap-mode[aria-checked="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgb(0 0 0 / .15); }
+.ap :disabled { cursor: not-allowed; opacity: .55; }
+.ap-saved { margin: 12px 2px 0; font-size: 12px; color: var(--muted); }

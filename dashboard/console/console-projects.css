@@ -1,0 +1,98 @@
+/* "Bàn điều khiển" (plan 08, mockups/redesign-v3.html § PROJECTS): the Projects page — head (title, count plate,
+   "+ Thêm project" key), the grid of project cards (raised panels: coloured key initials, name, ★, folder kept by its
+   end, running LED, one mono line of facts, keys on the bottom edge), first visit (folders Claude Code opened), error,
+   loading shapes. Same markup as "Bầu trời" (projects.css). Also loaded by a project's page: the running mark, the
+   ★ and the faded shapes are shared. Frame, .p-icon, .p-path: console-frame.css; keys, LEDs: console-controls.css.
+   The add / edit popup (.pf-*, .swatch, .link-btn) is a popup: console-dialogs.css. */
+
+/* ---- Head: a 22px title, its count on a plate, the primary key at the end ---- */
+project-list > .section-head { min-height: 40px; }
+project-list > .section-head h2 { gap: 10px; font: 700 22px/1 var(--font-ui); letter-spacing: -.01em; }
+project-list > .section-head .btn { --h: 36px; padding-inline: 14px; font-size: 13px; }
+
+/* ---- Cards: top, facts, flexible gap, keys — so the keys of a row line up (design-guidelines §7.1) ---- */
+.p-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.p-card { display: flex; flex-direction: column; min-width: 0; min-height: 178px; padding: 16px; }
+.p-card > span:empty { flex: 1 1 auto; }
+.p-top { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.p-card .p-icon { width: 44px; height: 44px; }
+.p-icon-link { display: grid; text-decoration: none; border-radius: 11px; }
+.p-icon-link:active .p-icon { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 1px 0 color-mix(in srgb, var(--pc) 55%, #000); }
+.p-icon.sk { background: var(--seg-off); box-shadow: none; }
+.p-name { display: grid; gap: 2px; min-width: 0; }
+.p-name b, .p-link { font: 600 15px/1.3 var(--font-ui); color: var(--text); }
+.p-link { text-decoration: none; transition: color var(--t-fast); }
+.p-link:hover, .p-link:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.p-pin { color: var(--accent); }
+.p-facts { display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 14px; white-space: nowrap; font: 12px/1.4 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.p-branch { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.p-warn { font: 600 12.5px/1.4 var(--font-ui); color: var(--warn); }
+.p-actions { display: flex; align-items: center; gap: 8px; padding-top: 16px; }
+.p-actions .push { margin-left: auto; }
+/* "⋯" is a real small key here (v3), not a flat link */
+.p-actions .btn.ghost { color: var(--text); background: linear-gradient(180deg, var(--key), var(--key-lo));
+  box-shadow: inset 0 1px 0 var(--edge-hi), 0 3px 0 var(--key-base), 0 6px 10px -4px rgba(0,0,0,.4); }
+.p-actions .btn.ghost:active { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--edge-hi), 0 1px 0 var(--key-base); }
+.btn.sm.icon { width: var(--h); padding-inline: 0; }
+.p-actions [data-cmd="edit"] { font-family: 'Segoe UI', system-ui, sans-serif; font-size: 15px; } /* Space Grotesk draws "⋯" as dashes */
+.p-card.is-missing .p-icon { filter: grayscale(1); opacity: .6; }
+.p-card.is-missing .p-name { opacity: .6; }
+
+/* Running sessions: a green LED and the count (cards); "Đang chạy" (a conversation, its pane) */
+.p-run { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font: 600 12px/1 var(--font-mono); color: var(--ok); font-variant-numeric: tabular-nums; }
+.p-run::before { content: ""; width: 7px; height: 7px; flex: none; border-radius: 50%; --c: var(--led-ok);
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.7) 0 1px, transparent 2.2px), var(--c);
+  box-shadow: 0 0 0 1.5px rgba(0,0,0,.28), 0 0 8px 1px color-mix(in srgb, var(--c) 65%, transparent); animation: led-pulse 1.8s ease-in-out infinite; }
+
+/* ---- Loading: faded real shapes (never fake text) ---- */
+.ghost-line { display: inline-block; height: 12px; border-radius: 6px; }
+.ghost-line.short { width: 45%; }
+.ghost-btn { display: inline-block; width: 84px; height: 30px; border-radius: var(--r-key); }
+.p-card.is-ghost .p-top .ghost-line { width: 70%; height: 14px; }
+
+/* ---- First visit, error ---- */
+.p-empty { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; padding: 32px 22px; text-align: center; }
+.p-empty h2 { font: 700 20px/1.2 var(--font-ui); }
+.p-empty p { margin: 0; max-width: 460px; font: 14px/1.55 var(--font-body); }
+.p-error { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 12px 16px 12px 36px; font: 13px/1.5 var(--font-body); }
+.p-error::before { content: ""; position: absolute; left: 16px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; --c: var(--led-warn);
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.7) 0 1px, transparent 2.2px), var(--c);
+  box-shadow: 0 0 0 1.5px rgba(0,0,0,.28), 0 0 9px 1px color-mix(in srgb, var(--c) 65%, transparent); }
+
+/* Folders Claude Code opened (first visit; the add popup reuses it): one recessed block, one row per folder */
+.fs { width: 100%; max-width: 620px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 8px; text-align: left; }
+.p-suggest-title { margin-left: 2px; font: 600 10.5px/1.2 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.fs-rows { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto auto; list-style: none; margin: 0; padding: 4px; border-radius: var(--r-well);
+  overflow: hidden; background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.fs-rows li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; } /* one set of columns for every row */
+.fs-rows li + li { border-top: 1px solid var(--line); }
+.fs-rows .fs-extra { display: none; }
+.fs:has(.fs-more[open]) .fs-extra { display: grid; }
+.fs-row { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: 10px; align-items: center; padding: 8px 10px; border: 0; border-radius: 8px; background: none;
+  color: var(--text); font: 13px/1.4 var(--font-ui); text-align: left; white-space: nowrap; cursor: pointer; transition: background var(--t-fast); }
+.fs-row:hover, .fs-row:focus-visible { background: var(--line); outline: none; }
+.fs-name { font-weight: 600; max-width: 240px; }
+.fs-row .p-path { font-size: 11.5px; }
+.fs-when { grid-column: 3; font: 11.5px/1.4 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.fs-act { grid-column: 4; font: 600 12.5px/1 var(--font-ui); color: var(--accent); }
+.fs-more summary { cursor: pointer; padding: 2px 2px 4px; list-style: none; font: 12px/1.4 var(--font-mono); color: var(--muted); }
+.fs-more summary::-webkit-details-marker { display: none; }
+.fs-more summary::before { content: "▸ "; }
+.fs-more[open] summary::before { content: "▾ "; }
+.fs-more summary:hover { color: var(--text); }
+.fs-more .opened, .fs-more[open] .closed { display: none; }
+.fs-more[open] .opened { display: inline; }
+
+/* ---- Narrower screens (v3 breakpoints): 2 cards a row, then 1 ---- */
+@media (max-width: 960px) {
+  .p-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .p-grid { grid-template-columns: minmax(0, 1fr); }
+  .p-card { min-height: 0; }
+  .p-actions .btn.primary { --h: 40px; }
+}
+@media (max-width: 480px) {
+  .fs-rows { grid-template-columns: minmax(0, 1fr) 0 auto auto; }
+  .fs-row .p-path { display: none; } /* the row's title has the full folder */
+}

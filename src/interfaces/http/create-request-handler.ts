@@ -1,5 +1,6 @@
 // The dashboard's HTTP request handler: guard → API router → pages.
 // Public: home page (/), /api/auth/*. Passkey session: /manage/*, every other /api route.
+// Every HTML page carries the owner's appearance (appearance-html.ts).
 // Collaborators are passed in, so tests run it without Windows Hello, real processes or windows.
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { DomainError } from '../../domain/shared/domain-error.ts';
@@ -8,6 +9,7 @@ import { createRequestGuard } from './request-guard.ts';
 import { createRouteContext, Router } from './router.ts';
 import { redirect, sendJson, type ServeFileOptions, type StaticFiles } from './http-response.ts';
 import { injectLiveReload, type DevLiveReload } from './dev-live-reload.ts';
+import { applyAppearance } from './appearance-html.ts';
 import { registerAccountRoutes, type AccountRouteDeps } from './controllers/account-routes.ts';
 import { registerProjectMemoryRoutes, type ProjectMemoryRouteDeps } from './controllers/project-memory-routes.ts';
 import { registerAuthRoutes, type AuthRouteDeps } from './controllers/auth-routes.ts';
@@ -61,10 +63,16 @@ function buildRouter({ authRoutes, accounts, projectMemory, system, settings, pr
 }
 
 export function createRequestHandler(options: RequestHandlerOptions): RequestHandler {
-  const { port, dirs, staticFiles, auth, devReload } = options;
+  const { port, dirs, staticFiles, auth, devReload, settings } = options;
   const canonicalHost = `localhost:${port}`; // WebAuthn needs the "localhost" origin
   const isTrustedRequest = createRequestGuard(port);
-  const pageOptions: ServeFileOptions = devReload ? { transformHtml: injectLiveReload } : {};
+  // Every page leaves with the owner's UI and colour mode (plan 08), read at each request: a new choice shows on the next load
+  const pageOptions: ServeFileOptions = {
+    transformHtml: (html) => {
+      const withAppearance = applyAppearance(html, settings.settings.get());
+      return devReload ? injectLiveReload(withAppearance) : withAppearance;
+    },
+  };
   const router = buildRouter(options);
 
   async function handleApi(req: IncomingMessage, res: ServerResponse, urlPath: string): Promise<void> {

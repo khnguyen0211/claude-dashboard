@@ -1,5 +1,5 @@
 // The account the whole machine uses, as the focal point of the page: who it is, its session and
-// weekly limits as ring gauges with a live countdown to Claude's reset time, and its terminal actions.
+// weekly limits as gauges with a live countdown to Claude's reset time, its terminal actions and the folder they open in.
 // Without an active account (~/.claude logged out or not in the dashboard) it says so instead.
 import { html, nothing, type TemplateResult } from 'lit';
 import { planLabel } from '../../shared/account-format.ts';
@@ -7,7 +7,7 @@ import type { AccountView } from '../../shared/api-types.ts';
 import { avatarLetter, can, displayName, subtitle } from '../account-row-view.ts';
 import type { AccountRowContext } from './account-row-context.ts';
 import { commandButton } from './command-button.ts';
-import { staleKey } from '../dashboard-store.ts';
+import { staleKey, workDir } from '../dashboard-store.ts';
 import { extraLimit, gauge, limitsProblem, mainLimits, updatedAt } from './limit-views.ts';
 import { ghostGauges } from './loading-ghosts.ts';
 
@@ -56,6 +56,34 @@ function refreshButton(ctx: AccountRowContext, a: AccountView): TemplateResult {
   </button>`;
 }
 
+const FOLDER_ICON = html`<svg
+  viewBox="0 0 24 24"
+  width="16"
+  height="16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  aria-hidden="true"
+>
+  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+</svg>`;
+
+/** Where "Mở Claude" / "Tiếp tục session" open the terminal (plan 08 Q5: moved here from the top bar). Kept per browser. */
+function workFolder(): TemplateResult {
+  return html`<label class="cwd hero-cwd" title="Thư mục làm việc: Mở Claude / Tiếp tục session mở terminal ở đây">
+    ${FOLDER_ICON}<span class="cwd-label">Thư mục</span>
+    <input
+      id="cwd"
+      type="text"
+      placeholder="Mặc định: home"
+      spellcheck="false"
+      aria-label="Thư mục làm việc"
+      .value=${workDir.load()}
+      @change=${(e: Event) => workDir.save((e.target as HTMLInputElement).value)}
+    />
+  </label>`;
+}
+
 export function accountHero(ctx: AccountRowContext, a: AccountView): TemplateResult {
   const plan = planLabel(a);
   const limits = heroLimits(ctx, a);
@@ -73,7 +101,7 @@ export function accountHero(ctx: AccountRowContext, a: AccountView): TemplateRes
       ${commandButton(ctx, a, 'run', 'Mở Claude', 'primary')} ${commandButton(ctx, a, 'continue', '↻ Tiếp tục session')}
       ${commandButton(ctx, a, 'logout', 'Đăng xuất', 'ghost')}
     </div>
-    ${limits.foot ? html`<div class="hero-foot">${limits.foot}${refreshButton(ctx, a)}</div>` : nothing}
+    ${workFolder()} ${limits.foot ? html`<div class="hero-foot">${limits.foot}${refreshButton(ctx, a)}</div>` : nothing}
   </section>`;
 }
 

@@ -27,9 +27,25 @@ bảng quản trị doanh nghiệp.
 - Thao tác chậm: nút bị khoá + nhãn đang chạy ("Đang gửi…", icon xoay), không bấm trùng được.
 
 ## 3. Ngôn ngữ hình ảnh
+**Hai giao diện** (plan 08, quyết định 61), chủ máy chọn trong popup "Cài đặt" (trang quản lý) hoặc "Giao diện" (trang chủ),
+mỗi giao diện có Theo máy / Sáng / Tối. Bảng dưới là **"Bầu trời"** (mặc định). **"Bàn điều khiển"** = `mockups/redesign-v3.html`:
+khung nhôm Braun (sáng) / graphite (tối), `.panel` nổi + ốc vít, `.well` lõm, nút là phím vật lý có đế (nhấn lún 2px), đèn LED
+cho trạng thái, biển số `.plate`, đồng hồ kim analog cho hạn mức, cột VU cho token, font Space Grotesk / JetBrains Mono / Be
+Vietnam Pro (tự lưu, `public/fonts/console/`), trời chỉ trong cửa sổ trời trang chủ và dải mảnh dưới topbar. Token:
+`public/console/console-tokens.css`; vật liệu + nút: `console-controls.css`; trang: `public/console/console-home.css`,
+`dashboard/console/*.css`.
+- **Cùng markup, khác CSS.** Sửa class trong template = sửa cả hai bộ CSS; `npm run test:ui:console` chạy lại mọi kịch bản UI ở
+  "Bàn điều khiển". Chỗ markup khác thật đi qua `web/shared/theme-parts.ts` (`byUi({ sky, console })`).
+- **Sáng / tối chỉ đọc `:root[data-theme="dark"]`**, không bao giờ `@media (prefers-color-scheme)` (nó bỏ qua lựa chọn của chủ máy).
+- Phần tử chỉ một giao diện dùng: `data-only="console"` / `data-only="sky"`; CSS của giao diện kia ẩn nó.
+- **Custom property chỉ được giải ở chỗ nó được khai báo**: `--cells: …var(--c)…` đặt trên `.bars` mà `--c` đặt trên `.bar`
+  thì `--cells` rỗng, cột VU trống mà không luật layout nào báo. Khai báo biến dẫn xuất ngay trên phần tử có biến gốc.
+- Phím của "Bàn điều khiển" giữ quy ước **khung nội dung = một dòng** (`padding` dọc tính từ `--h`, `console-controls.css`):
+  đổi cỡ phím thì chỉ đổi `--h` / `padding-inline`, không ghi đè `padding` dọc về 0.
+
 | Thành phần | Quy ước |
 |---|---|
-| Màu cơ bản | Token trong `public/theme.css` (`--bg`, `--surface`, `--text`, `--muted`, `--accent` đất nung, `--ok`, `--warn`). Sáng/tối theo cài đặt Windows |
+| Màu cơ bản | Token trong `public/theme.css` (`--bg`, `--surface`, `--text`, `--muted`, `--accent` đất nung, `--ok`, `--warn`). Tối: `:root[data-theme="dark"]` (chủ máy chọn, hoặc theo Windows) |
 | Nền trời | `public/ambient-sky.css` + `web/shared/ambient-sky.ts`: aurora + hạt sáng, màu theo giờ (sáng sớm / ngày / chiều / đêm, `web/shared/time-of-day.ts`). Trang chủ đầy đủ (`HOME_SKY`, `--sky-strength: 1`), trang có số liệu nhẹ hơn (`PAGE_SKY`, `.5`) |
 | Bề mặt | Kính mờ `.glass` (nền trong suốt + blur + viền nhạt), bo 18px; khối con bo 12px |
 | Nhấn | Gradient accent cho nút chính, vòng đo, cột hôm nay. Accent dành cho hành động chính, không rải khắp nơi |
@@ -82,5 +98,5 @@ script/test, còn lại tự kiểm bằng mắt trên ảnh chụp 4 độ rộ
 Luật đo mới phải được chứng minh **đỏ** trên bản lỗi trước khi tin (như `test/ui/support/layout-audit.js`).
 
 ## Đổi vibe sau này
-Hiện màu nằm ở `public/theme.css` + `public/ambient-sky.css`, còn vài màu riêng trong CSS/TS của trang.
-Bước "design system" (`docs/project-roadmap.md`) sẽ gom toàn bộ thành token để đổi vibe ở một chỗ.
+Thêm một giao diện = một bộ CSS (`<link data-ui="…">` trong 4 trang) + một dòng trong `UiTheme` / `UI_THEMES` + một nhánh trong
+`theme-parts.ts` nếu cần markup riêng (plan 08 §2.6). "Bầu trời" còn vài màu riêng trong CSS/TS của trang (vòng đo).

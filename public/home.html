@@ -5,9 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Workspace Home</title>
   <link rel="icon" type="image/svg+xml" href="/icons/workspace-home.svg">
-  <link rel="stylesheet" href="/theme.css">
-  <link rel="stylesheet" href="/ambient-sky.css">
-  <link rel="stylesheet" href="/home.css">
+  <link rel="stylesheet" href="/theme.css" data-ui="sky">
+  <link rel="stylesheet" href="/ambient-sky.css" data-ui="sky">
+  <link rel="stylesheet" href="/appearance-picker.css" data-ui="sky">
+  <link rel="stylesheet" href="/home.css" data-ui="sky">
+  <link rel="stylesheet" href="/console/console-fonts.css" data-ui="console">
+  <link rel="stylesheet" href="/console/console-tokens.css" data-ui="console">
+  <link rel="stylesheet" href="/console/console-controls.css" data-ui="console">
+  <link rel="stylesheet" href="/console/console-home.css" data-ui="console">
+  <link rel="stylesheet" href="/appearance-previews.css">
+  <!-- Light / dark before the first paint (plan 08); the server already put data-ui / data-mode on <html> -->
+  <script src="/dist/appearance-boot.js"></script>
 </head>
 <body data-period="day">
   <!-- Animated background: drifting aurora blobs + particle canvas + cursor spotlight -->
@@ -17,17 +25,29 @@
     <div class="spotlight"></div>
   </div>
 
+  <!-- "Giao diện" key + popup, top right (web/home/appearance-menu.ts, plan 08) -->
+  <appearance-menu></appearance-menu>
+
   <main class="home">
     <section class="hero">
+      <!-- "Bàn điều khiển" only: the time-of-day sky in a window (the full-page sky above is "Bầu trời"'s) -->
+      <div class="skywin" data-only="console" aria-hidden="true">
+        <span class="sw-blob b1"></span><span class="sw-blob b2"></span><span class="sw-blob b3"></span>
+        <span class="sw-stars"></span><span class="sw-orb"></span>
+        <svg class="sw-hills" viewBox="0 0 760 100" preserveAspectRatio="none"><path d="M0 62 C90 40 160 58 250 46 S420 20 520 44 S680 52 760 34 V100 H0Z" opacity=".55"/><path d="M0 80 C120 66 220 84 330 72 S540 58 640 74 S730 82 760 70 V100 H0Z"/></svg>
+        <span class="sw-label" id="period-name"></span>
+      </div>
       <p class="greeting">
         <span class="period-icon" id="period-icon" aria-hidden="true"></span>
         <span id="greeting">Xin chào</span>
       </p>
-      <div class="clock" id="clock" role="timer" aria-live="off" aria-label="Giờ hiện tại">
-        <span class="clock-group" data-part="h"></span><span class="colon">:</span><span class="clock-group" data-part="m"></span><span class="colon colon-s">:</span><span class="clock-group seconds" data-part="s"></span>
+      <div class="clock-face"> <!-- "Bàn điều khiển": the recessed clock well; "Bầu trời": no box (display: contents) -->
+        <div class="clock" id="clock" role="timer" aria-live="off" aria-label="Giờ hiện tại">
+          <span class="clock-group" data-part="h"></span><span class="colon">:</span><span class="clock-group" data-part="m"></span><span class="colon colon-s">:</span><span class="clock-group seconds" data-part="s"></span>
+        </div>
+        <div class="second-track" aria-hidden="true"><span class="second-fill" id="second-fill"></span></div>
+        <p class="date" id="date"></p>
       </div>
-      <div class="second-track" aria-hidden="true"><span class="second-fill" id="second-fill"></span></div>
-      <p class="date" id="date"></p>
       <div class="stats">
         <div class="stat-chip"><span class="stat-label">Ngày</span><span class="stat-bar"><i id="day-bar"></i></span><span class="stat-val" id="day-val"></span></div>
         <div class="stat-chip"><span class="stat-label">Tuần</span><span class="stat-val" id="week-val"></span></div>

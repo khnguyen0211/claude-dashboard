@@ -32,11 +32,17 @@ Chế độ phát triển, chạy thử an toàn trên sandbox, xử lý sự c�
 - Session: cookie HttpOnly + SameSite=Strict, lưu trong RAM. Tự khoá khi idle 30 phút, tối đa 8 giờ, hoặc khi restart server. Nút **Khoá** để khoá ngay.
 - Mất passkey (vd cài lại Windows): xoá `<data>/passkeys.json`, restart → đăng ký lại bằng mã setup mới.
 
+### Giao diện: "Bầu trời" hoặc "Bàn điều khiển", Sáng / Tối
+
+- Hai giao diện hoàn chỉnh: **Bầu trời** (mặc định: kính mờ, trời đổi màu theo giờ) và **Bàn điều khiển** (nhôm / graphite như một bàn điều khiển: phím bấm, đèn LED, đồng hồ kim cho hạn mức, cột VU cho token). Mỗi giao diện có **Theo máy / Sáng / Tối**.
+- Chọn ở nút **Giao diện** góc trên phải trang chủ, hoặc nút **Cài đặt** (thanh trên cùng của mọi trang quản lý: giao diện, màu, terminal). Đổi màu áp ngay; đổi giao diện thì trang tải lại.
+- Lưu trên server (`app.db`): mọi trang, mọi trình duyệt dùng chung một lựa chọn, không nháy màu khi mở trang. Trang chủ đang khoá: thấy lựa chọn nhưng phải **Mở khoá** (Windows Hello) mới đổi được.
+
 ### Trang Accounts (`/manage/`)
 
-Thứ tự: **Đang dùng → Token usage → Account khác → Memory dùng chung**. Giải thích, nguồn số liệu để trong ⓘ (rê chuột).
+Thanh trên cùng giống hệt trang Projects (chip account, Ctrl K, Cài đặt, Khoá). Thứ tự: **Đang dùng → Token usage → Account khác → Memory dùng chung**. Giải thích, nguồn số liệu để trong ⓘ (rê chuột).
 
-- **Thẻ "Đang dùng cho cả máy"**: account có token trong `~/.claude`. Hai vòng đo **Phiên / Tuần** từ `/usage` (≥80% vàng, ≥95% đỏ), đếm ngược tới giờ reset Claude báo, hạn mức khác (vd Opus) ở chân thẻ. Nút **Mở Claude** · **Tiếp tục session** (`claude --resume` không id: picker `/resume` của chính Claude Code, bạn tự chọn) · **Đăng xuất** (luôn `--dangerously-skip-permissions`). Nút **↻** cạnh "Cập nhật HH:MM" lấy lại ngay hạn mức (bỏ qua cache) và token usage.
+- **Thẻ "Đang dùng cho cả máy"**: account có token trong `~/.claude`. Hai đồng hồ **Phiên / Tuần** từ `/usage` (vòng tròn ở "Bầu trời", kim ở "Bàn điều khiển") (≥80% vàng, ≥95% đỏ), đếm ngược tới giờ reset Claude báo, hạn mức khác (vd Opus) ở chân thẻ. Nút **Mở Claude** · **Tiếp tục session** (`claude --resume` không id: picker `/resume` của chính Claude Code, bạn tự chọn) · **Đăng xuất** (luôn `--dangerously-skip-permissions`); ô **Thư mục** ngay dưới các nút là nơi terminal mở (để trống = home, nhớ theo trình duyệt). Nút **↻** cạnh "Cập nhật HH:MM" lấy lại ngay hạn mức (bỏ qua cache) và token usage.
 - **Token usage** của account đang dùng: hôm nay / 7 ngày / 30 ngày, biểu đồ 14 ngày, tỷ lệ theo model.
 - **Account khác** (lưới thẻ): trạng thái **Sẵn sàng / Mất kết nối / Sai account**, 2 thanh đo Phiên / Tuần.
   - **⇄ Dùng account này**: popup liệt kê **mọi tiến trình Claude Code** sẽ bị đóng → **Đóng hết & chuyển**. Có session mới trong lúc xem thì server từ chối (409) và hiện danh sách mới. Không cần Windows Hello.

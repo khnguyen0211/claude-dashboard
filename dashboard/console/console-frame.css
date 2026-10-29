@@ -1,0 +1,91 @@
+/* "Bàn điều khiển" (plan 08): the frame of every managed page — the page column, the top bar (identical on every page:
+   brand key, page switch, account chip, Ctrl K / Cài đặt / Khoá keys), the sky strip under it, section heads, the
+   compatibility banner, project icons and paths, cards. Same markup as "Bầu trời" (page-frame.css), other materials.
+   Materials and keys: /console/console-controls.css. */
+
+/* ---- The page column: every visible block lives inside it ---- */
+.page { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 0 24px 72px; display: flex; flex-direction: column; gap: 22px; }
+
+/* ---- Top bar ---- */
+.topbar { display: flex; align-items: center; gap: 8px; min-height: 72px; flex-wrap: wrap; }
+.topbar-spacer { flex: 1; }
+.home-link { display: inline-flex; align-items: center; gap: 10px; flex: none; color: var(--muted); text-decoration: none; font-size: 13px; padding: 0; border-radius: var(--r-key); }
+.home-link:hover { color: var(--text); }
+.logo { --h: 36px; width: var(--h); height: var(--h); flex: none; border-radius: var(--r-key); display: grid; place-items: center; color: var(--accent-ink);
+  background: linear-gradient(180deg, var(--accent-hi), var(--accent));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 3px 0 var(--accent-base), 0 8px 16px -6px color-mix(in srgb, var(--accent) 60%, transparent);
+  transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
+.home-link:active .logo { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 1px 0 var(--accent-base); }
+
+/* Page switch: a recessed segment with the current page as a raised key */
+.nav { display: inline-flex; flex: none; padding: 3px; gap: 2px; border-radius: 11px; background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.nav a { display: inline-flex; align-items: center; height: 30px; padding: 0 13px; border-radius: 8px; text-decoration: none; white-space: nowrap;
+  font: 600 13px/1.3 var(--font-ui); color: var(--muted); transition: color var(--t), background var(--t), box-shadow var(--t); }
+.nav a:hover { color: var(--text); }
+.nav a[aria-current="page"] { color: var(--text); background: linear-gradient(180deg, var(--key), var(--key-lo));
+  box-shadow: inset 0 1px 0 var(--edge-hi), 0 2px 0 var(--key-base), 0 3px 6px -2px rgba(0,0,0,.35); }
+
+/* Account chip (web/projects/components/account-chip.ts): a recessed readout with an LED */
+.topbar .chip { flex: 0 1 auto; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; min-width: 0; max-width: min(420px, 60vw); overflow: hidden;
+  border-radius: 18px; white-space: nowrap; text-decoration: none; color: var(--text); font: 13px/1 var(--font-ui);
+  background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.topbar .chip .email { max-width: 220px; }
+.topbar .chip .pct { display: inline-flex; gap: 4px; color: var(--muted); font: 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.topbar .chip .pct b { color: var(--text); font-weight: 600; }
+.topbar .chip .pct b.lv-warn { color: var(--warn); }
+.topbar .chip .pct b.lv-critical { color: var(--danger); }
+.topbar .chip .sep { color: var(--faint); }
+.topbar .chip.is-warn { color: var(--warn); }
+.topbar .chip.is-ghost .ghost-line { display: inline-block; width: 180px; height: 9px; border-radius: 4px; background: var(--seg-off); }
+.topbar .chip .initial { display: none; width: 22px; height: 22px; border-radius: 50%; place-items: center; font: 700 11px/1 var(--font-ui); color: var(--text);
+  background: radial-gradient(circle at 35% 28%, var(--key), var(--key-lo) 70%); box-shadow: inset 0 1px 0 var(--edge-hi), 0 0 0 2px var(--well); }
+
+/* The time-of-day sky as a strip under the top bar (the full sky is "Bầu trời"'s) */
+.sky-strip-slot { padding: 3px; margin-top: -16px; border-radius: 6px; background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.sky-strip { height: 4px; border-radius: 3px; opacity: .9; background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c4), var(--c1)); background-size: 200% 100%; animation: sky-strip 40s linear infinite; }
+@keyframes sky-strip { to { background-position: -200% 0; } }
+
+/* ---- Cards that followed the pointer in "Bầu trời": here a panel stays put (no tilt, no glow) ---- */
+.glow-card { transform: none !important; }
+.glow-card::before { content: none; }
+
+/* ---- Section heads ---- */
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; min-height: 36px; }
+.section-head h2 { display: flex; align-items: center; gap: 8px; font: 700 17px/1.2 var(--font-ui); letter-spacing: -.005em; }
+.info { cursor: help; color: var(--faint); font-size: 13px; font-weight: 400; }
+
+/* ---- Claude Code compatibility banner (only when the switch is locked) ---- */
+.compat-banner { display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px; }
+.compat-banner::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--led-warn);
+  box-shadow: 0 0 0 1.5px rgba(0,0,0,.28), 0 0 9px 1px color-mix(in srgb, var(--led-warn) 65%, transparent); }
+.compat-banner strong { display: block; color: var(--warn); }
+.compat-banner ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font: 13px/1.5 var(--font-body); }
+.compat-banner li { overflow-wrap: anywhere; }
+
+/* ---- Project icon + folder path (cards, Ctrl K, a project's page) ---- */
+.p-icon { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; font: 700 14px/1 var(--font-mono); color: #fff; letter-spacing: .02em;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--pc) 82%, #fff), var(--pc));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 3px 0 color-mix(in srgb, var(--pc) 55%, #000), 0 6px 10px -4px rgba(0,0,0,.45); }
+.p-icon.sm { width: 30px; height: 30px; border-radius: 8px; font-size: 11px; box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 color-mix(in srgb, var(--pc) 55%, #000); }
+.p-path { font: 12px/1.4 var(--font-mono); color: var(--muted); direction: rtl; text-align: left; font-variant-ligatures: none; } /* keeps the END of a long folder */
+
+/* ---- Narrower screens: the same tighter top bar on every managed page, so nothing moves between pages ---- */
+@media (max-width: 1100px) {
+  .topbar .chip.has-figures .email { display: none; }
+  .topbar .chip .email { max-width: 150px; }
+}
+@media (max-width: 760px) {
+  .page { padding: 0 16px 64px; }
+  .topbar { gap: 6px; min-height: 64px; }
+  .logo, .icon-btn { --h: 34px; }
+  .nav a { padding: 0 10px; font-size: 12.5px; }
+  .topbar .chip { padding: 0 10px; gap: 6px; }
+  .topbar .chip.is-ghost .ghost-line { width: 40px; }
+  .topbar .chip.has-figures .email, .topbar .chip .lbl, .topbar .chip .email { display: none; }
+  .topbar .chip:not(.has-figures) .initial { display: inline-grid; }
+  #quick-open, #settings { display: none; } /* a keyboard shortcut; terminals only open on the computer (as "Bầu trời") */
+}
+@media (max-width: 480px) {
+  .home-text { display: none; }
+  .topbar .chip.is-warn .chip-text { display: none; }
+}

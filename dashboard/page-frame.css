@@ -11,7 +11,7 @@
   --shadow: 0 10px 30px -18px rgb(0 0 0 / .35);
   --accent-2: #ffb36b; /* second stop of the accent gradients */
 }
-@media (prefers-color-scheme: dark) { :root { --danger: #ef6b5b; } }
+:root[data-theme="dark"] { --danger: #ef6b5b; }
 
 body {
   margin: 0; min-height: 100vh; color: var(--text); background: var(--bg); overflow-x: hidden;
@@ -119,16 +119,48 @@ kbd { font: 11px ui-monospace, Consolas, monospace; padding: 1px 6px; border-rad
 .sk { border-radius: 8px; background: linear-gradient(90deg, color-mix(in srgb, var(--text) 7%, transparent) 25%, color-mix(in srgb, var(--text) 14%, transparent) 50%, color-mix(in srgb, var(--text) 7%, transparent) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
-@media (max-width: 720px) {
-  .cwd { order: 5; flex-basis: 100%; }
-}
 @media (max-width: 480px) {
   .home-text { display: none; } /* the logo alone links home: the top bar stays on one line */
   .home-link { padding: 4px; }
 }
-@media (max-width: 720px) {
-  .cwd input { width: 100%; }
+/* ---- Account chip (top bar): the account terminals open with (moved from projects.css: every top bar has it, plan 08) ---- */
+.topbar .chip { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; text-decoration: none; color: var(--text); white-space: nowrap; max-width: min(420px, 60vw); transition: border-color var(--t); }
+.topbar .chip:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.topbar .chip .email { max-width: 220px; }
+.topbar .chip .pct { color: var(--muted); font-variant-numeric: tabular-nums; display: inline-flex; gap: 4px; }
+.topbar .chip .pct b { color: var(--text); font-weight: 650; }
+.topbar .chip .pct b.lv-warn { color: var(--warn); }
+.topbar .chip .pct b.lv-critical { color: var(--danger); }
+.topbar .chip.is-warn { color: var(--warn); }
+.topbar .chip.is-ghost .ghost-line { width: 180px; }
+.topbar .chip .initial { display: none; width: 20px; height: 20px; border-radius: 50%; place-items: center; font-size: 11px; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent); }
+.dot.warn { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 20%, transparent); }
+
+/* ---- "Cài đặt" popup (top bar key #settings): appearance (plan 08) + terminal ---- */
+.ts-choices { display: grid; gap: 8px; margin-top: 12px; }
+.ts-choice { display: grid; gap: 2px; text-align: left; padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--glass-border); background: color-mix(in srgb, var(--surface) 50%, transparent); color: var(--text); font: inherit; cursor: pointer; transition: border-color var(--t), background var(--t); }
+.ts-choice:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.ts-choice[aria-checked="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.ts-choice span { font-size: 12.5px; }
+
+/* ---- Narrower screens: the chip gives up words before the top bar gives up its row (checklist §7.3) ---- */
+@media (max-width: 1100px) {
+  .topbar .chip.has-figures .email { display: none; } /* figures say more than the email; without them the email stays */
+  .topbar .chip .email { max-width: 150px; }
 }
+@media (max-width: 760px) {
+  .topbar .chip.has-figures .email, .topbar .chip .lbl { display: none; }
+  .topbar .chip .email { display: none; }
+  .topbar .chip:not(.has-figures) .initial { display: inline-grid; } /* no figures yet: the account's initial, email in the title */
+  .topbar .chip { padding: 6px 10px; gap: 6px; }
+  .topbar .chip.is-ghost .ghost-line { width: 40px; } /* loading: the shape of the short chip, never wider than the bar */
+  #quick-open, #settings { display: none; } /* a keyboard shortcut; terminals only open on the computer */
+}
+@media (max-width: 480px) {
+  .topbar .chip.is-warn .chip-text { display: none; } /* the warning dot stays, its title says why */
+}
+
 /* Respect "reduce motion": no drifting, rising, filling or tilting (final states only) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -84,11 +84,12 @@ test('limits/latest: the last real /usage figures of each account, errors never 
 });
 
 test('settings: defaults, a valid change is saved, an invalid one is refused and saves nothing', async () => {
-  assert.deepEqual((await app.get('/api/settings')).body, { terminal: 'powershell' });
-  assert.deepEqual((await app.post('/api/settings', { terminal: 'windows-terminal' })).body, { terminal: 'windows-terminal' });
+  const appearance = { ui: 'sky', mode: 'system' }; // plan 08: the UI and colour mode are settings too
+  assert.deepEqual((await app.get('/api/settings')).body, { terminal: 'powershell', ...appearance });
+  assert.deepEqual((await app.post('/api/settings', { terminal: 'windows-terminal' })).body, { terminal: 'windows-terminal', ...appearance });
   const bad = await app.post('/api/settings', { terminal: 'powershell', colour: 'red' });
   assert.deepEqual([bad.status, bad.body.code], [400, 'SETTING_INVALID']);
-  assert.deepEqual((await app.get('/api/settings')).body, { terminal: 'windows-terminal' }, 'nothing applied');
+  assert.deepEqual((await app.get('/api/settings')).body, { terminal: 'windows-terminal', ...appearance }, 'nothing applied');
   assert.equal((await app.post('/api/settings', { terminal: 'cmd' })).body.code, 'SETTING_INVALID');
 });
 

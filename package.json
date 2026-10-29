@@ -21,9 +21,11 @@
     "format:check": "prettier --check --no-error-on-unmatched-pattern \"src/**/*.ts\" \"test/**/*.ts\" \"web/**/*.{ts,css}\"",
     "depcruise": "depcruise server.js src web scripts dashboard public --config .dependency-cruiser.cjs",
     "check:fast": "npm run typecheck && npm run lint && npm run format:check && npm run depcruise && npm test",
-    "check": "npm run check:fast && npm run test:ui",
+    "check": "npm run check:fast && npm run test:ui && npm run test:ui:console",
     "agent:eval": "node test/agent-evals/run.mjs",
-    "agent:audit": "node test/agent-evals/audit-transcripts.mjs"
+    "agent:audit": "node test/agent-evals/audit-transcripts.mjs",
+    "test:ui:console": "node scripts/test-ui-console.mjs",
+    "pretest:ui:console": "npm run build"
   },
   "engines": {
     "node": ">=24"

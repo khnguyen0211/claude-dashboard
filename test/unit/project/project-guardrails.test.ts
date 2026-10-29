@@ -28,7 +28,8 @@ const ALL = walk(ROOT).map(rel);
 
 test(`code modules and stylesheets stay under ${MAX_LINES} lines (split by responsibility, docs/code-standards.md)`, () => {
   const modules = ALL.filter(
-    (f) => /^(src|web|scripts)\/.*\.(ts|js|mjs)$/.test(f) || /^(dashboard|public)\/[^/]+\.css$/.test(f) || f === 'server.js',
+    // stylesheets: the pages' own and each UI's (dashboard/console/, public/console/: plan 08)
+    (f) => /^(src|web|scripts)\/.*\.(ts|js|mjs)$/.test(f) || /^(dashboard|public)\/(console\/)?[^/]+\.css$/.test(f) || f === 'server.js',
   );
   assert.ok(modules.length > 50, 'found the modules');
   const tooLong = modules.filter((f) => lineCount(path.join(ROOT, f)) > MAX_LINES).map((f) => `${f} (${lineCount(path.join(ROOT, f))})`);

@@ -1,0 +1,122 @@
+/* "Bàn điều khiển" (plan 08, mockups/redesign-v3.html § PROJECT DETAIL): the Conversations and Harness tabs of a
+   project's page — search well with ★ / ● keys, rows grouped by day, the chosen conversation's head, keys and turns;
+   Harness groups. Same markup as "Bầu trời" (project-conversations.css). The work frame they sit in: console-project-detail.css. */
+
+/* ════ Conversations tab (project-conversations.css): search well with ★ / ● keys, rows grouped by day, the pane ════ */
+.conv-tools { padding: 0 0 10px; }
+.search { display: flex; align-items: center; gap: 6px; min-width: 0; height: 40px; padding: 4px 4px 4px 12px; border-radius: 11px; color: var(--muted);
+  background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.search:focus-within { box-shadow: var(--inset), 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent); }
+.search svg { flex: none; }
+.search input { flex: 1; min-width: 0; height: auto; padding: 0; border: 0; border-radius: 0; outline: none; background: none; box-shadow: none; color: var(--text); font: 13px var(--font-body); }
+.search input:focus-visible { outline: none; }
+.search input::-webkit-search-cancel-button { display: none; }
+.tog { --h: 30px; flex: none; display: inline-grid; place-items: center; width: var(--h); height: var(--h); padding: calc((var(--h) - 1.3em) / 2) 0; border: 0; border-radius: 8px; cursor: pointer;
+  font: 13px/1.3 var(--font-ui); color: var(--muted); background: linear-gradient(180deg, var(--key), var(--key-lo));
+  box-shadow: inset 0 1px 0 var(--edge-hi), 0 3px 0 var(--key-base), 0 6px 10px -4px rgba(0,0,0,.4); transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
+.tog[data-filter="running"] { color: var(--led-ok); text-shadow: 0 0 6px color-mix(in srgb, var(--led-ok) 60%, transparent); }
+.tog:hover { filter: brightness(1.07); }
+.tog:active, .tog[aria-pressed="true"] { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--edge-hi), 0 1px 0 var(--key-base), 0 2px 4px -2px rgba(0,0,0,.4); }
+.tog[data-filter="starred"][aria-pressed="true"] { color: var(--accent); }
+
+/* The list: day labels with a rule, two-line rows; the chosen one recessed with an accent bar */
+.conv-list { overflow: auto; min-height: 0; display: grid; align-content: start; gap: 1px; padding: 0 2px 6px 0; }
+.day { display: flex; align-items: center; gap: 10px; margin: 12px 4px 6px; font: 600 10.5px/1.2 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.day:first-child { margin-top: 4px; }
+.day::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.conv { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; align-items: center; width: 100%; padding: 9px 10px 9px 14px;
+  border: 0; border-radius: 10px; background: none; color: var(--text); text-align: left; cursor: pointer; transition: background var(--t); }
+.conv:hover, .conv:focus-visible { background: var(--line); outline: none; }
+.conv[aria-selected="true"] { background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.conv[aria-selected="true"]::before { content: ""; position: absolute; left: 5px; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 70%, transparent); }
+.conv .ti { font: 600 13.5px/1.35 var(--font-ui); }
+.conv .me { grid-column: 1 / -1; font: 11.5px/1.3 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.conv .side { grid-row: 1; grid-column: 2; display: flex; align-items: center; gap: 6px; }
+.conv .side:not(:has(*)) { display: none; }
+.conv .side .p-run { font: 600 11px/1 var(--font-ui); }
+.conv.is-faded .ti { color: var(--muted); font-weight: 500; }
+.tag { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 10px; white-space: nowrap; font: 600 11px/1 var(--font-ui); color: var(--muted);
+  background: var(--well); box-shadow: var(--inset); }
+.conv-note { padding: 10px 6px; font: 12px/1.45 var(--font-mono); color: var(--muted); }
+.conv-note.is-error { color: var(--warn); }
+.conv-ghost { height: 12px; margin: 12px 10px; }
+
+/* The chosen conversation: head (title, mono status line, keys), then the turns */
+.pd-conv { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); min-height: 0; overflow: hidden; }
+.pd-conv:has(> .vbody:only-child) { grid-template-rows: minmax(0, 1fr); }
+.vhead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.vtitle { flex: 1 1 260px; display: grid; gap: 3px; min-width: 0; }
+.vtitle .t { font: 600 15px/1.35 var(--font-ui); }
+.vtitle .s { font: 12px/1.3 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.vtitle .s .p-run { font: 600 12px/1 var(--font-mono); vertical-align: -1px; }
+.vhead .acts { flex: none; display: flex; align-items: center; gap: 8px; }
+.vhead .acts .btn { --h: 36px; padding-inline: 14px; font-size: 13px; }
+.vhead .acts .btn.icon { padding-inline: 0; width: var(--h); }
+.star-btn { color: var(--muted); font-size: 15px; }
+.star-btn[aria-pressed="true"] { color: var(--accent); transform: translateY(2px); box-shadow: inset 0 1px 0 var(--edge-hi), 0 1px 0 var(--key-base), 0 2px 4px -2px rgba(0,0,0,.4); }
+.vbody { display: grid; place-items: center; align-content: center; gap: 10px; padding: 30px 20px; text-align: center; font: 13px/1.5 var(--font-body); color: var(--muted); }
+.vbody b { font: 600 16px/1.3 var(--font-ui); color: var(--text); }
+
+/* Turns: the owner's prompt a raised bubble (right), Claude's Markdown in a well (left), tools as a mono line */
+.turns { overflow: auto; min-height: 0; display: grid; align-content: start; gap: 12px; padding: 16px 18px 24px; }
+.turns .more { justify-self: center; }
+.msg { min-width: 0; overflow-wrap: anywhere; }
+.msg p { margin: 0; white-space: pre-wrap; }
+.msg.you { justify-self: end; max-width: min(78%, 560px); padding: 10px 14px; border-radius: 14px 14px 4px 14px; font: 14px/1.55 var(--font-body);
+  background: var(--bubble); box-shadow: inset 0 1px 0 var(--edge-hi), 0 2px 0 var(--key-base), 0 6px 12px -6px rgba(0,0,0,.4); }
+.msg.ai { justify-self: start; max-width: min(94%, 760px); padding: 12px 16px; border-radius: 14px 14px 14px 4px; font: 14px/1.6 var(--font-body);
+  background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.md { display: grid; gap: 8px; min-width: 0; }
+.md :is(h3, h4, h5) { margin: 6px 0 0; font: 700 14px/1.3 var(--font-ui); letter-spacing: .01em; }
+.md .md-h1 { font-size: 15px; } .md .md-h3 { font-size: 13px; }
+.md :is(ul, ol) { margin: 0; padding-left: 20px; display: grid; gap: 3px; }
+.md li { min-width: 0; }
+.md li > :is(p, ul, ol) + :is(p, ul, ol) { margin-top: 3px; }
+.md li.md-task { list-style: none; margin-left: -18px; display: flex; gap: 6px; align-items: baseline; }
+.md li.md-task input { margin: 0; }
+.md code { font: 12.5px var(--font-mono); padding: 1px 5px; border-radius: 5px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+.md a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.md blockquote { margin: 0; padding: 2px 0 2px 12px; border-left: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); color: var(--muted); }
+.md hr { width: 100%; height: 1px; margin: 2px 0; border: 0; background: var(--line); }
+.md-code { position: relative; min-width: 0; border-radius: 9px; background: var(--panel-lo); box-shadow: inset 0 0 0 1px var(--line); }
+.md-code pre { margin: 0; padding: 12px 14px; overflow-x: auto; font: 12.5px/1.6 var(--font-mono); font-variant-ligatures: none; }
+.md-code pre code { padding: 0; background: none; box-shadow: none; white-space: pre; font: inherit; }
+.md-lang { position: absolute; top: 6px; right: 10px; font: 10.5px/1 var(--font-mono); color: var(--faint); }
+.md-table { min-width: 0; overflow-x: auto; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line); }
+.md-table table { border-collapse: collapse; min-width: 100%; font-size: 13px; }
+.md-table :is(th, td) { min-width: 72px; padding: 7px 10px; text-align: left; vertical-align: top; overflow-wrap: normal; border-bottom: 1px solid var(--line); }
+.md-table th { white-space: nowrap; font: 600 11px/1.3 var(--font-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.md-table tr:last-child td { border-bottom: 0; }
+.turn-note { margin: -2px 0 2px 4px; font: 12px/1.4 var(--font-mono); color: var(--muted); }
+.turn-mark { justify-self: center; font: 11.5px/1.3 var(--font-mono); color: var(--faint); }
+.turn-ghost { height: 36px; width: 60%; border-radius: 14px; }
+.turn-ghost.you { justify-self: end; width: 45%; }
+
+/* ════ Harness tab: groups with a rule, flat rows like the tree (empty parts faded) ════ */
+.hlist { overflow: auto; min-height: 0; display: grid; align-content: start; gap: 1px; padding-right: 2px; }
+.hgroup { display: flex; align-items: center; gap: 10px; margin: 12px 4px 6px; font: 600 10.5px/1.2 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.hgroup:first-child { margin-top: 4px; }
+.hgroup::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.hitem { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: calc(100% - var(--d, 0) * 16px); min-height: 36px;
+  margin-left: calc(var(--d, 0) * 16px); padding: 0 10px; border: 0; border-radius: 9px; background: none; color: var(--text); font: 13.5px/1.3 var(--font-ui);
+  text-align: left; cursor: pointer; transition: background var(--t-fast); }
+.hitem:hover:not(:disabled) { background: var(--line); }
+.hitem[aria-selected="true"], .hitem[aria-expanded="true"] { background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.hitem .hi { display: grid; place-items: center; color: var(--muted); }
+.hitem .k { white-space: nowrap; font: 11.5px/1 var(--font-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.hitem.is-off { color: var(--faint); cursor: default; }
+.hitem.is-off .hi { opacity: .6; }
+
+/* Phones / tablets: one column, the list above the chosen item (the page scrolls to it under 760px) */
+@media (max-width: 760px) {
+  .conv-list, .hlist { max-height: 46vh; }
+  .pd-conv { min-height: 420px; scroll-margin-top: 12px; }
+}
+/* Phones: the conversation's keys get their own row, the main one the widest and tallest (v3) */
+@media (max-width: 640px) {
+  .vhead .acts { width: 100%; }
+  .vhead .acts .btn { --h: 44px; }
+  .vhead .acts .btn.primary { flex: 1 1 auto; }
+  .msg.you { max-width: 88%; }
+}

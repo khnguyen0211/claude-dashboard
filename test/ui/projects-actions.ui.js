@@ -155,10 +155,10 @@ test('Ctrl+K: type without diacritics, Shift+Enter opens a new one, Enter the pr
   const ui = await projectsPage();
   try {
     await ui.page.locator('#settings').click();
-    await ui.page.locator('#terminal-settings[open] .ts-choice', { hasText: 'Windows Terminal' }).click();
+    await ui.page.locator('#settings-dialog[open] .ts-choice', { hasText: 'Windows Terminal' }).click();
     await toast(ui, 'Mở Claude Code bằng Windows Terminal');
-    assert.deepEqual((await app.get('/api/settings')).body, { terminal: 'windows-terminal' });
-    await ui.page.locator('#ts-close').click();
+    assert.equal((await app.get('/api/settings')).body.terminal, 'windows-terminal');
+    await ui.page.locator('#settings-close').click();
 
     await ui.page.keyboard.press('Control+k');
     await ui.page.locator('#ql-input').fill('ca nhan');

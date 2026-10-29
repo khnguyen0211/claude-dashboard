@@ -138,6 +138,8 @@ export function startAmbientSky(canvas: HTMLCanvasElement, preset: SkyPreset): v
 
   setPeriod();
   setInterval(setPeriod, PERIOD_CHECK_MS);
+  // A UI that does not show the full-page sky (plan 08 "Bàn điều khiển" hides .bg) still gets the period, never the particles
+  if (canvas.getClientRects().length === 0) return;
   resize();
   window.addEventListener('resize', () => {
     resize();

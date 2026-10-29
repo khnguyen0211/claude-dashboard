@@ -1,11 +1,13 @@
-// An account's usage limits exactly as Claude Code's `/usage` reports them, in three sizes: ring gauges
-// (the active account), two mini meters (a card) and the full list (a card's details). Values are
-// Claude's; only the presentation (Vietnamese labels, local time, countdown) is ours.
+// An account's usage limits exactly as Claude Code's `/usage` reports them, in three sizes: gauges (the active
+// account: a ring in "Bầu trời", an analog needle in "Bàn điều khiển", plan 08), two mini meters (a card) and the
+// full list (a card's details). Values are Claude's; only the presentation (Vietnamese labels, local time, countdown) is ours.
 import { html, nothing, type TemplateResult } from 'lit';
 import { clockTime, limitLabel, limitLevel, resetLabel } from '../../shared/account-format.ts';
 import type { UsageLimit, UsageLimitsReport } from '../../shared/api-types.ts';
 import { countUp } from '../../shared/count-up.ts';
 import { ghostCardMeters } from './loading-ghosts.ts';
+import { byUi } from '../../shared/theme-parts.ts';
+import { needleGauge } from './needle-gauge.ts';
 import './reset-countdown.ts';
 
 const RING = 2 * Math.PI * 52;
@@ -26,7 +28,7 @@ function resetText(l: UsageLimit): string {
   return l.resetsText ? `reset ${l.resetsText}` : '';
 }
 
-export function gauge(l: UsageLimit): TemplateResult {
+function ringGauge(l: UsageLimit): TemplateResult {
   const lv = limitLevel(l.percent);
   const pct = Math.max(0, Math.min(100, l.percent));
   const id = `ring-${l.kind}-${Math.round(pct)}`;
@@ -69,6 +71,9 @@ export function gauge(l: UsageLimit): TemplateResult {
     </div>
   </div>`;
 }
+
+/** The active account's gauge, drawn the way the page's UI draws it (web/shared/theme-parts.ts). */
+export const gauge: (l: UsageLimit) => TemplateResult = byUi({ sky: ringGauge, console: (l) => needleGauge(l, shortName(l)) });
 
 /** One labelled bar: name, percent, reset. */
 function meterBlock(l: UsageLimit, label = shortName(l)): TemplateResult {

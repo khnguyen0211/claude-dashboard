@@ -93,7 +93,7 @@ export function setOpen(store: DashboardStore, id: string, open: boolean): void 
   store.update({ openIds: next });
 }
 
-/** The working folder field of the top bar ("Mở Claude" opens a terminal there). */
+/** The working folder field of the active account's panel ("Mở Claude" opens a terminal there; account-hero.ts). */
 export const workDir = {
   load: (): string => browserPrefs.get(CWD_KEY, ''),
   save: (value: string): void => browserPrefs.set(CWD_KEY, value),

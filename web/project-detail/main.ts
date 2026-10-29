@@ -9,8 +9,9 @@ import { PAGE_SKY, startAmbientSky } from '../shared/ambient-sky.ts';
 import { launchedMessage } from '../shared/project-format.ts';
 import { QuickLauncher } from '../shared/quick-launcher.ts';
 import { createToast, errorMessage } from '../shared/toast.ts';
+import { wireTopbar } from '../shared/page-topbar.ts';
 import { AccountChip } from '../projects/components/account-chip.ts';
-import { TerminalSettingsDialog } from '../projects/components/terminal-settings-dialog.ts';
+import { SettingsDialog } from '../projects/components/settings-dialog.ts';
 import { ProjectsData } from '../projects/projects-data.ts';
 import { createProjectsStore } from '../projects/projects-store.ts';
 import { FileView } from './components/file-view.ts';
@@ -47,7 +48,7 @@ const data = new DetailData(api, store);
 const conversations = new ConversationsData(api, store);
 const toast = createToast(element('#toast', HTMLElement));
 const launcher = element('quick-launcher', QuickLauncher);
-const settings = element('terminal-settings-dialog', TerminalSettingsDialog);
+const settings = element('settings-dialog', SettingsDialog);
 const running = element('running-dialog', RunningDialog);
 const project = () => projects.state.projects?.find((p) => p.id === projectId);
 const popupOpen = () => launcher.isOpen() || settings.isOpen() || running.isOpen();
@@ -153,12 +154,7 @@ element('file-view', FileView).init({ store, open: (path, app) => void open(path
 launcher.init({ api, toast, onLaunched: () => void projectsData.loadProjects() });
 settings.init({ api, store: projects, toast });
 
-element('#quick-open', HTMLButtonElement).addEventListener('click', () => void launcher.open());
-element('#settings', HTMLButtonElement).addEventListener('click', () => settings.open());
-element('#lock', HTMLButtonElement).addEventListener('click', async () => {
-  await api.lock().catch(() => {});
-  location.href = '/';
-});
+wireTopbar({ api, launcher, settings });
 
 window.addEventListener('popstate', () => enter(tabFromSearch(location.search)));
 window.addEventListener('focus', () => {

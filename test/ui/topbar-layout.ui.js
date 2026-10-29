@@ -1,6 +1,7 @@
 // The top bar never moves when the owner changes page (design-guidelines §5, checklist §7 #10): at every width the
-// shared items (home link, page switch) sit at the same place on Accounts, Projects and a project's page, and
-// the Projects page and a project's page have the very same top bar (account chip, Ctrl K, terminal settings, lock).
+// three managed pages (Accounts, Projects, a project's page) have the very same top bar, item for item: home link, page
+// switch, account chip, Ctrl K, "Cài đặt", lock (plan 08 Q5: the Accounts page lost its folder box and ↻). Run by
+// `npm run test:ui:console` too, so it holds in both UIs.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -25,9 +26,7 @@ after(async () => {
   sandbox.dispose();
 });
 
-// Accounts has its own right side (folder box, ↻) that wraps the lock to a 2nd row at 768: only the left side is shared
-const SHARED = ['.topbar .home-link', '.topbar .nav'];
-const PROJECT_PAGES = [...SHARED, '.topbar .chip', '#quick-open', '#settings', '#lock'];
+const TOP_BAR = ['.topbar .home-link', '.topbar .nav', '.topbar .chip', '#quick-open', '#settings', '#lock'];
 
 /** Box of each selector in the top bar ('hidden' when not shown at this width). */
 async function topbar(ui, url, selectors) {
@@ -54,11 +53,12 @@ test('the top bar sits at the same place on every managed page, at every width',
   for (const size of WIDTHS) {
     const ui = await openPage(browser, size);
     try {
-      const list = await topbar(ui, `${base}/manage/projects/`, PROJECT_PAGES);
-      const page = await topbar(ui, `${base}/manage/projects/detail/?id=${id}`, PROJECT_PAGES);
-      const accounts = await topbar(ui, `${base}/manage/`, SHARED);
+      // Accounts first: it reads /usage, so every chip after it shows the same last figures
+      const accounts = await topbar(ui, `${base}/manage/`, TOP_BAR);
+      const list = await topbar(ui, `${base}/manage/projects/`, TOP_BAR);
+      const page = await topbar(ui, `${base}/manage/projects/detail/?id=${id}`, TOP_BAR);
       assert.deepEqual(page, list, `${size.name}: a project's page vs Projects`);
-      assert.deepEqual(accounts, Object.fromEntries(SHARED.map((s) => [s, list[s]])), `${size.name}: Accounts vs Projects`);
+      assert.deepEqual(accounts, list, `${size.name}: Accounts vs Projects`);
     } catch (err) {
       failures.push(err.message);
     } finally {

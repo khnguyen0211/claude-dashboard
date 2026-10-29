@@ -19,6 +19,7 @@ body {
 .home { position: relative; z-index: 1; width: min(600px, 100%); display: flex; flex-direction: column; gap: 40px; }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); filter: blur(4px); } }
 .hero { text-align: center; animation: rise .8s cubic-bezier(.2, .7, .2, 1) both; }
+.clock-face { display: contents; } /* a box only in the "Bàn điều khiển" UI (plan 08) */
 
 .greeting { margin: 0; color: var(--muted); font-size: 16px; display: flex; justify-content: center; align-items: center; gap: 8px; }
 .period-icon { display: inline-block; font-size: 20px; animation: bob 4s ease-in-out infinite; }
@@ -123,7 +124,21 @@ body {
 .gate-actions { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
 .gate-actions .btn { min-width: 110px; padding: 9px 16px; }
 
+/* ---- "Giao diện" key + popup (web/home/appearance-menu.ts, plan 08); the choices: /appearance-picker.css ---- */
+.ui-switch { position: fixed; z-index: 30; top: 16px; right: 16px; }
+.uis-btn { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px 0 12px; border-radius: 999px; cursor: pointer; font: 600 13px/1 system-ui, "Segoe UI", sans-serif; color: var(--text); border: 1px solid color-mix(in srgb, var(--border) 85%, transparent); background: color-mix(in srgb, var(--surface) 70%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: border-color .2s; }
+.uis-btn:hover, .uis-btn[aria-expanded="true"] { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+.uis-btn svg { color: var(--accent); }
+.uis-pop { position: absolute; right: 0; top: calc(100% + 10px); width: 304px; padding: 14px; border-radius: 18px; text-align: left; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 30px 60px -30px rgb(0 0 0 / .5); animation: pop .25s cubic-bezier(.2, .9, .3, 1.2) both; }
+.uis-pop .ap-label:first-child { margin-top: 0; }
+.ap-locked { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 2px 0; font-size: 12.5px; color: var(--muted); }
+.ap-locked .btn { padding: 6px 12px; font-size: 13px; }
+
 @media (max-width: 480px) {
+  .ui-switch { top: 12px; right: 12px; }
+  .uis-txt { display: none; }
+  .uis-btn { width: 36px; padding: 0; justify-content: center; }
+  .uis-pop { width: min(304px, calc(100vw - 24px)); }
   .stat-bar { width: 40px; }
   .app-tile { padding: 16px; gap: 12px; }
   .lock-pill span { display: none; }
@@ -131,6 +146,6 @@ body {
 
 /* Respect "reduce motion": no drifting, sliding or tilting */
 @media (prefers-reduced-motion: reduce) {
-  .period-icon, .colon, .hero, .app-tile, .num.in, .num.out, .gate[open], .gate-icon.busy { animation: none !important; }
+  .period-icon, .colon, .hero, .app-tile, .num.in, .num.out, .gate[open], .gate-icon.busy, .uis-pop { animation: none !important; }
   .app-tile, .app-icon, .app-arrow, .second-fill, .stat-bar i { transition: none; }
 }

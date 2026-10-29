@@ -99,6 +99,14 @@ test('typical: active + ready account, limits, shared memory project; a version 
     await loadDashboard(ui);
     await ui.page.locator('.hero .gauge').first().waitFor();
     assert.equal(await ui.page.locator('#compat-banner').count(), 0, 'warning-only report: no banner');
+    // The 14-day chart is drawn, in either UI: today's bar paints (itself in "Bầu trời", its lit cells ::before in
+    // "Bàn điều khiển"). A custom property chain once made the console's bars an empty box, which no layout rule saw.
+    const painted = await ui.page.locator('.bars .bar.today').evaluate((bar) =>
+      [getComputedStyle(bar), getComputedStyle(bar, '::before')].some(
+        (s) => s.backgroundImage !== 'none' || !['transparent', 'rgba(0, 0, 0, 0)'].includes(s.backgroundColor),
+      ),
+    );
+    assert.ok(painted, "today's bar of the 14-day chart is drawn");
   });
 });
 
