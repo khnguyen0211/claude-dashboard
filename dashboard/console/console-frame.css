@@ -8,11 +8,11 @@
 
 /* ---- Top bar ---- */
 .topbar { display: flex; align-items: center; gap: 8px; min-height: 72px; flex-wrap: wrap; }
-/* The "Giao diện" key is fixed in the screen's top right corner on every page, as on the home page (decision 63): where the
-   page column reaches that corner, the top bar leaves it room (the key + a gap; on phones a 36px icon) */
-@media (max-width: 1340px) { .topbar { padding-right: 124px; } }
+/* The "Giao diện" key is fixed in the screen's top right corner on every page, as on the home page (decision 63). The bar
+   leaves it the room it needs (--corner-key-*, /console/console-controls.css) minus the room the page column already
+   leaves to the screen's edge, (100vw - 100%) / 2 (a padding % is of the column's width). No fixed number. */
+.topbar { padding-right: max(0px, calc(var(--corner-key-w) + var(--corner-key-inset) + var(--corner-key-gap) + var(--corner-scrollbar) - (100vw - 100%) / 2)); }
 @media (max-width: 900px) { .home-text { display: none; } } /* tablets: the logo alone links home, so the bar stays one row */
-@media (max-width: 480px) { .topbar { padding-right: 40px; } }
 .topbar-spacer { flex: 1; }
 .home-link { display: inline-flex; align-items: center; gap: 10px; flex: none; color: var(--muted); text-decoration: none; font-size: 13px; padding: 0; border-radius: var(--r-key); }
 .home-link:hover { color: var(--text); }
@@ -93,9 +93,10 @@
 @media (max-width: 480px) {
   .home-text { display: none; }
   .topbar .chip.is-warn .chip-text { display: none; }
+  .topbar .chip.has-figures .dot { display: none; } /* the percents carry the level by their colour: room for 100% · 100% */
   /* Room for the corner "Giao diện" key (decision 63) on one row: no spacer gap (the chip's auto margin), tighter keys */
   .topbar { gap: 5px; }
   .topbar-spacer { display: none; }
   .topbar .chip { margin-left: auto; padding: 0 8px; }
-  .nav a { padding: 0 7px; font-size: 12px; }
+  .nav a { padding: 0 6px; font-size: 12px; }
 }

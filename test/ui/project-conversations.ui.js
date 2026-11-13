@@ -67,6 +67,7 @@ async function seed(name, { conversations = true } = {}) {
       '',
       '```bash',
       'npm run check',
+      "EXEC REPORTING_DB.dbo.P_JOB_DATA_LOG @REPORT_TABLE = 'TBL_STORE_MATERIAL_LOSS', @REPORT_DATE = '20261001', @MODE = 'FULL';",
       '```',
     ].join('\n');
     writeTranscript(
@@ -144,7 +145,11 @@ test('the list: days, a running ★ one, long title / branch, VS Code, a sub-fol
       '🔧 Edit × 2 · Bash',
     ]);
     const md = (sel) => ui.page.locator(`#conversation-pane .msg.ai .md ${sel}`);
-    assert.equal(await md('.md-code pre').innerText(), 'npm run check');
+    assert.match(await md('.md-code pre').innerText(), /^npm run check\nEXEC REPORTING_DB/);
+    // A wide code block / table scrolls in its own box with the page's thin scrollbar (never the browser's default)
+    assert.equal(await md('.md-code pre.thin-scroll').count(), 1, 'code block: thin scrollbar');
+    assert.equal(await md('.md-table.thin-scroll').count(), 1, 'table: thin scrollbar');
+    assert.ok(await md('.md-code pre').evaluate((el) => el.scrollWidth > el.clientWidth), 'the long line scrolls');
     assert.equal(await md('.md-lang').innerText(), 'bash');
     assert.deepEqual(await md('h4').allTextContents(), ['Cấu trúc', 'Lưu ý']);
     assert.deepEqual(await md('.md-table th').allTextContents(), ['Tab', 'Nội dung']);
@@ -234,6 +239,45 @@ test('turns: older pages on top ("Xem cũ hơn"), no reply yet, an unknown forma
     },
     { settle: false },
   );
+});
+
+test('turns: Claude Code writes more while the owner reads older pages: they stay, and so does the place they read', async () => {
+  const id = await seed('claude-account-dashboard');
+  const ui = await openPage(browser, { ...WIDTHS[0], colorScheme: 'dark' });
+  try {
+    await visit(ui, id);
+    await ui.page.locator(`.conv[data-session="${S(6)}"]`).click();
+    await ui.page.locator('#conversation-pane .msg.you', { hasText: 'Bước 25 của plan 03' }).waitFor();
+    await ui.page.locator('#conversation-pane [data-cmd="older"]').click();
+    await ui.page.locator('#conversation-pane .msg.you', { hasText: 'Bước 1 của plan 03' }).waitFor();
+    const box = ui.page.locator('#conversation-pane .turns');
+    await box.evaluate((el) => (el.scrollTop = 0)); // reading the first steps
+    // One more turn, appended the way Claude Code writes it (after the last line of the branch)
+    const projects = path.join(sandbox.live.dir, 'projects');
+    const file = fs
+      .readdirSync(projects)
+      .map((slug) => path.join(projects, slug, `${S(6)}.jsonl`))
+      .find((f) => fs.existsSync(f));
+    const at = new Date().toISOString();
+    const base = { cwd: '', gitBranch: 'master', version: '2.1.304', entrypoint: 'cli', sessionId: S(6), isSidechain: false, timestamp: at };
+    const usage = { input_tokens: 1, output_tokens: 1, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
+    const more = [
+      { ...base, type: 'user', uuid: 'u25', parentUuid: 'a24', origin: { kind: 'human' }, message: { role: 'user', content: 'Bước 26 của plan 03' } },
+      { ...base, type: 'assistant', uuid: 'a25', parentUuid: 'u25', message: { id: 'ma25', model: 'claude-haiku-5-5', content: [{ type: 'text', text: 'ok' }], usage } },
+    ];
+    fs.appendFileSync(file, more.map((l) => JSON.stringify(l)).join('\n') + '\n');
+    // Back to the browser tab = a quiet refresh; the first one may still answer from the index while it reads the file
+    const newTurn = ui.page.locator('#conversation-pane .msg.you', { hasText: 'Bước 26 của plan 03' });
+    await waitFor(async () => {
+      await ui.page.evaluate(() => window.dispatchEvent(new Event('focus')));
+      await ui.page.waitForTimeout(300);
+      return (await newTurn.count()) === 1;
+    }, 'the new turn shows');
+    assert.equal(await ui.page.locator('#conversation-pane .msg.you').count(), 26, 'the older page is still there');
+    assert.ok((await box.evaluate((el) => el.scrollTop)) < 50, 'still at the first steps, not thrown to the bottom');
+  } finally {
+    await ui.close();
+  }
 });
 
 test('Tiếp tục a conversation running in a terminal asks (Vẫn mở / ⑂ Mở bản sao); a background one only offers a copy', async () => {

@@ -22,13 +22,17 @@ _Cập nhật: 29/10/2026._
 | 20/10/2026 | **Plan 05 Phase 1 — Xem (conversations)**: Claude Code thật 2.1.304 trả lời bảng K (test hợp đồng + fixture đã làm sạch); đọc transcript tăng dần vào index SQLite (v3), giống `/resume` (quyết định 47–51); API danh sách + ★/ẩn; trang project v4: tab Conversations / Source / Harness trong URL, khung 1200px (`[data-wide]`); probe định dạng transcript trong `doctor`; sửa bug: `claude` mở từ trong một session Claude Code không ghi transcript (biến môi trường kế thừa) |
 | 21/10/2026 | Luật 11–12 cho mọi feature (quyết định 52); plan 05 Phase 2 bỏ "Tiếp tục mới nhất" (quyết định 53) |
 | 23/10/2026 | **Plan 05 Phase 2 — Đọc và mở (conversations)**, chờ chủ dự án review: đọc lại các lượt (nhánh đang dùng, nhánh tool song song, qua mốc compact; quyết định 54, đo trên 279 transcript thật), Xem cũ hơn; ▶ Tiếp tục / ⑂ Bản sao conversation đã chọn ở thư mục Claude Code cất nó; popup đang chạy (terminal / nền); gỡ mọi chỗ đoán "mới nhất" (thẻ, Ctrl K, Accounts, `claude-switch`); ẩn dòng không tiêu đề; kiểm bằng Claude thật; đo hiệu năng §10 |
+| 25/10/2026 | `learning/`: site học Claude Code cá nhân (khái niệm, case study endor-pta, cẩm nang, đọc transcript); không thuộc app |
+| 25/10/2026 | **Plan 07 Phase 1 — Cache guard**, chờ chủ dự án review: status line hiện cache ấm / nguội, hook chặn prompt khi cache nguội + session lớn (quyết định 59); kiểm bằng Claude Code 2.1.310 thật |
 | 29/10/2026 | **Plan 08 — Quản lý giao diện**: 2 giao diện ("Bầu trời", "Bàn điều khiển" theo `mockups/redesign-v3.html`) × Theo máy / Sáng / Tối, lưu trên server, áp mọi trang không nháy màu; topbar Accounts = Projects (quyết định 61–62); nút "Giao diện" trên mọi trang, tab đang mở đổi theo ngay (quyết định 63); mọi test UI chạy ở cả hai giao diện |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 | Việc | Ghi chú |
 |---|---|
+| **Cache guard — Phase 2** | Switch account ghi mốc → hook coi session cũ là nguội (cache tách theo account); Harness hiện đã cài chưa. Chờ duyệt (`plans/07-cache-guard.md` §4) |
 | **Sao lưu** | Chưa có remote ngoài máy |
-| **Conversations — review Phase 2** | Chủ dự án review (`plans/05-conversations-implementation.md` §12 "Phase 2 xong"); còn chờ quyết định: số conversation trên thẻ project (chưa có trên mockup) |
+| **Conversations — review Phase 2** | Chủ dự án review (`plans/05-conversations-implementation.md` §12 "Phase 2 xong"; review sâu vòng 2 ngày 24/10 sửa 2 lỗi); còn chờ quyết định: số conversation trên thẻ project (chưa có trên mockup) |
+| **Claude Code trong trang** (terminal thật trong trình duyệt) | `plans/06-web-terminal.md`, mockup `mockups/chat-v1.html`, quyết định 57–58. **Chờ chủ dự án review plan vòng cuối**, rồi Phase 0 (kiểm K9–K16, thử gõ tiếng Việt) |
 | **Harness** | Feature riêng, theo `docs/claude-code-integration.md` |
 | **Sổ tay Claude Code mới** | Chờ plan của chủ dự án (bản cũ: commit `9cb195c`) |
 | **Design system** | Gom mọi màu / bo góc / chuyển động thành token, trang mẫu UI (đã có: 2 giao diện chọn được, plan 08; còn: màu riêng trong CSS/TS của "Bầu trời", icon SVG thay ký tự ↻ ⚠ ⇄) |

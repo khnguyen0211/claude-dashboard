@@ -17,11 +17,11 @@ export default tseslint.config(
     },
   },
   // Server, CLI, tests: Node
-  { files: ['server.js', 'src/**', 'scripts/**', 'test/**', '.claude/hooks/**', '*.config.js'], languageOptions: { globals: globals.node } },
+  { files: ['server.js', 'src/**', 'scripts/**', 'test/**', '.claude/hooks/**', '*.config.js', 'learning/tools/**'], languageOptions: { globals: globals.node } },
   // UI tests: Node, plus code that runs inside the browser page (page.evaluate)
   { files: ['test/ui/**'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   // Pages: browser
-  { files: ['dashboard/**', 'public/**', 'web/**'], languageOptions: { globals: { ...globals.browser, SimpleWebAuthnBrowser: 'readonly' } } },
+  { files: ['dashboard/**', 'public/**', 'web/**', 'learning/assets/**'], languageOptions: { globals: { ...globals.browser, SimpleWebAuthnBrowser: 'readonly' } } },
   // TypeScript: only erasable syntax (Node strips types), type-only imports marked as such
   {
     files: ['**/*.ts'],

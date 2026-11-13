@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · Cache guard trong terminal (v1)</title>
+<!--
+  Plan 07 phase 2 (§10.2, §10.1): what the cache guard shows INSIDE Claude Code's terminal UI.
+  Not a dashboard page: the frame imitates Claude Code's prompt area; only the status line row and the
+  block message are ours. One design; the review bar switches its states (design-guidelines §3/"Thanh review").
+  Data is fake but every value maps to a source in plans/07-cache-guard.md §13.1.
+-->
+<style>
+  :root {
+    --bg: #f6f5f2; --surface: #ffffff; --text: #1d1c1a; --muted: #6b6862; --border: #e2dfd8; --accent: #c96442;
+    --term-bg: #fbfaf7; --term-text: #1f1e1c; --term-dim: #8a867e; --term-border: #d9d5cc;
+    --ansi-green: #2f7d4f; --ansi-yellow: #9a6400; --ansi-red: #c0392b; --ansi-cyan: #1f6f8b; --ansi-accent: #b4532f;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+  :root[data-theme='dark'] {
+    --bg: #1a1918; --surface: #242321; --text: #ece9e3; --muted: #a19d95; --border: #3a3835; --accent: #e07a55;
+    --term-bg: #141413; --term-text: #e8e5de; --term-dim: #8b877f; --term-border: #34322f;
+    --ansi-green: #5fbf85; --ansi-yellow: #e2a33a; --ansi-red: #f07167; --ansi-cyan: #6cc4e0; --ansi-accent: #e8916e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 'Segoe UI', system-ui, sans-serif; }
+  .review { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center;
+    padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); font-size: 13px; }
+  .review strong { margin-right: 4px; }
+  .review label { display: inline-flex; gap: 5px; align-items: center; white-space: nowrap; cursor: pointer; }
+  .review .sep { flex-basis: 100%; height: 0; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .lead { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+  .term { border: 1px solid var(--term-border); border-radius: 12px; overflow: hidden; background: var(--term-bg); color: var(--term-text);
+    font: 13.5px/1.55 'Cascadia Code', 'Cascadia Mono', Consolas, monospace; box-shadow: 0 20px 40px -28px rgb(0 0 0 / .45); }
+  .term-bar { display: flex; gap: 6px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--term-border); color: var(--term-dim); font-size: 12px; }
+  .term-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--term-border); display: inline-block; }
+  .term-bar span { margin-left: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .transcript { padding: 14px 16px 6px; min-height: 230px; }
+  .line { white-space: pre-wrap; word-break: break-word; }
+  .dim { color: var(--term-dim); }
+  .green { color: var(--ansi-green); } .yellow { color: var(--ansi-yellow); } .red { color: var(--ansi-red); }
+  .cyan { color: var(--ansi-cyan); } .accent { color: var(--ansi-accent); } .bold { font-weight: 700; }
+  .you::before { content: '> '; color: var(--term-dim); }
+  .claude::before { content: '● '; color: var(--term-text); }
+  .block { margin: 10px 0 4px; padding: 10px 12px; border-left: 3px solid var(--ansi-red); background: color-mix(in srgb, var(--ansi-red) 7%, transparent); border-radius: 4px; }
+  .native { margin: 10px 0 4px; padding: 12px 14px; border: 1px solid var(--term-border); border-radius: 8px; }
+  .native .opt { display: block; } .native .sel { color: var(--ansi-cyan); }
+  .tag { display: inline-block; margin-left: 8px; padding: 0 6px; border-radius: 4px; font: 11px 'Segoe UI', sans-serif; background: var(--term-border); color: var(--term-dim); vertical-align: 1px; }
+  .prompt { margin: 8px 12px 0; padding: 8px 12px; border: 1px solid var(--term-border); border-radius: 8px; display: flex; gap: 8px; }
+  .prompt .caret { color: var(--term-dim); }
+  .prompt .typed:empty::after { content: 'Try "fix the failing test"'; color: var(--term-dim); }
+  .cursor { display: inline-block; width: 8px; height: 1.1em; vertical-align: -2px; background: var(--term-text); opacity: .7; }
+  .statusline { margin: 6px 14px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ours { outline: 1px dashed color-mix(in srgb, var(--accent) 70%, transparent); outline-offset: 3px; border-radius: 3px; }
+  .footer { margin: 4px 14px 12px; color: var(--term-dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .notes { margin-top: 18px; font-size: 13px; color: var(--muted); }
+  .notes code { font-size: 12px; }
+  .legend { display: inline-flex; gap: 6px; align-items: center; }
+  .legend i { width: 14px; height: 10px; outline: 1px dashed var(--accent); display: inline-block; border-radius: 2px; }
+  @media (max-width: 560px) { .term { font-size: 12px; } .transcript { padding: 12px 10px 4px; } .statusline, .footer { margin-left: 10px; margin-right: 10px; } }
+  @media (prefers-reduced-motion: no-preference) { .term { animation: rise .5s var(--ease) both; } @keyframes rise { from { opacity: 0; transform: translateY(8px); } } }
+</style>
+</head>
+<body>
+<div class="review" role="group" aria-label="Thanh review">
+  <strong>Trạng thái:</strong>
+  <label><input type="radio" name="s" value="warm" checked> Ấm</label>
+  <label><input type="radio" name="s" value="near"> Sắp nguội</label>
+  <label><input type="radio" name="s" value="cold"> Nguội → gõ tiếp bị chặn</label>
+  <label><input type="radio" name="s" value="resume"> Vừa resume</label>
+  <label><input type="radio" name="s" value="switch"> Sau switch account</label>
+  <label><input type="radio" name="s" value="limit"> Phiên ≥ 85%</label>
+  <label><input type="radio" name="s" value="compact"> Đã compact</label>
+  <label><input type="radio" name="s" value="none"> Chưa có dữ liệu</label>
+  <span class="sep"></span>
+  <strong>Giao diện:</strong>
+  <label><input type="radio" name="t" value="light" checked> Sáng</label>
+  <label><input type="radio" name="t" value="dark"> Tối</label>
+</div>
+<main>
+  <h1>Cache guard trong terminal</h1>
+  <p class="lead">Khung giả lập phần dưới của Claude Code. <span class="legend"><i></i> viền chấm</span> = phần cache guard vẽ; còn lại là của Claude Code.</p>
+  <div class="term" aria-label="Terminal giả lập">
+    <div class="term-bar"><i></i><i></i><i></i><span id="title">claude · endor-pta</span></div>
+    <div class="transcript" id="transcript"></div>
+    <div class="prompt"><span class="caret">&gt;</span><span class="typed" id="typed"></span><span class="cursor"></span></div>
+    <div class="statusline" id="statusline"></div>
+    <div class="footer">⏵⏵ bypass permissions on · ? for shortcuts</div>
+  </div>
+  <div class="notes" id="notes"></div>
+</main>
+<script>
+  const DIM = (t) => `<span class="dim">${t}</span>`;
+  const SEP = DIM(' · ');
+  // Cache state first: a narrow terminal cuts the END of the line, so folder and model go last (plan 07 §10.2).
+  const tail = `${SEP}${DIM('endor-pta')}${SEP}${DIM('Opus')}`;
+  const history = `<div class="line you">tạo 1 file handoff + date .md, mô tả lại những gì đã làm</div>
+<div class="line claude">Tôi đã tạo <span class="cyan">doc/handoff-2026-10-25.md</span> và thêm vào sơ đồ trong doc/README.md.</div>`;
+  const blockCold = `<div class="block"><div class="line red bold">UserPromptSubmit operation blocked by hook:</div><div class="line">⚠ Cache đã nguội: nghỉ 13 giờ 4 phút, quá TTL 1h.
+Gửi prompt này sẽ ghi lại ~439K token vào cache (một lượt như vậy từng ăn 14% hạn mức phiên).
+Chọn một:
+  • /clear rồi bảo Claude đọc handoff: rẻ nhất nếu đã có handoff
+  • /compact: tóm tắt trước, các lượt sau nhẹ hơn
+  • Vẫn gửi: gửi lại đúng prompt này trong 3 phút (phím ↑ rồi Enter)</div><div class="line dim">
+Original prompt: continue</div></div>`;
+  const blockSwitch = `<div class="block"><div class="line red bold">UserPromptSubmit operation blocked by hook:</div><div class="line">⚠ Cache đã nguội: đã switch account lúc 16:13, sau lần trả lời cuối của conversation này.
+Cache không dùng chung giữa các account: gửi prompt này sẽ ghi lại ~379K token trên account mới.
+Chọn một:
+  • /clear rồi bảo Claude đọc handoff: rẻ nhất nếu đã có handoff
+  • /compact: tóm tắt trước, các lượt sau nhẹ hơn
+  • Vẫn gửi: gửi lại đúng prompt này trong 3 phút (phím ↑ rồi Enter)</div><div class="line dim">
+Original prompt: Có vẻ vừa bị disconnect, review status hiện tại</div></div>`;
+  const nativeDialog = `<div class="native"><div class="line bold">Resume this conversation? <span class="tag">hộp thoại của Claude Code · minh hoạ</span></div><div class="line dim">This conversation would use about 9% of your 5-hour limit.</div>
+<span class="opt sel">❯ 1. Resume</span><span class="opt">  2. Start a new conversation</span></div>`;
+
+  const STATES = {
+    warm: { status: `<span class="green">● cache ấm · còn 42 phút · 439K</span>`, transcript: history, typed: '',
+      notes: 'Mặc định sau mỗi câu trả lời. Đếm ngược cập nhật mỗi 60 giây (<code>refreshInterval</code>) và đúng lúc hết hạn (<code>expires_at</code>).' },
+    near: { status: `<span class="yellow">◐ cache sắp nguội · còn 3 phút · 439K</span>`, transcript: history, typed: '',
+      notes: 'Còn ≤ 5 phút. Muốn giữ cache thì gửi tiếp ngay; nếu đi xa thì <code>/compact</code> lúc này rẻ (đọc từ cache).' },
+    cold: { status: `<span class="red">○ cache nguội · lượt tới ghi lại 439K</span>`, transcript: history + `<div class="line you">continue</div>` + blockCold, typed: '',
+      notes: 'Nghỉ quá TTL trong <strong>cùng terminal</strong> (Claude Code không tự cảnh báo trường hợp này). Prompt không được gửi, hạn mức không đổi. Gửi lại đúng prompt trong 3 phút để vẫn gửi.' },
+    resume: { status: `<span class="red">○ cache nguội · nghỉ 13 giờ · lượt tới ghi lại 439K</span>`, transcript: `<div class="line dim">claude --resume</div>` + nativeDialog, typed: '',
+      notes: 'Resume: Claude Code tự hỏi bằng hộp thoại chính thức (gói Pro/Max). Cache guard <strong>không chặn thêm</strong> prompt đầu (Q2), chỉ cho thanh trạng thái đúng ngay từ dữ liệu <code>SessionStart</code>.' },
+    switch: { status: `<span class="red">○ cache nguội · đã switch account 16:13 · lượt tới ghi lại 379K</span>`, transcript: `<div class="line dim">claude --continue</div><div class="line you">Có vẻ vừa bị disconnect, review status hiện tại</div>` + blockSwitch, typed: '',
+      notes: 'Sau switch account: Claude Code không biết cache đã mất (nghỉ chỉ 11 phút nên hộp thoại resume không hiện). Mốc switch do dashboard ghi → cache guard chặn.' },
+    limit: { status: `<span class="green">● cache ấm · còn 42 phút · 439K</span>${SEP}<span class="yellow">⚠ phiên 87%: /compact hoặc handoff trước khi hết</span>`, transcript: history, typed: '',
+      notes: 'Phiên 5 giờ ≥ 85% (vàng; ≥ 95% đỏ) và conversation lớn: thu nhỏ conversation khi account <em>còn</em> hạn mức, trước khi phải switch.' },
+    compact: { status: `<span class="dim">○ cache nguội · đã compact</span>`, transcript: `<div class="line dim">✻ Conversation compacted (idle) · lượt tới chỉ gửi bản tóm tắt</div>`, typed: '',
+      notes: 'Idle compaction của Claude Code đã chạy: lượt tới nhẹ, cache guard không chặn.' },
+    none: { status: `<span class="dim">· cache: chưa có dữ liệu</span>`, transcript: '', typed: '',
+      notes: 'Session mới, chưa có câu trả lời nào: chưa có số liệu chính thức nên không chặn.' },
+  };
+
+  function render() {
+    const s = STATES[document.querySelector('input[name="s"]:checked').value];
+    document.getElementById('statusline').innerHTML = `<span class="ours">${s.status}${tail}</span>`;
+    document.getElementById('transcript').innerHTML = s.transcript.replace('class="block"', 'class="block ours"');
+    document.getElementById('typed').textContent = s.typed;
+    document.getElementById('notes').innerHTML = s.notes;
+  }
+  document.querySelectorAll('input[name="s"]').forEach((r) => r.addEventListener('change', render));
+  document.querySelectorAll('input[name="t"]').forEach((r) =>
+    r.addEventListener('change', () => (document.documentElement.dataset.theme = r.value)),
+  );
+  render();
+</script>
+</body>
+</html>

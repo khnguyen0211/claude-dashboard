@@ -5,7 +5,8 @@
 //   - a session /cd moved to another folder's storage is read again at its new place (same id, decision 49)
 //   - a transcript Claude Code deleted takes its row and the owner's marks with it (decision 49)
 // Runs are single-flight: refreshing a project while the same one (or every project) is being refreshed
-// shares that run. Progress { done, total } is what the list shows as "Đang đọc…".
+// shares that run; refreshing every project starts after the single-project runs already going.
+// Progress { done, total } is what the list shows as "Đang đọc…".
 import { emptySummary } from '../../domain/conversation/conversation-summary.ts';
 import { foldFacts } from '../../domain/conversation/fold-facts.ts';
 import type { Project } from '../../domain/project/project.ts';
@@ -44,7 +45,12 @@ export class ConversationIndexer {
     const key = projectId ?? ALL;
     const running = this.#runs.get(key) ?? this.#runs.get(ALL);
     if (running) return running;
-    const run = this.#run(projectId).finally(() => this.#runs.delete(key));
+    // Every project: after the single-project runs already going (two runs over the same files would read them twice
+    // and the first to end would hide the other's progress, so a partial count would read as the real one)
+    const before = projectId ? [] : [...this.#runs.values()].map((r) => r.catch(() => undefined));
+    const run = Promise.all(before)
+      .then(() => this.#run(projectId))
+      .finally(() => this.#runs.delete(key));
     this.#runs.set(key, run);
     return run;
   }

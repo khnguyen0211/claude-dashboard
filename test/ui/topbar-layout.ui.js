@@ -3,12 +3,24 @@
 // switch, account chip, Ctrl K, "Cài đặt", lock (plan 08 Q5: the Accounts page lost its folder box and ↻); the "Giao diện" key
 // is fixed in the screen's top right corner, at the same place on these pages and the home page (decision 63). Run by
 // `npm run test:ui:console` too, so it holds in both UIs.
+// Worst case on purpose: the widest figures the chip can show (100% · 100%) and, besides the 4 usual widths, the two in
+// between where the page column starts to reach the corner key (1280, 1024): the bar must stay ONE row everywhere.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Sandbox } from '../support/sandbox.js';
 import { WIDTHS, launchBrowser, openPage } from './support/ui-browser.js';
+
+process.env.FAKE_CLAUDE_USAGE = [
+  'Current session: 100% used · resets 1:50pm (Asia/Ho_Chi_Minh)',
+  'Current week (all models): 100% used · resets Oct 14, 9am (Asia/Ho_Chi_Minh)',
+].join('\n');
+const SIZES = [
+  ...WIDTHS,
+  { name: 'laptop-1280', width: 1280, height: 800 },
+  { name: 'tablet-1024', width: 1024, height: 768 },
+];
 
 const sandbox = new Sandbox().activate();
 const { startTestServer } = await import('../support/test-server.js');
@@ -43,6 +55,18 @@ async function topbar(ui, url, selectors) {
   return boxes;
 }
 
+/** Every shown item on one row: their vertical centres within 4px of each other. */
+function assertOneRow(boxes, label) {
+  const centres = Object.entries(boxes)
+    .filter(([, b]) => b !== 'missing or hidden')
+    .map(([s, b]) => {
+      const [, y, , h] = b.split(',').map(Number);
+      return [s, y + h / 2];
+    });
+  const ys = centres.map(([, c]) => c);
+  assert.ok(Math.max(...ys) - Math.min(...ys) <= 4, `${label}: one row (${centres.map(([s, c]) => `${s} @${c}`).join(', ')})`);
+}
+
 test('the top bar sits at the same place on every managed page, at every width', async () => {
   sandbox.seed([{ id: 'a', uuid: 'uuid-a', email: 'khnguyen.learning@gmail.com', active: true }]);
   const dir = path.join(sandbox.home, 'work', 'topbar-project');
@@ -51,7 +75,7 @@ test('the top bar sits at the same place on every managed page, at every width',
   const id = (await app.post('/api/projects', { path: dir, name: 'topbar-project' })).body.id;
 
   const failures = [];
-  for (const size of WIDTHS) {
+  for (const size of SIZES) {
     const ui = await openPage(browser, size);
     try {
       // Accounts first: it reads /usage, so every chip after it shows the same last figures
@@ -60,6 +84,7 @@ test('the top bar sits at the same place on every managed page, at every width',
       const page = await topbar(ui, `${base}/manage/projects/detail/?id=${id}`, TOP_BAR);
       assert.deepEqual(page, list, `${size.name}: a project's page vs Projects`);
       assert.deepEqual(accounts, list, `${size.name}: Accounts vs Projects`);
+      assertOneRow(list, size.name); // the same boxes on the three pages: checking one checks them all
     } catch (err) {
       failures.push(err.message);
     } finally {
@@ -94,7 +119,7 @@ async function cornerKey(ui, url) {
 test('the "Giao diện" key sits in the top right corner at the same place on every page, never over the top bar', async () => {
   const id = (await app.get('/api/projects')).body[0]?.id;
   const failures = [];
-  for (const size of WIDTHS) {
+  for (const size of SIZES) {
     const ui = await openPage(browser, size);
     try {
       const home = await cornerKey(ui, `${base}/`);

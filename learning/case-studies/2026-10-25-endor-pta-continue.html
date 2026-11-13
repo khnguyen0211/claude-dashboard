@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>“continue” ăn 14% hạn mức · Claude Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
+<link rel="stylesheet" href="../assets/css/learning-docs-tokens-and-layout.css">
+<link rel="stylesheet" href="../assets/css/learning-docs-content.css">
+<link rel="stylesheet" href="../assets/css/learning-docs-diagrams.css">
+<script>try{var t=localStorage.getItem('learning-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="case-studies/2026-10-25-endor-pta-continue.html">
+<article class="doc" data-updated="2026-10-25" data-verified="Claude Code v2.1.310 · Opus 5.5">
+  <h1>“continue” ăn 14% hạn mức</h1>
+  <p class="lead">Ngày 25/10/2026, project endor-pta. Một việc nhỏ (move file handoff vào folder, nhắc agent đọc nó) bị ngắt giữa chừng vì chạm hạn mức. Bốn tiếng sau tôi gõ <code>continue</code>, và lượt đó ăn ngay <strong>14% hạn mức 5 giờ</strong>. Bài này mổ xẻ từng request để tìm lý do.</p>
+
+  <div class="stats">
+    <div class="stat"><span class="stat__value">0% → 14%</span><span class="stat__label">hạn mức phiên, dashboard đo lúc 22:06:40 và 22:08:37</span></div>
+    <div class="stat"><span class="stat__value">695K</span><span class="stat__label">token context gửi lên ở request đầu của lượt</span></div>
+    <div class="stat"><span class="stat__value">$6.03</span><span class="stat__label">giá niêm yết của lượt, 89% là ghi lại cache</span></div>
+    <div class="stat"><span class="stat__value">$0.18</span><span class="stat__label">lượt "hello" ngay sau đó, khi cache đã ấm</span></div>
+  </div>
+
+  <h2>Bối cảnh</h2>
+  <ul>
+    <li>Một session duy nhất (<code>74574caa…</code>) kéo dài từ 23/10 tới 25/10: deep dive repo, viết site onboarding 11 trang, how-to-run, assets-required, script chạy app, sắp xếp lại <code>doc/</code>, viết handoff.</li>
+    <li>18 turn, 185 request, model Opus 5.5 với cửa sổ 1M. <strong>Chưa compact lần nào</strong>, nên context cứ thế cộng dồn lên khoảng 690K token.</li>
+    <li>Gói subscription, nên conversation chính dùng cache TTL <strong>1 giờ</strong>.</li>
+  </ul>
+
+  <h2>Dòng thời gian</h2>
+  <figure class="figure">
+    <div class="legend"><span><i class="key-read"></i>cache còn ấm (TTL 1h)</span><span><i class="key-write"></i>request phải ghi lại toàn bộ</span><span><i class="key-idle"></i>bỏ qua ~4 giờ</span></div>
+    <div class="ttl-scroll">
+      <div class="ttl">
+        <div class="ttl__axis"></div>
+        <div class="ttl__window" style="left:4.8%;width:46.8%"><span>cache ấm 1 giờ</span></div>
+        <div class="ttl__window" style="left:81%;width:19%"><span>ấm lại</span></div>
+        <div class="ttl__break" style="left:68%"></div>
+        <div class="ttl__pin warm" style="left:4.8%"></div>
+        <div class="ttl__pin stop" style="left:46.9%"></div>
+        <div class="ttl__pin cold" style="left:55.2%"></div>
+        <div class="ttl__pin cold" style="left:81%"></div>
+        <div class="ttl__pin warm" style="left:93%"></div>
+        <div class="ttl__event up" style="left:8%"><b>17:01</b><small>xong lượt "tạo handoff", cache ấm</small></div>
+        <div class="ttl__event down" style="left:44%"><b>~17:55</b><small>idle compaction lẽ ra chạy, nhưng không thấy</small></div>
+        <div class="ttl__event up" style="left:55.2%"><b>18:05 → 18:06</b><small>“move file…” ghi lại 659K → chạm hạn mức</small></div>
+        <div class="ttl__event down" style="left:68%"><b>~4 giờ</b><small>đợi reset hạn mức</small></div>
+        <div class="ttl__event up" style="left:81%"><b>22:07</b><small>“continue” ghi lại 664K</small></div>
+        <div class="ttl__event down" style="left:90%"><b>22:11</b><small>“hello”, cache ấm</small></div>
+      </div>
+    </div>
+    <figcaption>Từ 17:01 (response cuối) tới 18:05 là khoảng 65 phút, vượt TTL 1 giờ chỉ vài phút. Trục không theo tỉ lệ ở đoạn bị cắt.</figcaption>
+  </figure>
+  <table>
+    <tr><th>Giờ (VN)</th><th>Sự kiện</th><th class="num">Ghi cache</th><th class="num">Đọc cache</th></tr>
+    <tr><td>17:01</td><td>Turn "tạo handoff" kết thúc. Cache ấm</td><td class="num">0.6K</td><td class="num">686K</td></tr>
+    <tr class="is-hot"><td>18:05</td><td>Prompt "move file handoff…". Cache đã nguội: 65 phút &gt; 1 giờ</td><td class="num">659K</td><td class="num">32K</td></tr>
+    <tr><td>18:06</td><td>Lệnh <code>mv</code> chạy xong. Request kế tiếp bị từ chối: <code>usage_limit_reached</code> (hạn mức 99% → 100%)</td><td class="num">–</td><td class="num">–</td></tr>
+    <tr class="is-hot"><td>22:07</td><td>Gõ <code>continue</code>. Cache nguội lần nữa (4 giờ)</td><td class="num">664K</td><td class="num">32K</td></tr>
+    <tr><td>22:07</td><td>4 request còn lại của lượt: cache đã ấm trở lại</td><td class="num">6K</td><td class="num">2,794K</td></tr>
+    <tr><td>22:11</td><td>"hello"</td><td class="num">4K</td><td class="num">702K</td></tr>
+  </table>
+
+  <h2>Cùng số token, khác hẳn giá</h2>
+  <p>Biểu đồ đầu cho thấy mỗi request đều mang khoảng 700K token, thanh nào cũng dài gần bằng nhau. Khác nhau chỉ ở <strong>màu</strong>: ghi hay đọc.</p>
+  <figure class="figure viz" data-unit="tokens">
+    <p class="figure__title">Token mỗi request</p>
+    <script type="application/json">
+      {"series":[{"key":"write","label":"ghi cache"},{"key":"read","label":"đọc cache"}],
+       "rows":[
+        {"label":"17:01","sub":"lượt trước, ấm","values":{"write":598,"read":685585},"dim":true},
+        {"label":"18:05","sub":"“move file…”","values":{"write":659364,"read":31588}},
+        {"label":"22:07 #1","sub":"“continue”","values":{"write":663960,"read":31588}},
+        {"label":"22:07 #2","sub":"sau tool","values":{"write":2569,"read":695548}},
+        {"label":"22:07 #3","sub":"sau tool","values":{"write":1609,"read":698117}},
+        {"label":"22:07 #4","sub":"sau tool","values":{"write":1538,"read":699726}},
+        {"label":"22:07 #5","sub":"tổng kết","values":{"write":500,"read":701264}}]}
+    </script>
+    <figcaption>Nguồn: <code>message.usage</code> trong transcript. Rê chuột hoặc Tab vào thanh để xem số.</figcaption>
+  </figure>
+  <p>Đổi sang tiền thì hình ảnh hoàn toàn khác: ghi cache 1 giờ giá $8/MTok, đọc cache $0.20/MTok, chênh <strong>40 lần</strong>.</p>
+  <figure class="figure viz" data-unit="usd">
+    <p class="figure__title">Giá niêm yết mỗi request (Opus 5.5)</p>
+    <script type="application/json">
+      {"series":[{"key":"write","label":"ghi cache"},{"key":"read","label":"đọc cache"},{"key":"output","label":"output"}],
+       "rows":[
+        {"label":"17:01","sub":"lượt trước, ấm","values":{"write":0.0048,"read":0.1371,"output":0.0195},"dim":true},
+        {"label":"18:05","sub":"“move file…”","values":{"write":5.2749,"read":0.0063,"output":0.0141}},
+        {"label":"22:07 #1","sub":"“continue”","values":{"write":5.3117,"read":0.0063,"output":0.0361}},
+        {"label":"22:07 #2","sub":"sau tool","values":{"write":0.0206,"read":0.1391,"output":0.0173}},
+        {"label":"22:07 #3","sub":"sau tool","values":{"write":0.0129,"read":0.1396,"output":0.0227}},
+        {"label":"22:07 #4","sub":"sau tool","values":{"write":0.0123,"read":0.1399,"output":0.008}},
+        {"label":"22:07 #5","sub":"tổng kết","values":{"write":0.004,"read":0.1403,"output":0.0152}}]}
+    </script>
+    <figcaption>Tính bằng: ghi × $8 + đọc × $0.20 + output × $20 (mỗi triệu token). Tổng 5 request của lượt <code>continue</code> là $6.03, khớp đúng con số <code>cost-state</code> mà Claude Code tự ghi trong transcript.</figcaption>
+  </figure>
+  <table>
+    <tr><th>Lượt “continue”</th><th class="num">Token</th><th class="num">Tiền</th><th class="num">Tỉ trọng</th></tr>
+    <tr class="is-hot"><td>Ghi cache (TTL 1h)</td><td class="num">670,176</td><td class="num">$5.36</td><td class="num">89%</td></tr>
+    <tr><td>Đọc cache</td><td class="num">2,826,243</td><td class="num">$0.57</td><td class="num">9%</td></tr>
+    <tr><td>Output</td><td class="num">4,961</td><td class="num">$0.10</td><td class="num">2%</td></tr>
+  </table>
+  <div class="callout note">
+    <span class="callout__title">Về con số 14%</span>
+    Gói subscription không tính tiền theo token, và Anthropic không công bố công thức quy đổi token sang % hạn mức. Cái tôi đo được: hạn mức phiên của account đang dùng lên từ 0% (22:06:40) tới 14% (22:08:37), hạn mức tuần từ 15% lên 17%. Giá niêm yết ở trên chỉ dùng để so <strong>tỉ lệ</strong> giữa các loại token.
+  </div>
+
+  <h2>Vì sao cache nguội</h2>
+  <ol class="steps">
+    <li><strong>18:05: quá TTL 1 giờ vài phút</strong>Từ response cuối lúc 17:01:11 tới prompt lúc 18:05:52 là 64 phút 41 giây. Cache 1 giờ vừa hết hạn, nên một việc chỉ cần lệnh <code>mv</code> cũng phải ghi lại 659K token. Chính request này đẩy hạn mức lên 100%.</li>
+    <li><strong>22:07: nghỉ 4 tiếng chờ reset</strong>Cache chắc chắn đã hết. Lượt <code>continue</code> ghi lại 664K token lần nữa. Một việc nhỏ trả giá dựng lại cache <strong>hai lần</strong>, tổng khoảng $11.30 theo giá niêm yết.</li>
+    <li><strong>Mỗi vòng tool gửi lại toàn bộ</strong>Lượt <code>continue</code> có 5 request, mỗi request đọc khoảng 700K token. Request thứ 3 sinh ra chỉ vì script Python lỗi cú pháp.</li>
+  </ol>
+
+  <h2>Không chỉ một lần: cả session có 4 lần dựng lại cache</h2>
+  <p>Chạy <code>learning/tools/session-usage-report.mjs</code> trên transcript tìm ra 4 request "nguội":</p>
+  <table>
+    <tr><th>Lúc</th><th class="num">Ghi lại</th><th class="num">Giá</th><th>Nghỉ trước đó</th><th>Nguyên nhân</th></tr>
+    <tr><td>23/10 16:14</td><td class="num">379K</td><td class="num">$3.05</td><td>11 phút</td><td><strong>Switch account</strong>: audit log của dashboard ghi <code>AccountSwitched acc-2 → a</code> lúc 16:13:38, đóng 2 session. Cache tách theo organization nên account mới không dùng được cache cũ <span class="tag verified">đã kiểm chứng</span></td></tr>
+    <tr><td>25/10 15:51</td><td class="num">576K</td><td class="num">$4.63</td><td>2 ngày</td><td>Mở lại session sau 2 ngày</td></tr>
+    <tr class="is-hot"><td>25/10 18:05</td><td class="num">659K</td><td class="num">$5.30</td><td>65 phút</td><td>Vượt TTL 1 giờ</td></tr>
+    <tr class="is-hot"><td>25/10 22:07</td><td class="num">664K</td><td class="num">$5.35</td><td>4 giờ</td><td>Chờ reset hạn mức</td></tr>
+  </table>
+  <div class="stats">
+    <div class="stat"><span class="stat__value">$18.32</span><span class="stat__label">4 lần dựng lại cache, giá niêm yết</span></div>
+    <div class="stat"><span class="stat__value">40%</span><span class="stat__label">tỉ trọng trong khoảng $45.26 của cả session (không tính subagent)</span></div>
+  </div>
+  <div class="callout me">
+    <span class="callout__title">Bài học riêng cho dashboard của tôi</span>
+    Lần miss 16:14 ngày 23/10 do chính công cụ tôi đang xây gây ra. Switch đóng mọi tiến trình Claude Code nên trông giống "bị disconnect" (prompt kế tiếp của tôi đúng là "Có vẻ vừa bị disconnect…"), rồi lần resume sau đó phải ghi lại toàn bộ context. Switch account luôn có giá này, kể cả khi chỉ cách vài phút.
+  </div>
+
+  <h2>Vì sao idle compaction không cứu</h2>
+  <p>Theo docs, lúc khoảng 17:55, idle compaction lẽ ra đã tóm tắt session (TTL 1 giờ, context 686K &gt; 200K, đã nghỉ khoảng 54 phút). Khi đó prompt lúc 18:05 sẽ chỉ gửi bản tóm tắt. Transcript <strong>không có</strong> dấu vết compaction nào. Settings của tôi không tắt nó (<code>autoCompactEnabled</code> và <code>idleCompaction</code> đều để mặc định).</p>
+  <ul>
+    <li>Điều kiện "máy phải đang thức lúc đó": nếu laptop sleep thì không chạy <span class="tag inferred">chưa kiểm chứng</span></li>
+    <li>Điều kiện "lấy được feature flag", hoặc tính năng chưa bật cho account <span class="tag inferred">chưa kiểm chứng</span></li>
+    <li>Từ 18:06 tới 22:07 thì đã hết hạn mức, mà compaction cũng là một request nên không chạy được. Tự động "continuing at 8:30pm" cũng không xảy ra, có lẽ terminal đã bị đóng <span class="tag inferred">suy luận</span></li>
+  </ul>
+
+  <h2>Lẽ ra nên làm gì</h2>
+  <table>
+    <tr><th>Cách</th><th class="num">Lượt đầu tiên</th><th>Ghi chú</th></tr>
+    <tr class="is-hot"><td>Thực tế: gõ <code>continue</code> vào session 695K đã nguội</td><td class="num">$6.03</td><td>Đo được, 14% hạn mức phiên</td></tr>
+    <tr><td><code>/clear</code>, rồi bảo Claude đọc <code>doc/handoff/</code> và làm nốt</td><td class="num">~$0.1–0.3</td><td>Ước tính: 31.6K system (cache) + ghi khoảng 10–30K token (handoff 20KB ≈ 6K token + vài file)</td></tr>
+    <tr><td><code>/compact</code> lúc 17:01, trước khi nghỉ (cache còn ấm)</td><td class="num">~$0.3–0.5</td><td>Ước tính: đọc 686K từ cache ($0.14) + output tóm tắt 10–20K token. Các lượt sau gửi bản tóm tắt thay vì 690K</td></tr>
+  </table>
+  <p>Vì việc còn lại rất nhỏ và handoff đã có sẵn, <code>/clear</code> + đọc handoff là lựa chọn đúng. Cũng chính cách này lúc 18:05 sẽ tránh được việc chạm hạn mức.</p>
+
+  <h2>Bài học rút ra</h2>
+  <ol>
+    <li>Việc nhỏ không có nghĩa là lượt rẻ. Lượt rẻ khi <strong>context nhỏ</strong> hoặc <strong>cache còn ấm</strong>. → <a href="../concepts/conversation-lifecycle.html">Vòng đời</a></li>
+    <li>Cache conversation chính sống 1 giờ. Nghỉ quá 1 giờ với session lớn thì lượt kế tiếp ghi lại toàn bộ. → <a href="../concepts/prompt-caching.html">Prompt caching</a></li>
+    <li>Switch account cũng làm cache nguội ngay lập tức. → <a href="../concepts/usage-and-hidden-costs.html">Usage và các khoản ngầm</a></li>
+    <li>Context 1M không tự gọn trước khoảng 967K. Phải tự <code>/clear</code>, <code>/compact</code>, hoặc đặt <code>/autocompact</code>. → <a href="../concepts/context-window.html">Context window</a></li>
+    <li>Handoff chỉ có giá trị nếu thật sự dùng nó để <strong>bắt đầu session mới</strong>. → <a href="../playbook/session-hygiene.html">Giữ session gọn</a></li>
+  </ol>
+
+  <div class="sources">
+    <h2>Nguồn và cách tái hiện</h2>
+    <ul>
+      <li>Transcript: <code>~/.claude/projects/C--Users-pnkng-OneDrive-Desktop-Hiptech-corsair-fanatec-endor-pta/74574caa-5bd6-49a7-a32c-fb27eee7e11e.jsonl</code></li>
+      <li>Phân tích: <code>node learning/tools/session-usage-report.mjs &lt;transcript&gt; --requests</code></li>
+      <li>Hạn mức: bảng <code>usage_limit_readings</code> và <code>audit_events</code> trong <code>app.db</code> của dashboard (đọc read-only).</li>
+      <li>Giá: <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Pricing</a>. Cơ chế: <a href="https://code.claude.com/docs/en/prompt-caching" target="_blank" rel="noopener">Prompt caching</a>, <a href="https://code.claude.com/docs/en/settings-reference" target="_blank" rel="noopener">idleCompaction</a>.</li>
+    </ul>
+  </div>
+</article>
+<script src="../assets/js/learning-nav-manifest.js"></script>
+<script src="../assets/js/docs-shell-render.js"></script>
+<script src="../assets/js/docs-page-toc.js"></script>
+<script src="../assets/js/docs-theme-and-drawer.js"></script>
+<script src="../assets/js/docs-copy-actions.js"></script>
+<script src="../assets/js/docs-search-dialog.js"></script>
+<script src="../assets/js/docs-bar-chart.js"></script>
+</body>
+</html>

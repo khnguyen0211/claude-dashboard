@@ -110,7 +110,7 @@ svg.links path.dim { opacity: .12; }
     <span class="chip"><span class="key uk">UK</span> duy nhất</span>
     <span class="chip">* bắt buộc (NOT NULL)</span>
     <span class="chip"><span class="tag v1">v1</span> đang có</span>
-    <span class="chip"><span class="tag plan">kế hoạch</span> Phase 1–2, chưa tạo</span>
+    <span class="chip"><span class="tag plan">kế hoạch</span> chưa tạo (hiện không có bảng nào)</span>
   </div>
   <section class="board" id="board">
     <svg class="links" id="links" aria-hidden="true"></svg>
@@ -191,12 +191,12 @@ svg.links path.dim { opacity: .12; }
       { "name": "created_at", "type": "TEXT ISO", "required": true, "desc": "Lúc thêm." },
       { "name": "updated_at", "type": "TEXT ISO", "required": true, "desc": "Lần sửa cuối." }
     ]},
-    { "name": "launches", "since": 2, "purpose": "Lịch sử mở terminal từ dashboard (Phase 1): \"Lần cuối\", \"mở bằng account nào\".", "columns": [
+    { "name": "launches", "since": 2, "purpose": "Lịch sử mở Claude Code từ dashboard: \"Lần cuối\" trên thẻ project, \"Mở từ dashboard lần cuối · account\" của mỗi conversation.", "columns": [
       { "name": "id", "type": "INTEGER", "key": "PK", "required": true, "desc": "Tự tăng." },
       { "name": "project_id", "type": "TEXT", "key": "FK", "fk": "projects.id", "onDelete": "SET NULL", "desc": "Project đã mở. Bỏ project thì giữ lịch sử, cột này thành trống." },
       { "name": "account_id", "type": "TEXT", "key": "FK", "fk": "accounts.id", "onDelete": "SET NULL", "desc": "Account đang dùng cho cả máy lúc mở." },
-      { "name": "session_id", "type": "TEXT", "ref": "conversations.session_id", "required": true, "desc": "Conversation đã mở: luôn biết trước (session mới: dashboard truyền --session-id; tiếp tục: --resume <id>)." },
-      { "name": "mode", "type": "TEXT", "required": true, "desc": "new / continue / resume / fork." },
+      { "name": "session_id", "type": "TEXT", "ref": "conversations.session_id", "required": true, "desc": "Conversation đã mở, luôn biết trước: mới = id dashboard tạo (--session-id); tiếp tục = id bạn chọn (--resume <id>); bản sao = id của bản sao do dashboard tạo (--fork-session --session-id), không phải id gốc." },
+      { "name": "mode", "type": "TEXT", "required": true, "desc": "new / resume / fork. \"continue\" (tự chọn conversation mới nhất) đã bỏ ngày 21/10/2026 (quyết định 53): chỉ còn ở dòng cũ, vẫn đọc được." },
       { "name": "cwd", "type": "TEXT", "required": true, "desc": "Thư mục terminal mở ở đó." },
       { "name": "launched_at", "type": "TEXT ISO", "required": true, "desc": "Lúc mở." }
     ]},
@@ -211,19 +211,19 @@ svg.links path.dim { opacity: .12; }
       { "name": "file_mtime", "type": "REAL", "required": true, "desc": "Giờ sửa file lần index cuối." },
       { "name": "indexed_bytes", "type": "INTEGER", "required": true, "desc": "Đã đọc tới byte nào: lần sau chỉ đọc phần mới ghi thêm." },
       { "name": "last_usage", "type": "TEXT JSON", "desc": "Usage cuối đã cộng: một message bị đọc làm 2 lần thì thay, không cộng 2 lần." },
-      { "name": "format", "type": "TEXT", "required": true, "desc": "known / unknown: Claude Code đổi định dạng thì không hiện tiêu đề sai, vẫn Tiếp tục được." },
+      { "name": "format", "type": "TEXT", "required": true, "desc": "known / unknown: Claude Code đổi định dạng thì không hiện tiêu đề / lượt sai, vẫn Tiếp tục và mở Bản sao được (quyết định 50)." },
       { "name": "cc_version", "type": "TEXT", "desc": "Phiên bản Claude Code đã ghi file." },
       { "name": "git_branch", "type": "TEXT", "desc": "Nhánh git lúc chat." },
       { "name": "custom_title", "type": "TEXT", "desc": "Tên bạn đặt (/rename, --name): ưu tiên 1." },
       { "name": "ai_title", "type": "TEXT", "desc": "Tên Claude Code tự đặt: ưu tiên 2." },
       { "name": "legacy_summary", "type": "TEXT", "desc": "Tóm tắt kiểu cũ của Claude Code: ưu tiên 3." },
-      { "name": "first_prompt", "type": "TEXT", "desc": "Prompt đầu, ≤ 300 ký tự (quyết định 47): ưu tiên 4 của tiêu đề, tìm kiếm." },
+      { "name": "first_prompt", "type": "TEXT", "desc": "Prompt đầu, ≤ 300 ký tự (quyết định 47): ưu tiên 4 của tiêu đề, tìm kiếm. Không có cả 4 loại tiêu đề thì conversation không được liệt kê (quyết định 53)." },
       { "name": "last_prompt", "type": "TEXT", "desc": "Prompt cuối, ≤ 300 ký tự: tìm kiếm." },
       { "name": "search_text", "type": "TEXT", "required": true, "desc": "Tiêu đề + prompt, chữ thường, bỏ dấu: tìm không phân biệt dấu." },
       { "name": "started_at", "type": "TEXT ISO", "desc": "Dòng đầu." },
       { "name": "last_activity_at", "type": "TEXT ISO", "desc": "Dòng cuối: sắp xếp, \"Lần cuối\"." },
-      { "name": "prompts", "type": "INTEGER", "required": true, "desc": "Số prompt bạn đã gửi (\"N lượt\")." },
-      { "name": "has_reply", "type": "INTEGER 0/1", "required": true, "desc": "Claude đã trả lời ít nhất một lần (0: không chọn cho Tiếp tục)." },
+      { "name": "prompts", "type": "INTEGER", "required": true, "desc": "Số prompt bạn đã gửi trong file (\"N lượt\"), kể cả nhánh đã rewind. Các lượt hiện khi đọc lại chỉ lấy nhánh đang dùng, đọc thẳng từ transcript (quyết định 54), không lưu ở đây." },
+      { "name": "has_reply", "type": "INTEGER 0/1", "required": true, "desc": "Claude đã trả lời ít nhất một lần. 0 = trạng thái no-reply: dòng mờ, không Tiếp tục / Bản sao được (mở ra là session rỗng), vẫn ★ / ẩn được." },
       { "name": "input_tokens", "type": "INTEGER", "required": true, "desc": "Tổng token vào (API báo)." },
       { "name": "output_tokens", "type": "INTEGER", "required": true, "desc": "Tổng token ra." },
       { "name": "cache_write_tokens", "type": "INTEGER", "required": true, "desc": "Token ghi cache." },
@@ -235,7 +235,7 @@ svg.links path.dim { opacity: .12; }
       { "name": "session_id", "type": "TEXT", "key": "PK", "ref": "conversations.session_id", "required": true, "desc": "Conversation được đánh dấu. Không FK: index dựng lại thì ★ vẫn còn; transcript bị Claude Code xoá thì ★ / ẩn xoá theo (quyết định 49)." },
       { "name": "starred", "type": "INTEGER 0/1", "required": true, "desc": "★ đánh dấu." },
       { "name": "hidden", "type": "INTEGER 0/1", "required": true, "desc": "Ẩn khỏi danh sách (không xoá gì của Claude Code)." },
-      { "name": "label", "type": "TEXT", "desc": "Nhãn riêng (≤ 80 ký tự)." },
+      { "name": "label", "type": "TEXT", "desc": "Nhãn riêng (≤ 80 ký tự). Có cột sẵn, chưa có API / UI nào dùng (plan 05)." },
       { "name": "updated_at", "type": "TEXT ISO", "required": true, "desc": "Lần đổi cuối." }
     ]}
   ]

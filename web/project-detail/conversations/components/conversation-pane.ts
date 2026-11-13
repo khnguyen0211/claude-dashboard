@@ -15,6 +15,9 @@ import { conversationLabel, rowMeta, sourceLabel } from '../conversation-row-vie
 import { MarkdownCache } from '../markdown/markdown-cache.ts';
 import { conversationTurns } from './conversation-turns.ts';
 
+/** Closer than this to the bottom counts as reading the latest turn. */
+const AT_BOTTOM_PX = 24;
+
 export interface ConversationPaneDeps {
   readonly store: DetailStore;
   readonly data: ConversationsData;
@@ -31,6 +34,7 @@ export class ConversationPane extends WiredElement<ConversationPaneDeps> {
   /** Which turns are on screen (session + first turn): new ones scroll to the latest, an older page keeps its place. */
   #shown = '';
   #fromBottom: number | null = null;
+  #atBottom = true;
   /** Claude's replies, parsed once each (this pane re-renders on every store change). */
   readonly #markdown = new MarkdownCache();
 
@@ -39,6 +43,13 @@ export class ConversationPane extends WiredElement<ConversationPaneDeps> {
     this.#projects = new StoreController(this, deps.projects);
   }
 
+  /** Before the turns change: was the owner reading the latest one (scrolled to the bottom)? */
+  protected override willUpdate(): void {
+    const box = this.querySelector<HTMLElement>('.turns');
+    this.#atBottom = !box || box.scrollHeight - box.scrollTop - box.clientHeight < AT_BOTTOM_PX;
+  }
+
+  /** Another conversation, or new turns while at the bottom: the latest; an older page or reading above: same place. */
   protected override updated(): void {
     const box = this.querySelector<HTMLElement>('.turns');
     const t = this.#view?.state.conversations.turns;
@@ -46,7 +57,8 @@ export class ConversationPane extends WiredElement<ConversationPaneDeps> {
     const shown = `${t.sessionId}|${t.turns[0]?.index ?? ''}|${t.turns.length}`;
     if (shown === this.#shown) return;
     const sameConversation = this.#shown.startsWith(`${t.sessionId}|`);
-    box.scrollTop = sameConversation && this.#fromBottom !== null ? box.scrollHeight - this.#fromBottom : box.scrollHeight;
+    if (!sameConversation || (this.#fromBottom === null && this.#atBottom)) box.scrollTop = box.scrollHeight;
+    else if (this.#fromBottom !== null) box.scrollTop = box.scrollHeight - this.#fromBottom;
     this.#shown = shown;
     this.#fromBottom = null;
   }

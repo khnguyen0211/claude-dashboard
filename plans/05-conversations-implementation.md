@@ -21,7 +21,7 @@ fork, xoá sau 30 ngày) thì dashboard làm y như vậy; dashboard chỉ thêm
 | Không làm | Vì sao |
 |---|---|
 | Sửa / xoá / copy transcript | Claude Code là chủ transcript (quyết định 38) |
-| Gửi prompt từ web, chat trong dashboard | Dashboard mở Claude Code, không thay nó |
+| ~~Gửi prompt từ web, chat trong dashboard~~ | ~~Dashboard mở Claude Code, không thay nó~~ → từ 24/10/2026 gõ ngay trong trang bằng chính terminal của Claude Code (quyết định 57, `plans/06-web-terminal.md`); chat UI tự vẽ vẫn không làm |
 | Hiện kết quả tool, thinking, nội dung file Claude đọc | Có thể chứa bí mật; quá dài |
 | ~~Markdown đầy đủ~~ | ~~Chữ thuần + khối code + `inline code` (quyết định 39)~~ → từ 23/10/2026 chữ trả lời của Claude hiện Markdown (quyết định 55); HTML thô vẫn không bao giờ render |
 | Lưu trữ conversation lâu hơn Claude Code | Quyết định 49: Claude Code xoá thì dashboard xoá theo. Cơ chế dọn / lưu nâng cao: để sau |
@@ -330,7 +330,8 @@ Token OAuth, câu trả lời của Claude, kết quả tool, thinking, nội du
 
 ### 5.4 Indexer — `conversation-indexer.ts`
 ```
-refresh(projectId?):   -- single-flight theo khoá (all | projectId); refresh(A) khi đang chạy all → chờ lần all
+refresh(projectId?):   -- single-flight theo khoá (all | projectId); refresh(A) khi đang chạy all → chờ lần all;
+                       -- refresh all khi đang chạy refresh(A) → chạy sau lần A (không hai lần đọc cùng file)
   for p in (projectId ? [p] : all projects):
     files = store.list(p.path)               -- slug của p + slug bắt đầu "<slug p>-", tên UUID; chỉ stat
     for f in files:
@@ -509,7 +510,7 @@ Mỗi hành vi một dòng; "có" = test đang có trong repo và xanh. Phase 2 
 | Liệt kê file: slug, thư mục con, anh em cùng tiền tố, slug > 200, bỏ `agent-*` / `.from-*` | `test/unit/claude-code/transcript-file-list.test.ts` | có |
 | Gộp tăng dần = một lần (mọi điểm cắt); usage lặp / vắt qua 2 lần đọc; tiêu đề / ẩn như `/resume`; policy | `test/unit/domain/conversation-summary.test.ts` | có |
 | Index + ★ / ẩn trên DB thật; migration v3, v4 (trên file v3); tìm kiếm literal | `test/unit/persistence/conversation-stores.test.ts` | có |
-| Indexer: mới / lớn lên / viết lại / `/cd` chuyển chỗ / đổi bộ đọc / Claude xoá (xoá ★) / single-flight | `test/unit/application/conversations.test.ts` | có |
+| Indexer: mới / lớn lên / viết lại / `/cd` chuyển chỗ / đổi bộ đọc / Claude xoá (xoá ★) / single-flight (cả "all" bắt đầu khi một project đang đọc) | `test/unit/application/conversations.test.ts` | có |
 | Danh sách: project sâu nhất, ẩn `-p`, tìm không dấu, ★ / ● / `ẩn:`, lần mở gần nhất, `unreadable` vẫn resume; mark giữ trường không gửi | `test/unit/application/conversations.test.ts` | có |
 | API qua composition root + fixture thật; 401 / 404 / 400 | `test/characterization/conversations.test.js` | có |
 | Probe định dạng: im lặng với 2.1.304, cảnh báo loại lạ, chỉ đọc 512 KB cuối | `test/unit/claude-code/transcript-structure-probe.test.ts` | có |
@@ -531,10 +532,10 @@ Mỗi hành vi một dòng; "có" = test đang có trong repo và xanh. Phase 2 
 | Dòng không tiêu đề bị ẩn, `unreadable` vẫn hiện (Q7, đỏ trước) | `test/unit/domain/conversation-summary.test.ts`, `test/unit/application/conversations.test.ts` | có |
 | Không còn tự chọn "mới nhất" (Q7): thẻ không có ↻; Ctrl K Enter mở trang project, Shift Enter mới; Accounts "Tiếp tục session" = `claude --resume`; `claude-switch` không còn `pick`, `.ps1` chạy `--resume` không id (`-Session` / `-New` giữ) | `test/unit/claude-code/claude-launch-flags.test.js`, `test/characterization/claude-switch-cli.test.js`, `test/ui/projects-actions.ui.js` | có |
 | Resume / fork / mới bằng đúng lệnh của dashboard với Claude thật; `claude agents --json` báo đúng id đang chạy (bản sao = id dashboard tạo); bản gốc chỉ được ghi thêm | `test/real-claude/conversations.real.js` (opt-in) | có |
-| UI: khung lượt (code, dòng tool), Xem cũ hơn (giữ vị trí cuộn), chưa có lượt, định dạng lạ (vẫn Tiếp tục), đang tải lượt, popup đang chạy + chạy nền, 4 khổ; bấm thật Tiếp tục / Bản sao / Huỷ / Vẫn mở / Mở bản sao | `test/ui/project-conversations.ui.js` | có |
+| UI: khung lượt (code, dòng tool), Xem cũ hơn (giữ vị trí cuộn; Claude Code ghi thêm lúc đang đọc trang cũ: trang cũ và chỗ đang đọc giữ nguyên), chưa có lượt, định dạng lạ (vẫn Tiếp tục), đang tải lượt, popup đang chạy + chạy nền, 4 khổ; bấm thật Tiếp tục / Bản sao / Huỷ / Vẫn mở / Mở bản sao | `test/ui/project-conversations.ui.js` | có |
 | Dòng tool | `test/unit/web/turn-view.test.ts` | có |
 | Markdown của câu trả lời (#55): inline (code, đậm, nghiêng, gạch, link an toàn, URL trần, escape, cú pháp hỏng = chữ, HTML = chữ), khối (tiêu đề, đoạn, kẻ, trích dẫn, code có ngôn ngữ / chưa đóng, bảng có căn lề / thiếu ô / `\|`, danh sách lồng nhau / số / checklist), cache | `test/unit/web/markdown.test.ts` | có |
-| UI: câu trả lời Markdown (tiêu đề, bảng, danh sách lồng, khối code + nhãn, `<div>` là chữ), 4 khổ × sáng / tối | `test/ui/project-conversations.ui.js` | có |
+| UI: câu trả lời Markdown (tiêu đề, bảng, danh sách lồng, khối code + nhãn, `<div>` là chữ; code / bảng rộng cuộn trong khung với thanh cuộn mảnh `.thin-scroll`, không dùng thanh mặc định), 4 khổ × sáng / tối | `test/ui/project-conversations.ui.js` | có |
 | Số conversation trên thẻ project | — | **chờ chủ dự án** (chưa có trên mockup đã duyệt) |
 | Ngân sách hiệu năng §10 | `test/perf/conversations.perf.js` (chạy tay) | có (số đo ở bước 8) |
 
@@ -649,6 +650,11 @@ Kết quả K đổi thiết kế kỹ thuật (K4, K6, K10, K13, K14) → sửa
   `ConversationQueries#row` (đọc lượt không dựng view, không hỏi `claude agents`); lượt lỗi chỉ đọc lại khi conversation đổi;
   `MarkdownCache` là instance của pane (không cache toàn cục); mỗi loại khối Markdown một hàm đọc; parser transcript tách
   `transcript-message-content.ts` (199 → 171 dòng); `ActiveChain` tách thành các method có tên.
+- Review sâu vòng 2 (24/10/2026), 2 lỗi, test đỏ trước rồi sửa:
+  (1) "đọc tất cả" (khởi động) bắt đầu khi một project đang đọc → hai lần đọc cùng file, lần xong trước xoá tiến độ của
+  lần kia nên số trên tab có thể hiện khi chưa đọc xong; giờ "tất cả" chạy sau các lần đang chạy.
+  (2) Đang xem trang cũ ("Xem cũ hơn") mà Claude Code ghi thêm → lần làm mới bỏ mất trang cũ và nhảy xuống cuối; giờ
+  giữ trang cũ, chỉ cuộn xuống lượt mới khi chủ máy đang ở cuối.
 
 Tổng ~19 ngày công agent. Thứ tự trong Phase 1: 0 → (1 song song 2–3) → 4 → 5; Phase 2: 6 → 7 → 8.
 

@@ -3,10 +3,13 @@
 Mẫu đã duyệt: `mockups/account-management-v1.html` (mở trực tiếp bằng trình duyệt). Khi thiết kế mới,
 làm mockup trước, chủ dự án duyệt rồi mới code.
 
-**Một trang / một tính năng = đúng MỘT file mockup** (chủ dự án, 20/10/2026). Đề xuất, trình bày, demo gì cũng làm
-trong `mockups/`, tên `<trang>-v<N>.html` (vd `mockups/project-detail-v3.html`), tự chứa (CSS + JS trong file).
-Không tách mỗi chi tiết / mỗi phương án ra file riêng; phương án nhỏ thì chọn sẵn cái đề xuất và nêu trong báo cáo.
-Sửa trang có sẵn: thanh review có **Trước / Sau** và Sáng / Tối. Chụp 4 độ rộng, xem ảnh rồi mới đưa chủ dự án.
+**Mỗi lần chủ dự án yêu cầu mockup = một file HTML HOÀN TOÀN MỚI** (chủ dự án, 23/10/2026, quyết định 56, thay quy ước
+"một trang = một file" của #46): `mockups/<tính năng>-v<N>.html` (vd `mockups/chat-v1.html`; vòng sau `chat-v2.html`), tự chứa
+(CSS + JS trong file).
+- **Một file = một thiết kế.** Không nhét vào file mockup có sẵn; không gộp nhiều phương án hay bản cũ vào một file rồi chuyển
+  bằng tab / nút. Phương án khác = file khác (`-v2`…); phương án nhỏ thì chọn sẵn cái đề xuất và nêu trong báo cáo.
+- Thanh review nhỏ chỉ để đổi Sáng / Tối và các **trạng thái của chính thiết kế đó** (đang tải, trống, lỗi…).
+- Chụp 4 độ rộng, xem ảnh rồi mới đưa chủ dự án.
 
 ## Tinh thần
 **Yên tĩnh, ấm, đáng tin.** Một bầu trời đổi màu theo giờ phía sau, các khối kính mờ nổi trên đó, một tâm
@@ -40,6 +43,9 @@ Vietnam Pro (tự lưu, `public/fonts/console/`), trời chỉ trong cửa sổ 
 - Phần tử chỉ một giao diện dùng: `data-only="console"` / `data-only="sky"`; CSS của giao diện kia ẩn nó.
 - **Custom property chỉ được giải ở chỗ nó được khai báo**: `--cells: …var(--c)…` đặt trên `.bars` mà `--c` đặt trên `.bar`
   thì `--cells` rỗng, cột VU trống mà không luật layout nào báo. Khai báo biến dẫn xuất ngay trên phần tử có biến gốc.
+- **Nút "Giao diện" ở góc màn hình**: bề rộng / vị trí chỉ khai báo một lần (`--corner-key-*` trong `/appearance-picker.css` và
+  `/console/console-controls.css`); topbar tự chừa chỗ bằng `calc()` (không số cứng). Thêm thứ gì vào topbar: chạy
+  `test/ui/topbar-layout.ui.js` (6 khổ, số liệu dài nhất 100% · 100%, kiểm "một hàng").
 - **Popup thả xuống từ một phím = popover** (`popover="auto"` + `popovertarget`, như "Giao diện"): lớp trên cùng, không khung
   nào che / cắt được. Không dùng `absolute` + `overflow` / `z-index` trên khung cha: test (giảm chuyển động) xanh mà trình duyệt
   thật (animation `rise`) cắt mất popup. Thao tác hay hỏng theo animation thì có thêm test `openPage({ motion: true })`.

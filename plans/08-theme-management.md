@@ -137,7 +137,7 @@ Token đầy đủ: `public/console/console-tokens.css` (sáng = nhôm Braun, t�
 | 14 | Layout test cũ của Bầu trời vẫn xanh | `npm run test:ui` |
 | 15 | Trang không qua `applyAppearance` (server chạy từ trước plan 08, file mở trực tiếp, §2.5): chỉ "Bầu trời", không bao giờ hai bộ CSS chồng nhau | `test/ui/appearance.ui.js` |
 | 16 | Biểu đồ 14 ngày vẽ cột "hôm nay" ở cả hai giao diện (cột VU của Bàn điều khiển từng trống vì chuỗi custom property) | `test/ui/dashboard-layout.ui.js` (typical) |
-| 17 | (#63) Nút Giao diện ở góc màn hình, cùng một chỗ trên trang chủ + 3 trang quản lý ở 4 khổ, không đè topbar; popup nằm trên trang, trong màn hình, qua luật layout; "Cài đặt" chỉ còn Terminal | `test/ui/appearance.ui.js`, `test/ui/topbar-layout.ui.js` |
+| 17 | (#63) Nút Giao diện ở góc màn hình, cùng một chỗ trên trang chủ + 3 trang quản lý ở 6 khổ (4 khổ thường + 1280, 1024), không đè topbar; topbar một hàng với số liệu dài nhất (100% · 100%); popup nằm trên trang, trong màn hình, qua luật layout; "Cài đặt" chỉ còn Terminal | `test/ui/appearance.ui.js`, `test/ui/topbar-layout.ui.js` |
 | 18 | (#63) Tab khác đang mở: đổi màu → tab đó đổi ngay, không tải lại; đổi giao diện → tab đó tải lại vào giao diện mới | `test/ui/appearance.ui.js` |
 | 19 | (#63) Có chuyển động thật (như trình duyệt của chủ máy): nút góc ở Projects + Accounts chuyển giao diện qua lại 3 lần, lựa chọn luôn nằm trên cùng (bấm được), đổi đủ 3 màu, Esc đóng | `test/ui/appearance.ui.js` |
 
@@ -173,9 +173,12 @@ T0–T14 xong. Ngoài dự kiến, phát hiện khi kiểm tay trên server th�
   được. Sửa: popup là **popover** (top layer, `appearance-menu.ts` đặt top / right theo phím), một kiểu phím cho mọi trang;
   test 19 chạy **có chuyển động thật** (`openPage({ motion: true })`), đỏ trước khi sửa. Chủ dự án chốt thêm: nút **không
   vào topbar**, đứng đúng chỗ của trang chủ (cố định góc trên phải màn hình) trên mọi trang; topbar `padding-right` khi cột
-  trang chạm góc (≤ 1340px: 124px; ≤ 480px: 40px), test "same place on every page, never over the top bar". Để topbar vẫn
-  một hàng (đo bằng trình duyệt): ≤ 900px logo đứng một mình làm link về trang chủ (ẩn chữ "← Trang chủ"); ≤ 480px khoảng
-  cách 5px, bỏ khoảng của spacer (chip `margin-left: auto`), chữ nav / chip 12px.
+  trang chạm góc, test "same place on every page, never over the top bar". Để topbar vẫn một hàng (đo bằng trình duyệt):
+  ≤ 900px logo đứng một mình làm link về trang chủ (ẩn chữ "← Trang chủ"); ≤ 480px khoảng cách 5px, bỏ khoảng của spacer
+  (chip `margin-left: auto`), chữ nav / chip 12px, chip có số liệu bỏ chấm (màu số đã báo mức).
+- Rà soát sau đó (chủ dự án yêu cầu sửa triệt để): bỏ số cứng 124px / 40px — bề rộng + vị trí nút khai báo **một lần**
+  (`--corner-key-*`), topbar tính phần chừa bằng `calc(… - (100vw - 100%) / 2)`; test topbar thêm khổ 1280 / 1024, kiểm
+  "một hàng", dùng số liệu dài nhất 100% · 100% (đỏ ở điện thoại trước khi sửa).
 - Test 13 (so pixel Bầu trời): chỉ khác ở chỗ plan đổi có chủ đích (topbar + khung account Accounts theo Q5, popup Cài đặt,
   icon Cài đặt, nút Giao diện trang chủ) và nhiễu của hạt trời / đồng hồ; xem `test-output/ui-diff/`.
 

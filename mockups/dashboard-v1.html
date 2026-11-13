@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Mockup — Claude Account Dashboard</title>
+<style>
+  /* ─── TOKENS ─────────────────────────────────────────── */
+  :root {
+    --bg:        #080c14;
+    --bg-2:      #0d1320;
+    --bg-3:      #111827;
+    --surface:   rgba(255,255,255,.045);
+    --surface-2: rgba(255,255,255,.07);
+    --border:    rgba(255,255,255,.08);
+    --border-2:  rgba(255,255,255,.13);
+
+    --accent:    #3b82f6;       /* electric blue */
+    --accent-2:  #6366f1;       /* indigo */
+    --accent-3:  #8b5cf6;       /* violet */
+    --neon:      #22d3ee;       /* cyan glow */
+    --green:     #10b981;
+    --warn:      #f59e0b;
+    --danger:    #ef4444;
+
+    --text:      #f1f5f9;
+    --text-2:    #94a3b8;
+    --text-3:    #475569;
+
+    --radius:    16px;
+    --radius-sm: 10px;
+    --sidebar-w: 220px;
+    --feed-w:    280px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ─── SIDEBAR ─────────────────────────────────────────── */
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    height: 100%;
+    overflow-y: auto;
+    background: var(--bg-2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+    position: relative;
+    z-index: 10;
+  }
+
+  .sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 20px 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  .logo-mark {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-3));
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700;
+    box-shadow: 0 0 16px rgba(59,130,246,.4);
+  }
+
+  .logo-text { font-weight: 600; font-size: 14px; color: var(--text); }
+  .logo-sub  { font-size: 10px; color: var(--text-3); }
+
+  .nav-group { padding: 0 10px; }
+  .nav-label {
+    font-size: 10px; font-weight: 600; letter-spacing: .08em;
+    color: var(--text-3); text-transform: uppercase;
+    padding: 0 10px; margin-bottom: 4px;
+  }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 9px;
+    color: var(--text-2); cursor: pointer;
+    transition: all .15s; margin-bottom: 2px;
+    font-size: 13px; border: none; background: none; width: 100%;
+    text-align: left;
+  }
+  .nav-item:hover { background: var(--surface); color: var(--text); }
+  .nav-item.active {
+    background: rgba(59,130,246,.15);
+    color: var(--accent);
+  }
+  .nav-item.active .nav-icon { color: var(--accent); }
+  .nav-icon { font-size: 15px; opacity: .7; }
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px; font-weight: 700;
+    padding: 1px 6px; border-radius: 99px;
+    min-width: 18px; text-align: center;
+  }
+
+  .sidebar-bottom {
+    margin-top: auto;
+    padding: 16px 10px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ─── MAIN ─────────────────────────────────────────────── */
+  .main {
+    flex: 1;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    scroll-behavior: smooth;
+  }
+
+  /* ─── TOP BAR ──────────────────────────────────────────── */
+  .topbar {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8,12,20,.8);
+    backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 5;
+    flex-shrink: 0;
+  }
+  .topbar-title { font-size: 15px; font-weight: 600; flex: 1; }
+  .topbar-sub { font-size: 12px; color: var(--text-3); }
+
+  .kbd-hint {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 12px;
+    color: var(--text-2); font-size: 12px; cursor: pointer;
+    transition: all .15s;
+  }
+  .kbd-hint:hover { border-color: var(--accent); color: var(--text); }
+  kbd {
+    background: var(--bg-3);
+    border: 1px solid var(--border-2);
+    border-radius: 4px; padding: 1px 5px;
+    font-size: 11px; font-family: inherit;
+  }
+
+  /* ─── CONTENT AREA ─────────────────────────────────────── */
+  .content {
+    flex: 1;
+    padding: 24px 24px 64px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ─── COMMAND CENTER (hero) ─────────────────────────────── */
+  .command-center {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+    align-items: start;
+  }
+
+  /* Ambient glow behind hero */
+  .command-center::before {
+    content: '';
+    position: absolute;
+    inset: -60px; top: -80px;
+    background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(59,130,246,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cc-left { position: relative; z-index: 1; }
+
+  .cc-status-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .live-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(16,185,129,.12);
+    border: 1px solid rgba(16,185,129,.25);
+    border-radius: 99px; padding: 3px 10px;
+    font-size: 11px; font-weight: 600; color: var(--green);
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; box-shadow: 0 0 0 0 rgba(16,185,129,.5); }
+    50%      { opacity:.7; box-shadow: 0 0 0 4px rgba(16,185,129,0); }
+  }
+
+  .cc-account-info {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .avatar-hero {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-3));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700; flex-shrink: 0;
+    box-shadow: 0 0 0 3px rgba(59,130,246,.25), 0 0 24px rgba(59,130,246,.3);
+  }
+
+  .cc-name { font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .cc-email { font-size: 13px; color: var(--text-2); margin-top: 3px; }
+  .cc-plan {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(139,92,246,.15);
+    border: 1px solid rgba(139,92,246,.3);
+    color: #c4b5fd; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 99px;
+    margin-top: 5px;
+  }
+
+  /* ── Quick Actions ── */
+  .cc-actions {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 9px; font-size: 13px;
+    font-weight: 500; cursor: pointer; border: none;
+    transition: all .15s; white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(59,130,246,.35);
+  }
+  .btn-primary:hover { background: #2563eb; box-shadow: 0 0 24px rgba(59,130,246,.5); transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-secondary:hover { border-color: var(--border-2); background: rgba(255,255,255,.1); }
+
+  .btn-ghost {
+    background: none; border: 1px solid var(--border);
+    color: var(--text-2);
+  }
+  .btn-ghost:hover { border-color: var(--border-2); color: var(--text); }
+
+  /* ── Health Score ── */
+  .health-bar {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+  }
+  .health-score-ring {
+    position: relative; flex-shrink: 0;
+  }
+  .health-score-ring svg { display: block; }
+  .health-label {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800;
+    color: var(--green);
+  }
+  .health-label span { font-size: 9px; font-weight: 500; color: var(--text-3); }
+  .health-details { flex: 1; }
+  .health-title { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .health-row {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--text-2); margin-bottom: 2px;
+  }
+  .health-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── Gauges (right side of CC) ── */
+  .cc-gauges {
+    display: flex; gap: 20px;
+    position: relative; z-index: 1;
+    flex-shrink: 0;
+  }
+
+  .gauge-wrap { text-align: center; }
+  .gauge-svg { display: block; }
+  .gauge-val {
+    font-size: 20px; font-weight: 800;
+    background: linear-gradient(135deg, var(--neon), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .gauge-val.warn { background: linear-gradient(135deg, #fbbf24, var(--warn)); -webkit-background-clip: text; }
+  .gauge-val.danger { background: linear-gradient(135deg, #fca5a5, var(--danger)); -webkit-background-clip: text; }
+  .gauge-name { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+  .gauge-reset { font-size: 10px; color: var(--text-3); margin-top: 4px; }
+
+  /* SVG gauge arc */
+  .gauge-track { stroke: rgba(255,255,255,.06); }
+  .gauge-arc { transition: stroke-dashoffset .8s cubic-bezier(.34,1.56,.64,1); }
+
+  /* ── Mini Sparkline in hero ── */
+  .cc-sparkline {
+    margin-top: 0;
+  }
+  .spark-head {
+    font-size: 11px; color: var(--text-3); margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .spark-head b { color: var(--text-2); }
+  .sparkline-bars {
+    display: flex; align-items: flex-end; gap: 3px; height: 40px;
+  }
+  .spark-bar {
+    flex: 1; border-radius: 3px 3px 0 0;
+    background: rgba(59,130,246,.25);
+    transition: background .15s;
+    cursor: default;
+    position: relative;
+  }
+  .spark-bar:last-child { background: var(--accent); }
+  .spark-bar:hover { background: rgba(59,130,246,.6); }
+
+  /* ─── SECTION HEADER ───────────────────────────────────── */
+  .section-header {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 14px;
+  }
+  .section-title { font-size: 13px; font-weight: 600; }
+  .section-count {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 99px; padding: 1px 8px;
+    font-size: 11px; color: var(--text-2);
+  }
+  .section-action {
+    margin-left: auto;
+    display: flex; gap: 6px;
+  }
+
+  /* ─── ACCOUNT PODS GRID ─────────────────────────────────── */
+  .pods-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .pod {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    position: relative; overflow: hidden;
+    cursor: default;
+    transition: border-color .2s, transform .2s;
+    transform: perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  }
+  .pod::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at var(--gx,50%) var(--gy,50%), rgba(99,102,241,.1) 0%, transparent 65%);
+    opacity: 0; transition: opacity .3s;
+    pointer-events: none;
+  }
+  .pod:hover::before { opacity: 1; }
+  .pod:hover { border-color: rgba(99,102,241,.4); transform: perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-2px); }
+
+  /* Accent left stripe */
+  .pod::after {
+    content: '';
+    position: absolute; top: 0; left: 0; bottom: 0; width: 3px;
+    border-radius: 3px 0 0 3px;
+  }
+  .pod.ok::after    { background: linear-gradient(to bottom, var(--green), rgba(16,185,129,0)); }
+  .pod.warn::after  { background: linear-gradient(to bottom, var(--warn), rgba(245,158,11,0)); }
+  .pod.muted::after { background: var(--border); }
+
+  .pod-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .pod-avatar {
+    width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700;
+  }
+  .pod-avatar.color-a { background: linear-gradient(135deg, #3b82f6, #6366f1); }
+  .pod-avatar.color-b { background: linear-gradient(135deg, #10b981, #06b6d4); }
+  .pod-avatar.color-c { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+
+  .pod-name { font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .pod-email { font-size: 11px; color: var(--text-2); }
+
+  .pod-badge {
+    margin-left: auto; flex-shrink: 0;
+    font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 99px;
+  }
+  .badge-active    { background: rgba(16,185,129,.15); color: var(--green); border: 1px solid rgba(16,185,129,.3); }
+  .badge-inactive  { background: var(--surface); color: var(--text-3); border: 1px solid var(--border); }
+  .badge-expired   { background: rgba(239,68,68,.12); color: #fca5a5; border: 1px solid rgba(239,68,68,.3); }
+
+  /* Pod meter bars */
+  .pod-meters { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .pod-meter-row { display: flex; flex-direction: column; gap: 3px; }
+  .pod-meter-label {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: var(--text-2);
+  }
+  .pod-meter-label b { color: var(--text); }
+  .pod-meter-track {
+    height: 4px; border-radius: 99px;
+    background: rgba(255,255,255,.06); overflow: hidden;
+  }
+  .pod-meter-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    transition: width .6s cubic-bezier(.34,1.56,.64,1);
+  }
+  .pod-meter-fill.warn   { background: linear-gradient(90deg, #d97706, var(--warn)); }
+  .pod-meter-fill.danger { background: linear-gradient(90deg, #dc2626, var(--danger)); }
+
+  /* Pod actions */
+  .pod-actions { display: flex; gap: 6px; }
+  .pod-btn {
+    flex: 1; padding: 6px 10px; border-radius: 7px; font-size: 11px;
+    font-weight: 500; cursor: pointer; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-2);
+    transition: all .15s; text-align: center;
+  }
+  .pod-btn:hover { background: var(--surface-2); color: var(--text); border-color: var(--border-2); }
+  .pod-btn.primary {
+    background: rgba(59,130,246,.15);
+    border-color: rgba(59,130,246,.3);
+    color: #93c5fd;
+  }
+  .pod-btn.primary:hover { background: rgba(59,130,246,.25); color: #bfdbfe; }
+
+  /* ─── TOKEN USAGE PANEL ─────────────────────────────────── */
+  .usage-panel {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .usage-stats { display: flex; flex-direction: column; gap: 10px; }
+  .stat-tile {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px; min-width: 110px;
+  }
+  .stat-label { font-size: 10px; color: var(--text-3); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .stat-value { font-size: 22px; font-weight: 800; color: var(--text); line-height: 1.1; margin: 4px 0; }
+  .stat-sub { font-size: 10px; color: var(--text-3); }
+
+  /* Bar chart */
+  .usage-chart { }
+  .chart-title { font-size: 11px; color: var(--text-3); margin-bottom: 10px; font-weight: 600; }
+  .bar-chart {
+    display: flex; align-items: flex-end; gap: 4px; height: 80px;
+  }
+  .bar-col {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: default;
+  }
+  .bar-fill {
+    width: 100%; border-radius: 4px 4px 0 0;
+    background: rgba(99,102,241,.3);
+    transition: background .15s;
+  }
+  .bar-col:last-child .bar-fill { background: var(--accent-2); }
+  .bar-col:hover .bar-fill { background: rgba(99,102,241,.6); }
+  .bar-date { font-size: 9px; color: var(--text-3); }
+
+  /* Model breakdown */
+  .model-list { display: flex; flex-direction: column; gap: 8px; min-width: 160px; }
+  .model-row { display: flex; flex-direction: column; gap: 3px; }
+  .model-name-row { display: flex; justify-content: space-between; align-items: center; }
+  .model-name { font-size: 11px; color: var(--text-2); }
+  .model-val  { font-size: 11px; font-weight: 600; color: var(--text); }
+  .model-bar-track { height: 3px; border-radius: 99px; background: rgba(255,255,255,.06); overflow: hidden; }
+  .model-bar-fill  { height: 100%; border-radius: 99px; }
+
+  /* ─── MEMORY SECTION ─────────────────────────────────────── */
+  .memory-list {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .memory-row {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 12px 16px;
+    transition: border-color .15s;
+  }
+  .memory-row:hover { border-color: var(--border-2); }
+  .mem-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: rgba(99,102,241,.15); border: 1px solid rgba(99,102,241,.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .mem-name { font-size: 13px; font-weight: 500; }
+  .mem-path { font-size: 11px; color: var(--text-3); font-family: monospace; }
+  .mem-chips { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+  .chip {
+    font-size: 10px; padding: 1px 7px; border-radius: 99px;
+    font-weight: 500;
+  }
+  .chip-ok   { background: rgba(16,185,129,.12); color: #6ee7b7; border: 1px solid rgba(16,185,129,.2); }
+  .chip-warn { background: rgba(245,158,11,.12); color: #fcd34d; border: 1px solid rgba(245,158,11,.2); }
+  .mem-side { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .mem-count { font-size: 11px; color: var(--text-3); }
+
+  /* ─── ACTIVITY FEED (right panel) ─────────────────────── */
+  .feed-panel {
+    width: var(--feed-w); flex-shrink: 0;
+    height: 100%;
+    min-height: 0;
+    background: var(--bg-2);
+    border-left: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow-y: auto;
+    padding: 20px;
+    gap: 16px;
+  }
+
+  .feed-title { font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 2px; }
+  .feed-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .feed-item:last-child { border-bottom: none; }
+  .feed-icon {
+    width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 13px;
+  }
+  .fi-launch { background: rgba(59,130,246,.15); }
+  .fi-switch { background: rgba(139,92,246,.15); }
+  .fi-login  { background: rgba(16,185,129,.15); }
+  .fi-warn   { background: rgba(245,158,11,.15); }
+
+  .feed-body { flex: 1; min-width: 0; }
+  .feed-action { font-size: 12px; font-weight: 500; color: var(--text); line-height: 1.3; }
+  .feed-meta   { font-size: 10px; color: var(--text-3); margin-top: 2px; }
+  .feed-tag    { font-size: 10px; color: var(--text-2); white-space: nowrap; flex-shrink: 0; }
+
+  /* ─── COMMAND PALETTE ─────────────────────────────────── */
+  .palette-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.6);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding-top: 12vh;
+  }
+  .palette {
+    width: 560px; max-width: 90vw;
+    background: var(--bg-3);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 32px 64px rgba(0,0,0,.6);
+  }
+  .palette-input-wrap {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+  .palette-input {
+    flex: 1; background: none; border: none; outline: none;
+    font-size: 15px; color: var(--text);
+    font-family: inherit;
+  }
+  .palette-input::placeholder { color: var(--text-3); }
+  .palette-list { padding: 8px; }
+  .palette-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 8px; cursor: pointer;
+    transition: background .1s;
+  }
+  .palette-item:hover, .palette-item.sel { background: rgba(59,130,246,.12); }
+  .palette-item .pi-icon { font-size: 15px; width: 22px; text-align: center; }
+  .palette-item .pi-text { flex: 1; }
+  .palette-item .pi-label { font-size: 13px; color: var(--text); }
+  .palette-item .pi-sub   { font-size: 11px; color: var(--text-3); }
+  .palette-item .pi-kbd   { display: flex; gap: 3px; }
+
+  /* ─── COMPATIBILITY BANNER ──────────────────────────────── */
+  .compat-banner {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(16,185,129,.08);
+    border: 1px solid rgba(16,185,129,.2);
+    border-radius: var(--radius-sm);
+    padding: 10px 16px; font-size: 12px;
+  }
+  .compat-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .compat-text { color: var(--text-2); }
+  .compat-ver  { color: var(--text); font-weight: 600; margin-left: 4px; }
+
+  /* ─── SCROLL WRAPPER ─────────────────────────────────────── */
+  .page-layout {
+    display: flex; flex: 1; height: 100%; min-height: 0; min-width: 0; overflow: hidden;
+  }
+
+  /* ─── UTILS ─────────────────────────────────────────────── */
+  .muted { color: var(--text-3); }
+  .flex-row { display: flex; align-items: center; gap: 8px; }
+  hr.dim { border: none; border-top: 1px solid var(--border); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.08); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.15); }
+
+  /* ─── TOOLTIP ──────────────────────────────────────────── */
+  [title] { cursor: default; }
+</style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══════════════════════════════════════════ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">C</div>
+    <div>
+      <div class="logo-text">Claude Dashboard</div>
+      <div class="logo-sub">v2.0 · local only</div>
+    </div>
+  </div>
+
+  <div class="nav-group" style="flex:1">
+    <div class="nav-label">Quản lý</div>
+    <button class="nav-item active">
+      <span class="nav-icon">⬡</span> Dashboard
+    </button>
+    <button class="nav-item">
+      <span class="nav-icon">📁</span> Projects
+      <span class="nav-badge">5</span>
+    </button>
+    <button class="nav-item">
+      <span class="nav-icon">💬</span> Conversations
+    </button>
+
+    <div class="nav-label" style="margin-top:16px">Hệ thống</div>
+    <button class="nav-item">
+      <span class="nav-icon">🧠</span> Shared Memory
+    </button>
+    <button class="nav-item">
+      <span class="nav-icon">⚙️</span> Settings
+    </button>
+    <button class="nav-item">
+      <span class="nav-icon">📟</span> Web Terminal
+      <span class="nav-badge" style="background:var(--accent-3)">NEW</span>
+    </button>
+  </div>
+
+  <div class="sidebar-bottom">
+    <button class="nav-item">
+      <span class="nav-icon">🔒</span> Khoá màn hình
+    </button>
+  </div>
+</aside>
+
+<!-- ═══ MAIN + FEED ═══════════════════════════════════════ -->
+<div class="page-layout">
+
+  <!-- ─── MAIN SCROLL AREA ──────────────────────────────── -->
+  <div class="main">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Dashboard</div>
+        <div class="topbar-sub">Thứ 6, 24/10/2026 · 22:40</div>
+      </div>
+      <button class="kbd-hint" id="palette-trigger">
+        <span>⌘ Tìm kiếm nhanh</span>
+        <kbd>Ctrl</kbd><kbd>K</kbd>
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- Compat banner -->
+      <div class="compat-banner">
+        <div class="compat-dot"></div>
+        <div class="compat-text">
+          Claude Code tương thích
+          <span class="compat-ver">v2.1.223</span>
+        </div>
+        <div style="margin-left:auto;font-size:11px;color:var(--text-3)">Kiểm tra lúc 22:40</div>
+      </div>
+
+      <!-- ══ COMMAND CENTER ══════════════════════════════ -->
+      <div class="command-center">
+        <div class="cc-left">
+          <!-- Status row -->
+          <div class="cc-status-row">
+            <div class="live-pill">
+              <div class="live-dot"></div>
+              Đang dùng cho cả máy
+            </div>
+            <span class="muted" style="font-size:11px">token đọc từ ~/.claude.json</span>
+          </div>
+
+          <!-- Account info -->
+          <div class="cc-account-info">
+            <div class="avatar-hero">N</div>
+            <div>
+              <div class="cc-name">nguyen.dev</div>
+              <div class="cc-email">nguyen@example.com</div>
+              <div class="cc-plan">✦ Max 5× plan</div>
+            </div>
+          </div>
+
+          <!-- Quick actions -->
+          <div class="cc-actions">
+            <button class="btn btn-primary">⚡ Mở Claude</button>
+            <button class="btn btn-secondary">↻ Tiếp tục session</button>
+            <button class="btn btn-ghost">⊞ Web Terminal</button>
+            <button class="btn btn-ghost" style="color:var(--text-3)">Đăng xuất</button>
+          </div>
+
+          <!-- Health composite -->
+          <div class="health-bar">
+            <div class="health-score-ring">
+              <svg width="56" height="56">
+                <circle class="gauge-track" cx="28" cy="28" r="22" fill="none" stroke-width="5"/>
+                <circle class="gauge-arc" cx="28" cy="28" r="22" fill="none"
+                  stroke="var(--green)" stroke-width="5" stroke-linecap="round"
+                  stroke-dasharray="138" stroke-dashoffset="28"
+                  transform="rotate(-90 28 28)"/>
+              </svg>
+              <div class="health-label">80<span>/ 100</span></div>
+            </div>
+            <div class="health-details">
+              <div class="health-title">Account Health Score</div>
+              <div class="health-row">
+                <div class="health-dot" style="background:var(--green)"></div>
+                Token hợp lệ · hết hạn 2027-03
+              </div>
+              <div class="health-row">
+                <div class="health-dot" style="background:var(--green)"></div>
+                Phiên tuần: 62% (còn 38%)
+              </div>
+              <div class="health-row">
+                <div class="health-dot" style="background:var(--warn)"></div>
+                Phiên hôm nay: 88% — sắp hết
+              </div>
+            </div>
+          </div>
+
+          <!-- Sparkline mini -->
+          <div class="cc-sparkline" style="margin-top:16px">
+            <div class="spark-head">
+              Token 14 ngày · <b>hôm nay: 124K tokens</b>
+              <span class="muted">↑ 23% so hôm qua</span>
+            </div>
+            <div class="sparkline-bars">
+              <div class="spark-bar" style="height:20%"></div>
+              <div class="spark-bar" style="height:35%"></div>
+              <div class="spark-bar" style="height:28%"></div>
+              <div class="spark-bar" style="height:55%"></div>
+              <div class="spark-bar" style="height:42%"></div>
+              <div class="spark-bar" style="height:60%"></div>
+              <div class="spark-bar" style="height:38%"></div>
+              <div class="spark-bar" style="height:70%"></div>
+              <div class="spark-bar" style="height:52%"></div>
+              <div class="spark-bar" style="height:45%"></div>
+              <div class="spark-bar" style="height:80%"></div>
+              <div class="spark-bar" style="height:65%"></div>
+              <div class="spark-bar" style="height:90%"></div>
+              <div class="spark-bar" style="height:100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gauges (right) -->
+        <div class="cc-gauges">
+          <!-- Phiên gauge -->
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 120 120" width="110" height="110">
+              <defs>
+                <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#f59e0b"/>
+                  <stop offset="1" stop-color="#ef4444"/>
+                </linearGradient>
+              </defs>
+              <circle class="gauge-track" cx="60" cy="60" r="50" fill="none" stroke-width="10"/>
+              <!-- 88% of 314 = 276 offset = 314-276 = 38 -->
+              <circle class="gauge-arc" cx="60" cy="60" r="50" fill="none"
+                stroke="url(#g1)" stroke-width="10" stroke-linecap="round"
+                stroke-dasharray="314" stroke-dashoffset="38"
+                transform="rotate(-90 60 60)"/>
+              <text x="60" y="54" text-anchor="middle" fill="#f1f5f9" font-size="20" font-weight="800" font-family="Inter,sans-serif">88%</text>
+              <text x="60" y="70" text-anchor="middle" fill="#475569" font-size="11" font-family="Inter,sans-serif">Phiên</text>
+            </svg>
+            <div class="gauge-reset">reset 04:00 sáng mai</div>
+          </div>
+
+          <!-- Tuần gauge -->
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 120 120" width="110" height="110">
+              <defs>
+                <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#22d3ee"/>
+                  <stop offset="1" stop-color="#3b82f6"/>
+                </linearGradient>
+              </defs>
+              <circle class="gauge-track" cx="60" cy="60" r="50" fill="none" stroke-width="10"/>
+              <!-- 62% -->
+              <circle class="gauge-arc" cx="60" cy="60" r="50" fill="none"
+                stroke="url(#g2)" stroke-width="10" stroke-linecap="round"
+                stroke-dasharray="314" stroke-dashoffset="119"
+                transform="rotate(-90 60 60)"/>
+              <text x="60" y="54" text-anchor="middle" fill="#f1f5f9" font-size="20" font-weight="800" font-family="Inter,sans-serif">62%</text>
+              <text x="60" y="70" text-anchor="middle" fill="#475569" font-size="11" font-family="Inter,sans-serif">Tuần</text>
+            </svg>
+            <div class="gauge-reset">reset thứ 2 08:00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ TOKEN USAGE FULL ══════════════════════════ -->
+      <div>
+        <div class="section-header">
+          <div class="section-title">Token Usage</div>
+          <span class="section-count">30 ngày · máy này</span>
+          <div class="section-action">
+            <button class="btn btn-ghost" style="padding:5px 10px;font-size:11px">ⓘ</button>
+          </div>
+        </div>
+        <div class="usage-panel">
+          <!-- Stats -->
+          <div class="usage-stats">
+            <div class="stat-tile">
+              <div class="stat-label">Hôm nay</div>
+              <div class="stat-value">124K</div>
+              <div class="stat-sub">tokens · 12 session</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">7 ngày</div>
+              <div class="stat-value">892K</div>
+              <div class="stat-sub">tokens · 87 session</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">30 ngày</div>
+              <div class="stat-value">3.2M</div>
+              <div class="stat-sub">tokens · 310 session</div>
+            </div>
+          </div>
+
+          <!-- Bar chart 14 days -->
+          <div class="usage-chart" style="flex:1">
+            <div class="chart-title">14 ngày gần nhất (không tính cache read)</div>
+            <div class="bar-chart">
+              <div class="bar-col"><div class="bar-fill" style="height:22%"></div><div class="bar-date">10/10</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:38%"></div><div class="bar-date">11/10</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:55%"></div><div class="bar-date">12/10</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:42%"></div><div class="bar-date">13/10</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:70%"></div><div class="bar-date">14/10</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:30%"></div><div class="bar-date">15/10</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:15%"></div><div class="bar-date">16/10</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:80%"></div><div class="bar-date">17/10</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:65%"></div><div class="bar-date">18/10</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:90%"></div><div class="bar-date">19/10</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:75%"></div><div class="bar-date">20/10</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:60%"></div><div class="bar-date">21/10</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:85%"></div><div class="bar-date">22/10</div></div>
+              <div class="bar-col"><div class="bar-fill" style="height:100%"></div><div class="bar-date">Hôm nay</div></div>
+            </div>
+          </div>
+
+          <!-- Model breakdown -->
+          <div class="model-list">
+            <div class="chart-title">Theo model · 7 ngày</div>
+            <div class="model-row">
+              <div class="model-name-row">
+                <span class="model-name">claude-opus-4-5</span>
+                <span class="model-val">458K</span>
+              </div>
+              <div class="model-bar-track">
+                <div class="model-bar-fill" style="width:100%;background:linear-gradient(90deg,var(--accent),var(--neon))"></div>
+              </div>
+            </div>
+            <div class="model-row">
+              <div class="model-name-row">
+                <span class="model-name">claude-sonnet-4-5</span>
+                <span class="model-val">312K</span>
+              </div>
+              <div class="model-bar-track">
+                <div class="model-bar-fill" style="width:68%;background:linear-gradient(90deg,var(--accent-2),var(--accent-3))"></div>
+              </div>
+            </div>
+            <div class="model-row">
+              <div class="model-name-row">
+                <span class="model-name">claude-haiku-3-5</span>
+                <span class="model-val">122K</span>
+              </div>
+              <div class="model-bar-track">
+                <div class="model-bar-fill" style="width:27%;background:linear-gradient(90deg,#2a9d8f,#4f7fd6)"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ ACCOUNT PODS ══════════════════════════════ -->
+      <div>
+        <div class="section-header">
+          <div class="section-title">Account khác</div>
+          <span class="section-count">2 accounts</span>
+          <div class="section-action">
+            <button class="btn btn-secondary" style="padding:6px 12px;font-size:12px">＋ Kết nối account</button>
+          </div>
+        </div>
+        <div class="pods-grid">
+
+          <!-- Pod 1 — OK -->
+          <div class="pod ok">
+            <div class="pod-top">
+              <div class="pod-avatar color-b">T</div>
+              <div>
+                <div class="pod-name">tran.backup</div>
+                <div class="pod-email">tran@example.com</div>
+              </div>
+              <div class="pod-badge badge-inactive">Inactive</div>
+            </div>
+            <div class="pod-meters">
+              <div class="pod-meter-row">
+                <div class="pod-meter-label"><span>Phiên</span><b>34%</b></div>
+                <div class="pod-meter-track"><div class="pod-meter-fill" style="width:34%"></div></div>
+              </div>
+              <div class="pod-meter-row">
+                <div class="pod-meter-label"><span>Tuần</span><b>18%</b></div>
+                <div class="pod-meter-track"><div class="pod-meter-fill" style="width:18%"></div></div>
+              </div>
+            </div>
+            <div class="pod-actions">
+              <button class="pod-btn primary">⇄ Switch</button>
+              <button class="pod-btn">⚡ Bắt đầu</button>
+              <button class="pod-btn">Chi tiết</button>
+            </div>
+          </div>
+
+          <!-- Pod 2 — expired -->
+          <div class="pod muted">
+            <div class="pod-top">
+              <div class="pod-avatar color-c">L</div>
+              <div>
+                <div class="pod-name">le.project</div>
+                <div class="pod-email">le@company.vn</div>
+              </div>
+              <div class="pod-badge badge-expired">Hết hạn</div>
+            </div>
+            <div style="font-size:12px;color:var(--text-3);margin-bottom:14px;padding:8px;background:rgba(239,68,68,.06);border-radius:8px;border:1px solid rgba(239,68,68,.15)">
+              ⚠ Token đã hết hạn. Kết nối lại để dùng tiếp.
+            </div>
+            <div class="pod-actions">
+              <button class="pod-btn primary">Kết nối lại</button>
+              <button class="pod-btn">Qua terminal</button>
+              <button class="pod-btn" style="color:var(--danger);border-color:rgba(239,68,68,.2)">Xoá</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ══ SHARED MEMORY ══════════════════════════════ -->
+      <div>
+        <div class="section-header">
+          <div class="section-title">Memory dùng chung</div>
+          <span class="section-count">2 dự án</span>
+          <div class="section-action">
+            <button class="btn btn-secondary" style="padding:6px 12px;font-size:12px">＋ Bật cho dự án</button>
+          </div>
+        </div>
+        <div class="memory-list">
+          <div class="memory-row">
+            <div class="mem-icon">🗂</div>
+            <div>
+              <div class="mem-name">claude-custom</div>
+              <div class="mem-path">C:/Users/pnkng/OneDrive/Desktop/Hiptech/claude-custom</div>
+              <div class="mem-chips">
+                <span class="chip chip-ok">✓ nguyen@example.com</span>
+                <span class="chip chip-ok">✓ tran@example.com</span>
+                <span class="chip" style="background:rgba(16,185,129,.06);color:var(--text-3);border:1px solid var(--border)">git</span>
+              </div>
+            </div>
+            <div class="mem-side">
+              <span class="mem-count">3 memory files</span>
+              <button class="pod-btn" style="font-size:11px;padding:4px 10px;min-width:48px">Tắt</button>
+            </div>
+          </div>
+          <div class="memory-row">
+            <div class="mem-icon">🗂</div>
+            <div>
+              <div class="mem-name">hiptech-api</div>
+              <div class="mem-path">C:/Users/pnkng/projects/hiptech-api</div>
+              <div class="mem-chips">
+                <span class="chip chip-ok">✓ nguyen@example.com</span>
+                <span class="chip chip-warn">! tran@example.com: chưa trust</span>
+              </div>
+            </div>
+            <div class="mem-side">
+              <span class="mem-count">1 memory file</span>
+              <button class="pod-btn" style="font-size:11px;padding:4px 10px;min-width:48px">Tắt</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+
+  <!-- ─── ACTIVITY FEED ──────────────────────────────────── -->
+  <div class="feed-panel">
+    <div>
+      <div class="feed-title">Activity Feed</div>
+      <div style="font-size:10px;color:var(--text-3)">Thao tác gần đây trên máy này</div>
+    </div>
+
+    <div class="feed-item">
+      <div class="feed-icon fi-launch">🚀</div>
+      <div class="feed-body">
+        <div class="feed-action">Launch project</div>
+        <div class="feed-meta">claude-custom · mode: resume</div>
+        <div class="feed-meta">nguyen@example.com · session abc123</div>
+      </div>
+      <div class="feed-tag">22:31</div>
+    </div>
+
+    <div class="feed-item">
+      <div class="feed-icon fi-switch">⇄</div>
+      <div class="feed-body">
+        <div class="feed-action">Switch account</div>
+        <div class="feed-meta">tran → nguyen · 2 session đóng</div>
+      </div>
+      <div class="feed-tag">20:14</div>
+    </div>
+
+    <div class="feed-item">
+      <div class="feed-icon fi-launch">🚀</div>
+      <div class="feed-body">
+        <div class="feed-action">Launch project</div>
+        <div class="feed-meta">hiptech-api · mode: new</div>
+      </div>
+      <div class="feed-tag">19:55</div>
+    </div>
+
+    <div class="feed-item">
+      <div class="feed-icon fi-warn">⚠</div>
+      <div class="feed-body">
+        <div class="feed-action">Phiên gần đầy</div>
+        <div class="feed-meta">nguyen@example.com · 88%</div>
+      </div>
+      <div class="feed-tag">19:30</div>
+    </div>
+
+    <div class="feed-item">
+      <div class="feed-icon fi-login">✅</div>
+      <div class="feed-body">
+        <div class="feed-action">Đăng nhập thành công</div>
+        <div class="feed-meta">le@company.vn</div>
+      </div>
+      <div class="feed-tag">Hôm qua</div>
+    </div>
+
+    <div class="feed-item">
+      <div class="feed-icon fi-launch">🚀</div>
+      <div class="feed-body">
+        <div class="feed-action">Launch project</div>
+        <div class="feed-meta">claude-custom · mode: fork</div>
+      </div>
+      <div class="feed-tag">Hôm qua</div>
+    </div>
+
+    <div class="feed-item">
+      <div class="feed-icon fi-switch">⇄</div>
+      <div class="feed-body">
+        <div class="feed-action">Switch account</div>
+        <div class="feed-meta">nguyen → tran · 0 session</div>
+      </div>
+      <div class="feed-tag">Hôm qua</div>
+    </div>
+
+    <hr class="dim">
+    <div style="font-size:11px;color:var(--text-3);text-align:center">
+      Feed từ launch log + switch log trong SQLite
+    </div>
+  </div>
+
+</div><!-- /page-layout -->
+
+<!-- ═══ COMMAND PALETTE ════════════════════════════════════ -->
+<div class="palette-overlay" id="palette" style="display:none">
+  <div class="palette">
+    <div class="palette-input-wrap">
+      <span style="font-size:16px;color:var(--text-3)">⌘</span>
+      <input class="palette-input" placeholder="Tìm kiếm lệnh, account, project…" autofocus id="palette-input">
+      <kbd>Esc</kbd>
+    </div>
+    <div class="palette-list">
+      <div class="palette-item sel">
+        <div class="pi-icon">⚡</div>
+        <div class="pi-text">
+          <div class="pi-label">Mở Claude — nguyen.dev</div>
+          <div class="pi-sub">Mở terminal với claude --dangerously-skip-permissions</div>
+        </div>
+        <div class="pi-kbd"><kbd>↵</kbd></div>
+      </div>
+      <div class="palette-item">
+        <div class="pi-icon">⇄</div>
+        <div class="pi-text">
+          <div class="pi-label">Switch → tran.backup</div>
+          <div class="pi-sub">Đặt tran@example.com làm account máy</div>
+        </div>
+      </div>
+      <div class="palette-item">
+        <div class="pi-icon">📁</div>
+        <div class="pi-text">
+          <div class="pi-label">Mở project: claude-custom</div>
+          <div class="pi-sub">Resume session gần nhất</div>
+        </div>
+      </div>
+      <div class="palette-item">
+        <div class="pi-icon">📁</div>
+        <div class="pi-text">
+          <div class="pi-label">Mở project: hiptech-api</div>
+          <div class="pi-sub">New session</div>
+        </div>
+      </div>
+      <div class="palette-item">
+        <div class="pi-icon">📟</div>
+        <div class="pi-text">
+          <div class="pi-label">Web Terminal</div>
+          <div class="pi-sub">Mở Claude trong trình duyệt</div>
+        </div>
+        <div class="pi-kbd" style="gap:3px"><kbd>Ctrl</kbd><kbd>T</kbd></div>
+      </div>
+      <div class="palette-item">
+        <div class="pi-icon">↻</div>
+        <div class="pi-text">
+          <div class="pi-label">Làm mới số liệu</div>
+          <div class="pi-sub">Lấy /usage mới nhất, bỏ qua cache 90s</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Palette toggle
+const palette = document.getElementById('palette');
+const trigger = document.getElementById('palette-trigger');
+const input   = document.getElementById('palette-input');
+
+trigger.addEventListener('click', () => {
+  palette.style.display = 'flex';
+  setTimeout(() => input.focus(), 50);
+});
+
+palette.addEventListener('click', (e) => {
+  if (e.target === palette) palette.style.display = 'none';
+});
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    e.preventDefault();
+    palette.style.display = palette.style.display === 'none' ? 'flex' : 'none';
+    if (palette.style.display === 'flex') setTimeout(() => input.focus(), 50);
+  }
+  if (e.key === 'Escape') palette.style.display = 'none';
+});
+
+// Pointer follow for pods
+document.querySelectorAll('.pod').forEach(pod => {
+  pod.addEventListener('pointermove', (e) => {
+    const r = pod.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    pod.style.setProperty('--gx', `${x*100}%`);
+    pod.style.setProperty('--gy', `${y*100}%`);
+    pod.style.setProperty('--rx', `${((0.5-y)*2*3).toFixed(2)}deg`);
+    pod.style.setProperty('--ry', `${((x-0.5)*2*3).toFixed(2)}deg`);
+  });
+  pod.addEventListener('pointerleave', () => {
+    pod.style.setProperty('--rx', '0deg');
+    pod.style.setProperty('--ry', '0deg');
+  });
+});
+
+// Nav active
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', function() {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

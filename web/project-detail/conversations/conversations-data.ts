@@ -102,8 +102,13 @@ export class ConversationsData {
     else this.#set({ turns: { status: 'loading', ...key } });
     try {
       const page = await this.#api.projectConversation(this.#store.state.projectId, c.sessionId);
-      if (request === this.#turnsRequest)
-        this.#set({ turns: { status: 'ok', ...key, turns: page.turns, hasMore: page.hasMore, older: false } });
+      if (request !== this.#turnsRequest) return;
+      // Older pages the owner opened stay above the latest one (turn indexes are positions on the branch)
+      const now = this.#state.turns;
+      const first = page.turns[0]?.index ?? 0;
+      const older = now?.sessionId === c.sessionId && now.status === 'ok' ? now.turns.filter((t) => t.index < first) : [];
+      const hasMore = older.length && now?.status === 'ok' ? now.hasMore : page.hasMore;
+      this.#set({ turns: { status: 'ok', ...key, turns: [...older, ...page.turns], hasMore, older: false } });
     } catch (err) {
       if (request === this.#turnsRequest) this.#set({ turns: { status: 'error', ...key, message: errorMessage(err) } });
     }
@@ -117,9 +122,16 @@ export class ConversationsData {
     this.#set({ turns: { ...t, older: true } });
     try {
       const page = await this.#api.projectConversation(this.#store.state.projectId, t.sessionId, t.turns[0]?.index ?? 0);
-      if (request === this.#turnsRequest) this.#set({ turns: { ...t, turns: [...page.turns, ...t.turns], hasMore: page.hasMore } });
+      // Put on top of what is on screen now (a newer page of the same read may have arrived meanwhile)
+      const now = this.#state.turns;
+      if (request !== this.#turnsRequest || now?.status !== 'ok' || now.sessionId !== t.sessionId) return;
+      const top = now.turns[0]?.index ?? Number.POSITIVE_INFINITY;
+      this.#set({
+        turns: { ...now, turns: [...page.turns.filter((x) => x.index < top), ...now.turns], hasMore: page.hasMore, older: false },
+      });
     } catch {
-      if (request === this.#turnsRequest) this.#set({ turns: t });
+      const now = this.#state.turns;
+      if (request === this.#turnsRequest && now?.status === 'ok') this.#set({ turns: { ...now, older: false } });
     }
   }
 

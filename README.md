@@ -116,6 +116,20 @@ Mặc định auto memory của Claude Code nằm trong thư mục config của 
 - **Tắt**: chỉ xoá `autoMemoryDirectory`. File memory vẫn còn trong dự án.
 - ⚠️ Mỗi account phải **trust** thư mục dự án một lần (Claude Code hỏi khi mở lần đầu) thì setting mới có hiệu lực. Dashboard hiện trạng thái trust của từng account.
 
+### Cache guard: cảnh báo trước khi gửi prompt vào session đã nguội
+
+Add-on cho chính Claude Code (mọi project), không chạy trong dashboard. Cài / gỡ:
+
+```powershell
+node scripts/cache-guard/install-cache-guard.mjs              # thêm statusLine + hook UserPromptSubmit vào ~/.claude/settings.json (sao lưu settings.json.before-cache-guard)
+node scripts/cache-guard/install-cache-guard.mjs --uninstall  # gỡ đúng phần của nó
+```
+
+- **Thanh trạng thái**: `● cache ấm · còn 42 phút · 690K` / `◐ cache sắp nguội` / `○ cache nguội · lượt tới ghi lại 664K` (số liệu `prompt_cache` của Claude Code).
+- **Chặn**: cache nguội và lượt tới phải ghi lại ≥ 100K token → prompt không được gửi (không tốn usage), kèm lựa chọn `/clear` + handoff, `/compact`. Vẫn muốn gửi: gửi lại đúng prompt trong 3 phút. Lệnh `/…` luôn qua.
+- Chưa có dữ liệu (session mở trước khi cài, VS Code, `-p`) → không chặn. Đã có `statusLine` khác → installer giữ nguyên nó và báo (hook khi đó luôn cho qua).
+- Tuỳ chỉnh: `CACHE_GUARD_MIN_TOKENS` (ngưỡng), `CACHE_GUARD_OFF=1` (tắt). Vì sao cần: `learning/case-studies/2026-10-25-endor-pta-continue.html`.
+
 ### Sổ tay Claude Code
 
 Đã gỡ ngày 10/10/2026 (không đúng dự định ban đầu, sẽ làm lại theo plan mới). Nội dung cũ (`handbook/*.md`, sơ đồ setup, bảng cơ chế) còn trong git: `git show 9cb195c:handbook/07-tips-cua-toi.md`, `git checkout 9cb195c -- handbook web/handbook`.

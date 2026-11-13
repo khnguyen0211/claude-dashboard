@@ -1,6 +1,7 @@
 // Claude's reply text rendered as the Markdown it is (decision 55), from the parsed tree (markdown/): Lit templates
 // only, so every piece of text is escaped (raw HTML in a reply shows as text) and links can only be http(s) / mailto,
-// opened in a new tab without access to this page. Wide tables and code scroll inside their own box.
+// opened in a new tab without access to this page. Wide tables and code scroll inside their own box, with the page's
+// thin scrollbar (`.thin-scroll`, never the browser's default bar with arrows).
 import { html, nothing, type TemplateResult } from 'lit';
 import type { Block, ListItem } from '../markdown/markdown-blocks.ts';
 import type { Inline } from '../markdown/markdown-inline.ts';
@@ -46,7 +47,7 @@ function block(b: Block): TemplateResult {
     case 'code':
       return html`<div class="md-code">
         ${b.lang ? html`<span class="md-lang">${b.lang}</span>` : nothing}
-        <pre><code>${b.text}</code></pre>
+        <pre class="thin-scroll"><code>${b.text}</code></pre>
       </div>`;
     case 'list':
       return b.ordered
@@ -61,7 +62,7 @@ function block(b: Block): TemplateResult {
     case 'rule':
       return html`<hr />`;
     case 'table':
-      return html`<div class="md-table">
+      return html`<div class="md-table thin-scroll">
         <table>
           <thead>
             <tr>

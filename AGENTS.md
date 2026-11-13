@@ -57,8 +57,9 @@ Vision, users, non-goals: `docs/project-overview-pdr.md`.
   | Agent rules, hooks, how compliance is tested | `docs/agent-evals.md` |
 - **Explore → plan → implement → verify.** For anything bigger than a one-line fix, say the plan first.
   Big or ambiguous work (a new page, a redesign): mockup or written plan, owner approves, then code.
-  **One page / one feature = exactly ONE self-contained mockup file** in `mockups/` (`<page>-v<N>.html`), never one
-  file per idea or option. **The top bar (nav, account chip, buttons) is identical on every managed page and never
+  **Every mockup the owner asks for = a BRAND-NEW self-contained file** `mockups/<feature>-v<N>.html` (e.g. `chat-v1.html`,
+  the next round `chat-v2.html`): one design per file; never add to an existing mockup, never put options or the old version
+  behind tabs / toggles in one file (decision 56). **The top bar (nav, account chip, buttons) is identical on every managed page and never
   moves**; a change to one page never changes the top bar, the `.page` frame or other pages (`docs/design-guidelines.md` §5).
 - **Test first for bugs**: reproduce with a failing test, then fix. Never weaken a test or a layout rule to get green.
 - **Small modules**: < 200 lines per file (checked), one responsibility, kebab-case descriptive names.

@@ -146,6 +146,16 @@ test('indexer: overlapping refreshes share one run (single-flight); progress onl
   assert.equal(t.indexer.progress('p-c0000001'), null);
 });
 
+test('indexer: refreshing every project while one is refreshing waits for it (never two runs over the same files)', async () => {
+  const t = setup();
+  t.transcripts.put(CRM, A, [turn(CRM, 't1', 'one')]);
+  const one = t.indexer.refresh('p-c0000001');
+  const all = t.indexer.refresh();
+  await Promise.all([one, all]);
+  assert.equal(t.transcripts.reads.length, 1, 'read once: the second run found it indexed');
+  assert.equal(t.indexer.progress('p-c0000001'), null);
+});
+
 test('list: the deepest project owns a conversation; -p / SDK sessions are left out like /resume; newest first', async () => {
   const t = setup();
   t.transcripts.put(CRM, A, [turn(CRM, '2026-10-20T10:00:00Z', 'crm work')]);

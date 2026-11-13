@@ -1,6 +1,7 @@
 // Every time the dashboard opens Claude Code for a project (app.db). Real facts recorded at launch time:
 // which account was the machine's, which conversation was opened (its id is always known up front).
 
+/** `continue` (Claude Code's latest conversation) is no longer launched (decision 53): only rows recorded before 21/10/2026. */
 export type LaunchMode = 'new' | 'continue' | 'resume' | 'fork';
 
 export interface Launch {

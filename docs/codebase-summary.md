@@ -10,6 +10,8 @@ CLAUDE.md                         Import @AGENTS.md + điều riêng cho Claude 
                                   .claude/hooks/verify-before-stop.mjs (check:fast khi agent sửa code rồi dừng)
 .claude/rules/                    Luật theo đường dẫn (tự nạp khi agent đụng file khớp): frontend, claude-code-acl, tokens-and-switch, tests
 docs/                             Tầm nhìn, thiết kế, kiến trúc, chuẩn code, quyết định, lộ trình, vận hành, bản đồ này
+learning/                         Site học Claude Code cá nhân của chủ máy (HTML tĩnh, mở bằng file://), không thuộc app: bài khái niệm,
+                                  case study, cẩm nang; learning/README.md = cách thêm bài; tools/session-usage-report.mjs đọc transcript
 mockups/                          Mockup giao diện (HTML tĩnh, dữ liệu giả, tự chứa): MỘT file cho mỗi trang / tính năng; bản đã duyệt là chuẩn để so khi làm UI (vd project-detail-v3.html)
 plans/                            Plan chi tiết từng đợt (02 = lịch sử refactor; 01 SQLite cần viết lại)
 server.js                         Đọc dòng lệnh, gọi composition root, listen
@@ -101,9 +103,12 @@ web/                              Code giao diện MỌI trang: TypeScript (+ Li
 scripts/claude-switch.mjs         Điểm vào CLI: cùng đồ thị use case với server (cùng khoá, cùng journal), xem src/interfaces/cli
 scripts/claude-switch.ps1         Lệnh PowerShell claude-switch <email>: switch cả máy + mở Claude (skip permissions)
 scripts/write-erd-sql.mjs         `npm run db:erd`: sinh database/erd.sql từ migrations
+scripts/cache-guard/              Add-on chạy BÊN TRONG Claude Code (plan 07): status line ghi trạng thái cache (prompt_cache) + hook UserPromptSubmit
+                                  chặn prompt khi cache nguội và session lớn; install-cache-guard.mjs cài/gỡ vào ~/.claude (chỉ entry của mình)
 scripts/autostart/                Tự chạy khi đăng nhập Windows (docs/deployment-guide.md): install-autostart.ps1 (cài/gỡ scheduled task), start-dashboard-hidden.ps1 (npm start không cửa sổ qua conhost --headless, log ra <data>/logs, mở Brave), stop-dashboard.ps1
 test/                             node:test: logic thuần, filesystem trên home tạm, tiến trình OS thật (không Claude)
 test/unit/                        Unit test cho src/ (TypeScript), xếp theo khu vực
+test/unit/cache-guard/            Luật, entry (stdin thật, thư mục trạng thái tạm) và installer (--claude-dir tạm) của cache guard
 test/unit/project/                Luật dự án tự động: module < 200 dòng, không unsafeHTML, AGENTS.md ngắn, docs không trỏ file không tồn tại,
                                   không ném lỗi tiếng Việt, thư viện đã duyệt; test các hook của agent (agent-hooks.test.ts)
 test/agent-evals/                 Eval agent với Claude Code thật (npm run agent:eval) + rà lịch sử phiên (npm run agent:audit): docs/agent-evals.md

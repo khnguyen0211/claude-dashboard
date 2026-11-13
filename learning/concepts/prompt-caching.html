@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi" data-root="..">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt caching · Claude Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
+<link rel="stylesheet" href="../assets/css/learning-docs-tokens-and-layout.css">
+<link rel="stylesheet" href="../assets/css/learning-docs-content.css">
+<link rel="stylesheet" href="../assets/css/learning-docs-diagrams.css">
+<script>try{var t=localStorage.getItem('learning-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body data-page="concepts/prompt-caching.html">
+<article class="doc" data-updated="2026-10-25" data-verified="Claude Code v2.1.310">
+  <h1>Prompt caching</h1>
+  <p class="lead">Cache <strong>không làm context nhỏ đi</strong>. Nó chỉ làm cho việc gửi lại phần cũ rẻ hơn, với hai điều kiện: phần cũ phải y hệt lần trước, và vẫn còn trong hạn.</p>
+  <div class="keyfact" data-keyfact="cache-ttl"><a href="#ttl-cache-song-bao-lau">Cache ấm trong bao lâu?</a></div>
+
+  <h2>Cache khớp theo prefix</h2>
+  <p>Như bài <a href="conversation-lifecycle.html">Vòng đời</a> đã nói, mỗi request gửi lại toàn bộ context. API so <strong>phần đầu</strong> (prefix) của request với những gì nó vừa xử lý gần đây:</p>
+  <ul>
+    <li>Phần đầu trùng khớp → <strong>cache read</strong>: tính giá rẻ, xử lý nhanh.</li>
+    <li>Phần mới nối thêm ở cuối → <strong>cache write</strong>: tính giá ghi, để request sau đọc lại được.</li>
+    <li>Khớp phải chính xác tuyệt đối. Đổi một chỗ ở đầu thì <strong>mọi thứ phía sau</strong> phải xử lý và ghi lại. Không có cache theo từng file hay từng đoạn.</li>
+  </ul>
+  <figure class="figure">
+    <p class="figure__title">Bốn request liên tiếp</p>
+    <div class="legend"><span><i class="key-read"></i>cache read</span><span><i class="key-write"></i>cache write</span></div>
+    <div class="anatomy">
+      <div class="anatomy__row"><div class="anatomy__label"><b>Request 1</b></div><div class="anatomy__bar"><div class="seg write" style="flex:4">system + project</div><div class="seg write" style="flex:2">lượt 1</div><div class="seg empty" style="flex:6"></div></div></div>
+      <div class="anatomy__row"><div class="anatomy__label"><b>Request 2</b></div><div class="anatomy__bar"><div class="seg read" style="flex:6">đã cache</div><div class="seg write" style="flex:2">lượt 2</div><div class="seg empty" style="flex:4"></div></div></div>
+      <div class="anatomy__row"><div class="anatomy__label"><b>Request 3</b></div><div class="anatomy__bar"><div class="seg read" style="flex:8">đã cache</div><div class="seg write" style="flex:2">lượt 3</div><div class="seg empty" style="flex:2"></div></div></div>
+      <div class="anatomy__row"><div class="anatomy__label"><b>Request 4</b>prefix bị đổi</div><div class="anatomy__bar"><div class="seg write" style="flex:12">đổi model / hết TTL / đổi account → ghi lại tất cả</div></div></div>
+    </div>
+    <figcaption>Request 2 và 3 chỉ trả giá ghi cho phần mới. Request 4 trả giá ghi cho toàn bộ dù nội dung không đổi chữ nào.</figcaption>
+  </figure>
+
+  <h2>Ba lớp của một request</h2>
+  <p>Claude Code xếp thứ ít đổi nhất lên đầu để prefix sống lâu nhất:</p>
+  <table>
+    <tr><th>Lớp</th><th>Gồm</th><th>Đổi khi</th></tr>
+    <tr><td>System prompt</td><td>Hướng dẫn lõi, định nghĩa tool</td><td>Tập tool thay đổi (ví dụ MCP không deferred, upgrade Claude Code)</td></tr>
+    <tr><td>Project context</td><td>CLAUDE.md, auto memory, rules không có <code>paths:</code></td><td>Session mới, sau <code>/clear</code> hoặc <code>/compact</code></td></tr>
+    <tr><td>Conversation</td><td>Prompt của bạn, câu trả lời, tool result</td><td>Mỗi turn (chỉ nối thêm ở cuối)</td></tr>
+  </table>
+  <p>Vì vậy sửa CLAUDE.md giữa session <strong>không</strong> làm mất cache, nhưng cũng chưa có tác dụng cho tới <code>/clear</code>, <code>/compact</code> hoặc mở lại.</p>
+
+  <h2>TTL: cache sống bao lâu</h2>
+  <p>Mỗi lần trúng cache, đồng hồ được đặt lại. Nghỉ quá TTL thì request kế tiếp xử lý lại toàn bộ input.</p>
+  <table>
+    <tr><th>Loại request</th><th>Gói subscription (trong hạn mức)</th><th>API key, usage credits, cloud provider</th></tr>
+    <tr><td>Conversation chính (bạn gõ, <code>-p</code>, Agent SDK)</td><td><strong>1 giờ</strong></td><td>5 phút</td></tr>
+    <tr><td>Phần còn lại: subagent, compaction, đặt tiêu đề…</td><td>5 phút</td><td>5 phút</td></tr>
+  </table>
+  <div class="callout note">
+    <span class="callout__title">Kiểm chứng trên máy tôi</span>
+    Transcript endor-pta ghi mọi lần ghi cache dưới <code>ephemeral_1h_input_tokens</code>, tức session chính đang dùng TTL 1 giờ. Khi vượt hạn mức và chuyển sang usage credits, Claude Code tự hạ xuống 5 phút. Muốn chọn tay: setting <code>promptCacheTtl</code> (<code>"5m"</code> / <code>"1h"</code>).
+  </div>
+
+  <h2>Giá: cùng một token, hai mức giá</h2>
+  <p>Bảng giá niêm yết của Opus 5.5, model tôi dùng (USD cho mỗi triệu token):</p>
+  <table>
+    <tr><th>Loại</th><th class="num">Giá / MTok</th><th>So với input thường</th></tr>
+    <tr><td>Input thường (không cache)</td><td class="num">$4.00</td><td>1×</td></tr>
+    <tr><td>Ghi cache, TTL 5 phút</td><td class="num">$5.00</td><td>1.25×</td></tr>
+    <tr class="is-hot"><td><strong>Ghi cache, TTL 1 giờ</strong></td><td class="num"><strong>$8.00</strong></td><td>2×</td></tr>
+    <tr><td><strong>Đọc cache</strong></td><td class="num"><strong>$0.20</strong></td><td>0.05× (riêng Opus 5.5 và Sonnet 5.5)</td></tr>
+    <tr><td>Output</td><td class="num">$20.00</td><td>5×</td></tr>
+  </table>
+  <div class="stats">
+    <div class="stat"><span class="stat__value">40×</span><span class="stat__label">ghi 1 token (TTL 1h) đắt bằng đọc 40 token</span></div>
+    <div class="stat"><span class="stat__value">$0.14</span><span class="stat__label">đọc lại 700K token khi cache ấm</span></div>
+    <div class="stat"><span class="stat__value">$5.60</span><span class="stat__label">ghi lại 700K token khi cache nguội</span></div>
+  </div>
+
+  <h2>Hành động làm mất cache</h2>
+  <p>Mỗi hành động dưới đây làm request kế tiếp chậm và đắt một lần, rồi prefix mới lại được cache:</p>
+  <table>
+    <tr><th>Hành động</th><th>Vì sao</th></tr>
+    <tr class="is-hot"><td><strong>Nghỉ quá TTL</strong></td><td>Cache hết hạn. Nguyên nhân chính trong case study của tôi</td></tr>
+    <tr class="is-hot"><td><strong>Switch account</strong> <span class="tag verified">đã kiểm chứng</span></td><td>Cache tách riêng theo organization. Dashboard của tôi switch xong thì session cũ phải ghi lại toàn bộ</td></tr>
+    <tr><td>Đổi model bằng <code>/model</code>, kể cả <code>opusplan</code> khi bật/tắt plan mode</td><td>Mỗi model có cache riêng</td></tr>
+    <tr><td>Bật/tắt fast mode</td><td>Fast mode và tốc độ thường có cache riêng</td></tr>
+    <tr><td>Đổi effort</td><td>Mất cache trên phần lớn model. Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.1 với subscription thì <strong>giữ</strong> cache</td></tr>
+    <tr><td>Kết nối/gỡ MCP server khi tool không deferred; deny cả một tool</td><td>Đổi định nghĩa tool ở lớp system. Mặc định tool search bật nên thường không ảnh hưởng</td></tr>
+    <tr><td><code>/compact</code></td><td>Cố ý thay lịch sử bằng tóm tắt (lớp system và project vẫn giữ)</td></tr>
+    <tr><td>Quá nhiều ảnh trong context</td><td>Claude Code bỏ bớt ảnh cũ nên lịch sử từ đó trở đi đổi</td></tr>
+    <tr><td>Upgrade Claude Code</td><td>System prompt hoặc tool đổi; chỉ áp dụng khi mở lại</td></tr>
+  </table>
+
+  <h2>Hành động giữ cache</h2>
+  <ul>
+    <li>Sửa file trong repo: Claude Code chỉ nối thêm một nhắc nhở rằng file đã đổi.</li>
+    <li>Sửa CLAUDE.md giữa session (nhưng chưa có hiệu lực).</li>
+    <li>Đổi permission mode, đổi output style, gọi skill hoặc slash command.</li>
+    <li><code>/recap</code> (khác <code>/compact</code>: chỉ in tóm tắt, không thay lịch sử).</li>
+    <li><code>/rewind</code>: cắt về prefix đã cache.</li>
+    <li>Gọi subagent: subagent có cache riêng, cache của conversation chính không bị đụng.</li>
+  </ul>
+
+  <h2>Cache có phạm vi</h2>
+  <ul>
+    <li>Gần như gắn với <strong>một máy + một thư mục</strong>: system prompt chứa đường dẫn auto memory, đầu conversation có thư mục, OS, git status.</li>
+    <li>Các session chạy song song cùng thư mục có thể dùng chung cache. Session mở sau chỉ dùng chung khi git status lúc khởi động giống hệt.</li>
+    <li>Không bao giờ dùng chung giữa các organization, tức là giữa các account khác nhau.</li>
+  </ul>
+  <div class="callout me">
+    <span class="callout__title">Quan sát ở endor-pta</span>
+    Cả 4 lần cache nguội, khoảng <strong>31.6K token đầu vẫn được đọc từ cache</strong>, chỉ phần phía sau phải ghi lại. Có thể phần system + tools được giữ ấm bởi những request khác cùng prefix. Đây là quan sát <span class="tag inferred">suy luận</span>, docs không nói rõ.
+  </div>
+
+  <h2>Tự kiểm tra cache</h2>
+  <ol class="steps">
+    <li><strong><code>/usage</code></strong>Từ v2.1.251 có dòng <code>Prompt cache (main)</code>: tỉ lệ token đọc từ cache, số lần miss, lần miss gần nhất ghi lại bao nhiêu token, cache đang ấm hay nguội. Từ v2.1.260 còn đoán nguyên nhân miss.</li>
+    <li><strong>Status line</strong>Script status line đọc được object <code>prompt_cache</code> và <code>current_usage</code>, xem trực tiếp mỗi lượt.</li>
+    <li><strong>Transcript</strong>Mỗi response có <code>cache_creation_input_tokens</code> và <code>cache_read_input_tokens</code>. Ghi lớn liên tiếp tức là prefix đang bị đổi. Xem <a href="../reference/reading-transcripts.html">Đọc transcript JSONL</a>.</li>
+  </ol>
+
+  <h2>Đọc tiếp</h2>
+  <div class="cards">
+    <a class="card" href="../case-studies/2026-10-25-endor-pta-continue.html"><span class="card__kicker">Thực chiến</span><span class="card__title">“continue” ăn 14%</span><p class="card__text">Một lượt mất cache trông như thế nào, từng request.</p></a>
+    <a class="card" href="usage-and-hidden-costs.html"><span class="card__kicker">Chi phí</span><span class="card__title">Usage và các khoản ngầm</span><p class="card__text">Những thứ khác âm thầm ăn hạn mức.</p></a>
+  </div>
+
+  <div class="sources">
+    <h2>Nguồn</h2>
+    <ul>
+      <li><a href="https://code.claude.com/docs/en/prompt-caching" target="_blank" rel="noopener">How Claude Code uses prompt caching</a>: prefix, 3 lớp, TTL, các hành động mất/giữ cache, phạm vi.</li>
+      <li><a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Pricing</a>: giá Opus 5.5 và hệ số cache (1.25×, 2×, 0.05×).</li>
+      <li><a href="https://code.claude.com/docs/en/costs" target="_blank" rel="noopener">Manage costs effectively</a>: dòng <code>Prompt cache (main)</code> trong <code>/usage</code>.</li>
+      <li>Audit log của dashboard: <code>AccountSwitched</code> lúc 16:13:38 ngày 23/10, ngay trước lần cache miss 379K token.</li>
+    </ul>
+  </div>
+</article>
+<script src="../assets/js/learning-nav-manifest.js"></script>
+<script src="../assets/js/docs-shell-render.js"></script>
+<script src="../assets/js/docs-keyfacts.js"></script>
+<script src="../assets/js/docs-page-toc.js"></script>
+<script src="../assets/js/docs-theme-and-drawer.js"></script>
+<script src="../assets/js/docs-copy-actions.js"></script>
+<script src="../assets/js/docs-search-dialog.js"></script>
+<script src="../assets/js/docs-bar-chart.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+// Cache guard state: one small JSON per session, written by the status line (the only place Claude Code hands out
+// `prompt_cache`) and read by the UserPromptSubmit hook (whose input does not carry it). Lives next to the installed
+// scripts, `<claude dir>/hooks/cache-guard/state/`; CACHE_GUARD_STATE_DIR overrides it (tests, sandboxes).
+// The claude dir is ~/.claude, or CLAUDE_CONFIG_DIR when set (documented: code.claude.com/docs/en/settings).
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const KEEP_DAYS = 14; // state of sessions untouched for two weeks is dropped
+
+export function claudeDir(env = process.env) {
+  return env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
+}
+
+export function stateDir(env = process.env) {
+  return env.CACHE_GUARD_STATE_DIR || path.join(claudeDir(env), 'hooks', 'cache-guard', 'state');
+}
+
+// Session ids are UUIDs; anything else must never become a path.
+const safeId = (sessionId) => (/^[\w-]{1,100}$/.test(String(sessionId ?? '')) ? String(sessionId) : null);
+
+function fileFor(sessionId, env) {
+  const id = safeId(sessionId);
+  return id ? path.join(stateDir(env), `${id}.json`) : null;
+}
+
+/** `{ snapshot, lastBlock }` of a session, or empty when nothing was recorded. */
+export function readState(sessionId, env = process.env) {
+  const file = fileFor(sessionId, env);
+  if (!file) return {};
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+export function writeState(sessionId, state, env = process.env) {
+  const file = fileFor(sessionId, env);
+  if (!file) return;
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const temp = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(temp, JSON.stringify(state));
+  fs.renameSync(temp, file); // the hook never reads half a file
+}
+
+export function pruneOldStates(env = process.env, nowMs = Date.now()) {
+  const dir = stateDir(env);
+  let names;
+  try {
+    names = fs.readdirSync(dir);
+  } catch {
+    return;
+  }
+  for (const name of names) {
+    const file = path.join(dir, name);
+    try {
+      if (nowMs - fs.statSync(file).mtimeMs > KEEP_DAYS * 86_400_000) fs.rmSync(file, { force: true });
+    } catch {
+      // another session may be writing it; try again next time
+    }
+  }
+}
+
+/** Whole stdin as parsed JSON (Claude Code sends one object), or null. */
+export async function readStdinJson() {
+  let text = '';
+  for await (const chunk of process.stdin) text += chunk;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
