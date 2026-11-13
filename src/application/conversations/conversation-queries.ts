@@ -19,6 +19,7 @@ import type { ProjectFolders } from '../ports/project-folders.ts';
 import type { ProjectRepository } from '../ports/project-repository.ts';
 import type { RunningSessions } from '../ports/running-sessions.ts';
 import type { TranscriptStore } from '../ports/transcript-store.ts';
+import type { TurnBranchLog } from '../ports/turn-branch-log.ts';
 import type { ConversationIndexer } from './conversation-indexer.ts';
 import type { ConversationFilter, ConversationListView, ConversationView, TurnPageView } from './conversation-view.ts';
 
@@ -32,6 +33,10 @@ export interface ConversationQueriesDeps {
   readonly accounts: Pick<AccountRepository, 'findById'>;
   readonly indexer: Pick<ConversationIndexer, 'refresh' | 'progress'>;
   readonly transcripts: Pick<TranscriptStore, 'readPage' | 'exists'>;
+  /** Turn branches the dashboard made (plans/09 §4.4): "⑂ Rẽ nhánh từ …". */
+  readonly branches: Pick<TurnBranchLog, 'originsOf'>;
+  /** False when what makes turn branches is unavailable: no turnBranch action, no branch point. */
+  readonly turnBranching: () => boolean;
 }
 
 /** "ẩn:" typed in the search box lists hidden conversations (with or without the diacritic). */
@@ -68,7 +73,12 @@ export class ConversationQueries {
     if (!row.readable) throw new DomainError('TRANSCRIPT_UNREADABLE');
     if (!this.#deps.transcripts.exists(row.file)) throw new DomainError('CONVERSATION_NOT_FOUND'); // deleted since indexed
     const page = await this.#deps.transcripts.readPage(row.file, before, TURN_PAGE_SIZE);
-    return { turns: foldTurns(page.facts, page.first), total: page.total, hasMore: page.first > 0 };
+    const branching = this.#deps.turnBranching();
+    const turns = foldTurns(page.facts, page.first).map((t, i) => ({
+      ...t,
+      branchPoint: branching ? (page.branchPoints[i] ?? null) : null,
+    }));
+    return { turns, total: page.total, hasMore: page.first > 0 };
   }
 
   /** The index row of one of the project's listed conversations; CONVERSATION_NOT_FOUND otherwise. */
@@ -102,9 +112,15 @@ export class ConversationQueries {
   }
 
   async #views(project: Project, rows: readonly IndexedConversation[]): Promise<ConversationView[]> {
-    const { marks, running, launches, accounts, folders } = this.#deps;
+    const { marks, running, launches, accounts, folders, branches, index } = this.#deps;
     const ids = rows.map((r) => r.summary.sessionId);
     const [byMark, byLaunch, live] = [marks.of(ids), launches.lastBySession(ids), await running.bySessionId()];
+    const origins = branches.originsOf(ids);
+    const branching = this.#deps.turnBranching();
+    const titleOf = (sid: string) => {
+      const source = index.get(sid);
+      return source?.readable ? conversationTitle(source.summary) : null;
+    };
     const projectKey = folders.keyOf(project.path);
     return rows.map((row) => {
       const s = row.summary;
@@ -124,10 +140,13 @@ export class ConversationQueries {
         starred: mark.starred,
         hidden: mark.hidden,
         state,
-        allowedActions: allowedConversationActions(state),
+        allowedActions: allowedConversationActions(state).filter((a) => branching || a !== 'turnBranch'),
         lastLaunch: launch
           ? { at: launch.launchedAt, accountEmail: launch.accountId ? (accounts.findById(launch.accountId)?.profile?.email ?? null) : null }
           : null,
+        branchedFrom: ((o) => (o ? { sessionId: o.sourceSessionId, title: titleOf(o.sourceSessionId), turn: o.sourceTurn } : null))(
+          origins.get(s.sessionId),
+        ),
       };
     });
   }

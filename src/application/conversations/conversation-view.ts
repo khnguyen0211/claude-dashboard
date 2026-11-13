@@ -25,7 +25,15 @@ export interface ConversationView {
   readonly allowedActions: readonly ConversationAction[];
   /** The dashboard's latest launch of it (time, the machine's account then). */
   readonly lastLaunch: { readonly at: string; readonly accountEmail: string | null } | null;
+  /**
+   * The dashboard made it as a turn branch (plans/09 §4.4): of which conversation (its title now; null = gone or no
+   * title), after which turn (0 = the first). null = not a branch the dashboard made.
+   */
+  readonly branchedFrom: { readonly sessionId: string; readonly title: string | null; readonly turn: number } | null;
 }
+
+/** A turn as the API returns it: `branchPoint` is what "⑂ Rẽ nhánh từ đây" sends; null = no branch after this turn. */
+export type TurnView = Turn & { readonly branchPoint: string | null };
 
 export interface ConversationListView {
   readonly items: readonly ConversationView[];
@@ -36,7 +44,7 @@ export interface ConversationListView {
 /** A page of a conversation's turns (its active branch: rewound branches are not the conversation). */
 export interface TurnPageView {
   /** Oldest first; `turns[0].index` is what "Xem cũ hơn" sends as `before`. */
-  readonly turns: readonly Turn[];
+  readonly turns: readonly TurnView[];
   /** Turns on the branch. */
   readonly total: number;
   /** Older turns exist before this page. */

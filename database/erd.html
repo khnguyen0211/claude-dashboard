@@ -125,10 +125,10 @@ svg.links path.dim { opacity: .12; }
 
 <script type="application/json" id="schema">
 {
-  "version": 4,
+  "version": 5,
   "columns": [
     { "tables": ["accounts", "launches", "conversations"] },
-    { "tables": ["activations", "projects", "conversation_marks"] },
+    { "tables": ["activations", "projects", "conversation_marks", "turn_branches"] },
     { "tables": ["usage_limit_readings", "audit_events", "app_settings", "memory_shares"] }
   ],
   "tables": [
@@ -196,9 +196,26 @@ svg.links path.dim { opacity: .12; }
       { "name": "project_id", "type": "TEXT", "key": "FK", "fk": "projects.id", "onDelete": "SET NULL", "desc": "Project đã mở. Bỏ project thì giữ lịch sử, cột này thành trống." },
       { "name": "account_id", "type": "TEXT", "key": "FK", "fk": "accounts.id", "onDelete": "SET NULL", "desc": "Account đang dùng cho cả máy lúc mở." },
       { "name": "session_id", "type": "TEXT", "ref": "conversations.session_id", "required": true, "desc": "Conversation đã mở, luôn biết trước: mới = id dashboard tạo (--session-id); tiếp tục = id bạn chọn (--resume <id>); bản sao = id của bản sao do dashboard tạo (--fork-session --session-id), không phải id gốc." },
-      { "name": "mode", "type": "TEXT", "required": true, "desc": "new / resume / fork. \"continue\" (tự chọn conversation mới nhất) đã bỏ ngày 21/10/2026 (quyết định 53): chỉ còn ở dòng cũ, vẫn đọc được." },
+      { "name": "mode", "type": "TEXT", "required": true, "desc": "new / resume / fork / turn-branch (plan 09: nhánh rẽ từ một lượt, session_id = id nhánh). \"continue\" (tự chọn conversation mới nhất) đã bỏ ngày 21/10/2026 (quyết định 53): chỉ còn ở dòng cũ, vẫn đọc được." },
       { "name": "cwd", "type": "TEXT", "required": true, "desc": "Thư mục terminal mở ở đó." },
       { "name": "launched_at", "type": "TEXT ISO", "required": true, "desc": "Lúc mở." }
+    ]},
+    { "name": "turn_branches", "since": 5, "purpose": "Mỗi lần rẽ nhánh một conversation từ một lượt (plan 09), thành công hay thất bại: để tracking và hiện \"⑂ Rẽ nhánh từ … · lượt N\". Không lưu nội dung prompt / câu trả lời; không xoá theo transcript.", "columns": [
+      { "name": "id", "type": "INTEGER", "key": "PK", "required": true, "desc": "Tự tăng." },
+      { "name": "project_id", "type": "TEXT", "key": "FK", "fk": "projects.id", "onDelete": "SET NULL", "desc": "Project của conversation. Bỏ project thì giữ lịch sử, cột này thành trống." },
+      { "name": "account_id", "type": "TEXT", "key": "FK", "fk": "accounts.id", "onDelete": "SET NULL", "desc": "Account đang dùng cho cả máy lúc rẽ nhánh." },
+      { "name": "source_session_id", "type": "TEXT", "ref": "conversations.session_id", "required": true, "desc": "Conversation gốc được rẽ nhánh (không bao giờ bị sửa)." },
+      { "name": "source_turn", "type": "INTEGER", "required": true, "desc": "Rẽ sau lượt này (0 = lượt đầu), như chủ máy thấy lúc bấm." },
+      { "name": "source_turns", "type": "INTEGER", "required": true, "desc": "Số lượt của bản gốc lúc đó: biết nhánh bỏ bao nhiêu lượt." },
+      { "name": "branch_point", "type": "TEXT", "required": true, "desc": "Điểm cuối của lượt đó trong bản gốc (mã mờ, do lớp ACL chọn)." },
+      { "name": "branch_session_id", "type": "TEXT", "ref": "conversations.session_id", "desc": "Conversation mới (nhánh). Trống khi tạo thất bại." },
+      { "name": "status", "type": "TEXT", "required": true, "desc": "created / opened (đã mở terminal) / open-failed (đã tạo, terminal lỗi) / failed (không tạo được)." },
+      { "name": "error_code", "type": "TEXT", "desc": "Mã lỗi (DomainError) khi failed / open-failed." },
+      { "name": "engine", "type": "TEXT", "required": true, "desc": "Cái tạo nhánh (adapter), hiện là agent-sdk." },
+      { "name": "engine_version", "type": "TEXT", "desc": "Version của engine (Agent SDK) lúc đó." },
+      { "name": "tool_version", "type": "TEXT", "desc": "Version Claude Code đã ghi bản gốc (từ index)." },
+      { "name": "duration_ms", "type": "INTEGER", "desc": "Thời gian tạo nhánh." },
+      { "name": "created_at", "type": "TEXT ISO", "required": true, "desc": "Lúc rẽ nhánh." }
     ]},
     { "name": "conversations", "since": 3, "purpose": "Index các conversation đọc từ transcript của Claude Code (plan 05). Chỉ là cache: xoá đi thì dựng lại được. Claude Code xoá transcript (sau ~30 ngày) thì dòng cũng bị xoá (quyết định 49).", "columns": [
       { "name": "session_id", "type": "TEXT", "key": "PK", "required": true, "desc": "sessionId = tên file <id>.jsonl của Claude Code." },

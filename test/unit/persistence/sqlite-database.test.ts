@@ -105,6 +105,7 @@ test('the app schema applies on an empty file and its partial unique index ignor
     'launches',
     'memory_shares',
     'projects',
+    'turn_branches',
     'usage_limit_readings',
   ]);
   const insert = 'INSERT INTO accounts (id, vault_dir, draft, account_uuid, position) VALUES (?, ?, ?, ?, ?)';

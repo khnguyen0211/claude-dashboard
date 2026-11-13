@@ -144,8 +144,13 @@ test('policy: state from reply / running / format; resume never blocked by an un
   assert.equal(conversationState(answered, false, null), 'unreadable');
   assert.equal(conversationState(answered, true, 'interactive'), 'running');
   assert.equal(conversationState(answered, true, 'background'), 'running-background');
-  assert.deepEqual(allowedConversationActions('unreadable'), ['resume', 'fork', 'star', 'hide']);
-  assert.deepEqual(allowedConversationActions('running-background'), ['fork', 'star', 'hide']);
+  assert.deepEqual(allowedConversationActions('unreadable'), ['resume', 'fork', 'star', 'hide']); // no turns to branch after
+  assert.deepEqual(allowedConversationActions('running-background'), ['fork', 'turnBranch', 'star', 'hide']);
+  // plans/09 §4.3: a turn branch writes a NEW file, so a running (even background) one can be branched; no-reply cannot
+  assert.deepEqual(allowedConversationActions('ready'), ['resume', 'fork', 'turnBranch', 'star', 'hide']);
+  assert.deepEqual(allowedConversationActions('running'), ['resume', 'fork', 'turnBranch', 'star', 'hide']);
+  assert.throws(() => assertConversationAllowed('no-reply', 'turnBranch'), { code: 'CONVERSATION_ACTION_NOT_ALLOWED' });
+  assert.throws(() => assertConversationAllowed('unreadable', 'turnBranch'), { code: 'CONVERSATION_ACTION_NOT_ALLOWED' });
   assert.throws(() => assertConversationAllowed('no-reply', 'resume'), { code: 'CONVERSATION_ACTION_NOT_ALLOWED' });
   assertConversationAllowed('ready', 'star');
 });

@@ -13,8 +13,10 @@ import { MemoryAccounts, RecordingEvents, account } from '../../support/account-
 import {
   FakeRunningSessions,
   FakeTranscripts,
+  FakeTurnBrancher,
   MemoryConversationIndex,
   MemoryConversationMarks,
+  MemoryTurnBranchLog,
   turn,
 } from '../../support/conversation-fakes.ts';
 import { FakeFolders, MemoryLaunches, MemoryProjects, RecordingLauncher } from '../../support/project-fakes.ts';
@@ -49,6 +51,8 @@ function setup() {
   const running = new FakeRunningSessions();
   const launches = new MemoryLaunches();
   const indexer = new ConversationIndexer({ projects, folders, transcripts, index, marks });
+  const branches = new MemoryTurnBranchLog();
+  const brancher = new FakeTurnBrancher();
   const queries = new ConversationQueries({
     projects,
     folders,
@@ -59,6 +63,8 @@ function setup() {
     accounts: new MemoryAccounts([account('a', 'u-a')]),
     indexer,
     transcripts,
+    branches,
+    turnBranching: () => brancher.available().state !== 'unavailable',
   });
   const mark = new MarkConversation({ conversations: queries, marks, now: () => new Date('2026-10-20T12:00:00Z') });
   const launcher = new RecordingLauncher();
@@ -73,9 +79,11 @@ function setup() {
     launches,
     settings: { all: () => DEFAULT_SETTINGS },
     events: new RecordingEvents(),
+    turnBranches: { brancher, transcripts, branches },
+    indexer,
     newSessionId: () => COPY,
   });
-  return { projects, folders, transcripts, index, marks, running, launches, indexer, queries, mark, launcher, launch };
+  return { projects, folders, transcripts, index, marks, running, launches, indexer, queries, mark, launcher, launch, branches, brancher };
 }
 
 const ids = (list: { items: readonly { sessionId: string }[] }) => list.items.map((c) => c.sessionId);

@@ -1,7 +1,7 @@
 -- Schema of app.db (Claude Account Dashboard). GENERATED from the migrations: do not edit, run `npm run db:erd`.
 -- Source: src/infrastructure/persistence/sqlite/migrations.ts · Diagram: database/erd.html
 -- Live file: %LOCALAPPDATA%\claude-account-dashboard\app.db (never in the repo; tokens are never stored).
--- Schema version: 4 (PRAGMA user_version)
+-- Schema version: 5 (PRAGMA user_version)
 
 -- ===== v1: accounts and app state =====
 CREATE TABLE accounts (
@@ -129,3 +129,24 @@ CREATE TABLE conversation_marks (
 -- ===== v4: conversation reader version and origin =====
 ALTER TABLE conversations RENAME COLUMN entrypoint TO started_from;
 ALTER TABLE conversations ADD COLUMN reader_version INTEGER NOT NULL DEFAULT 0;
+
+-- ===== v5: turn branches =====
+CREATE TABLE turn_branches (
+  id                 INTEGER PRIMARY KEY,
+  project_id         TEXT REFERENCES projects(id) ON DELETE SET NULL,
+  account_id         TEXT REFERENCES accounts(id) ON DELETE SET NULL,
+  source_session_id  TEXT NOT NULL,              -- the conversation branched
+  source_turn        INTEGER NOT NULL,           -- the turn it was cut after (0 = the first), as the owner saw it
+  source_turns       INTEGER NOT NULL,           -- turns the original had then (how many the branch left out)
+  branch_point       TEXT NOT NULL,              -- the end of that turn in the original (opaque)
+  branch_session_id  TEXT,                       -- the new conversation; null when it could not be made
+  status             TEXT NOT NULL,              -- created | opened | open-failed | failed
+  error_code         TEXT,                       -- DomainError code when failed / open-failed
+  engine             TEXT NOT NULL,              -- what made it (adapter), e.g. agent-sdk
+  engine_version     TEXT,
+  tool_version       TEXT,                       -- the coding tool's version then (from the compatibility probe)
+  duration_ms        INTEGER,                    -- time to make the branch
+  created_at         TEXT NOT NULL
+);
+CREATE INDEX turn_branches_by_source ON turn_branches(source_session_id, created_at);
+CREATE INDEX turn_branches_by_branch ON turn_branches(branch_session_id);

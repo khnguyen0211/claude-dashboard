@@ -10,6 +10,7 @@ import { UpdateProject } from '../../../src/application/projects/update-project.
 import type { ClaudeSession } from '../../../src/application/ports/claude-session-manager.ts';
 import { DomainError } from '../../../src/domain/shared/domain-error.ts';
 import { MemoryAccounts, RecordingEvents, account } from '../../support/account-fakes.ts';
+import { FakeTurnBrancher, MemoryTurnBranchLog } from '../../support/conversation-fakes.ts';
 import { FakeFolders, MemoryLaunches, MemoryProjects, RecordingLauncher } from '../../support/project-fakes.ts';
 import { DEFAULT_SETTINGS } from '../../../src/domain/settings/app-settings.ts';
 
@@ -52,6 +53,13 @@ function setup() {
       conversations: { get: () => Promise.reject(new DomainError('CONVERSATION_NOT_FOUND')) },
       index: { get: () => null },
       settings: { all: () => DEFAULT_SETTINGS },
+      // Turn branches: test/unit/application/launch-turn-branch.test.ts
+      turnBranches: {
+        brancher: new FakeTurnBrancher(),
+        transcripts: { turnOfBranchPoint: async () => null },
+        branches: new MemoryTurnBranchLog(),
+      },
+      indexer: { refresh: async () => undefined },
       newSessionId: () => UUID,
       now: at('03:00'),
     }),
@@ -186,6 +194,7 @@ test('launch: a new conversation with an id made here, in the live ~/.claude, ti
     terminal: 'powershell',
     accountEmail: 'a@x.com',
     forkedFrom: null,
+    branchedFrom: null,
   });
   assert.deepEqual(t.launcher.opened[0]?.session, { kind: 'new', sessionId: UUID });
   assert.deepEqual(

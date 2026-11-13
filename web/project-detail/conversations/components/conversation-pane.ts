@@ -4,7 +4,7 @@
 // latest turns (newest at the bottom, "Xem cũ hơn" on top). Nothing in the project yet: Claude Code never ran here,
 // "▶ Mở Claude" opens a first conversation.
 import { html, nothing, type TemplateResult } from 'lit';
-import type { ConversationAction, ConversationView, ProjectView } from '../../../shared/api-types.ts';
+import type { ConversationAction, ConversationView, ProjectView, TurnView } from '../../../shared/api-types.ts';
 import { WiredElement } from '../../../shared/light-element.ts';
 import { canProject, lastUsedLabel } from '../../../shared/project-format.ts';
 import { StoreController } from '../../../shared/store.ts';
@@ -25,6 +25,8 @@ export interface ConversationPaneDeps {
   readonly launchNew: (p: ProjectView) => void;
   /** ▶ Tiếp tục / ⑂ Bản sao of the chosen conversation. */
   readonly launch: (c: ConversationView, mode: 'resume' | 'fork') => void;
+  /** "⑂ Rẽ nhánh từ đây" on a turn (the popup asks next). */
+  readonly branch: (sessionId: string, t: TurnView) => void;
   readonly toast: (message: string) => void;
 }
 
@@ -170,8 +172,14 @@ export class ConversationPane extends WiredElement<ConversationPaneDeps> {
       if (chosen)
         content = html`${this.#head(chosen, c.busy.has(chosen.sessionId))}${conversationTurns(
           c.turns?.sessionId === chosen.sessionId ? c.turns : null,
-          () => this.#older(),
-          this.#markdown,
+          {
+            older: () => this.#older(),
+            md: this.#markdown,
+            branch: chosen.allowedActions.includes('turnBranch') ? (t) => this.deps.branch(chosen.sessionId, t) : null,
+            busy: c.busy.has(chosen.sessionId),
+            origin: chosen.branchedFrom,
+            showOrigin: () => chosen.branchedFrom && this.deps.data.select(chosen.branchedFrom.sessionId),
+          },
         )}`;
       else if (nothingYet) content = this.#empty();
       else content = html`<div class="vbody"><span class="muted">Chọn một conversation bên trái.</span></div>`;

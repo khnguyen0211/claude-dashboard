@@ -12,6 +12,7 @@ import type {
   CompatibilityReport,
 } from '../../application/ports/claude-compatibility.ts';
 import type { ClaudeConfigLocation } from '../../application/ports/claude-config-location.ts';
+import type { TurnBranchSupport } from '../../application/ports/turn-brancher.ts';
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import { readJsonOrNull } from '../persistence/json-file.ts';
 import type { ClaudeCliRunner } from './claude-cli-runner.ts';
@@ -62,23 +63,28 @@ export class CompatibilityProbe implements ClaudeCompatibility {
   readonly #cli: ClaudeCliRunner;
   readonly #locations: () => readonly Pick<ClaudeConfigLocation, 'credentialsFile'>[];
   readonly #projectsDir: (() => string) | null;
+  readonly #turnBranching: (() => TurnBranchSupport) | null;
   readonly #now: () => Date;
 
   constructor({
     cli,
     locations,
     projectsDir = null,
+    turnBranching = null,
     now = () => new Date(),
   }: {
     cli: ClaudeCliRunner;
     locations: () => readonly Pick<ClaudeConfigLocation, 'credentialsFile'>[];
     /** The live config's transcripts, checked for an unknown format; null = not checked. */
     projectsDir?: (() => string) | null;
+    /** What makes turn branches (plans/09 §3.4): unavailable / not verified = a warning. */
+    turnBranching?: (() => TurnBranchSupport) | null;
     now?: () => Date;
   }) {
     this.#cli = cli;
     this.#locations = locations;
     this.#projectsDir = projectsDir;
+    this.#turnBranching = turnBranching;
     this.#now = now;
   }
 
@@ -88,6 +94,13 @@ export class CompatibilityProbe implements ClaudeCompatibility {
     if (claudeVersion && compareVersions(claudeVersion, VERIFIED_UP_TO) > 0)
       issues.push({ check: 'version-not-verified', blocking: false, subject: claudeVersion });
     if (this.#projectsDir) issues.push(...checkTranscriptFormat(this.#projectsDir()));
+    const branching = this.#turnBranching?.();
+    if (branching && branching.state !== 'ok')
+      issues.push({
+        check: branching.state === 'unavailable' ? 'turn-branch-unavailable' : 'turn-branch-version-not-verified',
+        blocking: false,
+        subject: branching.engineVersion,
+      });
     return {
       checkedAt: this.#now().toISOString(),
       claudeVersion,

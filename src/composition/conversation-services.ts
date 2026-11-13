@@ -1,5 +1,5 @@
 // Part of the composition root: the conversations of a project (plans/05-conversations-implementation.md) and opening
-// Claude Code for a project (new / resume / fork a conversation). Wiring only, kept apart from app-services.ts (size
+// Claude Code for a project (new / resume / fork a conversation / a turn branch, plans/09). Wiring only, kept apart from app-services.ts (size
 // limit). Shares app-services' app.db and adapters; the list and the launcher share ONE running-sessions cache.
 import { ConversationIndexer } from '../application/conversations/conversation-indexer.ts';
 import { ConversationQueries } from '../application/conversations/conversation-queries.ts';
@@ -15,6 +15,7 @@ import type { ProjectFolders } from '../application/ports/project-folders.ts';
 import type { ConfigOwner } from '../application/ports/project-memory.ts';
 import type { ProjectRepository } from '../application/ports/project-repository.ts';
 import type { TerminalLauncher } from '../application/ports/terminal-launcher.ts';
+import type { TurnBrancher } from '../application/ports/turn-brancher.ts';
 import { LaunchProject } from '../application/projects/launch-project.ts';
 import { CachedRunningSessions } from '../infrastructure/claude-code/cached-running-sessions.ts';
 import { FsTranscriptStore } from '../infrastructure/claude-code/conversations/fs-transcript-store.ts';
@@ -22,6 +23,7 @@ import { TranscriptLineParser } from '../infrastructure/claude-code/conversation
 import { SqliteConversationIndex } from '../infrastructure/persistence/sqlite/sqlite-conversation-index.ts';
 import { SqliteConversationMarks } from '../infrastructure/persistence/sqlite/sqlite-conversation-marks.ts';
 import type { SqliteDatabase } from '../infrastructure/persistence/sqlite/sqlite-database.ts';
+import { SqliteTurnBranchLog } from '../infrastructure/persistence/sqlite/sqlite-turn-branch-log.ts';
 
 export interface ConversationServiceDeps {
   readonly db: SqliteDatabase;
@@ -37,6 +39,8 @@ export interface ConversationServiceDeps {
   readonly terminal: Pick<TerminalLauncher, 'open'>;
   readonly settings: Pick<AppSettings, 'all'>;
   readonly events: EventPublisher;
+  /** Makes turn branches; `probe()` (if it has one) runs at warm-up. */
+  readonly turnBrancher: TurnBrancher & { probe?: () => Promise<unknown> };
 }
 
 export function composeConversationServices(d: ConversationServiceDeps) {
@@ -45,6 +49,8 @@ export function composeConversationServices(d: ConversationServiceDeps) {
   const marks = new SqliteConversationMarks(db);
   const transcripts = new FsTranscriptStore(() => d.configs.live().projectsDir, TranscriptLineParser.load());
   const indexer = new ConversationIndexer({ projects, folders, transcripts, index, marks });
+  const branches = new SqliteTurnBranchLog(db);
+  const turnBranching = () => d.turnBrancher.available().state !== 'unavailable';
   const conversationQueries = new ConversationQueries({
     projects,
     folders,
@@ -55,6 +61,8 @@ export function composeConversationServices(d: ConversationServiceDeps) {
     accounts,
     indexer,
     transcripts,
+    branches,
+    turnBranching,
   });
   return {
     conversationQueries,
@@ -70,8 +78,15 @@ export function composeConversationServices(d: ConversationServiceDeps) {
       launches,
       settings: d.settings,
       events: d.events,
+      turnBranches: { brancher: d.turnBrancher, transcripts, branches, log: (line) => console.log(line) },
+      indexer,
     }),
+    turnBranches: branches,
     /** Startup, in the background: index every project's transcripts once (failures only mean a cold index). */
-    warmUpConversations: (): Promise<void> => indexer.refresh().catch(() => undefined),
+    warmUpConversations: (): Promise<void> =>
+      Promise.all([indexer.refresh(), d.turnBrancher.probe?.()]).then(
+        () => undefined,
+        () => undefined,
+      ),
   };
 }

@@ -27,6 +27,13 @@ export type LineShape = 'conversation' | 'other' | 'unknown';
 export interface LineLink {
   readonly id: string;
   readonly parent: string | null;
+  /**
+   * A line of the conversation itself (types in `tree`): only such a line can be the leaf. A branch the Agent SDK
+   * writes ends with a title line that has a uuid (0.3.321): taken as the leaf, the branch would show no turn.
+   */
+  readonly inTree: boolean;
+  /** A user / assistant message: what a branch can be cut after (plans/09 §4.1a). */
+  readonly message: boolean;
 }
 
 export interface ParsedLine {
@@ -38,7 +45,10 @@ export interface ParsedLine {
 interface LineTypesData {
   readonly read: readonly string[];
   readonly ignored: readonly string[];
+  readonly tree: readonly string[];
 }
+
+const MESSAGE_TYPES: ReadonlySet<string> = new Set(['user', 'assistant']);
 
 interface Line extends TranscriptLine {
   readonly parentUuid?: string | null;
@@ -69,10 +79,12 @@ export const READER_VERSION = 1;
 export class TranscriptLineParser {
   readonly #read: ReadonlySet<string>;
   readonly #ignored: ReadonlySet<string>;
+  readonly #tree: ReadonlySet<string>;
 
   constructor(data: LineTypesData) {
     this.#read = new Set(data.read);
     this.#ignored = new Set(data.ignored);
+    this.#tree = new Set(data.tree);
   }
 
   static load(file: URL = new URL('./transcript-line-types.json', import.meta.url)): TranscriptLineParser {
@@ -86,7 +98,16 @@ export class TranscriptLineParser {
     } catch {
       return { facts: [], shape: 'unknown', link: null };
     }
-    const link = line.uuid && !line.isSidechain ? { id: line.uuid, parent: line.parentUuid ?? line.logicalParentUuid ?? null } : null;
+    const type = line.type ?? '';
+    const link =
+      line.uuid && !line.isSidechain
+        ? {
+            id: line.uuid,
+            parent: line.parentUuid ?? line.logicalParentUuid ?? null,
+            inTree: this.#tree.has(type),
+            message: MESSAGE_TYPES.has(type),
+          }
+        : null;
     return { ...this.#parsed(line), link };
   }
 

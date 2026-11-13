@@ -1,0 +1,10 @@
+{
+  "about": "Agent SDK versions whose forkSession was checked with REAL Claude Code (test/real-claude/turn-branch.real.js, plans/09 §2.5). Raising the SDK version: run that test, then add a row. A version not listed still runs; the doctor warns.",
+  "verified": [
+    {
+      "sdk": "0.3.321",
+      "claudeCode": "2.1.322",
+      "checkedAt": "2026-11-11"
+    }
+  ]
+}

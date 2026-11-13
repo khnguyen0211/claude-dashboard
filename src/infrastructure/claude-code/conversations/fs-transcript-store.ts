@@ -46,4 +46,8 @@ export class FsTranscriptStore implements TranscriptStore {
   readPage(file: string, before: number | null, size: number): Promise<TranscriptPage> {
     return this.#turns.page(file, before, size);
   }
+
+  turnOfBranchPoint(file: string, point: string): Promise<{ turn: number; turns: number } | null> {
+    return this.#turns.turnOfBranchPoint(file, point);
+  }
 }

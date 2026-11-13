@@ -104,6 +104,16 @@ export interface ErrorParams {
   /** A background session runs it: Claude Code refuses to resume it with our flags, only a copy can be opened. */
   CONVERSATION_RUNNING_BACKGROUND: None;
 
+  // Turn branches (plans/09-conversation-branch.md §4.5)
+  /** What makes branches is missing or changed (its probe failed): resume and copy still work. */
+  TURN_BRANCH_UNAVAILABLE: None;
+  /** The chosen turn end is not on the conversation's active branch any more (rewound since it was shown). */
+  TURN_BRANCH_POINT_NOT_FOUND: None;
+  /** The branch could not be made (timeout, crash, an unexpected answer): the original is untouched. */
+  TURN_BRANCH_FAILED: { reason: string };
+  /** The branch was made but its terminal did not open: it is listed, Tiếp tục opens it. */
+  TURN_BRANCH_OPEN_FAILED: None;
+
   // Passkey (Windows Hello)
   PASSKEY_NEEDS_SESSION: None;
   SETUP_CODE_INVALID: None;

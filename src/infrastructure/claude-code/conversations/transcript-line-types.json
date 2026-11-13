@@ -1,6 +1,23 @@
 {
   "checkedWith": "Claude Code 2.1.304, 20/10/2026: test/fixtures/claude-code/2.1.304 + a structure count of 266 real transcripts (plans/05 §2.2)",
-  "read": ["user", "assistant", "system", "custom-title", "ai-title", "summary", "last-prompt", "relocated"],
+  "read": [
+    "user",
+    "assistant",
+    "system",
+    "custom-title",
+    "ai-title",
+    "summary",
+    "last-prompt",
+    "relocated"
+  ],
+  "treeCheckedWith": "Agent SDK 0.3.321 forkSession + Claude Code 2.1.321, 11/11/2026 (plans/09 §4.1b): a branch the SDK writes ends with a custom-title line that HAS a uuid and no parent; only these types can be the conversation's leaf",
+  "tree": [
+    "user",
+    "assistant",
+    "system",
+    "attachment"
+  ],
+  "ignoredAddedWith": "Claude Code 2.1.322, 11/11/2026: session-owner, tools-used (no uuid, bookkeeping; test/fixtures/claude-code/2.1.322)",
   "ignored": [
     "agent-name",
     "api-request",
@@ -19,6 +36,8 @@
     "history-suppression",
     "mode",
     "permission-mode",
-    "queue-operation"
+    "queue-operation",
+    "session-owner",
+    "tools-used"
   ]
 }

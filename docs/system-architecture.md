@@ -72,6 +72,13 @@ index + ★/ẩn + session đang chạy; ngữ nghĩa giống Claude Code (quy�
 các dòng của trang theo byte → dữ kiện → `foldTurns` (domain). Mở terminal: `LaunchProject` (new / resume / fork conversation chủ máy
 chọn; `openAs` của policy (một luật cho Tiếp tục / Bản sao): đang chạy thì `CONVERSATION_RUNNING` để UI hỏi, chạy nền chỉ bản sao) → `TerminalLauncher.open`
 (`claude-session-opener.ts` dựng lệnh `--resume` / `--fork-session --session-id`); dùng chung cache "đang chạy" với danh sách.
+**Rẽ nhánh từ một lượt** (plan 09, quyết định 64): `TranscriptPage.branchPoints` (ACL: message gần nhất trên prompt của lượt sau, lá
+chỉ từ dòng thuộc cây) → UI gửi `mode: 'turn-branch'` + `branchPoint` → `LaunchProject` kiểm điểm trên nhánh đang dùng
+(`turnOfBranchPoint`) → `makeTurnBranch` (`launch-turn-branch.ts`) gọi port `TurnBrancher` → `SdkTurnBrancher` chạy
+`sdk-turn-branch-worker.ts` (tiến trình con, env `claudeEnvFor`, timeout 15 s, giao thức JSON có version; **file duy nhất import Agent SDK**,
+guard `project-guardrails.test.ts`) → `forkSession(sid, { upToMessageId })` ghi file mới cạnh bản gốc → mở `--resume <nhánh>` → ghi
+`turn_branches` (created → opened / open-failed, failed) + event audit `ConversationTurnBranched` / `…Failed` + dòng `[turn-branch]`.
+SDK thiếu / đổi → `TurnBranchSupport.unavailable` → bỏ `turnBranch` khỏi `allowedActions`, doctor cảnh báo.
 Không chỗ nào đoán "conversation mới nhất" (quyết định 53): chưa biết sid thì chạy `claude --resume` (picker của Claude Code).
 
 ## 5. Dữ liệu

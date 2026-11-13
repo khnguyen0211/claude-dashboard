@@ -7,19 +7,21 @@
 //                        Code exit with status 1 (docs "Manage sessions"), only a copy can be opened
 //   unreadable         = the transcript format is unknown: no title / turns, but resume and fork only need
 //                        the session id, so they stay allowed (decision 50)
+// turnBranch (plans/09 §4.3) = a new conversation cut after one of its turns: it writes a NEW file, never the running one,
+// so a running (even background) conversation can be branched; no-reply has no turn, unreadable shows none to choose.
 // A refused action is CONVERSATION_ACTION_NOT_ALLOWED (e.g. resuming a no-reply one), the same for every action.
 import { DomainError } from '../shared/domain-error.ts';
 import type { ConversationSummary } from './conversation-summary.ts';
 
 export type ConversationState = 'ready' | 'no-reply' | 'running' | 'running-background' | 'unreadable';
-export type ConversationAction = 'resume' | 'fork' | 'star' | 'hide';
+export type ConversationAction = 'resume' | 'fork' | 'turnBranch' | 'star' | 'hide';
 /** How Claude Code runs the session right now, from `claude agents --json`; null = not running. */
 export type RunningKind = 'interactive' | 'background' | null;
 
 const ALLOWED: { readonly [S in ConversationState]: readonly ConversationAction[] } = {
-  ready: ['resume', 'fork', 'star', 'hide'],
-  running: ['resume', 'fork', 'star', 'hide'],
-  'running-background': ['fork', 'star', 'hide'],
+  ready: ['resume', 'fork', 'turnBranch', 'star', 'hide'],
+  running: ['resume', 'fork', 'turnBranch', 'star', 'hide'],
+  'running-background': ['fork', 'turnBranch', 'star', 'hide'],
   'no-reply': ['star', 'hide'],
   unreadable: ['resume', 'fork', 'star', 'hide'],
 };

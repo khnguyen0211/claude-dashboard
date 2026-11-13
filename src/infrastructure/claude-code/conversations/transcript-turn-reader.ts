@@ -30,15 +30,26 @@ export class TranscriptTurnReader {
   }
 
   async page(file: string, before: number | null, size: number): Promise<TranscriptPage> {
-    const lines = (await this.#scan(file)).chain.lines();
+    const { chain } = await this.#scan(file);
+    const lines = chain.lines();
     const starts = lines.flatMap((l, i) => (l.prompt ? [i] : []));
     const total = starts.length;
     const end = Math.min(Math.max(before ?? total, 0), total);
     const first = Math.max(0, end - size);
-    if (first === end) return { facts: [], first, total };
+    if (first === end) return { facts: [], first, total, branchPoints: [] };
     const from = starts[first] as number;
     const to = end < total ? (starts[end] as number) : lines.length;
-    return { facts: await this.#facts(file, lines.slice(from, to)), first, total };
+    const points = chain.branchPoints();
+    const branchPoints = Array.from({ length: end - first }, (_, i) => points[first + i] ?? null);
+    return { facts: await this.#facts(file, lines.slice(from, to)), first, total, branchPoints };
+  }
+
+  /** Which turn of the active branch `point` is the branch point of (never the last turn); null when it is none. */
+  async turnOfBranchPoint(file: string, point: string): Promise<{ turn: number; turns: number } | null> {
+    const { chain } = await this.#scan(file);
+    const points = chain.branchPoints();
+    const turn = points.indexOf(point);
+    return turn < 0 ? null : { turn, turns: points.length };
   }
 
   /** The branch of `file` as it is now: cached, continued where the file grew, or scanned from the start. */

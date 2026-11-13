@@ -13,6 +13,10 @@ const MESSAGES: { readonly [C in BlockingCheck | WarningCheck]: (subject: string
     `Claude Code ${subject ?? ''} mới hơn bản dashboard đã kiểm chứng (${verifiedUpTo}). Switch vẫn chạy và tự kiểm tra kết quả; nếu thấy lạ hãy báo lại.`,
   'transcript-format-changed': (subject) =>
     `Transcript của Claude Code có loại dòng dashboard chưa biết (${subject ?? ''}): danh sách conversation có thể thiếu tiêu đề; Tiếp tục vẫn dùng được.`,
+  'turn-branch-unavailable': (subject) =>
+    `Không rẽ nhánh conversation được (Agent SDK ${subject ?? 'chưa cài'} không dùng được): nút "Rẽ nhánh từ đây" bị ẩn; Tiếp tục và Bản sao vẫn dùng được.`,
+  'turn-branch-version-not-verified': (subject) =>
+    `Agent SDK ${subject ?? ''} chưa được kiểm chứng với Claude Code thật (chạy test/real-claude/turn-branch.real.js rồi thêm vào verified-turn-branch-versions.json). Rẽ nhánh vẫn chạy.`,
 };
 
 export function describeCompatibilityIssue(issue: Pick<CompatibilityIssue, 'check' | 'subject'>, verifiedUpTo = ''): string {

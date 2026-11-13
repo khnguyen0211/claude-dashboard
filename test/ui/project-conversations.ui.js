@@ -10,7 +10,7 @@ import path from 'node:path';
 import { Sandbox } from '../support/sandbox.js';
 import { WIDTHS, launchBrowser, openPage } from './support/ui-browser.js';
 import { auditLayout } from './support/layout-audit.js';
-import { sessionId, writeTranscript } from './support/transcript-writer.js';
+import { lineId, sessionId, writeTranscript } from './support/transcript-writer.js';
 
 const sandbox = new Sandbox().activate();
 const { startTestServer, fakeSessionManager, claudeProcess, waitFor } = await import('../support/test-server.js');
@@ -262,8 +262,8 @@ test('turns: Claude Code writes more while the owner reads older pages: they sta
     const base = { cwd: '', gitBranch: 'master', version: '2.1.304', entrypoint: 'cli', sessionId: S(6), isSidechain: false, timestamp: at };
     const usage = { input_tokens: 1, output_tokens: 1, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
     const more = [
-      { ...base, type: 'user', uuid: 'u25', parentUuid: 'a24', origin: { kind: 'human' }, message: { role: 'user', content: 'Bước 26 của plan 03' } },
-      { ...base, type: 'assistant', uuid: 'a25', parentUuid: 'u25', message: { id: 'ma25', model: 'claude-haiku-5-5', content: [{ type: 'text', text: 'ok' }], usage } },
+      { ...base, type: 'user', uuid: lineId(S(6), 'u25'), parentUuid: lineId(S(6), 'a24'), origin: { kind: 'human' }, message: { role: 'user', content: 'Bước 26 của plan 03' } },
+      { ...base, type: 'assistant', uuid: lineId(S(6), 'a25'), parentUuid: lineId(S(6), 'u25'), message: { id: 'ma25', model: 'claude-haiku-5-5', content: [{ type: 'text', text: 'ok' }], usage } },
     ];
     fs.appendFileSync(file, more.map((l) => JSON.stringify(l)).join('\n') + '\n');
     // Back to the browser tab = a quiet refresh; the first one may still answer from the index while it reads the file
@@ -344,6 +344,64 @@ test('clicks: ▶ Tiếp tục / ⑂ Bản sao open the chosen conversation; the
     await ui.page.locator('#running-dialog[open] [data-cmd="fork"]').click();
     await waitFor(() => app.opened.length === launched + 2, 'a copy opened');
     assert.deepEqual([opened().kind, opened().sessionId], ['fork', S(1)]);
+    assert.deepEqual(ui.errors, []);
+  } finally {
+    await ui.close();
+  }
+});
+
+// plans/09 matrix T8: "⑂ Rẽ nhánh từ đây" under every turn but the last; the popup (at every width); then real clicks:
+// Huỷ makes nothing, confirming opens the NEW conversation (the real Agent SDK writes it in the sandbox home), which is
+// chosen in the list with its origin line, and the origin line goes back to the original.
+test('turn branch: the button under each turn but the last, the popup at every width', async () => {
+  const id = await seed('claude-account-dashboard');
+  await atEveryWidth('conv-turn-branch-button', async (ui) => {
+    await visit(ui, id);
+    await ui.page.locator(`.conv[data-session="${S(1)}"]`).click();
+    await ui.page.locator('#conversation-pane .msg.you', { hasText: 'Thêm tab Harness' }).waitFor();
+    await ui.page.locator('#conversation-pane [data-cmd="turn-branch"]').scrollIntoViewIfNeeded();
+    await ui.page.locator('#conversation-pane [data-cmd="turn-branch"]').hover();
+  });
+  await atEveryWidth('conv-turn-branch', async (ui) => {
+    await visit(ui, id);
+    await ui.page.locator(`.conv[data-session="${S(1)}"]`).click();
+    await ui.page.locator('#conversation-pane .msg.you', { hasText: 'Thêm tab Harness' }).waitFor();
+    assert.equal(await ui.page.locator('#conversation-pane [data-cmd="turn-branch"]').count(), 1, '2 turns: only the first');
+    assert.equal(await ui.page.locator('#conversation-pane [data-cmd="turn-branch"]').getAttribute('data-turn'), '0');
+    await ui.page.locator('#conversation-pane [data-cmd="turn-branch"]').click();
+    await ui.page.locator('#turn-branch-dialog[open]').waitFor();
+    assert.equal(await ui.page.locator('#tb-title').innerText(), 'Rẽ nhánh sau lượt 1?');
+    assert.match(await ui.page.locator('#turn-branch-dialog').innerText(), /giữ lượt 1, bỏ 1 lượt sau/);
+  });
+});
+
+test('clicks: ⑂ Rẽ nhánh từ đây — Huỷ makes nothing; confirming opens a new conversation, chosen, with where it came from', async () => {
+  const id = await seed('claude-account-dashboard');
+  const ui = await openPage(browser, { width: 1366, height: 900 });
+  const pane = (sel) => ui.page.locator(`#conversation-pane ${sel}`);
+  try {
+    await visit(ui, id);
+    await ui.page.locator(`.conv[data-session="${S(1)}"]`).click();
+    await pane('.msg.you').filter({ hasText: 'Thêm tab Harness' }).waitFor();
+    const launched = app.opened.length;
+    await pane('[data-cmd="turn-branch"]').click();
+    await ui.page.locator('#turn-branch-dialog[open] [data-cmd="cancel"]').click();
+    await ui.page.locator('#turn-branch-dialog[open]').waitFor({ state: 'detached' });
+    assert.equal(app.opened.length, launched, 'Huỷ opens nothing');
+
+    await pane('[data-cmd="turn-branch"]').click();
+    await ui.page.locator('#turn-branch-dialog[open] [data-cmd="turn-branch-confirm"]').click();
+    await ui.page.locator('#toast.show', { hasText: 'Nhánh rẽ từ một lượt' }).waitFor();
+    const opened = app.opened.at(-1).session;
+    assert.equal(opened.kind, 'resume');
+    assert.notEqual(opened.sessionId, S(1));
+    // The new one is chosen: turn 1 only, and where it came from
+    await pane('.turn-origin').filter({ hasText: '⑂ Rẽ nhánh từ «Project page v4' }).waitFor({ timeout: 15_000 });
+    assert.equal(await ui.page.locator(`.conv[data-session="${opened.sessionId}"]`).getAttribute('aria-selected'), 'true', 'chosen in the list');
+    assert.deepEqual(await pane('.msg.you').allInnerTexts(), ['Làm trang project v4']);
+    await ui.check('conv-turn-branch-made-desktop');
+    await pane('.turn-origin').click();
+    await pane('.msg.you').filter({ hasText: 'Thêm tab Harness' }).waitFor();
     assert.deepEqual(ui.errors, []);
   } finally {
     await ui.close();

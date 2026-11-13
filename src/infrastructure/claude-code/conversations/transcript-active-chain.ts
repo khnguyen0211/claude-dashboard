@@ -10,6 +10,10 @@
 // has the same prompts); 179 text / tool lines sit on parallel branches of a live turn (kept); 4 208 hang under
 // prompts off the path (left out, like Claude Code leaves them out when it resumes).
 // Only where each line is (byte offset + length) is kept, never its text: a page reads its lines again from the file.
+// The leaf is the last line OF THE CONVERSATION (LineLink.inTree): an Agent SDK branch ends with a title line that has a
+// uuid (0.3.321, plans/09 §4.1b). Branch points (plans/09 §4.1a): the point of turn N is the nearest user / assistant
+// message walking back from turn N+1's prompt — the line Claude Code hung that prompt under — so a branch cut there keeps
+// all of turn N (parallel tools, the last tool result) and, across a compaction, its summary.
 import type { TranscriptFact } from '../../../domain/conversation/transcript-fact.ts';
 import type { LineLink } from './transcript-line-parser.ts';
 
@@ -25,6 +29,7 @@ interface Node extends ChainLine {
   readonly parent: string | null;
   /** Holds something a turn shows (prompt, Claude's text or tool use, compaction); others only link the tree. */
   readonly shown: boolean;
+  readonly message: boolean;
 }
 
 const SHOWN: ReadonlySet<TranscriptFact['kind']> = new Set(['prompt', 'reply', 'tool', 'compact']);
@@ -34,13 +39,42 @@ export class ActiveChain {
   readonly #nodes = new Map<string, Node>();
   #leaf: string | null = null;
   #lines: ChainLine[] | null = null;
+  #points: (string | null)[] | null = null;
 
   /** One line of the file, in file order. */
   add(link: LineLink, offset: number, bytes: number, facts: readonly TranscriptFact[]): void {
     const shown = facts.some((f) => SHOWN.has(f.kind));
-    this.#nodes.set(link.id, { parent: link.parent, offset, bytes, prompt: facts.some((f) => f.kind === 'prompt'), shown });
-    this.#leaf = link.id;
+    const prompt = facts.some((f) => f.kind === 'prompt');
+    this.#nodes.set(link.id, { parent: link.parent, offset, bytes, prompt, shown, message: link.message });
+    if (link.inTree) this.#leaf = link.id;
     this.#lines = null;
+    this.#points = null;
+  }
+
+  /**
+   * Per turn (same order as the prompts of `lines()`), the id of the message a branch made "after this turn" ends with;
+   * null for the last turn (branching there is a plain copy) and when no message precedes the next prompt.
+   */
+  branchPoints(): readonly (string | null)[] {
+    if (this.#points) return this.#points;
+    const prompts = this.#hasTree() ? [...this.#livePrompts()].reverse() : [];
+    this.#points = this.#hasTree()
+      ? prompts.map((_, i) => (i + 1 < prompts.length ? this.#messageBefore(prompts[i + 1] as string) : null))
+      : [];
+    return this.#points;
+  }
+
+  /** The nearest user / assistant message above line `id` (a missing parent or a loop ends the walk). */
+  #messageBefore(id: string): string | null {
+    const seen = new Set<string>([id]);
+    for (let at = this.#nodes.get(id)?.parent ?? null; at !== null && !seen.has(at);) {
+      const node = this.#nodes.get(at);
+      if (!node) return null;
+      if (node.message) return at;
+      seen.add(at);
+      at = node.parent;
+    }
+    return null;
   }
 
   /** The shown lines of the conversation, in file order (a missing parent or a loop ends a walk). */

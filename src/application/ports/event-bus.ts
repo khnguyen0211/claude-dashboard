@@ -13,7 +13,23 @@ export type DomainEvent =
   | { readonly type: 'ProjectUpdated'; readonly projectId: string }
   | { readonly type: 'ProjectRemoved'; readonly projectId: string }
   /** Not audited: the launches table already records every launch. */
-  | { readonly type: 'ProjectLaunched'; readonly projectId: string; readonly sessionId: string; readonly mode: string };
+  | { readonly type: 'ProjectLaunched'; readonly projectId: string; readonly sessionId: string; readonly mode: string }
+  /** Audited (plans/09 §4.4b): a turn branch was made (its terminal may still fail: turn_branches has the end). */
+  | {
+      readonly type: 'ConversationTurnBranched';
+      readonly projectId: string;
+      readonly sourceSessionId: string;
+      readonly turn: number;
+      readonly branchSessionId: string;
+      readonly ms: number;
+    }
+  | {
+      readonly type: 'ConversationTurnBranchFailed';
+      readonly projectId: string;
+      readonly sourceSessionId: string;
+      readonly turn: number;
+      readonly code: string;
+    };
 
 export type DomainEventType = DomainEvent['type'];
 export type EventOf<T extends DomainEventType> = Extract<DomainEvent, { type: T }>;

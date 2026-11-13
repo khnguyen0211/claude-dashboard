@@ -57,7 +57,7 @@ test('the list mirrors /resume: titles by Claude Code\'s rule, `claude -p` left 
     [tools.title, tools.turns, tools.cwdRel, tools.source, tools.state, tools.running, tools.starred, tools.hidden, tools.lastLaunch],
     ['fixture-renamed', 1, '', 'terminal', 'ready', false, false, false, null],
   );
-  assert.deepEqual(tools.allowedActions, ['resume', 'fork', 'star', 'hide']);
+  assert.deepEqual(tools.allowedActions, ['resume', 'fork', 'turnBranch', 'star', 'hide']); // turnBranch: plans/09
   assert.equal(items.find((c) => c.sessionId === SUB).cwdRel, 'sub');
   const times = items.map((c) => c.lastActivityAt);
   assert.deepEqual(times, [...times].sort().reverse());
@@ -115,6 +115,34 @@ test('launch the chosen conversation: resume where Claude Code keeps it, a copy 
     const res = await app.post(`/api/projects/${id}/launch`, { mode: 'resume', sessionId: sid });
     assert.deepEqual([res.status, res.body.code], [404, 'CONVERSATION_NOT_FOUND'], sid);
   }
+});
+
+// plans/09 matrix T6–T7: the REAL Agent SDK makes the branch in the sandbox home (no token: forkSession only writes files)
+test('turn branch: each turn but the last offers a point; launching it resumes a new conversation that is listed with its origin', async () => {
+  const FORK = '90d4d834-44dc-42af-b5c7-1767a195e94f'; // 2 turns (real 2.1.304 transcript)
+  const { project, id } = await setup();
+  await indexed(id);
+  const turns = (await app.get(`/api/projects/${id}/conversations/${FORK}`)).body.turns;
+  assert.equal(turns.length, 2);
+  assert.match(turns[0].branchPoint, /^[0-9a-f-]{36}$/);
+  assert.equal(turns[1].branchPoint, null, 'the last turn: a plain copy does that');
+
+  const res = await app.post(`/api/projects/${id}/launch`, { mode: 'turn-branch', sessionId: FORK, branchPoint: turns[0].branchPoint });
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.deepEqual([res.body.mode, res.body.branchedFrom, res.body.cwd], ['turn-branch', { sessionId: FORK, turn: 0 }, project]);
+  assert.notEqual(res.body.sessionId, FORK);
+  assert.deepEqual(app.opened.at(-1).session, { kind: 'resume', sessionId: res.body.sessionId });
+
+  const branch = await waitFor(async () => (await list(id)).items.find((c) => c.sessionId === res.body.sessionId), 'the branch listed');
+  assert.deepEqual(branch.branchedFrom, { sessionId: FORK, title: (await list(id)).items.find((c) => c.sessionId === FORK).title, turn: 0 });
+  assert.equal(branch.turns, 1);
+  assert.equal((await app.get(`/api/projects/${id}/conversations/${res.body.sessionId}`)).body.turns.length, 1);
+
+  // Refused without making anything: a point that is not one, a missing one, a mode it does not know
+  const bad = await app.post(`/api/projects/${id}/launch`, { mode: 'turn-branch', sessionId: FORK, branchPoint: turns[1].prompt });
+  assert.deepEqual([bad.status, bad.body.code], [409, 'TURN_BRANCH_POINT_NOT_FOUND']);
+  assert.equal((await app.post(`/api/projects/${id}/launch`, { mode: 'turn-branch', sessionId: FORK })).status, 400);
+  assert.equal((await app.post(`/api/projects/${id}/launch`, { mode: 'branch', sessionId: FORK, branchPoint: turns[0].branchPoint })).status, 400);
 });
 
 test('errors: unknown project 404, a conversation of another project / a -p one / a bad id 404, wrong body 400, signed out 401', async () => {

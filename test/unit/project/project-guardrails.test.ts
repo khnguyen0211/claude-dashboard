@@ -103,5 +103,35 @@ test('rule 9: no Vietnamese text thrown as a plain Error in src/ (people get Dom
 test('stack: runtime dependencies are the approved few (AGENTS.md: ask before adding one)', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as { dependencies: Record<string, string> };
   // Adding a name here is the owner's decision: say which and why in the report.
-  assert.deepEqual(Object.keys(pkg.dependencies).sort(), ['@simplewebauthn/browser', '@simplewebauthn/server', 'lit']);
+  // @anthropic-ai/claude-agent-sdk: turn branches (forkSession), approved 11/11/2026 (decision 64, plans/09), imported by ONE worker
+  assert.deepEqual(Object.keys(pkg.dependencies).sort(), [
+    '@anthropic-ai/claude-agent-sdk',
+    '@simplewebauthn/browser',
+    '@simplewebauthn/server',
+    'lit',
+  ]);
+});
+
+// plans/09 §3.2: the Claude Agent SDK is loaded by ONE child-process worker, so a change of its API is fixed there only.
+// (dependency-cruiser cannot check it: dependencies into node_modules are excluded from its graph.)
+const SDK_IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)['"]@anthropic-ai\/claude-agent-sdk(?:\/[^'"]*)?['"]/;
+const SDK_WORKER = 'src/infrastructure/claude-code/turn-branching/sdk-turn-branch-worker.ts';
+
+test('the Agent SDK is imported by its worker only', () => {
+  const files = [...walk(path.join(ROOT, 'src')), ...walk(path.join(ROOT, 'web')), path.join(ROOT, 'server.js')]
+    .filter((f) => /\.(ts|js|mjs)$/.test(f))
+    .map(rel);
+  const importers = files.filter((f) => SDK_IMPORT.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+  assert.deepEqual(importers, [SDK_WORKER]);
+});
+
+test('the SDK import guard is red on every import form and quiet on a mere mention', () => {
+  for (const code of [
+    "import { forkSession } from '@anthropic-ai/claude-agent-sdk';",
+    "const sdk = await import('@anthropic-ai/claude-agent-sdk');",
+    "import '@anthropic-ai/claude-agent-sdk';",
+    'const x = require("@anthropic-ai/claude-agent-sdk/sdk.mjs");',
+  ])
+    assert.ok(SDK_IMPORT.test(code), code);
+  assert.equal(SDK_IMPORT.test("export const AGENT_SDK_PACKAGE = '@anthropic-ai/claude-agent-sdk';"), false);
 });

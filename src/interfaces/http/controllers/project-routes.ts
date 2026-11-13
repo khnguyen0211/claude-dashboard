@@ -79,6 +79,9 @@ export function registerProjectRoutes(router: Router, d: ProjectRouteDeps): void
 function launchRequest(body: JsonObject): LaunchRequest {
   const mode = requiredString(body, 'mode');
   if (mode === 'new') return { mode };
+  // A turn branch (plans/09 §4.2): the conversation + the end of the turn to cut after (checked by the use case)
+  if (mode === 'turn-branch')
+    return { mode, sessionId: requiredString(body, 'sessionId'), branchPoint: requiredString(body, 'branchPoint') };
   const ifRunning = optionalString(body, 'ifRunning') ?? null;
   if ((mode !== 'resume' && mode !== 'fork') || (ifRunning !== null && ifRunning !== 'open' && ifRunning !== 'fork'))
     throw new DomainError('INVALID_REQUEST');

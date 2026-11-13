@@ -41,6 +41,11 @@ export const CLAUDE_CODE_VOCABULARY = [
   '--session-id',
   '--dangerously-skip-permissions',
   'agents --json',
+  // Agent SDK (turn branches, plans/09; checked with 0.3.321)
+  '@anthropic-ai/claude-agent-sdk',
+  'forkSession',
+  'upToMessageId',
+  'getSessionMessages',
 ];
 
 /** Reviewed exceptions: [file, word, why]. Each one is a deliberate choice, never a way to get green. */

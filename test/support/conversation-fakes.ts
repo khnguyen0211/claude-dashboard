@@ -5,6 +5,10 @@ import type { ConversationIndex, IndexedConversation } from '../../src/applicati
 import { NO_MARK, type ConversationMark, type ConversationMarks } from '../../src/application/ports/conversation-marks.ts';
 import type { RunningSessions } from '../../src/application/ports/running-sessions.ts';
 import type { TranscriptFile, TranscriptPage, TranscriptRead, TranscriptStore } from '../../src/application/ports/transcript-store.ts';
+import type { TurnBranchAttempt, TurnBranchLog, TurnBranchOrigin } from '../../src/application/ports/turn-branch-log.ts';
+import type { TurnBranchCreated, TurnBranchRequest, TurnBrancher, TurnBranchSupport } from '../../src/application/ports/turn-brancher.ts';
+import type { ClaudeConfigTarget } from '../../src/application/ports/claude-cli.ts';
+import { DomainError } from '../../src/domain/shared/domain-error.ts';
 import type { RunningKind } from '../../src/domain/conversation/conversation-policy.ts';
 import type { SessionOrigin } from '../../src/domain/conversation/transcript-fact.ts';
 import { searchText } from '../../src/domain/conversation/fold-facts.ts';
@@ -58,7 +62,16 @@ export class FakeTranscripts implements TranscriptStore {
     const total = starts.length;
     const end = Math.min(before ?? total, total);
     const first = Math.max(0, end - size);
-    return { facts: first === end ? [] : facts.slice(starts[first], starts[end] ?? facts.length), first, total };
+    const branchPoints = Array.from({ length: end - first }, (_, i) => (first + i + 1 < total ? `point-${first + i}` : null));
+    return { facts: first === end ? [] : facts.slice(starts[first], starts[end] ?? facts.length), first, total, branchPoints };
+  }
+  /** Branch points here are `point-<turn>` (every turn but the last). */
+  async turnOfBranchPoint(file: string, point: string) {
+    const t = this.files.get(file);
+    if (!t) throw new Error(`ENOENT ${file}`);
+    const turns = t.lines.flat().filter((f) => f.kind === 'prompt').length;
+    const turn = /^point-(\d+)$/.exec(point) ? Number(point.slice(6)) : -1;
+    return turn >= 0 && turn + 1 < turns ? { turn, turns } : null;
   }
 }
 
@@ -114,3 +127,42 @@ export const turn = (
   { kind: 'prompt', at, text: prompt },
   { kind: 'reply', at, messageId: `m-${at}`, text: 'ok' },
 ];
+
+/** TurnBrancher that records its calls and answers with `next` (or throws `fail`). */
+export class FakeTurnBrancher implements TurnBrancher {
+  readonly calls: { target: ClaudeConfigTarget; request: TurnBranchRequest }[] = [];
+  support: TurnBranchSupport = { state: 'ok', engine: 'fake', engineVersion: '1.0.0' };
+  next = '00000000-0000-4000-8000-0000000000b1';
+  fail: DomainError | null = null;
+  available() {
+    return this.support;
+  }
+  async branch(target: ClaudeConfigTarget, request: TurnBranchRequest): Promise<TurnBranchCreated> {
+    this.calls.push({ target, request });
+    if (this.fail) throw this.fail;
+    return { sessionId: this.next, ms: 7, engine: 'fake', engineVersion: '1.0.0' };
+  }
+}
+
+/** TurnBranchLog in memory: attempts in order, `finish` updates one. */
+export class MemoryTurnBranchLog implements TurnBranchLog {
+  readonly attempts: TurnBranchAttempt[] = [];
+  record(a: TurnBranchAttempt) {
+    this.attempts.push(a);
+    return this.attempts.length;
+  }
+  finish(id: number, status: 'opened' | 'open-failed', errorCode: string | null = null) {
+    const a = this.attempts[id - 1];
+    if (a) this.attempts[id - 1] = { ...a, status, errorCode };
+  }
+  originsOf(sessionIds: readonly string[]) {
+    const out = new Map<string, TurnBranchOrigin>();
+    for (const a of this.attempts)
+      if (a.branchSessionId && sessionIds.includes(a.branchSessionId))
+        out.set(a.branchSessionId, { sourceSessionId: a.sourceSessionId, sourceTurn: a.sourceTurn, createdAt: a.createdAt });
+    return out;
+  }
+}
+
+/** What a TurnBrancher throws when the branch cannot be made. */
+export const turnBranchFailure = (reason = 'timeout') => new DomainError('TURN_BRANCH_FAILED', { reason });

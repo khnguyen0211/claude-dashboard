@@ -68,6 +68,7 @@ const LAUNCHED: Readonly<Record<LaunchResult['mode'], string>> = {
   new: 'Session mới',
   resume: 'Tiếp tục conversation',
   fork: 'Bản sao conversation',
+  'turn-branch': 'Nhánh rẽ từ một lượt',
   continue: 'Tiếp tục conversation', // launches recorded before decision 53
 };
 

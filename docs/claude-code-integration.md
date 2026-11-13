@@ -49,6 +49,16 @@ CLAUDE.md (thư mục cha, `@import`), rules theo `paths:`, skills / agents / co
 scope… đều **lấy đúng luật của Claude Code** (trang docs tương ứng), hiển thị theo luật đó, và khi cần thay đổi thì gọi lệnh / setting
 chính thức thay vì tự ghi định dạng.
 
+## Agent SDK (plan 09): nâng version
+Rẽ nhánh từ một lượt dùng `@anthropic-ai/claude-agent-sdk` (`forkSession`, tầng A: có tài liệu + `.d.ts`). SDK chỉ được import trong
+`src/infrastructure/claude-code/turn-branching/sdk-turn-branch-worker.ts` (guard trong `test/unit/project/project-guardrails.test.ts`;
+dependency-cruiser không kiểm được vì nó loại các dependency vào `node_modules`). Nâng SDK:
+1. `npm i -E @anthropic-ai/claude-agent-sdk@<version>` (luôn pin chính xác, không `^`).
+2. `npm test` (`sdk-turn-brancher.test.ts` chạy SDK thật, offline, trên home tạm).
+3. `node --test test/real-claude/turn-branch.real.js` (Claude thật, Haiku, vài cent): K1–K7 phải xanh.
+4. Thêm dòng `{ sdk, claudeCode, checkedAt }` vào `verified-turn-branch-versions.json`. Chưa thêm thì vẫn chạy, doctor cảnh báo
+   `turn-branch-version-not-verified`; SDK hỏng / đổi API thì probe báo `unavailable`, nút tự ẩn, Tiếp tục / Bản sao không bị ảnh hưởng.
+
 ## Quy trình cho một tính năng mới liên quan Claude Code
 1. **Đọc tài liệu chính thức** (code.claude.com/docs, `claude --help`, changelog) — ghi link + version vào plan.
 2. **Phân tầng A / B** từng phụ thuộc; viết bảng đối chiếu tiêu chí 2.

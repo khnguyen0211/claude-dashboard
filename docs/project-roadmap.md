@@ -25,6 +25,7 @@ _Cập nhật: 29/10/2026._
 | 25/10/2026 | `learning/`: site học Claude Code cá nhân (khái niệm, case study endor-pta, cẩm nang, đọc transcript); không thuộc app |
 | 25/10/2026 | **Plan 07 Phase 1 — Cache guard**, chờ chủ dự án review: status line hiện cache ấm / nguội, hook chặn prompt khi cache nguội + session lớn (quyết định 59); kiểm bằng Claude Code 2.1.310 thật |
 | 29/10/2026 | **Plan 08 — Quản lý giao diện**: 2 giao diện ("Bầu trời", "Bàn điều khiển" theo `mockups/redesign-v3.html`) × Theo máy / Sáng / Tối, lưu trên server, áp mọi trang không nháy màu; topbar Accounts = Projects (quyết định 61–62); nút "Giao diện" trên mọi trang, tab đang mở đổi theo ngay (quyết định 63); mọi test UI chạy ở cả hai giao diện |
+| 11/11/2026 | **Plan 09 — Rẽ nhánh conversation từ một lượt**, chờ chủ dự án review: "⑂ Rẽ nhánh từ đây" dưới mỗi lượt → conversation mới `1…N` + mở terminal, bản gốc giữ nguyên (Agent SDK `forkSession`, quyết định 64); bảng `turn_branches` + audit để tracking; Claude Code thật 2.1.322 trả lời K1–K7 (nhánh nhớ lượt đã giữ, không biết lượt đã bỏ); sửa luật lá của transcript (dòng tiêu đề SDK có uuid). Báo cáo: `plans/reports/turn-branch-implementation-report-2026-11-11.md` |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 | Việc | Ghi chú |

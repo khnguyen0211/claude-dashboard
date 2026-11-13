@@ -3,7 +3,7 @@
 // the same files); Conversations (the list the server returned, filters, the chosen one and its turns, the "running
 // elsewhere" question). Components render from it.
 // The project itself, the account chip and launching use the Projects page's store (web/projects/projects-store.ts).
-import type { ClaudeSetup, ConversationListView, ProjectFileView, Turn } from '../shared/api-types.ts';
+import type { ClaudeSetup, ConversationListView, ProjectFileView, TurnView } from '../shared/api-types.ts';
 import { Store } from '../shared/store.ts';
 import type { PageTab } from './page-tabs.ts';
 import type { DirLoad } from './tree-rows.ts';
@@ -27,12 +27,22 @@ export type TurnsLoad = { readonly sessionId: string; readonly seen: string } & 
   | { readonly status: 'error'; readonly message: string }
   | {
       readonly status: 'ok';
-      readonly turns: readonly Turn[];
+      readonly turns: readonly TurnView[];
       readonly hasMore: boolean;
       /** An older page is on the way. */
       readonly older: boolean;
     }
 );
+
+/** "⑂ Rẽ nhánh từ đây" asks first (plans/09 §4.6): which conversation, after which turn (0 = the first) of how many. */
+export interface TurnBranchQuestion {
+  readonly sessionId: string;
+  readonly point: string;
+  readonly turn: number;
+  readonly total: number;
+  /** A compaction happened after this turn: the branch carries its summary, not the full text. */
+  readonly compacted: boolean;
+}
 
 /** "Tiếp tục" answered CONVERSATION_RUNNING (a terminal has it open) or CONVERSATION_RUNNING_BACKGROUND. */
 export interface RunningQuestion {
@@ -56,6 +66,8 @@ export interface ConversationsState {
   readonly turns: TurnsLoad | null;
   /** The question of the "running elsewhere" popup; null = closed. */
   readonly asking: RunningQuestion | null;
+  /** The question of the "turn branch" popup; null = closed. */
+  readonly branching: TurnBranchQuestion | null;
 }
 
 export interface DetailState {
@@ -91,5 +103,6 @@ export const createDetailStore = (projectId: string, tab: PageTab): DetailStore 
       busy: new Set(),
       turns: null,
       asking: null,
+      branching: null,
     },
   });

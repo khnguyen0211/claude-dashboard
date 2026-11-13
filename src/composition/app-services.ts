@@ -36,6 +36,7 @@ import { defaultClaudeSessionManager } from '../infrastructure/claude-code/claud
 import { powerShellTerminalLauncher } from '../infrastructure/claude-code/claude-terminal-launcher.ts';
 import { windowsFolderPicker } from '../infrastructure/os/windows-folder-picker.ts';
 import { CompatibilityProbe, assertSwitchSupported } from '../infrastructure/claude-code/compatibility-probe.ts';
+import { SdkTurnBrancher } from '../infrastructure/claude-code/turn-branching/sdk-turn-brancher.ts';
 import { FileTokenVault } from '../infrastructure/claude-code/file-token-vault.ts';
 import { FsVaultStorage } from '../infrastructure/claude-code/fs-vault-storage.ts';
 import { FsLegacyConfigMerge } from '../infrastructure/claude-code/legacy-config-merge.ts';
@@ -120,6 +121,7 @@ export function composeAppServices({
     events.subscribe(type, (e) => limits.invalidate(e.accountId));
   const NOT_AUDITED = new Set(['UsageWindowStarted', 'ProjectLaunched']); // frequent; launches has its own table
   events.subscribeAll((e) => (NOT_AUDITED.has(e.type) ? undefined : audit.record(e)));
+  const turnBrancher = new SdkTurnBrancher(); // turn branches (plans/09): one instance, its probe runs at warm-up
   const projectArea = { db, projects, folders, launches, accounts, settings, events, owner }; // shared by the project wiring
 
   return {
@@ -148,7 +150,12 @@ export function composeAppServices({
       stepUp,
       events,
     }),
-    compatibility: new CompatibilityProbe({ cli, locations: vaultLocations, projectsDir: () => configs.live().projectsDir }),
+    compatibility: new CompatibilityProbe({
+      cli,
+      locations: vaultLocations,
+      projectsDir: () => configs.live().projectsDir,
+      turnBranching: () => turnBrancher.available(),
+    }),
     settings: new ManageSettings({ settings }),
     projectQueries: new ProjectQueries({ projects, folders, launches, accounts, sessions: claudeSessions }),
     addProject: new AddProject({ projects, folders, events }),
@@ -163,7 +170,7 @@ export function composeAppServices({
       filter: new EntryFilter(loadExcludedEntries()),
     }),
     // Conversations + launching Claude Code for a project (new / resume / fork)
-    ...composeConversationServices({ ...projectArea, claudeSessions, configs, lock, terminal }),
+    ...composeConversationServices({ ...projectArea, claudeSessions, configs, lock, terminal, turnBrancher }),
     /** Startup, before anything reads state: accounts.json & co. move into app.db once (plan 04 T0.9). */
     importJsonState: () => importJsonState(db, { accountsFile: paths.accountsFile, dataDir: paths.dataDir }, currentLayout),
     /** Startup: `/usage` readings older than 30 days are dropped. */

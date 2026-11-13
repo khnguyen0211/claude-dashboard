@@ -20,11 +20,13 @@ import { ProjectTree } from './components/project-tree.ts';
 import { ConversationList } from './conversations/components/conversation-list.ts';
 import { ConversationPane } from './conversations/components/conversation-pane.ts';
 import { RunningDialog } from './conversations/components/running-dialog.ts';
+import { TurnBranchDialog } from './conversations/components/turn-branch-dialog.ts';
 import { ConversationsData } from './conversations/conversations-data.ts';
 import { DetailData } from './detail-data.ts';
 import { createDetailStore } from './detail-store.ts';
 import { HarnessList } from './harness/components/harness-list.ts';
 import { searchWithTab, tabFromSearch, type PageTab } from './page-tabs.ts';
+import { wireTurnBranch } from './turn-branch-launch.ts';
 
 const REFRESH_MS = 30_000;
 
@@ -50,8 +52,9 @@ const toast = createToast(element('#toast', HTMLElement));
 const launcher = element('quick-launcher', QuickLauncher);
 const settings = element('settings-dialog', SettingsDialog);
 const running = element('running-dialog', RunningDialog);
+const branching = element('turn-branch-dialog', TurnBranchDialog);
 const project = () => projects.state.projects?.find((p) => p.id === projectId);
-const popupOpen = () => launcher.isOpen() || settings.isOpen() || running.isOpen();
+const popupOpen = () => launcher.isOpen() || settings.isOpen() || running.isOpen() || branching.isOpen();
 
 async function launchNew(p: ProjectView): Promise<void> {
   const key = `${p.id}:new`;
@@ -133,6 +136,15 @@ element('conversation-pane', ConversationPane).init({
   projects,
   launchNew: (p) => void launchNew(p),
   launch: (c, mode) => void launchConversation(c.sessionId, mode),
+  branch: wireTurnBranch({
+    api,
+    store,
+    conversations,
+    dialog: branching,
+    project,
+    toast,
+    launched: () => void projectsData.loadProjects(),
+  }),
   toast,
 });
 running.init({

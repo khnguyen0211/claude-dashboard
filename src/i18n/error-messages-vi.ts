@@ -135,6 +135,10 @@ export const ERROR_MESSAGES_VI: MessageTable = {
   TRANSCRIPT_UNREADABLE: () => 'Claude Code đổi định dạng nên chưa đọc được các lượt. Vẫn Tiếp tục / mở Bản sao được.',
   CONVERSATION_RUNNING: () => 'Conversation này đang mở ở một terminal khác.',
   CONVERSATION_RUNNING_BACKGROUND: () => 'Conversation này đang chạy nền: chỉ mở được bản sao.',
+  TURN_BRANCH_UNAVAILABLE: () => 'Chưa rẽ nhánh được với bản Claude Code / SDK này. Bản sao và Tiếp tục vẫn dùng bình thường.',
+  TURN_BRANCH_POINT_NOT_FOUND: () => 'Conversation vừa thay đổi. Đã tải lại các lượt, hãy chọn lại.',
+  TURN_BRANCH_FAILED: () => 'Không tạo được nhánh. Bản gốc không bị đổi.',
+  TURN_BRANCH_OPEN_FAILED: () => 'Đã tạo nhánh nhưng chưa mở được terminal. Nhánh có trong danh sách, bấm Tiếp tục để mở.',
 
   PASSKEY_NEEDS_SESSION: () => 'Đã có passkey. Hãy xác thực trước khi thêm thiết bị mới.',
   SETUP_CODE_INVALID: () => 'Mã setup không đúng (xem console của server).',

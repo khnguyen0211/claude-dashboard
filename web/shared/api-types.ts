@@ -27,6 +27,7 @@ export type {
   ConversationListView,
   ConversationView,
   TurnPageView,
+  TurnView,
 } from '../../src/application/conversations/conversation-view.ts';
 export type { MarkChange } from '../../src/application/conversations/mark-conversation.ts';
 export type { ConversationAction, ConversationState, IfRunning } from '../../src/domain/conversation/conversation-policy.ts';

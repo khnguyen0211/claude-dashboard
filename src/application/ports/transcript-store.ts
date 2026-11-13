@@ -28,6 +28,11 @@ export interface TranscriptPage {
   readonly first: number;
   /** Turns on the branch. */
   readonly total: number;
+  /**
+   * One per turn of the page, in order: an opaque mark of "the end of this turn", what a turn branch is cut after
+   * (plans/09 §4.1a); null for the conversation's last turn or when the transcript does not say.
+   */
+  readonly branchPoints: readonly (string | null)[];
 }
 
 export interface TranscriptStore {
@@ -40,4 +45,6 @@ export interface TranscriptStore {
   exists(file: string): boolean;
   /** Up to `size` turns before turn `before` (null = the latest ones); rejects when the file is gone. */
   readPage(file: string, before: number | null, size: number): Promise<TranscriptPage>;
+  /** The turn `point` ends (one of `TranscriptPage.branchPoints`, never the last turn) and the turns there are; null when none. */
+  turnOfBranchPoint(file: string, point: string): Promise<{ readonly turn: number; readonly turns: number } | null>;
 }

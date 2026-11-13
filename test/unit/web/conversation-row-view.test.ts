@@ -30,6 +30,7 @@ function conv(sessionId: string, lastActivityAt: string | null, extra: Partial<C
     state: 'ready',
     allowedActions: ['resume', 'fork', 'star', 'hide'],
     lastLaunch: null,
+    branchedFrom: null,
     ...extra,
   };
 }
