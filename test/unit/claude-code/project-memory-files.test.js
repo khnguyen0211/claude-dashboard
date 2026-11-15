@@ -17,7 +17,7 @@ const write = (dir, name, text) => {
 };
 
 test('slug matches the folder names Claude Code uses under projects/', () => {
-  assert.equal(claudeProjectSlug('C:\\Users\\pnkng\\OneDrive\\Desktop\\Hiptech\\claude-custom'), 'C--Users-pnkng-OneDrive-Desktop-Hiptech-claude-custom');
+  assert.equal(claudeProjectSlug('C:\\Users\\owner\\OneDrive\\Desktop\\Hiptech\\claude-custom'), 'C--Users-owner-OneDrive-Desktop-Hiptech-claude-custom');
 });
 
 test('project root is the enclosing git repo, otherwise the folder itself', () => {

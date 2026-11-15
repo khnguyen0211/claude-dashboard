@@ -62,6 +62,8 @@ export const ERROR_MESSAGES_VI: MessageTable = {
   APP_DB_IMPORT_FAILED: ({ file }) =>
     `Chuyển ${file} vào cơ sở dữ liệu không khớp khi kiểm tra lại nên đã huỷ, file vẫn giữ nguyên. Xem log server.`,
   SETTING_INVALID: ({ key }) => `Giá trị cài đặt "${key}" không hợp lệ.`,
+  PORT_IN_USE: ({ port }) =>
+    `Port ${port} đang được dùng (dashboard đã chạy ở cửa sổ khác, hoặc một chương trình khác). Mở http://localhost:${port}, hoặc tắt chương trình đó (restart.bat), hoặc chạy ở port khác: $env:PORT=5000; npm start`,
 
   ACCOUNT_NOT_FOUND: () => 'Account không tồn tại',
   ACCOUNT_ALREADY_SAVED: () => 'Account đã được lưu',

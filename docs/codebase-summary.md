@@ -14,7 +14,8 @@ learning/                         Site học Claude Code cá nhân của chủ m
                                   case study, cẩm nang; learning/README.md = cách thêm bài; tools/session-usage-report.mjs đọc transcript
 mockups/                          Mockup giao diện (HTML tĩnh, dữ liệu giả, tự chứa): MỘT file cho mỗi trang / tính năng; bản đã duyệt là chuẩn để so khi làm UI (vd project-detail-v3.html)
 plans/                            Plan chi tiết từng đợt (02 = lịch sử refactor; 01 SQLite cần viết lại)
-server.js                         Đọc dòng lệnh, gọi composition root, listen
+server.js                         Kiểm Node ≥ 24, đọc dòng lệnh, gọi composition root, listen (lỗi khởi động → lý do tiếng Việt, thoát 1)
+.gitattributes / .npmrc           Xuống dòng cố định (LF; .bat/.cmd CRLF) / chặn npm install trên Node < 24
 restart.bat                       Bấm đúp: tắt server đang chạy ở port (stop-dashboard.ps1) rồi npm start trong cửa sổ đó
 src/                              Kiến trúc Ports & Adapters (plan 02 §3): TypeScript chạy thẳng bằng Node 24
   composition-root.ts             Server: auth + HTTP trên đồ thị ứng dụng; test thay passkey/session/terminal bằng bản giả
@@ -71,6 +72,7 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
       claude-project-dirs.ts      projects/<slug>/: slug, thư mục transcript của một thư mục dự án
       transcript-usage-reader.ts, usage-text-parser.ts, usage-limits-reader.ts  Token usage từ transcript; hạn mức từ /usage
       claude-terminal-launcher.ts Cửa sổ PowerShell chạy `claude --dangerously-skip-permissions`
+      claude-installed-check.ts   Trước khi mở terminal: `claude` có trên PATH không (không → CLAUDE_NOT_FOUND)
       vault-onboarding.ts         Đánh dấu onboarding trong kho sau `claude auth login`
     os/                           Danh sách tiến trình (Windows CIM / POSIX ps), cây tiến trình, kế hoạch đóng, taskkill, cửa sổ console, windows-folder-picker (hộp thoại chọn thư mục kiểu Explorer qua PowerShell, nổi trên trình duyệt), open-in-apps (mở file trong VS Code qua link vscode://, hiện trong Explorer; không qua shell)
     project-files/                fs-project-files (đọc thư mục/file của project, chặn đường dẫn thật ra ngoài gốc, hỏi git check-ignore), excluded-entries.json (DANH SÁCH LỌC: file nhạy cảm + rác, không bao giờ hiện)
@@ -80,7 +82,7 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
     system/                       app-paths, home-dir (CAD_HOME), machine-lock, switch-lock, path-key
     web/                          DiskStaticFiles (file tĩnh), watcher file giao diện (dev)
   interfaces/
-    http/                         create-request-handler, router (bảng route), controllers/ (accounts, projects, auth, system, settings: chỉ map HTTP ↔ use case), request-body/fields, http-error-mapper, appearance-html (gắn giao diện + chế độ màu đang lưu vào <html>, chỉ giữ <link> CSS của giao diện đó: plan 08)
+    http/                         create-request-handler, router (bảng route), controllers/ (accounts, projects, auth, system, settings: chỉ map HTTP ↔ use case), request-body/fields, http-error-mapper, server-startup-failure (lý do server không khởi động được, cho console), appearance-html (gắn giao diện + chế độ màu đang lưu vào <html>, chỉ giữ <link> CSS của giao diện đó: plan 08)
     cli/                          claude-switch-cli (list | emails | switch | doctor, mã thoát), doctor-command
 database/                         Để review DB (DB thật ở <data>/app.db, không bao giờ trong repo): erd.sql (SINH từ migrations: `npm run db:erd`), erd.html (sơ đồ ERD tương tác: rê chuột xem ý nghĩa cột, liên kết; có cả bảng kế hoạch). Test giữ cả hai khớp schema thật
 public/                           Trang công khai (không cần đăng nhập): home.html + home.css (trang chủ), theme.css (màu, nút), ambient-sky.css (nền trời dùng chung mọi trang: màu theo giờ, aurora; mỗi trang chỉ đặt --sky-strength), appearance-picker.css (lựa chọn giao diện, "Bầu trời"), appearance-previews.css (ảnh nhỏ của mỗi giao diện, mọi giao diện), icons/; console/ = giao diện "Bàn điều khiển" (plan 08: console-fonts, console-tokens, console-controls, console-home); fonts/console/ (woff2 tự lưu, OFL); dist/ = bundle trang chủ + appearance-boot.js (sinh ra, không commit)

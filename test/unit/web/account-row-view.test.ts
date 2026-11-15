@@ -19,7 +19,7 @@ function view(state: AccountState, over: Partial<AccountView> = {}): AccountView
     connected: state === 'active' || state === 'ready',
     accountUuid: 'u-1',
     email: 'a@b.c',
-    displayName: 'Pham Nguyen',
+    displayName: 'Binh Tran',
     organizationName: "a@b.c's Organization",
     subscriptionType: 'pro',
     rateLimitTier: null,

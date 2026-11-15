@@ -10,7 +10,7 @@ const rules = await import(pathToFileURL(RULES).href);
 
 const NOW = 1_800_000_000;
 const HOUR = 3600;
-// Like the endor-pta case: last activity 4 h ago on the 1 h TTL, 664K tokens to re-cache.
+// Like the sample-app case: last activity 4 h ago on the 1 h TTL, 664K tokens to re-cache.
 const cold = { ttl: '1h', expiresAt: NOW - 3 * HOUR, recacheTokens: 663_960, updatedAt: NOW - 4 * HOUR };
 const warm = { ttl: '1h', expiresAt: NOW + 42 * 60, recacheTokens: 690_000, updatedAt: NOW - 18 * 60 };
 const decide = (over: Record<string, unknown>) =>
@@ -73,8 +73,8 @@ test('row 7: the status line says warm with minutes left, near expiry, cold with
   assert.equal(plain(rules.cacheSegment({ ...warm, expiresAt: NOW + 200 }, NOW)), '◐ cache sắp nguội · còn 3 phút · 690K');
   assert.equal(plain(rules.cacheSegment(cold, NOW)), '○ cache nguội · lượt tới ghi lại 664K');
   assert.equal(plain(rules.cacheSegment(null, NOW)), '· cache: chưa có dữ liệu');
-  const line = plain(rules.statusLine({ model: { display_name: 'Opus' }, workspace: { current_dir: 'C:\\work\\endor-pta' } }, warm, NOW));
-  assert.equal(line, 'Opus · endor-pta · ● cache ấm · còn 42 phút · 690K');
+  const line = plain(rules.statusLine({ model: { display_name: 'Opus' }, workspace: { current_dir: 'C:\\work\\sample-app' } }, warm, NOW));
+  assert.equal(line, 'Opus · sample-app · ● cache ấm · còn 42 phút · 690K');
 });
 
 test('durations read naturally in Vietnamese', () => {

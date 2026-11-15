@@ -20,8 +20,8 @@
   <h2>Ba đơn vị: session, turn, request</h2>
   <p>Ba từ này hay bị dùng lẫn. Trong cả site, chúng có nghĩa như sau:</p>
   <table>
-    <tr><th>Đơn vị</th><th>Là gì</th><th>Ví dụ thật (endor-pta)</th></tr>
-    <tr><td><strong>Session</strong> (conversation)</td><td>Một chuỗi hội thoại, có một session ID và một file transcript <code>~/.claude/projects/&lt;thư-mục&gt;/&lt;id&gt;.jsonl</code></td><td><code>74574caa…</code>, kéo dài từ 23/10 tới 25/10, 18 turn</td></tr>
+    <tr><th>Đơn vị</th><th>Là gì</th><th>Ví dụ thật (sample-app)</th></tr>
+    <tr><td><strong>Session</strong> (conversation)</td><td>Một chuỗi hội thoại, có một session ID và một file transcript <code>~/.claude/projects/&lt;thư-mục&gt;/&lt;id&gt;.jsonl</code></td><td><code>3f2a9c1e…</code>, kéo dài từ 23/10 tới 25/10, 18 turn</td></tr>
     <tr><td><strong>Turn</strong> (lượt)</td><td>Từ lúc bạn gửi một prompt tới lúc Claude trả lời xong và không gọi tool nữa</td><td>Prompt <code>continue</code> là 1 turn</td></tr>
     <tr><td><strong>Request</strong></td><td>Một lần gọi API tới model. Mỗi khi Claude gọi tool, kết quả của tool được gửi lên trong một request mới</td><td>Turn <code>continue</code> gồm 5 request, cả session có 185 request</td></tr>
   </table>
@@ -46,7 +46,7 @@
   </figure>
 
   <h2>Bên trong một turn</h2>
-  <p>Đây là lượt <code>continue</code> có thật ở endor-pta, lúc 22:07 ngày 25/10. Bạn gõ một từ, Claude Code gửi 5 request:</p>
+  <p>Đây là lượt <code>continue</code> có thật ở sample-app, lúc 22:07 ngày 25/10. Bạn gõ một từ, Claude Code gửi 5 request:</p>
   <ol class="steps">
     <li><strong>Request 1, gửi 695K token</strong>Toàn bộ lịch sử + "continue". Claude trả lời bằng 3 tool call: viết <code>doc/handoff/README.md</code> và 2 file memory.</li>
     <li><strong>Request 2, gửi 698K token</strong>Kết quả 3 tool được nối vào. Claude chạy một script Python để sửa đường dẫn.</li>
@@ -69,7 +69,7 @@
       <div class="anatomy__row"><div class="anatomy__label"><b>Cache nguội</b>nghỉ quá TTL</div><div class="anatomy__bar"><div class="seg read" style="flex:3">system + tools</div><div class="seg write" style="flex:15.5">project + lịch sử: ghi lại toàn bộ</div><div class="seg write" style="flex:.6"></div></div></div>
       <div class="anatomy__row"><div class="anatomy__label"><b>Sau compaction</b>lịch sử → tóm tắt</div><div class="anatomy__bar"><div class="seg read" style="flex:3">system + tools</div><div class="seg read" style="flex:1.5">project</div><div class="seg write" style="flex:2">tóm tắt</div><div class="seg empty" style="flex:12.6">phần lịch sử đã bỏ</div></div></div>
     </div>
-    <figcaption>Tỉ lệ minh hoạ. Ở endor-pta, phần system + tools khoảng 31.6K token vẫn trúng cache kể cả khi nguội (quan sát từ transcript), còn khoảng 660K token phía sau phải ghi lại.</figcaption>
+    <figcaption>Tỉ lệ minh hoạ. Ở sample-app, phần system + tools khoảng 31.6K token vẫn trúng cache kể cả khi nguội (quan sát từ transcript), còn khoảng 660K token phía sau phải ghi lại.</figcaption>
   </figure>
 
   <h2>Session được lưu ở đâu</h2>
@@ -97,7 +97,7 @@
 
   <div class="callout me">
     <span class="callout__title">Từ trải nghiệm của tôi</span>
-    Session endor-pta sống 2 ngày, 185 request, <strong>không compact lần nào</strong>, context lên 690K token. Hai lần gõ tiếp sau khi nghỉ (18:05 và 22:07) tốn $5.30 và $6.03 theo giá niêm yết, trong khi một lượt bình thường cùng session chỉ $0.15–1.00. Chi tiết: <a href="../case-studies/2026-10-25-endor-pta-continue.html">case study “continue” ăn 14%</a>.
+    Session sample-app sống 2 ngày, 185 request, <strong>không compact lần nào</strong>, context lên 690K token. Hai lần gõ tiếp sau khi nghỉ (18:05 và 22:07) tốn $5.30 và $6.03 theo giá niêm yết, trong khi một lượt bình thường cùng session chỉ $0.15–1.00. Chi tiết: <a href="../case-studies/2026-10-25-sample-app-continue.html">case study “continue” ăn 14%</a>.
   </div>
 
   <h2>Đọc tiếp</h2>
@@ -113,7 +113,7 @@
       <li><a href="https://code.claude.com/docs/en/how-claude-code-works" target="_blank" rel="noopener">How Claude Code works</a>: agentic loop, sessions, resume / fork.</li>
       <li><a href="https://code.claude.com/docs/en/prompt-caching" target="_blank" rel="noopener">Prompt caching</a>: mỗi request gửi lại toàn bộ context; resume; compaction.</li>
       <li><a href="https://code.claude.com/docs/en/context-window" target="_blank" rel="noopener">Explore the context window</a>: cái gì nạp lúc khởi động.</li>
-      <li>Transcript <code>74574caa-5bd6-49a7-a32c-fb27eee7e11e.jsonl</code> của endor-pta, phân tích bằng <code>learning/tools/session-usage-report.mjs</code>.</li>
+      <li>Transcript <code>3f2a9c1e-7b4d-4e21-9c0a-5d8e6f1a2b3c.jsonl</code> của sample-app, phân tích bằng <code>learning/tools/session-usage-report.mjs</code>.</li>
     </ul>
   </div>
 </article>

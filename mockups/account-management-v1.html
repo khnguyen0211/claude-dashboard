@@ -295,7 +295,7 @@ dialog .meta { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
       <span class="spacer"></span>
       <label class="cwd glass" title="Thư mục làm việc (Mở Claude mở terminal ở đây)">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-        <input value="C:\Users\pnkng\OneDrive\Desktop\Hiptech" spellcheck="false" aria-label="Thư mục làm việc">
+        <input value="C:\Users\owner\OneDrive\Desktop\Hiptech" spellcheck="false" aria-label="Thư mục làm việc">
       </label>
       <button class="icon-btn" id="refresh" title="Làm mới (đọc lại /usage)" aria-label="Làm mới">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
@@ -341,7 +341,7 @@ dialog .meta { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
     <h3 id="sw-title">Chuyển cả máy sang <span id="sw-email"></span>?</h3>
     <p class="meta">Mọi terminal, VS Code và session mới sẽ dùng account này. Sẽ đóng 3 tiến trình Claude Code (mở lại bằng <code>claude --continue</code>):</p>
     <ul class="sessions">
-      <li><b>Session · claude-custom</b><code>C:\Users\pnkng\OneDrive\Desktop\Hiptech\claude-custom</code></li>
+      <li><b>Session · claude-custom</b><code>C:\Users\owner\OneDrive\Desktop\Hiptech\claude-custom</code></li>
       <li><b>Session chạy nền · hiptech-website-v3</b><code>C:\work\hiptech-website-v3</code></li>
       <li><b>Cầu nối Claude in Chrome</b><code>claude.exe --chrome-native-host</code></li>
     </ul>
@@ -367,14 +367,14 @@ dialog .meta { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
 const H = 3_600_000, D = 24 * H;
 const now = () => Date.now();
 let accounts = [
-  { id: 'a', name: 'Khoa Nguyen', email: 'khnguyen.learning@gmail.com', plan: 'MAX 5x', state: 'active', dir: 'C:\\Users\\pnkng\\.claude',
+  { id: 'a', name: 'An Nguyen', email: 'an.nguyen.demo@example.com', plan: 'MAX 5x', state: 'active', dir: 'C:\\Users\\owner\\.claude',
     limits: { session: { pct: 48, resetsAt: now() + 3 * H + 12 * 60_000 }, week: { pct: 91, resetsAt: now() + 3 * D + 22 * H }, opus: { pct: 12, resetsAt: now() + 3 * D + 22 * H } } },
-  { id: 'b', name: 'Pham Nguyen', email: 'pnknguyen0211@gmail.com', plan: 'PRO', state: 'ready', dir: 'C:\\Users\\pnkng\\.claude-b', lastStart: '08:57 hôm nay',
+  { id: 'b', name: 'Binh Tran', email: 'binh.tran.demo@example.com', plan: 'PRO', state: 'ready', dir: 'C:\\Users\\owner\\.claude-b', lastStart: '08:57 hôm nay',
     limits: { session: { pct: 6, resetsAt: now() + 4 * H + 31 * 60_000 }, week: { pct: 34, resetsAt: now() + 5 * D + 2 * H } } },
-  { id: 'c', name: 'Hiptech Team', email: 'dev@hiptech.vn', plan: 'TEAM', state: 'ready', dir: 'C:\\Users\\pnkng\\.claude-c', lastStart: null,
+  { id: 'c', name: 'Hiptech Team', email: 'team@example.com', plan: 'TEAM', state: 'ready', dir: 'C:\\Users\\owner\\.claude-c', lastStart: null,
     limits: { session: { pct: 0, resetsAt: null }, week: { pct: 12, resetsAt: now() + 2 * D + 9 * H } } },
-  { id: 'd', name: 'Old Account', email: 'logged.out@example.com', plan: 'PRO', state: 'disconnected', dir: 'C:\\Users\\pnkng\\.claude-d' },
-  { id: 'e', name: 'Expected', email: 'expected@example.com', plan: 'PRO', state: 'mismatch', dir: 'C:\\Users\\pnkng\\.claude-e' },
+  { id: 'd', name: 'Old Account', email: 'logged.out@example.com', plan: 'PRO', state: 'disconnected', dir: 'C:\\Users\\owner\\.claude-d' },
+  { id: 'e', name: 'Expected', email: 'expected@example.com', plan: 'PRO', state: 'mismatch', dir: 'C:\\Users\\owner\\.claude-e' },
 ];
 const usage = {
   today: { v: 50_600, resp: 11, sessions: 1 }, d7: { v: 184_000, resp: 40, sessions: 6 }, d30: { v: 1_240_000, resp: 312, sessions: 41 },
@@ -382,8 +382,8 @@ const usage = {
   models: [{ name: 'claude-opus-4', v: 92_000, color: 'var(--accent)' }, { name: 'claude-sonnet-4', v: 71_000, color: '#7c5cff' }, { name: 'claude-haiku-4', v: 21_000, color: '#2a9d8f' }],
 };
 const projects = [
-  { name: 'claude-custom', root: 'C:\\Users\\pnkng\\OneDrive\\Desktop\\Hiptech\\claude-custom', files: 4, trust: [['khnguyen.learning@gmail.com', true], ['pnknguyen0211@gmail.com', false]] },
-  { name: 'hiptech-website-v3', root: 'C:\\work\\hiptech-website-v3', files: 11, trust: [['khnguyen.learning@gmail.com', true], ['pnknguyen0211@gmail.com', true]] },
+  { name: 'claude-custom', root: 'C:\\Users\\owner\\OneDrive\\Desktop\\Hiptech\\claude-custom', files: 4, trust: [['an.nguyen.demo@example.com', true], ['binh.tran.demo@example.com', false]] },
+  { name: 'hiptech-website-v3', root: 'C:\\work\\hiptech-website-v3', files: 11, trust: [['an.nguyen.demo@example.com', true], ['binh.tran.demo@example.com', true]] },
 ];
 
 /* ===================== Formatting (same rules as web/shared/account-format.ts) ===================== */
@@ -603,7 +603,7 @@ document.getElementById('sw-confirm').onclick = () => {
   dlg.close();
   const prev = accounts.find((a) => a.state === 'active');
   prev.state = 'ready'; prev.lastStart = null; prev.dir = prev.dir.replace(/\.claude$/, '.claude-a');
-  switchTarget.state = 'active'; switchTarget.dir = 'C:\\Users\\pnkng\\.claude';
+  switchTarget.state = 'active'; switchTarget.dir = 'C:\\Users\\owner\\.claude';
   accounts = [switchTarget, ...accounts.filter((a) => a !== switchTarget)];
   renderHero(); renderGrid(); animateIn();
   toast(`Đã chuyển cả máy sang ${switchTarget.email} · đóng 3 tiến trình`);

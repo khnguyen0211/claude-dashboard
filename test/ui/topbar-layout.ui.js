@@ -68,7 +68,7 @@ function assertOneRow(boxes, label) {
 }
 
 test('the top bar sits at the same place on every managed page, at every width', async () => {
-  sandbox.seed([{ id: 'a', uuid: 'uuid-a', email: 'khnguyen.learning@gmail.com', active: true }]);
+  sandbox.seed([{ id: 'a', uuid: 'uuid-a', email: 'an.nguyen.demo@example.com', active: true }]);
   const dir = path.join(sandbox.home, 'work', 'topbar-project');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'README.md'), '# x\n');

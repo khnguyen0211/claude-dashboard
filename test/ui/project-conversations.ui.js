@@ -30,7 +30,7 @@ after(async () => {
   sandbox.dispose();
 });
 
-const ACTIVE = { id: 'a', uuid: 'uuid-a', email: 'khnguyen.learning@gmail.com', active: true };
+const ACTIVE = { id: 'a', uuid: 'uuid-a', email: 'an.nguyen.demo@example.com', active: true };
 const ago = (hours) => new Date(Date.now() - hours * 3600_000);
 const S = (n) => sessionId(n);
 

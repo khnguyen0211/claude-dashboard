@@ -36,8 +36,8 @@ after(async () => {
 
 const LONG = 'nguyen.van.a.very.long.email.address.for.testing.layout@a-really-long-company-domain.example.com';
 const ACCOUNTS = {
-  active: { id: 'a', uuid: 'uuid-a', email: 'khnguyen.learning@gmail.com', active: true },
-  ready: { id: 'b', uuid: 'uuid-b', email: 'pnknguyen0211@gmail.com' },
+  active: { id: 'a', uuid: 'uuid-a', email: 'an.nguyen.demo@example.com', active: true },
+  ready: { id: 'b', uuid: 'uuid-b', email: 'binh.tran.demo@example.com' },
   long: { id: 'c', uuid: 'uuid-c-with-a-very-long-display-name-that-keeps-going-and-going', email: LONG },
   disconnected: { id: 'd', uuid: 'uuid-d', email: 'logged.out@x.com', loggedIn: false },
   mismatch: { id: 'e', uuid: 'uuid-e', email: 'expected@x.com', loginAs: 'uuid-z', loginEmail: 'someone.else@x.com' },

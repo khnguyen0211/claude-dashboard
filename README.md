@@ -2,6 +2,30 @@
 
 Dashboard chạy local để quản lý nhiều account Claude Code theo mô hình **một account cho cả máy** (mọi session dùng `~/.claude`; account khác cất token trong kho `~/.claude-<id>`), switch account, xem hạn mức `/usage` và token usage. Trang quản lý được khoá bằng passkey của laptop (Windows Hello).
 
+## Cần có
+
+| Cần | Ghi chú |
+|---|---|
+| **Windows 10 / 11** | Chỉ chạy trên Windows: khoá bằng Windows Hello, hộp chọn thư mục, cách lưu token (macOS cất token trong Keychain nên switch bị khoá) |
+| **Windows Hello** (PIN, vân tay hoặc khuôn mặt) | Settings → Accounts → Sign-in options → đặt PIN. Chưa có thì trang chủ báo "Không tìm thấy Windows Hello" |
+| **Node.js 24** trở lên | [nodejs.org](https://nodejs.org) (bản LTS). Node cũ hơn: `npm install` từ chối kèm lý do |
+| **Claude Code** đã cài (`claude` chạy được trong terminal) | [Hướng dẫn cài](https://docs.claude.com/en/docs/claude-code/setup). Chưa có thì dashboard vẫn chạy, các nút mở Claude báo "Không tìm thấy lệnh claude" |
+| Microsoft Edge hoặc Google Chrome | Để mở trang (và cho `npm run test:ui`) |
+
+## Bắt đầu nhanh
+
+1. `git clone` repo này, mở PowerShell trong thư mục `claude-account-dashboard`.
+2. `npm install`
+3. `npm start` (hoặc bấm đúp `restart.bat`). Console in **mã setup 6 số**.
+4. Mở **http://localhost:4317** → **Claude Management** → nhập mã setup → Windows Hello tạo passkey.
+5. **+ Kết nối account** để thêm account Claude đầu tiên.
+
+Dữ liệu của app nằm ở `%LOCALAPPDATA%\claude-account-dashboard` (không nằm trong repo). Server không khởi động được
+(port bận, file dữ liệu hỏng…) thì console in lý do và cách xử lý.
+
+Mở repo bằng Claude Code: `.claude/settings.json` bật hook của dự án (chặn thao tác ngoài luật, chạy `npm run check:fast`
+khi agent dừng sau khi sửa code), nên chạy `npm install` trước.
+
 ## Chạy
 
 ```powershell
@@ -96,10 +120,10 @@ Tại một thời điểm **chỉ một account đang dùng**, áp dụng cho m
 . "<đường dẫn>\claude-account-dashboard\scripts\claude-switch.ps1"
 
 claude-switch                          # danh sách, * = đang dùng
-claude-switch pnknguyen                # switch cả máy + picker /resume của Claude Code (tự chọn conversation)
-claude-switch pnknguyen -New           # switch + conversation mới
-claude-switch pnknguyen -Session <id>  # switch + resume đúng conversation đó
-claude-switch pnknguyen -Yes           # không hỏi [y/N] trước khi đóng các tiến trình Claude Code
+claude-switch binh.tran                # switch cả máy + picker /resume của Claude Code (tự chọn conversation)
+claude-switch binh.tran -New           # switch + conversation mới
+claude-switch binh.tran -Session <id>  # switch + resume đúng conversation đó
+claude-switch binh.tran -Yes           # không hỏi [y/N] trước khi đóng các tiến trình Claude Code
 ```
 
 Luôn mở Claude với `--dangerously-skip-permissions`. Phần lõi là `scripts/claude-switch.mjs` (Node, không phụ thuộc shell): từ cmd/Git Bash dùng `node <...>\scripts\claude-switch.mjs switch <email>` rồi gõ `claude`.
@@ -129,7 +153,7 @@ node scripts/cache-guard/install-cache-guard.mjs --uninstall  # gỡ đúng ph�
 - **Thanh trạng thái**: `● cache ấm · còn 42 phút · 690K` / `◐ cache sắp nguội` / `○ cache nguội · lượt tới ghi lại 664K` (số liệu `prompt_cache` của Claude Code).
 - **Chặn**: cache nguội và lượt tới phải ghi lại ≥ 100K token → prompt không được gửi (không tốn usage), kèm lựa chọn `/clear` + handoff, `/compact`. Vẫn muốn gửi: gửi lại đúng prompt trong 3 phút. Lệnh `/…` luôn qua.
 - Chưa có dữ liệu (session mở trước khi cài, VS Code, `-p`) → không chặn. Đã có `statusLine` khác → installer giữ nguyên nó và báo (hook khi đó luôn cho qua).
-- Tuỳ chỉnh: `CACHE_GUARD_MIN_TOKENS` (ngưỡng), `CACHE_GUARD_OFF=1` (tắt). Vì sao cần: `learning/case-studies/2026-10-25-endor-pta-continue.html`.
+- Tuỳ chỉnh: `CACHE_GUARD_MIN_TOKENS` (ngưỡng), `CACHE_GUARD_OFF=1` (tắt). Vì sao cần: `learning/case-studies/2026-10-25-sample-app-continue.html`.
 
 ### Sổ tay Claude Code
 

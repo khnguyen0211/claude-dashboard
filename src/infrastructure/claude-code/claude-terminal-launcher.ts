@@ -9,6 +9,7 @@ import { openConsoleWindow } from '../os/open-console-window.ts';
 import { homeDir } from '../system/home-dir.ts';
 import type { TerminalLaunch, TerminalLauncher, TerminalMode, TerminalTarget } from '../../application/ports/terminal-launcher.ts';
 import { claudeEnvFor } from './claude-cli-env.ts';
+import { assertClaudeInstalled } from './claude-installed-check.ts';
 import { SKIP_PERMISSIONS_FLAG } from './claude-launch-flags.ts';
 import { openClaudeSession } from './claude-session-opener.ts';
 
@@ -35,6 +36,8 @@ export function launchTerminal(account: TerminalTarget, mode: string | undefined
   const spec = MODES[mode];
   const workDir = cwd?.trim() || homeDir();
   if (!fs.existsSync(workDir) || !fs.statSync(workDir).isDirectory()) throw new DomainError('WORK_DIR_NOT_FOUND', { dir: workDir });
+  const env = claudeEnvFor(account);
+  assertClaudeInstalled(env); // no window that only says "claude is not recognized"
 
   // Window title from the stored Claude profile
   const title = `Claude - ${account.profile?.email || account.id}`.replace(TITLE_UNSAFE, '');
@@ -48,7 +51,7 @@ export function launchTerminal(account: TerminalTarget, mode: string | undefined
     .join('; ');
 
   // The title and the script contain no `"` or `%` (sanitized / fixed text), as openConsoleWindow requires
-  openConsoleWindow({ title, command: script, cwd: workDir, env: claudeEnvFor(account) });
+  openConsoleWindow({ title, command: script, cwd: workDir, env });
   return { cwd: workDir, mode, title };
 }
 

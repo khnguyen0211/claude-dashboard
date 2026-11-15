@@ -20,7 +20,7 @@
         <li>Session từ 200K token trở lên có thể bị idle compaction ở khoảng phút 54. Quá 60 phút thì lượt kế tiếp ghi lại toàn bộ.</li>
         <li>Kiểm tra chắc chắn: <code>/usage</code>, dòng <code>Prompt cache (main)</code> ghi <code>warm (1h TTL, last activity …)</code> hoặc cold.</li>
       </ul>
-      <p style="margin:10px 0 0;font-size:14px"><a href="${docs.href('concepts/prompt-caching.html')}#ttl-cache-song-bao-lau">Chi tiết TTL</a> · <a href="${docs.href('case-studies/2026-10-25-endor-pta-continue.html')}">Nghỉ 65 phút đã mất cache: case study</a></p>`,
+      <p style="margin:10px 0 0;font-size:14px"><a href="${docs.href('concepts/prompt-caching.html')}#ttl-cache-song-bao-lau">Chi tiết TTL</a> · <a href="${docs.href('case-studies/2026-10-25-sample-app-continue.html')}">Nghỉ 65 phút đã mất cache: case study</a></p>`,
   };
 
   document.querySelectorAll('[data-keyfact]').forEach((el) => {

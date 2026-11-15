@@ -83,7 +83,7 @@
   <h1>Cache guard trong terminal</h1>
   <p class="lead">Khung giả lập phần dưới của Claude Code. <span class="legend"><i></i> viền chấm</span> = phần cache guard vẽ; còn lại là của Claude Code.</p>
   <div class="term" aria-label="Terminal giả lập">
-    <div class="term-bar"><i></i><i></i><i></i><span id="title">claude · endor-pta</span></div>
+    <div class="term-bar"><i></i><i></i><i></i><span id="title">claude · sample-app</span></div>
     <div class="transcript" id="transcript"></div>
     <div class="prompt"><span class="caret">&gt;</span><span class="typed" id="typed"></span><span class="cursor"></span></div>
     <div class="statusline" id="statusline"></div>
@@ -95,7 +95,7 @@
   const DIM = (t) => `<span class="dim">${t}</span>`;
   const SEP = DIM(' · ');
   // Cache state first: a narrow terminal cuts the END of the line, so folder and model go last (plan 07 §10.2).
-  const tail = `${SEP}${DIM('endor-pta')}${SEP}${DIM('Opus')}`;
+  const tail = `${SEP}${DIM('sample-app')}${SEP}${DIM('Opus')}`;
   const history = `<div class="line you">tạo 1 file handoff + date .md, mô tả lại những gì đã làm</div>
 <div class="line claude">Tôi đã tạo <span class="cyan">doc/handoff-2026-10-25.md</span> và thêm vào sơ đồ trong doc/README.md.</div>`;
   const blockCold = `<div class="block"><div class="line red bold">UserPromptSubmit operation blocked by hook:</div><div class="line">⚠ Cache đã nguội: nghỉ 13 giờ 4 phút, quá TTL 1h.

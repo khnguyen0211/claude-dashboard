@@ -644,8 +644,8 @@ body[data-state="loading"] .heat .c:not(.out) { background: var(--heat-0) !impor
           <section class="card mem in" style="--i:5" aria-labelledby="h-mem">
             <div class="h2" style="margin:0;min-height:0"><h2 id="h-mem" style="font-size:18px">Memory dùng chung</h2><span class="grow"></span><button class="btn sm flat"><svg class="ico sm"><use href="#i-plus"/></svg>Bật</button></div>
             <div class="row"><span class="nm"><svg class="ico sm"><use href="#i-brain"/></svg><span class="ell">claude-custom</span></span><button class="btn sm flat">Tắt</button>
-              <span class="path mono">&lrm;C:\Users\pnkng\OneDrive\Desktop\Hiptech\claude-custom&lrm;</span>
-              <span class="trust"><span class="badge">7 memory</span><span class="badge warn">pnknguyen0211 chưa trust</span></span></div>
+              <span class="path mono">&lrm;C:\Users\owner\OneDrive\Desktop\Hiptech\claude-custom&lrm;</span>
+              <span class="trust"><span class="badge">7 memory</span><span class="badge warn">binh.tran.demo chưa trust</span></span></div>
             <div class="row"><span class="nm"><svg class="ico sm"><use href="#i-brain"/></svg><span class="ell">landing-2026</span></span><button class="btn sm flat">Tắt</button>
               <span class="path mono">&lrm;D:\work\clients\landing-2026&lrm;</span>
               <span class="trust"><span class="badge">3 memory</span><span class="badge ok"><svg class="ico sm"><use href="#i-check"/></svg>mọi account đã trust</span></span></div>
@@ -679,12 +679,12 @@ body[data-state="loading"] .heat .c:not(.out) { background: var(--heat-0) !impor
 
   /* ── Data: only fields Claude Code reports (example values). Reset offsets are hours from the measurement (22:08). ── */
   const accounts = [
-    { id: 'a', name: 'Nguyên Phạm', ini: 'N', plan: 'MAX', email: 'khnguyen.learning@gmail.com', c: '#c9562f', status: 'ready',
-      s: 48, sReset: '00:50', sLeft: 'còn 2 giờ 42 phút', sAt: 2.7, w: 91, wReset: '09:00 · T7 31/10', wLeft: 'còn 5 ngày', wAt: 130.9, opus: 12, vault: 'C:\\Users\\pnkng\\.claude-khnguyen', lastStart: '17:50 hôm nay' },
-    { id: 'b', name: 'Thảo Nguyễn', ini: 'T', plan: 'PRO', email: 'pnknguyen0211@gmail.com', c: '#2a63c4', status: 'ready',
-      s: 12, sReset: '23:10', sLeft: 'còn 1 giờ', sAt: 1.0, w: 34, wReset: '09:00 · T5 29/10', wLeft: 'còn 3 ngày', wAt: 82.9, opus: 4, vault: 'C:\\Users\\pnkng\\.claude-pnknguyen0211', lastStart: '18:10 hôm nay' },
-    { id: 'c', name: 'Lab account', ini: 'L', plan: 'PRO', email: 'nguyen.lab@outlook.com', c: '#3e7d49', status: 'lost', vault: 'C:\\Users\\pnkng\\.claude-lab' },
-    { id: 'd', name: 'Dev chung', ini: 'D', plan: 'MAX', email: 'dev.claude.team@gmail.com', c: '#7e4bbe', status: 'wrong', vault: 'C:\\Users\\pnkng\\.claude-dev-team' },
+    { id: 'a', name: 'Nguyên Phạm', ini: 'N', plan: 'MAX', email: 'an.nguyen.demo@example.com', c: '#c9562f', status: 'ready',
+      s: 48, sReset: '00:50', sLeft: 'còn 2 giờ 42 phút', sAt: 2.7, w: 91, wReset: '09:00 · T7 31/10', wLeft: 'còn 5 ngày', wAt: 130.9, opus: 12, vault: 'C:\\Users\\owner\\.claude-an.nguyen', lastStart: '17:50 hôm nay' },
+    { id: 'b', name: 'Thảo Nguyễn', ini: 'T', plan: 'PRO', email: 'binh.tran.demo@example.com', c: '#2a63c4', status: 'ready',
+      s: 12, sReset: '23:10', sLeft: 'còn 1 giờ', sAt: 1.0, w: 34, wReset: '09:00 · T5 29/10', wLeft: 'còn 3 ngày', wAt: 82.9, opus: 4, vault: 'C:\\Users\\owner\\.claude-binh.tran.demo', lastStart: '18:10 hôm nay' },
+    { id: 'c', name: 'Lab account', ini: 'L', plan: 'PRO', email: 'nguyen.lab@example.com', c: '#3e7d49', status: 'lost', vault: 'C:\\Users\\owner\\.claude-lab' },
+    { id: 'd', name: 'Dev chung', ini: 'D', plan: 'MAX', email: 'dev.claude.team@example.com', c: '#7e4bbe', status: 'wrong', vault: 'C:\\Users\\owner\\.claude-dev-team' },
   ];
   let activeId = 'a';
   const daysAll = [null, null, null, null, null, 40, 62, 0, 0, 55, 71, 48, 40, 33, 0, 55.7, 58, 44, 30, 61, 49, 88, 120, 64, 0, 142, 96, 51, 38.3, 74, 58, 0, 61, 75.2, 105.8].map((k) => (k == null ? null : k * 1000));
@@ -692,12 +692,12 @@ body[data-state="loading"] .heat .c:not(.out) { background: var(--heat-0) !impor
   const models = [{ n: 'claude-opus-4', v: 248100, c: '#c9562f' }, { n: 'claude-sonnet-4', v: 139600, c: '#2a63c4' }, { n: 'claude-haiku-4', v: 24600, c: '#3e9b8e' }];
   const fig = { today: 105800, d7: 412300, d30: 1620000 };
   const projects = [
-    { id: 'p1', n: 'Claude dashboard', i: 'CD', c: '#c9562f', p: 'C:\\Users\\pnkng\\OneDrive\\Desktop\\Hiptech\\claude-custom\\claude-account-dashboard', last: '21:57', br: 'master', run: 2, star: true, mem: 7, total: 7,
+    { id: 'p1', n: 'Claude dashboard', i: 'CD', c: '#c9562f', p: 'C:\\Users\\owner\\OneDrive\\Desktop\\Hiptech\\claude-custom\\claude-account-dashboard', last: '21:57', br: 'master', run: 2, star: true, mem: 7, total: 7,
       convs: [{ t: 'Project page v4: tabs Conversations / Source / Harness', m: '21:57 · 2 lượt · master', run: true, star: true }, { t: 'Một tiêu đề rất dài để xem dòng có bị cắt gọn đúng cách hay không', m: '21:09 · 1 lượt · feature/a-very-long-branch-name' }, { t: 'Sửa lỗi đăng nhập trong VS Code', m: 'Hôm qua 20:09 · 1 lượt · master', vs: true }] },
     { id: 'p2', n: 'CRM · web client', i: 'CW', c: '#2a63c4', p: 'D:\\work\\crm\\web-client-with-a-long-folder-name', last: 'Hôm qua 20:11', br: 'feat/invoice-currency-fix-for-the-new-api', run: 0, total: 4,
       convs: [{ t: 'Sửa định dạng tiền tệ trên hoá đơn', m: 'Hôm qua 20:11 · 14 lượt · feat/invoice-currency-fix', vs: true }, { t: 'Thêm test cho API hoá đơn', m: '22/10 · 6 lượt · main' }] },
     { id: 'p3', n: 'Landing 2026', i: 'L2', c: '#3e7d49', p: 'D:\\work\\clients\\landing-2026', last: '01/10', br: 'main', run: 0, total: 1, mem: 3, convs: [{ t: 'Hero section + form đăng ký', m: '01/10 · 31 lượt · main' }] },
-    { id: 'p4', n: 'Scripts cá nhân', i: 'SC', c: '#7e4bbe', p: 'C:\\Users\\pnkng\\scripts', fresh: true, convs: [] },
+    { id: 'p4', n: 'Scripts cá nhân', i: 'SC', c: '#7e4bbe', p: 'C:\\Users\\owner\\scripts', fresh: true, convs: [] },
     { id: 'p5', n: 'Old prototype', i: 'OP', c: '#8a8278', p: 'D:\\archive\\old-prototype', gone: true, convs: [] },
   ];
 

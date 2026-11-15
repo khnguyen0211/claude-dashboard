@@ -31,7 +31,7 @@ function sandbox() {
 const statusInput = (expiresAt: number, recache = 663_960) => ({
   session_id: SID,
   model: { display_name: 'Opus' },
-  workspace: { current_dir: 'C:\\work\\endor-pta' },
+  workspace: { current_dir: 'C:\\work\\sample-app' },
   prompt_cache: { warm: expiresAt > now(), caching_observed: true, ttl: '1h', expires_at: expiresAt, recache_tokens_if_cold: recache },
 });
 const prompt = (text: string) => ({ hook_event_name: 'UserPromptSubmit', session_id: SID, prompt: text });

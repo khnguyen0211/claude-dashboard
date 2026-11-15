@@ -32,7 +32,7 @@ after(async () => {
   sandbox.dispose();
 });
 
-const ACTIVE = { id: 'a', uuid: 'uuid-a', email: 'khnguyen.learning@gmail.com', active: true };
+const ACTIVE = { id: 'a', uuid: 'uuid-a', email: 'an.nguyen.demo@example.com', active: true };
 
 function folder(rel, branch) {
   const dir = path.join(sandbox.home, 'work', ...rel.split('/'));

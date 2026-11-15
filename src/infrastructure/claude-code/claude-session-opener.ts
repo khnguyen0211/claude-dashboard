@@ -13,6 +13,7 @@ import { stripDiacritics } from '../../domain/shared/text.ts';
 import { openConsoleWindow } from '../os/open-console-window.ts';
 import { openWindowsTerminalTab } from '../os/open-windows-terminal.ts';
 import { claudeEnvFor } from './claude-cli-env.ts';
+import { assertClaudeInstalled } from './claude-installed-check.ts';
 import { SKIP_PERMISSIONS_FLAG } from './claude-launch-flags.ts';
 
 export const SESSION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -41,6 +42,7 @@ export async function openClaudeSession({ target, session, cwd, title, terminal 
   const command = claudeCommand(session);
   const windowTitle = safeTitle(title);
   const env = claudeEnvFor(target);
+  assertClaudeInstalled(env); // no window that only says "claude is not recognized"
   const script = `$Host.UI.RawUI.WindowTitle = '${windowTitle}'; ${command}`;
   if (terminal === 'windows-terminal' && (await openWindowsTerminalTab({ title: windowTitle, command, cwd, env }))) return;
   // PowerShell window (also the fallback when Windows Terminal is not installed); no `"` or `%` in it

@@ -27,7 +27,7 @@ after(async () => {
   sandbox.dispose();
 });
 
-const ACTIVE = { id: 'a', uuid: 'uuid-a', email: 'khnguyen.learning@gmail.com', active: true };
+const ACTIVE = { id: 'a', uuid: 'uuid-a', email: 'an.nguyen.demo@example.com', active: true };
 const README = ['# Claude Account Dashboard', '', 'Quản lý nhiều account Claude Code trên một máy.', '', '```powershell', 'npm start', '```'].join('\n');
 
 /** A repo like this one: Claude Code setup, nested sources with long names, secrets / noise / ignored entries. */

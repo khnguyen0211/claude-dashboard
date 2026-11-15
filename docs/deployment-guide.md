@@ -68,3 +68,7 @@ npm start        # hoặc: node scripts/claude-switch.mjs doctor
 | Switch báo "bị khoá để tránh mất token" | Claude Code đổi cách lưu token: chạy `claude-switch doctor`, đừng ép switch |
 | Còn file trong `<data>/operations/` | Một lần switch bị tắt ngang chưa tự khôi phục được: đọc cảnh báo ở console, kiểm tra `~/.claude` và kho token; bản `~/.claude.json` trước switch ở `~/.claude/backups/` |
 | Giao diện không đổi sau khi sửa code | Đang chạy `npm start`: restart, hoặc dùng `npm run dev` |
+| "Dashboard không khởi động được. Port … đang được dùng" | Dashboard đã chạy ở cửa sổ khác: mở trang đó, hoặc `restart.bat`, hoặc `$env:PORT=5000; npm start`. Không có gì bị đụng (khôi phục switch, mã setup chỉ chạy khi đã giữ được port) |
+| "Dashboard không khởi động được. File dữ liệu … bị hỏng" / "Không mở được cơ sở dữ liệu" | Dòng "Chi tiết" cho biết lỗi gốc. Khôi phục file từ bản sao lưu; `passkeys.json` hỏng thì xoá nó để đăng ký lại passkey |
+| "Cần Node.js 24 trở lên" | Cài Node 24 LTS, chạy lại `npm install` |
+| `npm run check` báo sai định dạng ở rất nhiều file sau khi clone | Clone trước khi repo có `.gitattributes`: `git rm --cached -r . -q; git reset --hard` (chỉ khi không có thay đổi chưa commit) |

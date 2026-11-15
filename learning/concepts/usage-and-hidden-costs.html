@@ -46,14 +46,14 @@
   </div>
 
   <h3>4. Subagent và workflow</h3>
-  <p>Mỗi subagent có context riêng và gửi request riêng, đều tính vào hạn mức. Chúng dùng TTL 5 phút kể cả trên subscription. Ở endor-pta, 3 subagent Explore chạy tổng cộng 123 request. Đáng tiền vì giữ được context chính gọn, nhưng không miễn phí.</p>
+  <p>Mỗi subagent có context riêng và gửi request riêng, đều tính vào hạn mức. Chúng dùng TTL 5 phút kể cả trên subscription. Ở sample-app, 3 subagent Explore chạy tổng cộng 123 request. Đáng tiền vì giữ được context chính gọn, nhưng không miễn phí.</p>
 
   <h3>5. Request chạy nền</h3>
   <ul>
     <li><strong>Prompt suggestion</strong>: sau mỗi câu trả lời, Claude Code gửi một request ngắn để gợi ý prompt tiếp theo. Request này đọc lại cache của conversation, tức là đọc cả context. Claude Code bỏ qua nó khi bạn gần chạm hạn mức.</li>
     <li>Tóm tắt conversation cho <code>--resume</code>, đặt tiêu đề session, <code>/usage</code>: thường dưới $0.04 mỗi session.</li>
   </ul>
-  <p>Ở endor-pta, transcript chỉ ghi 1 request cho lượt "hello" (đọc 702K), nhưng bộ đếm <code>cost-state</code> của Claude Code tăng thêm khoảng 1.4M token đọc, tức gấp đôi. Điều này phù hợp với một request nền đọc lại cả context <span class="tag inferred">suy luận</span>.</p>
+  <p>Ở sample-app, transcript chỉ ghi 1 request cho lượt "hello" (đọc 702K), nhưng bộ đếm <code>cost-state</code> của Claude Code tăng thêm khoảng 1.4M token đọc, tức gấp đôi. Điều này phù hợp với một request nền đọc lại cả context <span class="tag inferred">suy luận</span>.</p>
 
   <h3>6. Compaction cũng là một request lớn</h3>
   <p><code>/compact</code> phải đọc phần lịch sử cần tóm tắt. Lúc cache ấm thì rẻ; sau khi nghỉ lâu thì đọc như input chưa cache. Muốn bắt đầu lại hẳn thì <code>/clear</code> không tốn gì.</p>
@@ -88,7 +88,7 @@
   <h2>Đọc tiếp</h2>
   <div class="cards">
     <a class="card" href="../playbook/session-hygiene.html"><span class="card__kicker">Cẩm nang</span><span class="card__title">Giữ session gọn</span><p class="card__text">Biến những điều trên thành thói quen.</p></a>
-    <a class="card" href="../case-studies/2026-10-25-endor-pta-continue.html"><span class="card__kicker">Thực chiến</span><span class="card__title">“continue” ăn 14%</span><p class="card__text">Khoản 1, 2 và 9 cùng xảy ra một lúc.</p></a>
+    <a class="card" href="../case-studies/2026-10-25-sample-app-continue.html"><span class="card__kicker">Thực chiến</span><span class="card__title">“continue” ăn 14%</span><p class="card__text">Khoản 1, 2 và 9 cùng xảy ra một lúc.</p></a>
   </div>
 
   <div class="sources">

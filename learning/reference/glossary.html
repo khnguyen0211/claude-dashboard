@@ -46,7 +46,7 @@
     <tr><td><strong>Cache write</strong> (<code>cache_creation_input_tokens</code>)</td><td>Token được ghi vào cache ở request này. Opus 5.5, TTL 1h: $8/MTok</td><td><a href="../concepts/prompt-caching.html">Prompt caching</a></td></tr>
     <tr><td><strong>Cache read</strong> (<code>cache_read_input_tokens</code>)</td><td>Token đọc từ cache. Opus 5.5: $0.20/MTok</td><td><a href="../concepts/prompt-caching.html">Prompt caching</a></td></tr>
     <tr><td><strong>TTL</strong></td><td>Cache sống bao lâu kể từ lần dùng cuối: 1 giờ hoặc 5 phút</td><td><a href="../concepts/prompt-caching.html">Prompt caching</a></td></tr>
-    <tr><td><strong>Cache ấm / nguội</strong> (warm / cold)</td><td>Còn trong TTL hay đã hết. Request đầu sau khi nguội phải ghi lại toàn bộ</td><td><a href="../case-studies/2026-10-25-endor-pta-continue.html">Case study</a></td></tr>
+    <tr><td><strong>Cache ấm / nguội</strong> (warm / cold)</td><td>Còn trong TTL hay đã hết. Request đầu sau khi nguội phải ghi lại toàn bộ</td><td><a href="../case-studies/2026-10-25-sample-app-continue.html">Case study</a></td></tr>
     <tr><td><strong>Cache miss</strong></td><td>Request phải xử lý lại phần lẽ ra đã có trong cache</td><td><a href="../concepts/prompt-caching.html">Prompt caching</a></td></tr>
     <tr><td><strong>Hạn mức phiên / tuần</strong></td><td>Cửa sổ 5 giờ và cửa sổ tuần của gói subscription, dùng chung mọi model</td><td><a href="../concepts/usage-and-hidden-costs.html">Usage</a></td></tr>
     <tr><td><strong>Usage credits</strong></td><td>Dùng tiếp sau khi chạm hạn mức gói, tính tiền; TTL conversation hạ xuống 5 phút</td><td><a href="../concepts/usage-and-hidden-costs.html">Usage</a></td></tr>

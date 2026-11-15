@@ -11,10 +11,10 @@
 <link rel="stylesheet" href="../assets/css/learning-docs-diagrams.css">
 <script>try{var t=localStorage.getItem('learning-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
-<body data-page="case-studies/2026-10-25-endor-pta-continue.html">
+<body data-page="case-studies/2026-10-25-sample-app-continue.html">
 <article class="doc" data-updated="2026-10-25" data-verified="Claude Code v2.1.310 · Opus 5.5">
   <h1>“continue” ăn 14% hạn mức</h1>
-  <p class="lead">Ngày 25/10/2026, project endor-pta. Một việc nhỏ (move file handoff vào folder, nhắc agent đọc nó) bị ngắt giữa chừng vì chạm hạn mức. Bốn tiếng sau tôi gõ <code>continue</code>, và lượt đó ăn ngay <strong>14% hạn mức 5 giờ</strong>. Bài này mổ xẻ từng request để tìm lý do.</p>
+  <p class="lead">Ngày 25/10/2026, project sample-app. Một việc nhỏ (move file handoff vào folder, nhắc agent đọc nó) bị ngắt giữa chừng vì chạm hạn mức. Bốn tiếng sau tôi gõ <code>continue</code>, và lượt đó ăn ngay <strong>14% hạn mức 5 giờ</strong>. Bài này mổ xẻ từng request để tìm lý do.</p>
 
   <div class="stats">
     <div class="stat"><span class="stat__value">0% → 14%</span><span class="stat__label">hạn mức phiên, dashboard đo lúc 22:06:40 và 22:08:37</span></div>
@@ -25,7 +25,7 @@
 
   <h2>Bối cảnh</h2>
   <ul>
-    <li>Một session duy nhất (<code>74574caa…</code>) kéo dài từ 23/10 tới 25/10: deep dive repo, viết site onboarding 11 trang, how-to-run, assets-required, script chạy app, sắp xếp lại <code>doc/</code>, viết handoff.</li>
+    <li>Một session duy nhất (<code>3f2a9c1e…</code>) kéo dài từ 23/10 tới 25/10: deep dive repo, viết site onboarding 11 trang, how-to-run, assets-required, script chạy app, sắp xếp lại <code>doc/</code>, viết handoff.</li>
     <li>18 turn, 185 request, model Opus 5.5 với cửa sổ 1M. <strong>Chưa compact lần nào</strong>, nên context cứ thế cộng dồn lên khoảng 690K token.</li>
     <li>Gói subscription, nên conversation chính dùng cache TTL <strong>1 giờ</strong>.</li>
   </ul>
@@ -162,7 +162,7 @@
   <div class="sources">
     <h2>Nguồn và cách tái hiện</h2>
     <ul>
-      <li>Transcript: <code>~/.claude/projects/C--Users-pnkng-OneDrive-Desktop-Hiptech-corsair-fanatec-endor-pta/74574caa-5bd6-49a7-a32c-fb27eee7e11e.jsonl</code></li>
+      <li>Transcript: <code>~/.claude/projects/C--Users-owner-OneDrive-Desktop-Hiptech-sample-app/3f2a9c1e-7b4d-4e21-9c0a-5d8e6f1a2b3c.jsonl</code></li>
       <li>Phân tích: <code>node learning/tools/session-usage-report.mjs &lt;transcript&gt; --requests</code></li>
       <li>Hạn mức: bảng <code>usage_limit_readings</code> và <code>audit_events</code> trong <code>app.db</code> của dashboard (đọc read-only).</li>
       <li>Giá: <a href="https://platform.claude.com/docs/en/about-claude/pricing" target="_blank" rel="noopener">Pricing</a>. Cơ chế: <a href="https://code.claude.com/docs/en/prompt-caching" target="_blank" rel="noopener">Prompt caching</a>, <a href="https://code.claude.com/docs/en/settings-reference" target="_blank" rel="noopener">idleCompaction</a>.</li>

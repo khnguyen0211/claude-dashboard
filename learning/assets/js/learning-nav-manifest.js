@@ -64,10 +64,10 @@ window.LEARNING_NAV = {
           label: 'Case study',
           pages: [
             {
-              path: 'case-studies/2026-10-25-endor-pta-continue.html',
+              path: 'case-studies/2026-10-25-sample-app-continue.html',
               title: '“continue” ăn 14% hạn mức',
-              summary: 'endor-pta, 25/10/2026: mổ xẻ từng request',
-              keywords: 'endor pta continue 14% case study cache miss',
+              summary: 'sample-app, 25/10/2026: mổ xẻ từng request',
+              keywords: 'sample app continue 14% case study cache miss',
             },
           ],
         },

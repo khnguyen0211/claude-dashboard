@@ -23,7 +23,7 @@
 
   <h2>Tìm file</h2>
   <ol class="steps">
-    <li><strong>Thư mục project</strong>Đường dẫn project, đổi <code>\</code> và <code>:</code> thành <code>-</code>. Ví dụ <code>C:\Users\pnkng\…\endor-pta</code> → <code>~/.claude/projects/C--Users-pnkng-…-endor-pta/</code>.</li>
+    <li><strong>Thư mục project</strong>Đường dẫn project, đổi <code>\</code> và <code>:</code> thành <code>-</code>. Ví dụ <code>C:\Users\owner\…\sample-app</code> → <code>~/.claude/projects/C--Users-owner-…-sample-app/</code>.</li>
     <li><strong>File session</strong><code>&lt;session-id&gt;.jsonl</code>, file sửa gần nhất thường là session vừa dùng. Subagent nằm trong <code>&lt;session-id&gt;/subagents/</code>.</li>
   </ol>
 
@@ -63,7 +63,7 @@
 
   <h2>Dùng script có sẵn</h2>
   <pre><code>node learning/tools/session-usage-report.mjs "&lt;đường dẫn transcript&gt;.jsonl" --requests</code></pre>
-  <p>Script in ra từng turn (prompt → số request, ghi, đọc, output, giá niêm yết), từng request nếu có <code>--requests</code>, và danh sách request nguội kèm khoảng nghỉ trước đó. Đoạn kết quả thật của endor-pta:</p>
+  <p>Script in ra từng turn (prompt → số request, ghi, đọc, output, giá niêm yết), từng request nếu có <code>--requests</code>, và danh sách request nguội kèm khoảng nghỉ trước đó. Đoạn kết quả thật của sample-app:</p>
   <pre><code>TURNS (local time)       reqs    write     read   output     cost  prompt
 2026-10-25 16:59     5      13k   3,384k      12k    $1.01  Good, tạo 1 file handoff + date .md
 2026-10-25 18:05     1     659k      32k       1k    $5.30  move file handoff vào folder handoff
@@ -88,7 +88,7 @@ COLD REQUESTS (cache rebuilt: write >= 50k and write > read): 4
     <ul>
       <li><a href="https://code.claude.com/docs/en/how-claude-code-works" target="_blank" rel="noopener">How Claude Code works</a>: transcript JSONL trong <code>~/.claude/projects/</code>.</li>
       <li><a href="https://code.claude.com/docs/en/prompt-caching" target="_blank" rel="noopener">Prompt caching</a>: <code>cache_creation_input_tokens</code>, <code>cache_read_input_tokens</code>, <code>ephemeral_1h_input_tokens</code>.</li>
-      <li>Cấu trúc dòng: quan sát trực tiếp transcript endor-pta (v2.1.309–2.1.310).</li>
+      <li>Cấu trúc dòng: quan sát trực tiếp transcript sample-app (v2.1.309–2.1.310).</li>
     </ul>
   </div>
 </article>

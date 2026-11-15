@@ -659,8 +659,8 @@ dialog.modal.qk { margin-top: 12vh; width: min(600px, calc(100% - 32px)); }
       <a class="brand" href="#" title="Trang chủ"><span class="key icon primary"><svg class="ic"><use href="#i-term"/></svg></span><span class="home-txt">← Trang chủ</span></a>
       <nav class="seg well" aria-label="Trang quản lý"><a href="#" aria-current="page">Accounts</a><a href="#">Projects</a></nav>
       <span class="sp"></span>
-      <a class="chip well" href="#" title="khnguyen.learning@gmail.com · Phiên 48% · Tuần 91%">
-        <span class="led ok"></span><span class="chip-email ell">khnguyen.learning@gmail.com</span>
+      <a class="chip well" href="#" title="an.nguyen.demo@example.com · Phiên 48% · Tuần 91%">
+        <span class="led ok"></span><span class="chip-email ell">an.nguyen.demo@example.com</span>
         <span class="lims lim-full mono">Phiên <b>48%</b> · Tuần <b class="w">91%</b></span><span class="lims lim-short mono"><b>48%</b>·<b class="w">91%</b></span>
       </a>
       <button class="key icon" title="Tìm project (Ctrl K)" aria-label="Tìm project"><svg class="ic"><use href="#i-search"/></svg></button>
@@ -673,7 +673,7 @@ dialog.modal.qk { margin-top: 12vh; width: min(600px, calc(100% - 32px)); }
       <div class="rack">
         <article class="mod panel">
           <div class="rail"><span class="led ok"></span><span class="lbl ok-t">Sẵn sàng</span><span class="sp"></span><span class="plate">PRO</span></div>
-          <div class="who"><div class="avatar sm">T</div><div style="min-width:0"><div class="nm sm"><span class="ell">Trần Minh</span></div><div class="mail ell">pnknguyen0211@gmail.com · Cá nhân</div></div></div>
+          <div class="who"><div class="avatar sm">T</div><div style="min-width:0"><div class="nm sm"><span class="ell">Trần Minh</span></div><div class="mail ell">binh.tran.demo@example.com · Cá nhân</div></div></div>
           <div class="lims2">
             <div class="lim"><div class="row">Phiên <b>12%</b></div><span class="meter" style="display:block;--p:12"><i></i></span><div class="rs">reset 15:20 hôm nay</div></div>
             <div class="lim"><div class="row">Tuần <b>34%</b></div><span class="meter" style="display:block;--p:34"><i></i></span><div class="rs">reset 09:00 · 29/10</div></div>
@@ -707,16 +707,16 @@ const HELLO_WAIT = 'Đang chờ Windows Hello… (hộp thoại có thể nằm 
 
 /* Folders Claude Code opened (suggestions) */
 const SUGS = [
-  ['claude-account-dashboard', 'C:\\Users\\pnkng\\OneDrive\\Desktop\\Hiptech\\claude-custom\\claude-account-dashboard', '21:41'],
-  ['web-client', 'C:\\Users\\pnkng\\work\\hiptech-crm\\apps\\web-client', 'Hôm qua'],
-  ['landing-2026', 'C:\\Users\\pnkng\\work\\landing-2026', '01/10'],
+  ['claude-account-dashboard', 'C:\\Users\\owner\\OneDrive\\Desktop\\Hiptech\\claude-custom\\claude-account-dashboard', '21:41'],
+  ['web-client', 'C:\\Users\\owner\\work\\hiptech-crm\\apps\\web-client', 'Hôm qua'],
+  ['landing-2026', 'C:\\Users\\owner\\work\\landing-2026', '01/10'],
 ];
 const sugList = (n = 3) => `<div class="sugs well">${SUGS.slice(0, n).map(([nm, p, t]) => `<button class="sug" type="button">${ico('folder')}<span class="n">${nm}</span><span class="path"><bdi>${p}</bdi></span><span class="tm">${t}</span></button>`).join('')}</div>`;
 const helloBox = (busy, t, s) => `<div class="hello well${busy ? ' busy' : ''}"><span class="sensor">${ico('finger')}</span><span class="t">${t}</span><span class="s">${s}</span></div>`;
 
 const SESS = [
-  { t: 'Project page v4: tabs Conversations / Source / Harness', w: 'interactive · C:\\Users\\pnkng\\OneDrive\\Desktop\\Hiptech\\claude-custom\\claude-account-dashboard', anc: true },
-  { t: 'Sửa đếm ngược reset khi máy đổi múi giờ', w: 'background · C:\\Users\\pnkng\\work\\hiptech-crm' },
+  { t: 'Project page v4: tabs Conversations / Source / Harness', w: 'interactive · C:\\Users\\owner\\OneDrive\\Desktop\\Hiptech\\claude-custom\\claude-account-dashboard', anc: true },
+  { t: 'Sửa đếm ngược reset khi máy đổi múi giờ', w: 'background · C:\\Users\\owner\\work\\hiptech-crm' },
   { t: 'Claude in Chrome', w: 'chrome-bridge · Chrome tự mở lại khi cần' },
 ];
 const sessList = (rows) => `<div class="slist well">${rows.map((s) => `<div class="srow${s.new ? ' new' : ''}">${led(s.new ? 'warn' : 'ok')}<span class="t">${s.t}</span>${s.anc ? '<span class="plate warn">CHỨA DASHBOARD</span>' : s.new ? '<span class="plate warn">MỚI</span>' : '<span></span>'}<span class="w">${wLine(s.w)}</span></div>`).join('')}</div>`;
@@ -731,8 +731,8 @@ const DIALOGS = {
     label: 'Kết nối account',
     states: { start: 'Bắt đầu', waiting: 'Chờ đăng nhập', connected: 'Đã kết nối', duplicate: 'Trùng account' },
     render(st) {
-      const email = `<div class="field"><span class="lbl">Email · không bắt buộc</span><div class="inp well">${ico('search', 'display:none')}<input placeholder="Gợi ý cho trang đăng nhập Claude" value="${st === 'start' ? '' : 'hoa.le@gmail.com'}" ${st === 'start' ? '' : 'disabled'}></div></div>`;
-      const profile = `<div class="kvs well"><span class="lbl">Tên</span><span class="v">Lê Hoa</span><span class="lbl">Email</span><span class="v">hoa.le@gmail.com</span><span class="lbl">Tổ chức</span><span class="v">Cá nhân</span><span class="lbl">Gói</span><span class="v"><span class="plate">PRO</span></span></div>`;
+      const email = `<div class="field"><span class="lbl">Email · không bắt buộc</span><div class="inp well">${ico('search', 'display:none')}<input placeholder="Gợi ý cho trang đăng nhập Claude" value="${st === 'start' ? '' : 'hoa.le@example.com'}" ${st === 'start' ? '' : 'disabled'}></div></div>`;
+      const profile = `<div class="kvs well"><span class="lbl">Tên</span><span class="v">Lê Hoa</span><span class="lbl">Email</span><span class="v">hoa.le@example.com</span><span class="lbl">Tổ chức</span><span class="v">Cá nhân</span><span class="lbl">Gói</span><span class="v"><span class="plate">PRO</span></span></div>`;
       const body = {
         start: `${email}${status('', 'Đăng nhập Claude để kết nối. Nút Lưu chỉ mở khi kết nối thành công.')}`,
         waiting: `${email}<div class="kvs well" style="grid-template-columns:1fr">
@@ -740,7 +740,7 @@ const DIALOGS = {
             <div style="display:flex;gap:8px;flex-wrap:wrap">${key('Mở lại trang đăng nhập', 'sm', 'ext')}</div></div>
           <div class="field"><span class="lbl">Trang báo lỗi? Dán code vào đây</span><div class="inp well"><input class="mono" placeholder="Code từ trang đăng nhập"><button class="key sm" type="button">Gửi code</button></div></div>`,
         connected: `${status('ok', `${led('ok')}<span>Đã kết nối. Kiểm tra đúng account rồi bấm Lưu.</span>`)}${profile}`,
-        duplicate: `${status('err', `${led('danger')}<span>Account hoa.le@gmail.com đã có trong dashboard. Đăng nhập một account khác.</span>`)}${profile}`,
+        duplicate: `${status('err', `${led('danger')}<span>Account hoa.le@example.com đã có trong dashboard. Đăng nhập một account khác.</span>`)}${profile}`,
       }[st];
       const right = {
         start: key('Huỷ') + key('Lưu', '', '', 'disabled') + key('Đăng nhập Claude', 'primary', 'ext'),
@@ -762,9 +762,9 @@ const DIALOGS = {
         none: `<p class="m-sub">Không có session Claude Code nào đang chạy. Không có gì cần đóng.</p>`,
       }[st];
       const list = st === 'checking' ? `<div class="slist well" style="gap:14px;padding:16px 14px"><div class="ghost-row" style="width:70%"></div><div class="ghost-row" style="width:52%"></div><div class="ghost-row" style="width:61%"></div></div>`
-        : st === 'none' ? '' : sessList(st === 'changed' ? [...SESS, { t: 'Test của apps/web', w: 'interactive · C:\\Users\\pnkng\\work\\hiptech-crm\\apps\\web', new: true }] : SESS);
+        : st === 'none' ? '' : sessList(st === 'changed' ? [...SESS, { t: 'Test của apps/web', w: 'interactive · C:\\Users\\owner\\work\\hiptech-crm\\apps\\web', new: true }] : SESS);
       const sub = `<div class="mail ell" style="margin-top:2px">Mọi terminal, VS Code và session mới dùng account này tới lần chuyển sau</div>`;
-      return head('Chuyển cả máy sang pnknguyen0211@gmail.com?', sub) + `<div class="m-bd">${summary}${list}</div>`
+      return head('Chuyển cả máy sang binh.tran.demo@example.com?', sub) + `<div class="m-bd">${summary}${list}</div>`
         + foot('', key('Huỷ') + key(st === 'none' ? 'Chuyển' : 'Đóng hết & chuyển', 'primary', 'swap', st === 'checking' ? 'disabled' : ''));
     },
   },
@@ -774,7 +774,7 @@ const DIALOGS = {
     render(st) {
       const busy = st === 'hello';
       return head('Xoá account Trần Minh?') + `<div class="m-bd">
-        <div class="kvs well"><span class="lbl">Email</span><span class="v">pnknguyen0211@gmail.com</span><span class="lbl">Gói</span><span class="v"><span class="plate">PRO</span></span><span class="lbl">Trạng thái</span><span class="v ok-t">Đang kết nối</span><span class="lbl">Kho token</span><span class="v path"><bdi>C:\\Users\\pnkng\\.claude-acc-2</bdi></span></div>
+        <div class="kvs well"><span class="lbl">Email</span><span class="v">binh.tran.demo@example.com</span><span class="lbl">Gói</span><span class="v"><span class="plate">PRO</span></span><span class="lbl">Trạng thái</span><span class="v ok-t">Đang kết nối</span><span class="lbl">Kho token</span><span class="v path"><bdi>C:\\Users\\owner\\.claude-acc-2</bdi></span></div>
         <button class="chk well" type="button" role="switch" aria-checked="true"><span class="sw"></span><span class="t">Xoá luôn kho token</span><span class="s">Đăng xuất rồi xoá thư mục <code class="mono">~/.claude-acc-2</code>. Không hoàn tác được.</span></button>
         ${helloBox(busy, 'Cần Windows Hello', 'Xác nhận bằng PIN / vân tay, chỉ dùng cho đúng lần xoá này.')}
         ${st === 'hello' ? status('warn', `${led('warn', true)}<span>${HELLO_WAIT}</span>`) : st === 'refused' ? status('err', `${led('danger')}<span>Kho còn dữ liệu kiểu cũ chưa gộp vào ~/.claude. Chuyển sang account này một lần để gộp, hoặc xoá mà giữ thư mục.</span>`) : ''}
@@ -801,13 +801,13 @@ const DIALOGS = {
       const busy = st === 'hello';
       return head('Bật memory dùng chung', `<div class="mail ell" style="margin-top:2px">claude-custom</div>`) + `<div class="m-bd">
         <div class="kvs well">
-          <span class="lbl">Gốc dự án</span><span class="v path"><bdi>C:\\Users\\pnkng\\OneDrive\\Desktop\\Hiptech\\claude-custom</bdi></span>
+          <span class="lbl">Gốc dự án</span><span class="v path"><bdi>C:\\Users\\owner\\OneDrive\\Desktop\\Hiptech\\claude-custom</bdi></span>
           <span class="lbl">Loại</span><span class="v"><span class="plate">GIT</span></span>
           <span class="lbl">Memory chung</span><span class="v">.claude/memory · 0 file</span>
           <span class="lbl">Ghi vào</span><span class="v">.claude/settings.local.json</span>
         </div>
         <div class="field"><span class="lbl">Account trên máy</span>
-          <div class="slist well"><div class="srow">${led('ok')}<span class="t">khnguyen.learning@gmail.com</span><span class="plate">5 MEMORY</span><span class="w">đã trust · 5 memory riêng sẽ được gộp vào thư mục chung</span></div></div></div>
+          <div class="slist well"><div class="srow">${led('ok')}<span class="t">an.nguyen.demo@example.com</span><span class="plate">5 MEMORY</span><span class="w">đã trust · 5 memory riêng sẽ được gộp vào thư mục chung</span></div></div></div>
         <p class="note">Memory riêng cũ vẫn giữ làm bản dự phòng. Thêm <code>.claude/memory/</code> và <code>settings.local.json</code> vào <code>.git/info/exclude</code>.</p>
         ${busy ? status('warn', `${led('warn', true)}<span>${HELLO_WAIT}</span>`) : ''}
       </div>` + foot(key('Quay lại', 'flat'), key('Huỷ') + key('Bật bằng Windows Hello', 'primary', 'finger', busy ? 'disabled' : ''));
@@ -828,7 +828,7 @@ const DIALOGS = {
       const edit = st === 'edit' || st === 'remove';
       const hues = ['#c96442', '#3d6fd1', '#2f9e6e', '#8f5fd6', '#d6a12f', '#d64f7f'];
       const body = `
-        <div class="field"><span class="lbl">Thư mục</span><div class="inp well">${ico('folder')}<span class="path" style="flex:1"><bdi>C:\\Users\\pnkng\\OneDrive\\Desktop\\Hiptech\\claude-custom\\claude-account-dashboard</bdi></span><button class="key sm" type="button">Đổi</button></div></div>
+        <div class="field"><span class="lbl">Thư mục</span><div class="inp well">${ico('folder')}<span class="path" style="flex:1"><bdi>C:\\Users\\owner\\OneDrive\\Desktop\\Hiptech\\claude-custom\\claude-account-dashboard</bdi></span><button class="key sm" type="button">Đổi</button></div></div>
         ${edit ? '' : `<div class="hint well">${ico('git')}<span>Thư mục nằm trong repo git <b>claude-custom</b>. Dùng gốc repo?</span><button class="key sm" type="button">Dùng gốc repo</button></div>`}
         <div class="field"><span class="lbl">Tên gợi nhớ</span><div class="inp well"><input value="${edit ? 'Claude dashboard' : 'claude-account-dashboard'}" maxlength="60"></div></div>
         <div class="field"><span class="lbl">Màu</span><div class="swatches" role="radiogroup" aria-label="Màu">${hues.map((h, i) => `<button class="swc" type="button" role="radio" aria-checked="${i === 0}" aria-label="Màu ${i + 1}" style="--hue:${h}"></button>`).join('')}</div></div>
@@ -860,9 +860,9 @@ const DIALOGS = {
     states: { list: 'Có kết quả', none: 'Không khớp' },
     render(st) {
       const rows = [
-        ['CW', '#4b6fbf', '<mark>CR</mark>M · web client for the accountants', 'C:\\Users\\pnkng\\work\\hiptech-crm\\apps\\web-client', 0],
-        ['CR', '#3c8f63', 'Hiptech <mark>CR</mark>M API', 'C:\\Users\\pnkng\\work\\hiptech-crm\\api', 1],
-        ['CD', '#c4673f', 'Claude dashboa<mark>r</mark>d', 'C:\\Users\\pnkng\\OneDrive\\Desktop\\Hiptech\\claude-custom\\claude-account-dashboard', 2],
+        ['CW', '#4b6fbf', '<mark>CR</mark>M · web client for the accountants', 'C:\\Users\\owner\\work\\hiptech-crm\\apps\\web-client', 0],
+        ['CR', '#3c8f63', 'Hiptech <mark>CR</mark>M API', 'C:\\Users\\owner\\work\\hiptech-crm\\api', 1],
+        ['CD', '#c4673f', 'Claude dashboa<mark>r</mark>d', 'C:\\Users\\owner\\OneDrive\\Desktop\\Hiptech\\claude-custom\\claude-account-dashboard', 2],
       ];
       const list = st === 'none' ? `<p class="m-sub" style="padding:8px 4px">Không có project nào khớp “xyz”. Thêm project ở trang Projects.</p>`
         : `<div style="display:grid;gap:2px">${rows.map(([ini, hue, t, p, run], i) => `<button class="qrow${i === 0 ? ' sel' : ''}" type="button"><span class="cap" style="--hue:${hue}">${ini}</span><span class="t">${t}</span>${run ? `<span class="run">${led('ok', true)}${run}</span>` : '<span></span>'}<span class="path"><bdi>${p}</bdi></span></button>`).join('')}</div>`;

@@ -20,6 +20,8 @@ export interface ErrorParams {
   /** The one-time JSON → app.db import read back something else than the file: nothing was kept. */
   APP_DB_IMPORT_FAILED: { file: string };
   SETTING_INVALID: { key: string };
+  /** The server's port is taken (another dashboard, or another program): only printed on the console at startup. */
+  PORT_IN_USE: { port: number };
 
   // Account registry and lifecycle
   ACCOUNT_NOT_FOUND: None;

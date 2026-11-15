@@ -22,7 +22,7 @@ before(async () => {
   app = await startTestServer();
   base = `http://localhost:${app.port}`;
   browser = await launchBrowser();
-  sandbox.seed([{ id: 'a', uuid: 'uuid-a', email: 'khnguyen.learning@gmail.com', active: true }]);
+  sandbox.seed([{ id: 'a', uuid: 'uuid-a', email: 'an.nguyen.demo@example.com', active: true }]);
 });
 afterEach(async () => {
   app.auth.authenticated = true;

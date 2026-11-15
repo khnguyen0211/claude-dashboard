@@ -1,7 +1,7 @@
 # Plan 07 — Cache guard: cảnh báo trước khi gửi prompt vào session có cache đã nguội
 
 > Viết 25/10/2026. Claude Code **2.1.310** · Node 24.13.0 · Windows 11. Theo luật 11 (`docs/claude-code-integration.md`) và luật 12
-> (`docs/feature-workflow.md`). Quyết định: `docs/decisions.md` #59. Bối cảnh: `learning/case-studies/2026-10-25-endor-pta-continue.html`
+> (`docs/feature-workflow.md`). Quyết định: `docs/decisions.md` #59. Bối cảnh: `learning/case-studies/2026-10-25-sample-app-continue.html`
 > (một prompt `continue` ăn 14% hạn mức phiên vì cache 1 giờ đã nguội, phải ghi lại 664K token).
 > **Trạng thái: phase 1 xong và đã cài trên máy chủ dự án (chờ review, xem §5 "chưa kiểm"). Phase 2 = §7–§13, viết 25/10 tối,
 > chờ chủ dự án review sáng 26/10 rồi mới code.** Mockup: `mockups/cache-guard-terminal-v1.html`, `mockups/switch-cache-cost-v1.html`.
@@ -208,7 +208,7 @@ Ranh giới: `claude-code-boundary.test.ts` không cần từ mới (file trạn
 
 ### 10.2 Thanh trạng thái (một dòng, ưu tiên từ trên xuống)
 **Thứ tự đổi so với phase 1**: trạng thái cache (+ cảnh báo hạn mức) **đứng đầu**, rồi thư mục, rồi model. Terminal hẹp cắt cuối
-dòng; mockup 390 px cho thấy kiểu cũ ("Opus · endor-pta · …") làm mất đúng phần quan trọng.
+dòng; mockup 390 px cho thấy kiểu cũ ("Opus · sample-app · …") làm mất đúng phần quan trọng.
 
 | Trạng thái | Chữ |
 |---|---|

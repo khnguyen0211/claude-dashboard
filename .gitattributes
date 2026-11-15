@@ -1,0 +1,15 @@
+# Line endings are fixed by the repo, not by each clone's Git settings. Git for Windows defaults to
+# core.autocrlf=true, which checked every file out with CRLF: Prettier (endOfLine "lf") then failed on
+# ~190 files and `npm run check` was red on a fresh clone.
+* text=auto eol=lf
+
+# cmd.exe needs CRLF: with LF only, `goto` / labels in .bat files can jump to the wrong place
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets: never touched
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.db binary

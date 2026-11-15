@@ -15,8 +15,8 @@ before(async () => {
   base = `http://localhost:${app.port}`;
   browser = await launchBrowser();
   sandbox.seed([
-    { id: 'a', uuid: 'uuid-a', email: 'khnguyen.learning@gmail.com', active: true },
-    { id: 'b', uuid: 'uuid-b', email: 'pnknguyen0211@gmail.com' },
+    { id: 'a', uuid: 'uuid-a', email: 'an.nguyen.demo@example.com', active: true },
+    { id: 'b', uuid: 'uuid-b', email: 'binh.tran.demo@example.com' },
   ]);
 });
 after(async () => {
