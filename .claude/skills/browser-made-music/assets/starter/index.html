@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music made by the browser</title>
+<!-- Listening page. Needs a server (modules): `python -m http.server` in this folder. In the console: await measureAll() -->
+<style>
+  :root { color-scheme: light dark; --ground: light-dark(#dfe9e8, #0b1d28); --card: light-dark(#fbfdfc, #12303f); --ink: light-dark(#0e2b33, #e9f3f2); --mut: light-dark(#47666b, #9dbcc2); --acc: light-dark(#0b6470, #ffc46b); font: 16px/1.5 system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; color: var(--ink); background: var(--ground); }
+  main { width: min(560px, 100%); }
+  h1 { margin: 0 0 4px; font-size: 26px; line-height: 1.25; }
+  p { margin: 0 0 24px; color: var(--mut); }
+  ul { display: grid; gap: 10px; margin: 0 0 24px; padding: 0; list-style: none; }
+  li button { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 60px; padding: 0 20px; border: 1px solid transparent; border-radius: 14px; font: inherit; font-weight: 600; color: inherit; background: var(--card); cursor: pointer; text-transform: capitalize; }
+  li button[aria-pressed='true'] { border-color: var(--acc); }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+  svg { width: 26px; flex: none; fill: none; stroke: var(--acc); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  [aria-pressed='false'] .waves, [aria-pressed='true'] .cross { display: none; }
+  label { display: flex; align-items: center; gap: 14px; color: var(--mut); }
+  input { flex: 1; accent-color: var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Music made by the browser</h1>
+  <p>Silent until you press a speaker. No sound file is loaded.</p>
+  <ul></ul>
+  <label>Volume <input type="range" min="0" max="1" step="0.01" value="1"></label>
+</main>
+<script type="module">
+  import { measure } from './engine/measure.js';
+  import { MusicPlayer } from './engine/player.js';
+  import { SCORES } from './scores/index.js';
+
+  const player = new MusicPlayer();
+  const keys = Object.entries(SCORES).map(([name, score]) => {
+    const key = Object.assign(document.createElement('button'), { type: 'button' });
+    key.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="waves" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>`;
+    key.append(name);
+    key.addEventListener('click', () => {
+      if (player.playing === score) player.stop();
+      else player.play(score);
+      show();
+    });
+    document.querySelector('ul').appendChild(document.createElement('li')).append(key);
+    return { key, score };
+  });
+  const show = () => keys.forEach(({ key, score }) => key.setAttribute('aria-pressed', String(player.playing === score)));
+  show();
+  document.querySelector('input').addEventListener('input', (e) => (player.volume = Number(e.target.value)));
+
+  window.measureAll = async () => {
+    const all = {};
+    for (const [name, score] of Object.entries(SCORES)) all[name] = await measure(score);
+    console.table(all);
+    return all;
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme packs</title>
+<!-- Demo page. Needs a server (modules): `python -m http.server` in this folder. -->
+<link rel="stylesheet" href="tokens.css">
+<script type="module" blocking="render">
+  import { restoreScenery } from './themes/current.js';
+  import { dressPage } from './themes/colours/dress-page.js';
+  document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  restoreScenery();
+  dressPage();
+</script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--bg); font: 16px/1.5 system-ui, sans-serif; }
+  main { position: relative; z-index: 2; display: grid; gap: 28px; width: min(980px, 100% - 40px); margin: auto; padding: 56px 0 90px; }
+  h1 { margin: 0; font-size: 30px; line-height: 1.2; } h2 { margin: 0; font-size: 17px; } p { margin: 0; color: var(--mut); }
+  .bar, .keys { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .bar h1 { flex: 1 1 240px; }
+  button { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line2); border-radius: 10px; color: var(--ink); background: var(--p1); font: inherit; cursor: pointer; }
+  button:hover { background: var(--p2); } button:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+  button[aria-pressed='true'] { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); } .btn.primary { border-color: transparent; color: var(--on-acc); background: var(--acc); font-weight: 600; }
+  svg { width: 20px; fill: none; stroke: var(--acc-t); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  section { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; margin-top: 16px; }
+  article { display: grid; gap: 12px; align-content: start; padding: 22px; border-radius: 14px; background: var(--p1); }
+  meter { display: none; } .track { height: 8px; border-radius: 9px; background: var(--track); overflow: hidden; } .track i { display: block; height: 100%; border-radius: 9px; background: var(--data); }
+  .warn { color: var(--warn); } .run { color: var(--run); } article button { justify-self: start; }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar"><h1>One choice changes the whole page</h1><button id="mode" type="button">Light / dark</button></div>
+  <div class="keys" role="group" aria-label="Theme"></div>
+  <section data-ledges>
+    <article data-ledge><h2>Things land here</h2><p>The page only marks where: <code>data-ledge</code>. It never knows which theme is on.</p><button class="btn primary" type="button">Main action</button></article>
+    <article data-ledge><h2>Figures keep their meaning</h2><p>Bars take the theme, a warning does not.</p><div class="track"><i style="width: 62%"></i></div><p class="warn">Warning colour</p></article>
+    <article data-ledge><h2>Text stays readable</h2><p>Hue and strength come from the pack, luminance from the design.</p><p class="run">Running</p></article>
+  </section>
+</main>
+<scenery-weather place="sheet" ground="14" aria-hidden="true"></scenery-weather>
+<script type="module">
+  import './themes/weather/scenery-weather.js';
+  import { chooseScenery, currentChoice } from './themes/current.js';
+  import { AUTO, FESTIVALS, OFF, SEASONS } from './themes/registry.js';
+
+  const row = document.querySelector('.keys');
+  const choices = [{ id: AUTO, name: 'Auto' }, ...SEASONS, ...FESTIVALS, { id: OFF, name: 'None' }];
+  const keys = choices.map(({ id, name, sign }) => {
+    const key = Object.assign(document.createElement('button'), { type: 'button', innerHTML: sign ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${sign}"/></svg>` : '' });
+    key.append(name);
+    key.dataset.choice = id;
+    key.addEventListener('click', () => (chooseScenery(id), show()));
+    row.append(key);
+    return key;
+  });
+  const show = () => keys.forEach((key) => key.setAttribute('aria-pressed', String(key.dataset.choice === currentChoice())));
+  show();
+  document.querySelector('#mode').addEventListener('click', () => {
+    const { dataset } = document.documentElement;
+    dataset.theme = dataset.theme === 'dark' ? 'light' : 'dark';
+  });
+</script>
+</body>
+</html>

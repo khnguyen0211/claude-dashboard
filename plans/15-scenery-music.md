@@ -28,6 +28,8 @@ Mỗi mùa / lễ có một bài nhạc nền riêng, tắt sẵn, bật bằng 
 
 **Chưa làm**: thanh âm lượng riêng (dùng âm lượng của Windows cho trình duyệt).
 
+**Hạn chế đã biết, giữ nguyên** (quyết định 86): trang chủ ↔ trang quản trị là hai document, trình duyệt tắt âm thanh khi nạp trang mới. Đo trên Edge thật: im 1,3–1,7 giây rồi to dần, và bắt đầu lại từ đầu đoạn 2 ô nhịp.
+
 ## 2. Ma trận hành vi ↔ test
 | # | Hành vi | Test |
 |---|---|---|

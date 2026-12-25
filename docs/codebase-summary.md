@@ -9,6 +9,8 @@ CLAUDE.md                         Import @AGENTS.md + điều riêng cho Claude 
 .claude/settings.json             Hook cho agent: .claude/hooks/agent-guard.mjs (chặn chạy không sandbox, đụng token thật; hỏi trước commit),
                                   .claude/hooks/verify-before-stop.mjs (check:fast khi agent sửa code rồi dừng)
 .claude/rules/                    Luật theo đường dẫn (tự nạp khi agent đụng file khớp): frontend, claude-code-acl, tokens-and-switch, tests
+.claude/skills/                   Bốn skill cho dự án khác (docs/signature-experience.md): signature-idea-pipeline, living-webgl-scene, seasonal-theme-packs, browser-made-music;
+                                  mỗi cái có SKILL.md, references/, bộ khởi đầu assets/starter/ (bản chép từ web/, không tự cập nhật); test: skill-starters.test.ts
 docs/                             Tầm nhìn, thiết kế, kiến trúc, chuẩn code, quyết định, lộ trình, vận hành, bản đồ này
 learning/                         Site học Claude Code cá nhân của chủ máy (HTML tĩnh, mở bằng file://), không thuộc app: bài khái niệm,
                                   case study, cẩm nang; learning/README.md = cách thêm bài; tools/session-usage-report.mjs đọc transcript

@@ -37,6 +37,7 @@ _Cập nhật: 25/12/2026._
 | 25/12/2026 | **Plan 13 — Cảnh theo mùa và lễ** (quyết định 80, 81), chờ chủ dự án review: bốn mùa + Tết, Valentine, Trung thu, Halloween, Giáng sinh, mỗi cái một gói cắm vào; ở trang chủ và trang quản lý; màu cả giao diện theo gói |
 | 25/12/2026 | **Plan 14 — Trang Projects: danh sách hoặc thẻ** (quyết định 84), chờ chủ dự án review: 5 dòng mỗi project, project lâu không dùng gập sẵn, đầu nhóm dính khi cuộn |
 | 25/12/2026 | **Plan 15 — Nhạc nền theo cảnh** (quyết định 85), chờ chủ dự án nghe: 9 mùa / lễ + tiếng biển, tắt sẵn, trình duyệt tự tạo |
+| 25/12/2026 | **Bốn skill dùng lại được** (quyết định 86): ý tưởng, cảnh WebGL, gói theme, nhạc trình duyệt tự tạo; bài học: `docs/signature-experience.md` |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 | Việc | Ghi chú |

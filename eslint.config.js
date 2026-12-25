@@ -24,6 +24,8 @@ export default tseslint.config(
   { files: ['dashboard/**', 'public/**', 'web/**', 'learning/assets/**'], languageOptions: { globals: { ...globals.browser, SimpleWebAuthnBrowser: 'readonly' } } },
   // Mockups (decision 67): static prototypes opened from file://, classic <script>s that share globals across files
   { files: ['mockups/**/*.js'], languageOptions: { sourceType: 'script', globals: globals.browser }, rules: { 'no-undef': 'off' } },
+  // Skills handed to other projects: browser starters, Node checkers
+  { files: ['.claude/skills/**'], languageOptions: { globals: { ...globals.browser, ...globals.node } } },
   // TypeScript: only erasable syntax (Node strips types), type-only imports marked as such
   {
     files: ['**/*.ts'],

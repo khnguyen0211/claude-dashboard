@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A living scene</title>
+<!-- Demo page. Needs a server (modules): `python -m http.server` in this folder. ?subject=sail-boat&hour=18.6&theme=dark&lit -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #fff; font: 16px/1.5 system-ui, sans-serif; }
+  living-scene { position: fixed; inset: 0; display: block; } living-scene canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .7s; } living-scene.is-ready canvas { opacity: 1; }
+  main { position: relative; display: grid; align-content: end; gap: 10px; min-height: 100vh; padding: 40px clamp(20px, 5vw, 72px); }
+  form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-self: start; padding: 10px; border-radius: 16px; background: rgb(6 26 38 / .62); }
+  button, select, label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; color: inherit; background: rgb(255 255 255 / .12); font: inherit; }
+  option { color: #0e2b33; } button { cursor: pointer; } button:hover { background: rgb(255 255 255 / .22); } button[aria-pressed='true'] { color: #2b1a00; background: #ffc46b; }
+  :focus-visible { outline: 3px solid #ffc46b; outline-offset: 2px; } input { accent-color: #ffc46b; }
+</style>
+</head>
+<body>
+<living-scene aria-hidden="true"></living-scene>
+<main>
+  <form>
+    <select name="subject" aria-label="Subject"><option value="lighthouse">Lighthouse</option><option value="sail-boat">Sailing boat</option></select>
+    <label>Hour <input name="hour" type="range" min="0" max="24" step="0.1"></label>
+    <button type="button" id="theme" aria-pressed="false">Evening</button>
+    <button type="button" id="lit" aria-pressed="false">Light the lamp</button>
+  </form>
+</main>
+<script type="module">
+  const [asked, form, scene] = [new URLSearchParams(location.search), document.forms[0], document.querySelector('living-scene')];
+  const now = new Date();
+  form.hour.value = asked.get('hour') ?? now.getHours() + now.getMinutes() / 60;
+  form.subject.value = asked.get('subject') ?? 'lighthouse';
+  document.documentElement.dataset.theme = asked.get('theme') ?? 'light';
+  scene.setAttribute('subject', form.subject.value);
+  scene.setAttribute('hour', form.hour.value);
+  await import('./living-scene.js');
+  const press = (key, on) => key.setAttribute('aria-pressed', String(on));
+  const lit = (on) => (scene.toggleAttribute('lit', on), press(form.lit, on));
+  lit(asked.has('lit'));
+  press(form.theme, document.documentElement.dataset.theme === 'dark');
+  form.lit.addEventListener('click', () => lit(!scene.hasAttribute('lit')));
+  form.hour.addEventListener('input', () => scene.setAttribute('hour', form.hour.value));
+  form.theme.addEventListener('click', () => {
+    const { dataset } = document.documentElement;
+    dataset.theme = dataset.theme === 'dark' ? 'light' : 'dark';
+    press(form.theme, dataset.theme === 'dark');
+  });
+  form.subject.addEventListener('change', () => {
+    asked.set('subject', form.subject.value);
+    location.search = asked; // another subject = another shader: a new picture
+  });
+</script>
+</body>
+</html>
