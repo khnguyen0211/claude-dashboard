@@ -47,13 +47,13 @@ function conversation(dir, id = SESSION) {
 async function projectsPage(width = 1366) {
   const ui = await openPage(browser, { width, height: 900 });
   await ui.page.goto(`${base}/manage/projects/`);
-  await ui.page.locator('.p-card:not(.is-ghost), .p-empty').first().waitFor();
+  await ui.page.locator('tbody[data-project], .ad-first').first().waitFor();
   await ui.page.waitForLoadState('networkidle');
   return ui;
 }
 
 const toast = (ui, text) => ui.page.locator('#toast.show', { hasText: text }).waitFor();
-const card = (ui, name) => ui.page.locator('.p-card', { hasText: name });
+const card = (ui, name) => ui.page.locator('tbody[data-project]', { has: ui.page.locator('.gr-name', { hasText: name }) });
 
 test('first visit: add a folder Claude Code opened in one click, open Claude there, then its page lists what to continue', async () => {
   sandbox.seed([ACTIVE]);
@@ -64,14 +64,14 @@ test('first visit: add a folder Claude Code opened in one click, open Claude the
   const ui = await projectsPage();
   try {
     // "Thêm" on a suggestion: the form opens with the folder and the name it proposes
-    await ui.page.locator('.p-empty .fs-row', { hasText: 'hiptech-crm' }).click();
+    await ui.page.locator('.ad-first .fs-row', { hasText: 'hiptech-crm' }).click();
     await ui.page.locator('#project-form[open] #pf-status.ok').waitFor();
     assert.equal(await ui.page.locator('#pf-name').inputValue(), 'hiptech-crm');
     await ui.page.locator('#pf-save').click();
     await toast(ui, 'Đã thêm hiptech-crm');
     await card(ui, 'hiptech-crm').waitFor();
 
-    // Never used: one "▶ Mở Claude" = a new session with a fresh id, in the folder, with the machine's account
+    // Never used: "Mới" = a new session with a fresh id, in the folder, with the machine's account
     await card(ui, 'hiptech-crm').locator('[data-cmd="new"]').click();
     await toast(ui, 'Session mới · hiptech-crm · active@x.com');
     const first = opened.at(-1);
@@ -80,13 +80,12 @@ test('first visit: add a folder Claude Code opened in one click, open Claude the
     assert.match(first.session.sessionId, /^[0-9a-f-]{36}$/);
     assert.equal(first.terminal, 'powershell');
 
-    // Once Claude Code wrote a conversation there: no guessing "the latest" (decision 53) — the card offers a new one,
-    // its name opens the project's conversations to pick from
+    // Once Claude Code wrote a conversation there: no guessing "the latest" (decision 53) — the table lists them,
+    // the project's name opens its page to pick from
     conversation(crm);
     await ui.page.reload();
-    await card(ui, 'hiptech-crm').locator('[data-cmd="new"]', { hasText: '+ Mới' }).waitFor();
-    assert.equal(await card(ui, 'hiptech-crm').locator('[data-cmd="continue"]').count(), 0);
-    await card(ui, 'hiptech-crm').locator('.p-link').click();
+    await card(ui, 'hiptech-crm').waitFor();
+    await card(ui, 'hiptech-crm').locator('.gr-name').click();
     await ui.page.waitForURL(/\/manage\/projects\/detail\/\?id=/);
     assert.deepEqual(ui.errors, []);
   } finally {
@@ -132,7 +131,8 @@ test('edit: rename and pin through ⋯, then remove from the list (asks twice, t
     await ui.page.locator('#pf-pinned').check();
     await ui.page.locator('#pf-save').click();
     await toast(ui, 'Đã lưu Landing 2026');
-    await card(ui, 'Landing 2026').locator('.p-pin').waitFor();
+    await card(ui, 'Landing 2026').waitFor();
+    assert.equal((await app.get('/api/projects')).body[0].pinned, true);
 
     await card(ui, 'Landing 2026').locator('[data-cmd="edit"]').click();
     await ui.page.locator('#project-form[open] #pf-remove').click();
@@ -140,7 +140,7 @@ test('edit: rename and pin through ⋯, then remove from the list (asks twice, t
     assert.equal((await app.get('/api/projects')).body.length, 1, 'the first click only asks');
     await ui.page.locator('#pf-remove').click();
     await toast(ui, 'Đã bỏ Landing 2026 khỏi danh sách');
-    await ui.page.locator('.p-empty').waitFor();
+    await ui.page.locator('.ad-first #empty-add').waitFor();
     assert.equal(fs.existsSync(dir), true, 'only the shortcut is removed');
     assert.deepEqual(ui.errors, []);
   } finally {
@@ -188,7 +188,7 @@ test('no account on the machine: opening is refused with the reason, nothing is 
   const ui = await openPage(browser, { width: 1366, height: 900, allowHttpErrors: ['/launch'] });
   try {
     await ui.page.goto(`${base}/manage/projects/`);
-    await ui.page.locator('#account-chip.is-warn').waitFor();
+    await ui.page.locator('.now.is-warn').waitFor();
     const before = opened.length;
     await card(ui, 'Alone').locator('[data-cmd="new"]').click();
     await toast(ui, 'Không mở được Alone');

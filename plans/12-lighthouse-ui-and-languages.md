@@ -25,7 +25,7 @@ Không đọc thêm gì. Trang chủ dùng đúng các API đã có (account, `/
   cho trang này; mở khoá xong thì lưu.
 - **Cảnh**: `web/admin/scene/`: `<lighthouse-scene>` (WebGL, không thư viện), vẽ cả cảnh khi có chuyện (vào trang, mở khoá, đổi account, sang phút mới), còn lại chỉ mặt nước gợn (quyết định 75). Shader biên dịch nền,
   không có WebGL thì còn nền trời CSS. Màu mực trên cảnh tự đổi theo độ sáng phía sau chữ.
-- **Trang chủ**: `public/admin/home.html` + `web/admin-home/`; dùng lại store, lệnh account, popup (đổi account ngay tại trang chủ). Trước khi mở khoá không gọi API nào có dữ liệu.
+- **Trang chủ**: `public/home.html` + `web/home/`; dùng lại store, lệnh account, popup (đổi account ngay tại trang chủ). Trước khi mở khoá không gọi API nào có dữ liệu.
 
 ## 3. Ma trận hành vi ↔ test
 | # | Hành vi | Test |
@@ -36,18 +36,19 @@ Không đọc thêm gì. Trang chủ dùng đúng các API đã có (account, `/
 | 4 | Không chữ tiếng Việt nào trong `web/` nằm ngoài `tr()`; HTML có đủ hai bản | `test/unit/project/ui-languages.test.ts` |
 | 5 | Các cách viết ngày, hạn mức, số lượt bằng tiếng Anh | `test/unit/web/english-wording.test.ts` |
 | 6 | Trời, biển theo giờ: bảng màu, vòng qua nửa đêm; bảng tối luôn tối | `test/unit/web/lighthouse-palette.test.ts` |
-| 7 | Trang chủ khoá: không gọi API dữ liệu, không lộ account; phím ngôn ngữ / màu | `test/ui/admin-home.ui.js` |
-| 8 | Mở khoá: ở lại trang chủ, hiện dữ liệu; mở Claude, đổi account, mở conversation, khoá lại | `test/ui/admin-home.ui.js` |
-| 9 | Mọi trang × 4 khổ × sáng / tối, khung đứng yên, mọi trạng thái cũ | `test/ui/admin-layout.ui.js`, `test/ui/admin-states.ui.js`, `test/ui/admin-actions.ui.js` |
-| 10 | Mọi trang bằng tiếng Anh × 4 khổ: không vỡ, không sót tiếng Việt | `test/ui/admin-english.ui.js` |
-| 11 | Hai giao diện cũ: bằng tiếng Việt không đổi, bằng tiếng Anh không vỡ | mọi `test/ui/*.ui.js` cũ, `test/ui/english-layout.ui.js` (cả hai giao diện) |
+| 7 | Trang chủ khoá: không gọi API dữ liệu, không lộ account; phím ngôn ngữ / màu | `test/ui/home.ui.js` |
+| 8 | Mở khoá: ở lại trang chủ, hiện dữ liệu; mở Claude, đổi account, mở conversation, khoá lại | `test/ui/home.ui.js` |
+| 9 | Mọi trang × 4 khổ × sáng / tối, khung đứng yên, mọi trạng thái cũ | `test/ui/layout.ui.js`, `test/ui/states.ui.js`, `test/ui/actions.ui.js` |
+| 10 | Mọi trang bằng tiếng Anh × 4 khổ: không vỡ, không sót tiếng Việt | `test/ui/english.ui.js` |
+| 11 | (bỏ: hai giao diện cũ đã gỡ, quyết định 79) | |
 | 12 | Nước trôi đều, không giật, chạy cả ngày không trôi quá xa | `test/unit/web/sea-drift.test.ts` |
-| 13 | Lúc cảnh chưa sẵn sàng: màu của giờ đó; lần sau là bức vẽ lần trước | `test/ui/admin-home.ui.js` |
-| 14 | Bấm menu: chỉ nội dung đổi, khung không vẽ lại; địa chỉ, Back / Forward, F5, Ctrl + bấm vẫn đúng | `test/ui/admin-actions.ui.js` |
-| 15 | Đồng hồ: chữ số không bị cắt, nằm giữa ô | `test/ui/admin-home.ui.js` |
+| 13 | Lúc cảnh chưa sẵn sàng: màu của giờ đó; lần sau là bức vẽ lần trước | `test/ui/home.ui.js` |
+| 14 | Bấm menu: chỉ nội dung đổi, khung không vẽ lại; địa chỉ, Back / Forward, F5, Ctrl + bấm vẫn đúng | `test/ui/actions.ui.js` |
+| 15 | Đồng hồ: chữ số không bị cắt, nằm giữa ô | `test/ui/home.ui.js` |
 
 ## 4. Khác dự kiến
 - Popup và hạn mức chuyển CSS từ `dashboard/admin/` sang `public/admin/`: trang chủ (công khai) dùng chung, mà `/manage/` cần phiên.
 - Hạn mức thứ ba trở đi (vd Opus) trên khối "đang dùng" ở Tổng quan là một dòng mảnh: mockup chỉ vẽ hai hạn mức.
 - Font "Public Sans" (`public/fonts/admin/`) app không dùng nữa; giữ file vì mockup v15 còn dùng.
 - Trên điện thoại, thanh trên của trang quản lý bỏ phím EN / VI và ☀ / ☾ cho vừa một hàng; cả hai có trong popup "Giao diện".
+- 25/12/2026, sau khi chủ dự án dùng thử: gỡ hai giao diện cũ và nút "Giao diện" (quyết định 79); đường dẫn trong plan này đã theo vị trí mới.

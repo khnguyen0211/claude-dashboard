@@ -144,10 +144,8 @@ export class Sandbox {
     const tables = db.all("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'");
     for (const { name } of tables) db.run(`DELETE FROM "${name}"`);
     db.run('PRAGMA foreign_keys = ON');
-    // `npm run test:ui:console` (plan 08): the run's UI survives every reset, as the owner's choice would
-    // The scenarios read Vietnamese; the default (English) has its own: test/characterization/languages.test.js, test/ui/admin-english.ui.js
+    // The scenarios read Vietnamese; the default (English) has its own: test/characterization/languages.test.js, test/ui/english.ui.js
     if (process.env.CAD_LANGUAGE !== 'default') new SqliteAppSettings(db).set('language', process.env.CAD_LANGUAGE ?? 'vi');
-    if (process.env.CAD_UI_THEME) new SqliteAppSettings(db).set('ui', process.env.CAD_UI_THEME);
     fs.rmSync(this.accountsFile, { force: true });
     fs.rmSync(this.claudeLog, { force: true });
   }

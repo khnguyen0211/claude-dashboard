@@ -1,10 +1,8 @@
-// The top bar's keys, wired the same way on every managed page (Accounts, Projects, a project's page; plan 08 Q5: the
-// three top bars are identical): Ctrl K opens the project launcher, the sliders open "Cài đặt", the lock ends the
-// session; plus the "Giao diện" key fixed in the screen's top right corner, as on the home page (decision 63). The
-// account chip is a component of its own (<account-chip>, web/projects/components/account-chip.ts).
+// The bar's keys, wired the same way on every managed page: Ctrl K opens the project launcher, the sliders open "Cài đặt", the lock
+// ends the session, EN | VI and the sun / moon change the look (web/shared/look-keys.ts). The account chip is a component
+// of its own (<account-chip>, web/projects/components/account-chip.ts).
 import type { ApiClient } from './api-client.ts';
-import { AppearanceMenu } from './appearance-menu.ts';
-import { changeLanguage, changeMode } from './appearance-picker.ts';
+import { changeLanguage, changeMode } from './change-appearance.ts';
 import { LookKeys } from './look-keys.ts';
 import type { Toast } from './toast.ts';
 
@@ -37,12 +35,7 @@ export function wireTopbar({ api, toast, launcher, settings, locked }: TopbarDep
     locked?.();
     location.href = '/';
   });
-  const keys = document.querySelector('look-keys'); // "Hải đăng" only
-  if (keys instanceof LookKeys) {
-    keys.init({ setLanguage: (l) => void changeLanguage(api, toast, l), setMode: (mode) => void changeMode(api, toast, mode) });
-  }
-  const menu = document.querySelector('appearance-menu');
-  if (!(menu instanceof AppearanceMenu)) throw new Error('page is missing <appearance-menu>');
-  // A managed page has a session; if it ended meanwhile, "Mở khoá" goes to the home page's Windows Hello gate
-  menu.init({ api, unlock: () => location.assign('/') });
+  const keys = document.querySelector('look-keys');
+  if (!(keys instanceof LookKeys)) throw new Error('page is missing <look-keys>');
+  keys.init({ setLanguage: (l) => void changeLanguage(api, toast, l), setMode: (mode) => void changeMode(api, toast, mode) });
 }

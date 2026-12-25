@@ -38,13 +38,6 @@ export function stateText(a: Pick<AccountView, 'state'>): string {
 /** Name shown everywhere: Claude display name, else email. */
 export const displayName = (a: Pick<AccountView, 'displayName' | 'email'>): string => a.displayName || a.email || '—';
 
-export function avatarLetter(a: Pick<AccountView, 'displayName' | 'email'>): string {
-  return String(a.displayName || a.email || '?')
-    .trim()
-    .charAt(0)
-    .toUpperCase();
-}
-
 /** "email · organization" (personal orgs are named "<email>'s Organization": skipped, still in details). */
 export function subtitle(a: Pick<AccountView, 'email' | 'organizationName'>): string {
   const org = a.organizationName && !(a.email && a.organizationName.includes(a.email)) ? a.organizationName : '';

@@ -8,7 +8,7 @@ import { countUp } from '../../shared/count-up.ts';
 import { WiredElement } from '../../shared/light-element.ts';
 import { StoreController } from '../../shared/store.ts';
 import { can } from '../../dashboard/account-row-view.ts';
-import { dataRange } from '../../dashboard/components/token-usage.ts';
+import { dataRange } from '../../dashboard/token-usage-range.ts';
 import { staleKey, type DashboardState, type DashboardStore } from '../../dashboard/dashboard-store.ts';
 import { contributorsInfo, groupLabel, periodLabel, periodTotals } from '../../dashboard/usage-contributors-view.ts';
 import { PAGES } from '../admin-urls.ts';

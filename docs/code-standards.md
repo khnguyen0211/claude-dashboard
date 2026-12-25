@@ -17,7 +17,7 @@ Mục nào có ✔ được máy kiểm trong `npm run check`.
 ## 2. OOP / SOLID ở dự án này
 | Nguyên tắc | Ở đây là gì | Ví dụ |
 |---|---|---|
-| **S** — một lý do để đổi | Use case = một class, một việc; adapter = một nguồn I/O; pure view-model tách khỏi template | `SwitchAccount`, `RemoveAccount`; `account-row-view.ts` vs `account-card.ts` |
+| **S** — một lý do để đổi | Use case = một class, một việc; adapter = một nguồn I/O; pure view-model tách khỏi template | `SwitchAccount`, `RemoveAccount`; `account-row-view.ts` vs `account-detail.ts` |
 | **O** — thêm, không sửa | Thêm loại vào registry / bảng thay vì thêm `if` | `ALLOWED` trong `AccountPolicy`, `ActionRegistry`, `STEP_UP_ACTIONS`, bảng route, preset nền trời |
 | **L** — thay thế được | Fake trong test implement đúng port; không có "account giả" thiếu trường | `test/support/*-fakes.ts` |
 | **I** — interface nhỏ | Port chỉ có cái use case cần; nhận `Pick<…>` thay vì object béo | `ClaudeConfigLocation`, `Pick<SwitchAccount, 'preview' \| 'execute'>` |
@@ -67,13 +67,13 @@ Thêm:
   bước cũ) → `npm run db:erd` (sinh lại `database/erd.sql`) → mô tả bảng/cột/khoá ngoại trong khối `#schema` của
   `database/erd.html` ✔ (`test/unit/project/database-erd.test.ts` đỏ nếu quên). Adapter `Sqlite*` mới chỉ dùng `SqliteDatabase`.
 - **Phản ứng khi có chuyện với account:** subscriber trên `EventBus`, không sửa use case.
-- **Chỉ số usage mới:** `src/domain/usage/usage-summary.ts` + test → render ở `web/dashboard/components/token-usage.ts`.
+- **Chỉ số usage mới:** `src/domain/usage/usage-summary.ts` + test → render ở `web/admin/pages/usage-page.ts`.
 - **Hiểu biết mới về Claude Code:** chỉ trong `src/infrastructure/claude-code/`, ghi version đã kiểm, đổi sang khái niệm của dashboard;
   theo đúng 2 tiêu chí và quy trình của `docs/claude-code-integration.md` (từ vựng mới thêm vào `test/unit/project/claude-code-boundary.test.ts`).
 - **Mỗi feature:** plan có ma trận hành vi ↔ test, dùng đúng mẫu của từng việc, tự review trước khi báo xong: `docs/feature-workflow.md`.
 - **Khối giao diện mới:** theo `docs/design-guidelines.md`; component trong `web/<trang>/components/`, luật
   thuần trong `*-view.ts` có unit test; kịch bản trong `test/ui/`.
-- **Ô ứng dụng mới ở trang chủ:** `.app-tile data-target="<trang>"` trong `public/home.html` (hai giao diện cũ) và một dòng trong `APPS` của `web/admin-home/home-cards.ts` ("Hải đăng"); cổng passkey tự áp dụng.
+- **Ô ứng dụng mới ở trang chủ:** một dòng trong `APPS` của `web/home/home-cards.ts`; cổng passkey tự áp dụng.
 - **Trang mới có nền trời:** link `/ambient-sky.css`, khối `.bg`, `startAmbientSky(canvas, preset)`, đặt `--sky-strength`.
 
 ## 7. Git

@@ -5,7 +5,6 @@
 // Code writes conversations); the Conversations tab also refreshes every 30 s; never while a popup is open.
 import { ApiClient } from '../shared/api-client.ts';
 import type { IfRunning, ProjectView } from '../shared/api-types.ts';
-import { PAGE_SKY, startAmbientSky } from '../shared/ambient-sky.ts';
 import { launchedMessage } from '../shared/project-format.ts';
 import { QuickLauncher } from '../shared/quick-launcher.ts';
 import { createToast, errorMessage } from '../shared/toast.ts';
@@ -131,7 +130,6 @@ function selectTab(tab: PageTab): void {
   enter(tab);
 }
 
-startAmbientSky(element('#sky', HTMLCanvasElement), PAGE_SKY);
 element('account-chip', AccountChip).init({ store: projects });
 element('project-side-head', ProjectSideHead).init({ projects, store, launchNew: (p) => void launchNew(p), selectTab });
 element('conversation-list', ConversationList).init({ store, data: conversations, chosen: scrollTo('#conversation-pane') });
@@ -184,7 +182,7 @@ setInterval(() => {
   if (store.state.tab === 'conversations' && document.visibilityState === 'visible' && !popupOpen()) void conversations.load(true);
 }, REFRESH_MS);
 
-// ?session=<id>: a link to one conversation (the tables of "Hải đăng", plan 11); unknown = the newest, as without it
+// ?session=<id>: a link to one conversation (the tables of conversations, plan 11); unknown = the newest, as without it
 const linked = new URLSearchParams(location.search).get('session');
 if (linked) conversations.select(linked);
 projectsData.refresh();

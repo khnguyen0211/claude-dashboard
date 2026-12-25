@@ -14,7 +14,7 @@ export interface SwitchDialogDeps {
   readonly api: ApiClient;
   readonly toast: Toast;
   readonly onDone: () => void;
-  /** What the page adds under the title ("Hải đăng": the two accounts side by side). */
+  /** What the page adds under the title (the two accounts side by side). */
   readonly note?: (to: AccountView) => TemplateResult | typeof nothing;
 }
 

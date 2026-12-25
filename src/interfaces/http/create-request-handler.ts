@@ -11,7 +11,6 @@ import { createRouteContext, Router } from './router.ts';
 import { redirect, sendJson, type ServeFileOptions, type StaticFiles } from './http-response.ts';
 import { injectLiveReload, type DevLiveReload } from './dev-live-reload.ts';
 import { applyAppearance, withAskedLook, type Appearance } from './appearance-html.ts';
-import { homePage, uiPage } from './ui-pages.ts';
 import { registerAccountRoutes, type AccountRouteDeps } from './controllers/account-routes.ts';
 import { registerProjectMemoryRoutes, type ProjectMemoryRouteDeps } from './controllers/project-memory-routes.ts';
 import { registerAuthRoutes, type AuthRouteDeps } from './controllers/auth-routes.ts';
@@ -68,7 +67,7 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestHan
   const { port, dirs, staticFiles, auth, devReload, settings } = options;
   const canonicalHost = `localhost:${port}`; // WebAuthn needs the "localhost" origin
   const isTrustedRequest = createRequestGuard(port);
-  // Every page leaves with the owner's UI, colour mode and language (plans 08, 12), read at each request: a new choice shows on the next load
+  // Every page leaves with the owner's colour mode and language (plans 08, 12), read at each request: a new choice shows on the next load
   const pageOptions = (look: Appearance): ServeFileOptions => ({
     transformHtml: (html) => {
       const page = applyAppearance(html, look);
@@ -104,15 +103,11 @@ export function createRequestHandler(options: RequestHandlerOptions): RequestHan
     if (parts[0] === 'manage') {
       if (!auth.isAuthenticated(req)) return redirect(res, '/');
       if (urlPath === '/manage') return redirect(res, '/manage/'); // relative asset paths need the slash
-      const saved = settings.settings.get();
-      const page = uiPage(saved.ui, parts.slice(1).join('/'));
-      if ('redirect' in page) return redirect(res, page.redirect);
-      return staticFiles.serve(res, dirs.dashboardDir, page.file, pageOptions(saved));
+      return staticFiles.serve(res, dirs.dashboardDir, parts.slice(1).join('/'), pageOptions(settings.settings.get()));
     }
     if (urlPath === '/vendor/simplewebauthn-browser.js') return staticFiles.serve(res, dirs.webauthnBundleDir, 'index.umd.min.js');
     const saved = settings.settings.get();
-    if (urlPath === '/')
-      return staticFiles.serve(res, dirs.publicDir, homePage(saved.ui), pageOptions(withAskedLook(saved, req.url ?? '/')));
+    if (urlPath === '/') return staticFiles.serve(res, dirs.publicDir, 'home.html', pageOptions(withAskedLook(saved, req.url ?? '/')));
     return staticFiles.serve(res, dirs.publicDir, parts.join('/'), pageOptions(saved));
   }
 

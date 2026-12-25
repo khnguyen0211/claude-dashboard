@@ -121,7 +121,7 @@ export class ConversationPane extends WiredElement<ConversationPaneDeps> {
           <span class="muted">${tr('Choose a conversation on the left.', 'Chọn một conversation bên trái.')}</span>
         </div>`;
     }
-    return html`<section class="pd-conv glass" id="conversation-pane" aria-label="Conversation">${content}</section>`;
+    return html`<section class="pd-conv" id="conversation-pane" aria-label="Conversation">${content}</section>`;
   }
 }
 

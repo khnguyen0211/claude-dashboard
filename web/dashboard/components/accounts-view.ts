@@ -1,4 +1,4 @@
-// Base of the account components (<active-account>, <other-accounts>, the pages of "Hải đăng"): same store, same commands,
+// Base of the account components (the managed pages and the home page): same store, same commands,
 // same button handling (busy state, error toast), so the page can place them apart (token usage sits
 // between them). Each subclass only says what it renders.
 import { nothing, type TemplateResult } from 'lit';
@@ -7,7 +7,7 @@ import { WiredElement } from '../../shared/light-element.ts';
 import { StoreController } from '../../shared/store.ts';
 import { errorMessage, type Toast } from '../../shared/toast.ts';
 import type { AccountCommandId, ActionRegistry } from '../action-registry.ts';
-import { setOpen, type DashboardState, type DashboardStore } from '../dashboard-store.ts';
+import type { DashboardState, DashboardStore } from '../dashboard-store.ts';
 import type { AccountRowContext } from './account-row-context.ts';
 import type { LoginPanelActions } from './login-panel.ts';
 import { tr } from '../../shared/i18n.ts';
@@ -40,7 +40,6 @@ export abstract class AccountsView<D extends AccountsViewDeps = AccountsViewDeps
       commands: d.commands,
       login: d.login,
       run: (id, account) => void this.#run(id, account),
-      toggled: (id, open) => setOpen(d.store, id, open),
       copy: (text) => void this.#copy(text),
       refreshFigures: (account) => void this.#busy(`refresh:${account.id}`, () => d.refreshFigures(account)),
     });

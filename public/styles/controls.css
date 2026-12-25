@@ -1,0 +1,69 @@
+/* (plans 11, 12): what every page shares — resets, buttons, fields, small text, loading shapes, toast,
+   the language and light / dark keys (web/shared/look-keys.ts). Colours and fonts: tokens.css. */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 400 14.5px/1.5 var(--f); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; list-style: none; }
+h1, h2, h3 { font-weight: 600; } :is(h2, h3) { font-size: 15.5px; line-height: 1.35; }
+::selection { background: color-mix(in srgb, var(--acc) 30%, transparent); }
+i, em { font-style: normal; } small { font-size: 13px; color: var(--mut); }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; } [tabindex="-1"]:focus { outline: none; }
+.sp { flex: 1; } .muted { color: var(--mut); } .is-bad { color: var(--bad); }
+.mono, code { font-family: var(--mono); letter-spacing: -.02em; font-variant-ligatures: none; } code { font-size: 13px; }
+.one-line { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.empty { padding: 14px 0; color: var(--mut); }
+.lk { color: var(--acc-t); font-weight: 500; white-space: nowrap; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .22s; } .lk:hover { background-size: 100% 1px; }
+.ic { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- Buttons ---- */
+.btn, .icon-btn { --h: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; height: var(--h); padding: calc((var(--h) - 1.4em) / 2) 13px;
+  border-radius: var(--rb); white-space: nowrap; font-size: 14.5px; font-weight: 500; line-height: 1.4; background: var(--btn, var(--p2)); box-shadow: inset 0 0 0 1px var(--line2); touch-action: manipulation;
+  transition: background .16s, box-shadow .16s, color .16s, translate .1s; }
+.btn:hover, .icon-btn:hover { background: var(--p3); }
+.btn:active:not(:disabled), .icon-btn:active:not(:disabled) { translate: 0 1px; }
+.btn.primary { background: var(--acc); color: var(--on-acc); box-shadow: none; }
+.btn.primary:hover { background: color-mix(in srgb, var(--acc) 88%, var(--ink)); }
+.btn.sm { --h: 28px; padding-inline: 10px; font-size: 13.5px; border-radius: 8px; }
+.btn.ghost { background: none; box-shadow: none; color: var(--mut); } .btn.ghost:hover { background: var(--p3); color: var(--ink); }
+.btn.danger { background: var(--bad); color: #fff; box-shadow: none; } [data-theme="dark"] .btn.danger { color: #2b0803; }
+.btn.danger-ghost { color: var(--bad); }
+.btn:disabled, .icon-btn:disabled { opacity: .5; cursor: default; }
+.icon-btn, .btn.icon { width: var(--h); padding-inline: 0; } .icon-btn { background: none; box-shadow: none; color: var(--mut); } .icon-btn:hover { color: var(--ink); }
+.spin .ic { animation: ad-spin .9s linear infinite; } @keyframes ad-spin { to { rotate: 360deg; } }
+.seg { display: inline-flex; flex: none; padding: 3px; border-radius: var(--rb); background: var(--track); }
+.seg button { height: 28px; padding: 0 11px; border-radius: 8px; white-space: nowrap; font-size: 14px; font-weight: 500; line-height: 28px; color: var(--mut); transition: color .16s, background .16s; }
+.seg button:hover { color: var(--ink); } .seg [aria-pressed="true"] { background: var(--seg-on); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
+.seg .n { font-weight: 400; color: var(--mut); }
+
+/* ---- Language and light / dark (web/shared/look-keys.ts) ---- */
+.lk-lang { margin: 0 2px 0 8px; } .lk-lang button { min-width: 34px; padding: 0 8px; text-align: center; font-size: 13px; }
+#theme-key .sun, [data-theme="dark"] #theme-key .moon { display: none; } [data-theme="dark"] #theme-key .sun { display: block; }
+/* Changing light / dark: the new colours rise over the page like the tide (web/shared/appearance.ts) */
+html[data-pass="theme"]::view-transition-new(root) { animation: ad-tide .9s cubic-bezier(.4, 0, .1, 1); } html[data-pass="theme"]::view-transition-old(root) { animation: none; } @keyframes ad-tide { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+
+/* ---- Fields ---- */
+input { font: inherit; color: inherit; min-width: 0; } input::placeholder { color: var(--mut); opacity: 1; }
+input:not([type="checkbox"], [type="radio"], [type="search"]) { width: 100%; height: 36px; padding: 0 12px; border: 0; border-radius: var(--rb); background: var(--field); box-shadow: inset 0 0 0 1px var(--line2); }
+input:not([type="checkbox"], [type="radio"], [type="search"]):focus-visible { outline: 2px solid var(--acc); outline-offset: -1px; }
+input[type="search"] { appearance: none; border: 0; outline: none; background: none; } input[type="search"]::-webkit-search-cancel-button { display: none; }
+input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--acc); }
+kbd { padding: 0 6px; border-radius: 4px; font: 12px/18px var(--mono); color: var(--mut); box-shadow: inset 0 0 0 1px var(--line2); white-space: nowrap; }
+
+/* ---- Loading: empty shapes, never a number ---- */
+.sk { background: var(--track); animation: ad-breathe 1.6s ease-in-out infinite; } @keyframes ad-breathe { 50% { opacity: .45; } }
+.ghost-line { display: inline-block; width: 90px; max-width: 100%; height: 10px; border-radius: 5px; }
+.is-stale { opacity: .55; transition: opacity .3s; }
+
+/* ---- Toast ---- */
+.toast { position: fixed; z-index: 40; left: 50%; bottom: 28px; translate: -50% 12px; max-width: calc(100vw - 28px); padding: 10px 16px; border-radius: var(--rb); font-weight: 500; background: var(--ink); color: var(--bg);
+  opacity: 0; pointer-events: none; white-space: pre-line; transition: opacity .2s, translate .25s var(--ease); }
+.toast.show { opacity: 1; translate: -50% 0; }
+
+/* ---- Thin scrollbars ---- */
+.thin-scroll, .ad-main { scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+
+@media (max-width: 640px) { .btn, .btn.sm, .icon-btn { --h: 40px; height: 40px; } .seg button { height: 34px; line-height: 34px; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition: none !important; } } /* a tiny duration on * would animate EVERY property: a new font size then reached nested text some frames late */

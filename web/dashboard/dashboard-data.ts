@@ -59,14 +59,6 @@ export class DashboardData {
     await Promise.all([limits && this.#loadLimits(account.id, true), usage && this.#loadTokenUsage(account.id)]);
   }
 
-  async loadProjects(): Promise<void> {
-    try {
-      this.#store.update({ projects: await this.#api.memoryShares(), projectsError: null });
-    } catch (err) {
-      this.#store.update({ projectsError: errorMessage(err) });
-    }
-  }
-
   /** Once per page load: it runs `claude --version`, the answer only changes when Claude Code updates. */
   async loadCompatibility(): Promise<void> {
     try {

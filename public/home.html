@@ -3,90 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Workspace Home</title>
+  <title>Workspace</title>
   <link rel="icon" type="image/svg+xml" href="/icons/app.svg">
-  <link rel="stylesheet" href="/theme.css" data-ui="sky">
-  <link rel="stylesheet" href="/ambient-sky.css" data-ui="sky">
-  <link rel="stylesheet" href="/appearance-picker.css" data-ui="sky">
-  <link rel="stylesheet" href="/home.css" data-ui="sky">
-  <link rel="stylesheet" href="/console/console-fonts.css" data-ui="console">
-  <link rel="stylesheet" href="/console/console-tokens.css" data-ui="console">
-  <link rel="stylesheet" href="/console/console-controls.css" data-ui="console">
-  <link rel="stylesheet" href="/console/console-home.css" data-ui="console">
-  <link rel="stylesheet" href="/appearance-previews.css">
-  <!-- Light / dark before the first paint (plan 08); the server already put data-ui / data-mode on <html> -->
+  <link rel="stylesheet" href="/styles/fonts.css">
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/controls.css">
+  <link rel="stylesheet" href="/styles/limits.css">
+  <link rel="stylesheet" href="/styles/dialogs.css">
+  <link rel="stylesheet" href="/styles/home.css">
+  <!-- Light / dark before the first paint (plan 08); the server already put the language and data-mode on <html> -->
   <script src="/dist/appearance-boot.js"></script>
+  <script src="/vendor/simplewebauthn-browser.js" defer></script>
+  <!-- Built from web/home/main.ts by `npm run build` -->
+  <script type="module" src="/dist/home.js" blocking="render"></script>
 </head>
-<body data-period="day">
-  <!-- Animated background: drifting aurora blobs + particle canvas + cursor spotlight -->
-  <div class="bg" aria-hidden="true" data-decorative>
-    <div class="aurora"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
-    <canvas id="sky"></canvas>
-    <div class="spotlight"></div>
-  </div>
-
-  <!-- "Giao diện" key + popup, fixed in the top right corner of the screen, the same on every page (decision 63) -->
-  <appearance-menu></appearance-menu>
-
-  <main class="home">
-    <section class="hero">
-      <!-- "Bàn điều khiển" only: the time-of-day sky in a window (the full-page sky above is "Bầu trời"'s) -->
-      <div class="skywin" data-only="console" aria-hidden="true">
-        <span class="sw-blob b1"></span><span class="sw-blob b2"></span><span class="sw-blob b3"></span>
-        <span class="sw-stars"></span><span class="sw-orb"></span>
-        <svg class="sw-hills" viewBox="0 0 760 100" preserveAspectRatio="none"><path d="M0 62 C90 40 160 58 250 46 S420 20 520 44 S680 52 760 34 V100 H0Z" opacity=".55"/><path d="M0 80 C120 66 220 84 330 72 S540 58 640 74 S730 82 760 70 V100 H0Z"/></svg>
-        <span class="sw-label" id="period-name"></span>
-      </div>
-      <p class="greeting">
-        <span class="period-icon" id="period-icon" aria-hidden="true"></span>
-        <span id="greeting">{{Hello|Xin chào}}</span>
-      </p>
-      <div class="clock-face"> <!-- "Bàn điều khiển": the recessed clock well; "Bầu trời": no box (display: contents) -->
-        <div class="clock" id="clock" role="timer" aria-live="off" aria-label="{{Current time|Giờ hiện tại}}">
-          <span class="clock-group" data-part="h"></span><span class="colon">:</span><span class="clock-group" data-part="m"></span><span class="colon colon-s">:</span><span class="clock-group seconds" data-part="s"></span>
-        </div>
-        <div class="second-track" aria-hidden="true"><span class="second-fill" id="second-fill"></span></div>
-        <p class="date" id="date"></p>
-      </div>
-      <div class="stats">
-        <div class="stat-chip"><span class="stat-label">{{Day|Ngày}}</span><span class="stat-bar"><i id="day-bar"></i></span><span class="stat-val" id="day-val"></span></div>
-        <div class="stat-chip"><span class="stat-label">{{Week|Tuần}}</span><span class="stat-val" id="week-val"></span></div>
-        <div class="stat-chip"><span class="stat-label">{{Year|Năm}}</span><span class="stat-bar"><i id="year-bar"></i></span><span class="stat-val" id="year-val"></span></div>
-      </div>
-    </section>
-
-    <section class="apps" aria-label="{{Apps|Ứng dụng}}">
-      <button class="app-tile" id="open-claude" type="button" data-target="/manage/" style="--i:0">
-        <span class="app-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9l3 2.5L7 14M12.5 14H17"/><path d="M8 21h8"/></svg>
-        </span>
-        <span class="app-text">
-          <span class="app-name">Claude Management</span>
-          <span class="app-desc">{{Claude Code accounts &amp; token usage|Quản lý account Claude Code &amp; token usage}}</span>
-        </span>
-        <span class="lock-pill">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-          <span class="lock-text">{{Locked|Đã khóa}}</span>
-        </span>
-        <span class="app-arrow" aria-hidden="true">→</span>
-      </button>
-      <button class="app-tile" id="open-projects" type="button" data-target="/manage/projects/" style="--i:1">
-        <span class="app-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 13l2 2-2 2M13 17h3"/></svg>
-        </span>
-        <span class="app-text">
-          <span class="app-name">Projects</span>
-          <span class="app-desc">{{Open Claude Code in the right project folder|Mở Claude Code đúng thư mục dự án}}</span>
-        </span>
-        <span class="lock-pill">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-          <span class="lock-text">{{Locked|Đã khóa}}</span>
-        </span>
-        <span class="app-arrow" aria-hidden="true">→</span>
-      </button>
-    </section>
+<body data-page="home" data-lock="locked">
+  <!-- the sea fills the page. Locked: clock and Windows Hello; unlocked (<body data-lock="open">): the cards.
+       data-scene-ink: the text on the sky follows how bright the sky is -->
+  <main class="hm" data-scene-ink>
+    <header class="top" data-one-row>
+      <img class="ad-mark" src="/icons/app.svg" alt="" width="32" height="32">
+      <b>Workspace</b>
+      <span class="sp"></span>
+      <button id="quick-open" class="ad-find when-open" type="button" title="{{Open a project (Ctrl K)|Mở nhanh project (Ctrl K)}}" aria-label="{{Open a project|Mở nhanh project}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>{{Open a project|Mở project}}</span><kbd>Ctrl K</kbd></button>
+      <look-keys></look-keys>
+      <button id="lock" class="icon-btn when-open" type="button" title="{{Lock|Khoá}}" aria-label="{{Lock|Khoá}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></button>
+    </header>
+    <workspace-home></workspace-home>
   </main>
 
+  <!-- Popups, shared with the managed pages (web/dashboard/components/); Windows Hello: web/home/passkey-gate.ts -->
   <dialog class="gate" id="gate" aria-labelledby="gate-title">
     <div class="gate-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11c0 3.5-1 6.5-2.5 9"/><path d="M8.5 7.5A5 5 0 0 1 17 11c0 2-.3 4-1 6"/><path d="M5.5 9.5A8 8 0 0 1 19 7"/><path d="M14 11c0 1.6-.2 3.2-.6 4.7"/><path d="M6 13.5c.3-2.6 2.6-4.5 5-4.5"/></svg>
@@ -102,9 +48,11 @@
       <button class="btn primary" type="button" id="gate-go">{{Verify|Xác thực}}</button>
     </div>
   </dialog>
+  <connect-account-dialog></connect-account-dialog>
+  <delete-account-dialog></delete-account-dialog>
+  <switch-account-dialog></switch-account-dialog>
+  <quick-launcher></quick-launcher>
 
-  <script src="/vendor/simplewebauthn-browser.js"></script>
-  <!-- Built from web/home/main.ts by `npm run build` (public/dist is generated) -->
-  <script type="module" src="/dist/home.js"></script>
+  <div id="toast" class="toast" role="status"></div>
 </body>
 </html>

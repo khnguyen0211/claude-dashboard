@@ -1,0 +1,20 @@
+/* (plan 12): the figures and the picture its pages share with the home page — a limit as a bar, a percent or a block
+   (web/admin/components/limit-parts.ts), the marks of an account and a conversation, and the lighthouse's frame
+   (web/admin/scene/lighthouse-scene.ts). */
+.mtr { display: block; height: var(--bh, 6px); border-radius: 9px; background: var(--track); overflow: hidden; } .mtr i { display: block; height: 100%; border-radius: inherit; background: var(--c2); transition: width .8s var(--ease); animation: ad-wide 1s .16s var(--ease) backwards; } @keyframes ad-wide { from { width: 0; } }
+:is(.use, .now) .mtr i { background: var(--acc); } .mtr.lv-warn i { background: var(--warn); } .mtr.lv-critical i { background: var(--bad); }
+.pc { font-weight: 600; } .pc.lv-warn { color: var(--warn); } .pc.lv-critical { color: var(--bad); } .pc.is-none { color: var(--mut); font-weight: 400; }
+.lm { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; align-content: start; gap: 8px 10px; min-width: 0; --bh: 8px; } .lm-name { font-weight: 500; } .lm .pc { font-size: 26px; font-weight: 500; line-height: 1; } .lm .mtr { grid-column: 1 / -1; } .lm small { white-space: nowrap; } .lm-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; } .lm small b { font-weight: 500; }
+.ad-problem .limit-raw { overflow: auto; max-height: 160px; font: 13px/1.5 var(--mono); }
+.nl { display: grid; grid-template-columns: auto minmax(0, 1fr) 40px; align-items: center; gap: 6px 10px; margin-top: 8px; font-size: 13px; color: var(--mut); } .nl .pc { text-align: right; } .nl .pc:not(.lv-warn, .lv-critical, .is-none) { color: var(--ink); }
+
+/* ---- Marks ---- */
+.stt { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--mut); white-space: nowrap; } .stt i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line2); } .stt.is-active { color: var(--acc-t); font-weight: 500; } .stt.is-active i { background: var(--acc); box-shadow: none; } .stt:is(.is-disconnected, .is-mismatch) { color: var(--bad); } .stt:is(.is-disconnected, .is-mismatch) i { background: var(--bad); box-shadow: none; }
+.dot, .live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; } .dot { box-shadow: inset 0 0 0 1.5px var(--line2); } .star { width: 13px; height: 13px; margin-left: -2px; fill: currentColor; color: var(--warn); vertical-align: -2px; }
+.live { background: var(--run); box-shadow: 0 0 0 3px color-mix(in srgb, var(--run) 24%, transparent); animation: ad-live 2.4s ease-in-out infinite; } @keyframes ad-live { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--run) 10%, transparent); } }
+.ad-mark { display: block; width: 32px; height: 32px; flex: none; }
+[data-in] { animation: ad-in .4s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 60ms); } @keyframes ad-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---- The lighthouse; until it is drawn, and without WebGL: the background web/admin/scene/first-picture.ts gives it ---- */
+lighthouse-scene { display: block; position: relative; overflow: hidden; }
+lighthouse-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .7s ease; } lighthouse-scene.is-ready canvas { opacity: 1; }

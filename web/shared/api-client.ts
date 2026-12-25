@@ -21,10 +21,7 @@ import type {
   ProjectView,
   OpenApp,
   Settings,
-  KnownProjects,
   LoginView,
-  ProjectMemoryEnabled,
-  ProjectMemoryStatus,
   SwitchPreview,
   SwitchResult,
   TerminalLaunch,
@@ -77,7 +74,10 @@ export class ApiClient {
   async request<T>(path: string, body?: unknown): Promise<T> {
     const init: RequestInit | undefined =
       body === undefined ? undefined : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
-    const res = await this.#fetch(path, init);
+    const res = await this.#fetch(path, init).catch(() => {
+      // the browser only says "Failed to fetch"
+      throw new Error(tr('Cannot reach the server. Is it running?', 'Không kết nối được server. Server có đang chạy không?'));
+    });
     if (res.status === 401) {
       this.#onUnauthorized(); // session expired/locked -> back to the home page
       throw new ApiError(401, { error: tr('The session has ended', 'Phiên đã hết hạn') });
@@ -142,12 +142,6 @@ export class ApiClient {
   updateSettings = (changes: Partial<Settings>) => this.request<Settings>('/api/settings', changes);
 
   // Project-shared memory
-  memoryShares = () => this.request<KnownProjects>('/api/memory-shares');
-  memoryShareStatus = (path: string) => this.request<ProjectMemoryStatus>('/api/memory-shares/status', { path });
-  enableProjectMemory = (path: string, assertion: unknown) =>
-    this.request<ProjectMemoryEnabled>('/api/memory-shares/enable', { path, assertion });
-  disableProjectMemory = (path: string, assertion: unknown) =>
-    this.request<ProjectMemoryStatus>('/api/memory-shares/disable', { path, assertion });
 
   // Passkey gate of the home page (public routes)
   authStatus = () => this.request<{ registered: boolean; authenticated: boolean }>('/api/auth/status');

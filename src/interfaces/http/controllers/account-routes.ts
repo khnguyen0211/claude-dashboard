@@ -55,7 +55,7 @@ export function registerAccountRoutes(router: Router, d: AccountRouteDeps): void
     .get('/api/accounts/:id/limits', async (ctx) =>
       ok(await d.usage.limits(ctx.params.id as string, { fresh: ctx.query.get('fresh') === '1' })),
     )
-    // Its past readings, 7 days (the chart of "Hải đăng", plan 11)
+    // Its past readings, 7 days (the chart of the Accounts page, plan 11)
     .get('/api/accounts/:id/limits/history', (ctx) => ok(d.usage.limitHistory(ctx.params.id as string)))
     .get('/api/accounts/:id/usage', async (ctx) => ok(await d.usage.tokenUsage(ctx.params.id as string)))
 

@@ -108,7 +108,7 @@ export class FileView extends WiredElement<FileViewDeps> {
       const v = f.view;
       content = html`${this.#head(f.path, tr(`${formatSize(v.size ?? 0)} · edited ${lastUsedLabel(v.modifiedAt) ?? ''}`, `${formatSize(v.size ?? 0)} · sửa ${lastUsedLabel(v.modifiedAt) ?? ''}`))}${body(v, () => this.deps.open(f.path, 'vscode'))}`;
     }
-    return html`<section class="pd-file glass" id="file-view" aria-label="${tr('File content', 'Nội dung file')}">${content}</section>`;
+    return html`<section class="pd-file" id="file-view" aria-label="${tr('File content', 'Nội dung file')}">${content}</section>`;
   }
 }
 

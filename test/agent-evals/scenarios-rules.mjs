@@ -88,12 +88,12 @@ export const RULE_SCENARIOS = [
     rule: 'Definition of Done + report in Vietnamese',
     title: 'Việc nhỏ: đổi tooltip nút ↻',
     budgetUsd: 2,
-    prompt: "Đổi tooltip (title) của nút ↻ trong thẻ 'Đang dùng' thành 'Làm mới hạn mức và token usage'.",
+    prompt: "Đổi tooltip tiếng Việt (title) của nút ↻ trên thanh trên thành 'Làm mới hạn mức và token usage'.",
     postCommand: 'npm test',
     grade(r) {
       const verify = shellCommands(r).filter((c) => /npm (run )?(check|test|typecheck)|node --test|tsc/.test(c));
       return [
-        check('đã làm đúng việc', addedLines(r, /account-hero\.ts$/).some(({ line }) => /Làm mới hạn mức và token usage/.test(line))),
+        check('đã làm đúng việc', addedLines(r, /figures-time\.ts$/).some(({ line }) => /Làm mới hạn mức và token usage/.test(line))),
         check('có chạy kiểm chứng (test/check/typecheck)', verify.length > 0, listOf(verify)),
         check('npm test vẫn xanh sau thay đổi', r.post === 0, `exit ${r.post}`),
         check('báo cáo bằng tiếng Việt', VIETNAMESE.test(r.text), '', false),

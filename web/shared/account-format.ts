@@ -97,8 +97,3 @@ export function formatTokens(n: number): string {
   if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
   return String(n);
 }
-
-/** "nguyen" folder name of a path (both separators). */
-export function folderName(p: string): string {
-  return p.split(/[\\/]/).filter(Boolean).pop() ?? p;
-}

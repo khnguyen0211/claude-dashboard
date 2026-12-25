@@ -5,8 +5,6 @@
 //   3. the top-level blocks of the page share ONE column (a block wider than its siblings = broken,
 //      e.g. a banner spanning the screen while the content is centred); a component host with
 //      display: contents is looked through, its children are checked as blocks of the column.
-//      Only exception: a block marked data-wide (a project page's work area, decision 51) may be wider than the
-//      column, but at most 1200px, at least 48px from both screen edges, and centred on the column
 //   4. children of a flex/grid row never overlap each other (crowded rows at narrow widths), counting the
 //      text a child paints outside its box (a 0px grid column still draws its text over the neighbour); a component
 //      host with display: contents is looked through
@@ -16,10 +14,8 @@
 //   7. buttons keep their label on one line
 //   8. text is never squeezed into a sliver (more than 3 lines in a box narrower than 140px)
 //   9. text cut with an ellipsis still shows something readable (at least 120px of it)
-//  10. in a grid marked data-align-last, cards of one row end their LAST part (the actions) on one line
-//      (design-guidelines §7.1: a card whose facts wrapped once pushed its buttons below its neighbours')
-//  11. chips, pills, counters, nav links and keys keep one line (§7.2)
-//  12. a bar marked data-one-row keeps its items on one row (§7.3: the top bar once dropped its lock button)
+//  10. chips, pills, counters, nav links and keys keep one line (§7.2)
+//  11. a bar marked data-one-row keeps its items on one row (§7.3: the top bar once dropped its lock button)
 // Overlays (open dialogs, toasts, fixed/absolute elements) are checked against the viewport only.
 // Layers marked `data-decorative` (animated backgrounds drawn larger than the screen) are skipped.
 export function auditLayout() {
@@ -102,23 +98,6 @@ export function auditLayout() {
   };
   const columns = new Set(blocks.map(column));
   if (columns.size > 1) problems.push(`top-level blocks are not one column: ${blocks.map((b) => `${name(b)} [${column(b)}]`).join(' | ')}`);
-  for (const container of document.querySelectorAll('.page')) {
-    if (!isVisible(container)) continue;
-    const pr = container.getBoundingClientRect();
-    for (const child of unwrap([...container.children])) {
-      if (!isVisible(child) || isOverlay(child)) continue;
-      const r = child.getBoundingClientRect();
-      if (r.left >= pr.left - TOL && r.right <= pr.right + TOL) continue;
-      if (!child.hasAttribute('data-wide')) {
-        problems.push(`wider than the page column: ${name(child)}`);
-        continue;
-      }
-      const offCentre = Math.abs((r.left + r.right) / 2 - (pr.left + pr.right) / 2);
-      if (r.width > 1200 + TOL || r.left < 48 - TOL || r.right > vw - 48 + TOL || offCentre > TOL) {
-        problems.push(`wide block breaks its limits (${Math.round(r.width)}px, ${Math.round(r.left)}..${Math.round(r.right)} of ${vw}, ${Math.round(offCentre)}px off centre): ${name(child)}`);
-      }
-    }
-  }
 
   // 4
   for (const el of all) {
@@ -143,10 +122,7 @@ export function auditLayout() {
     const st = getComputedStyle(el);
     if (st.overflowX !== 'visible' || st.display === 'inline' || st.display === 'contents') continue;
     if (['INPUT', 'TEXTAREA', 'SELECT', 'svg', 'SVG', 'IMG', 'CANVAS'].includes(el.tagName) || el instanceof SVGElement) continue;
-    // A data-wide child (checked by rule 3) may stick out of its column: only an overflow it fully explains is allowed
-    const wide = [...el.children].find((c) => c.hasAttribute('data-wide') && isVisible(c));
-    const allowed = wide ? Math.max(el.clientWidth, wide.getBoundingClientRect().right - el.getBoundingClientRect().left - el.clientLeft) : el.clientWidth;
-    if (el.scrollWidth > allowed + TOL && el.clientWidth > 0 && !clippedByAncestor(el)) {
+    if (el.scrollWidth > el.clientWidth + TOL && el.clientWidth > 0 && !clippedByAncestor(el)) {
       problems.push(`content wider than its box (${el.scrollWidth} > ${el.clientWidth}): ${name(el)}`);
     }
   }
@@ -188,23 +164,8 @@ export function auditLayout() {
     if (el.clientWidth < 120) problems.push(`ellipsis leaves only ${el.clientWidth}px of text: ${name(el)}`);
   }
   // 10
-  for (const grid of document.querySelectorAll('[data-align-last]')) {
-    if (!isVisible(grid)) continue;
-    const rows = new Map();
-    for (const card of [...grid.children].filter(isVisible)) {
-      const last = [...card.children].filter(isVisible).at(-1);
-      if (!last) continue;
-      const top = Math.round(card.getBoundingClientRect().top);
-      rows.set(top, [...(rows.get(top) ?? []), { card, bottom: last.getBoundingClientRect().bottom }]);
-    }
-    for (const row of rows.values()) {
-      const bottoms = row.map((r) => r.bottom);
-      if (Math.max(...bottoms) - Math.min(...bottoms) > TOL) problems.push(`cards of one row do not line up their actions: ${row.map((r) => name(r.card)).join(' | ')}`);
-    }
-  }
-  // 11
   for (const el of all) {
-    if (!el.matches('.chip, .pill, .badge, .count, .tag, kbd, .nav a, .p-run')) continue;
+    if (!el.matches('.chip, .pill, .badge, .count, .tag, kbd, .p-run')) continue;
     // Lines = groups of text boxes that overlap vertically (a dot and a word side by side have different tops)
     const range = document.createRange();
     range.selectNodeContents(el);
@@ -217,7 +178,7 @@ export function auditLayout() {
     }
     if (lines > 1) problems.push(`chip / label wraps onto ${lines} lines: ${name(el)}`);
   }
-  // 12
+  // 11
   for (const bar of document.querySelectorAll('[data-one-row]')) {
     if (!isVisible(bar)) continue;
     // A component host with display: contents has no box: look through it to what it renders

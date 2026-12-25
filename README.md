@@ -52,57 +52,53 @@ Chế độ phát triển, chạy thử an toàn trên sandbox, xử lý sự c�
 
 - `/` là trang chủ công khai: một ngọn hải đăng trên biển theo đúng giờ trong ngày, đồng hồ, ngày. Đang khoá thì **không hiện gì về account**.
 - **Mở khoá bằng Windows Hello** (PIN): đèn hải đăng sáng, trang chủ hiện account đang dùng + hạn mức, account khác (bấm **Dùng** để chuyển) và conversation gần đây. Bấm thẳng **Claude Management / Projects / Usage** khi đang khoá: mở khoá rồi vào trang đó.
-- Hai giao diện kia có trang chủ riêng: đồng hồ, nền trời đổi theo giờ, ô ứng dụng. Mọi chuyển động tự tắt khi Windows bật "giảm chuyển động".
+- Mọi chuyển động tự tắt khi Windows bật "giảm chuyển động".
 - **Lần đầu:** chưa có passkey → nhập **mã setup 6 số** in trong console khi `npm start` → Windows Hello tạo passkey. Sai 5 lần → mã đổi.
 - Session: cookie HttpOnly + SameSite=Strict, lưu trong RAM. Tự khoá khi idle 30 phút, tối đa 8 giờ, hoặc khi restart server. Nút **Khoá** để khoá ngay.
 - Mất passkey (vd cài lại Windows): xoá `<data>/passkeys.json`, restart → đăng ký lại bằng mã setup mới.
 
-### Giao diện, Sáng / Tối, ngôn ngữ
+### Sáng / Tối, ngôn ngữ
 
-- Ba giao diện hoàn chỉnh: **Hải đăng** (mặc định: menu trái, bảng; mô tả bên dưới), **Bầu trời** (kính mờ, trời đổi màu theo giờ) và **Bàn điều khiển** (nhôm / graphite như một bàn điều khiển: phím bấm, đèn LED, đồng hồ kim cho hạn mức, cột VU cho token). Mỗi giao diện có **Theo máy / Sáng / Tối**.
-- **Ngôn ngữ**: **English** (mặc định) hoặc **Tiếng Việt**, cho mọi giao diện và mọi câu báo lỗi. Chữ của Claude Code (gợi ý `/usage`), CLI `claude-switch` và cửa sổ console không đổi theo.
-- Chọn ở nút **Giao diện** (🎨, "Appearance") phía trên bên phải, có trên **mọi trang**; "Hải đăng" có thêm phím **EN / VI** và ☀ / ☾ ngay trên thanh. Đổi màu áp ngay; đổi giao diện hoặc ngôn ngữ thì trang tải lại. Các tab khác của app đang mở cũng đổi theo.
-- Lưu trên server (`app.db`): mọi trang, mọi trình duyệt dùng chung một lựa chọn, không nháy màu khi mở trang. Trang chủ "Hải đăng" đang khoá vẫn đổi được ngôn ngữ và màu; lựa chọn được lưu khi bạn mở khoá.
+- App có **một giao diện**, "Hải đăng" (Lighthouse). Trên thanh của mọi trang có ☀ / ☾ (đổi ngay) và **EN / VI** (trang tải lại): **English** là mặc định. Các tab khác của app đang mở đổi theo.
+- Chưa chọn thì sáng / tối theo Windows. Lựa chọn lưu trên server (`app.db`): mọi trang, mọi trình duyệt dùng chung, không nháy màu khi mở trang. Trang chủ đang khoá vẫn đổi được; lựa chọn được lưu khi bạn mở khoá.
+- Chữ của Claude Code (gợi ý `/usage`), CLI `claude-switch` và cửa sổ console không đổi theo ngôn ngữ.
 
-#### Giao diện "Hải đăng" (mặc định)
+### Các trang quản lý
 
-Menu trái có 4 trang; phím `1`–`4` chuyển trang, `/` vào ô lọc, `↑` `↓` chọn hàng, `Enter` mở.
-- **Tổng quan** (`/manage/`): account đang dùng cạnh hải đăng → "Cần chú ý" (hạn mức ≥ 80%, account mất kết nối, thư mục project không còn) → account khác (bấm **Dùng** để chuyển) → conversation gần đây của mọi project.
-- **Accounts** (`/manage/accounts/`): danh sách bên trái; bên phải là hạn mức, biểu đồ 7 ngày (mỗi chấm là một lần đọc `/usage` thật), thư mục làm việc, kho token, đăng xuất / xoá.
-- **Projects** (`/manage/projects/`): conversation của mọi project trong một bảng: lọc, sắp xếp, gập từng project, **Tiếp tục** ngay trên hàng.
-- **Usage** (`/manage/usage/`): tổng token, 14 ngày, theo model, và thứ đang ngốn hạn mức.
+Menu trái có 4 trang; bấm menu chỉ đổi nội dung, khung đứng yên. Phím `1`–`4` chuyển trang, `/` vào ô lọc, `↑` `↓` chọn hàng, `Enter` mở. Đáy menu là account cả máy đang dùng + % Phiên / Tuần.
 
-"Memory dùng chung" chỉ có ở hai giao diện kia. Phần mô tả bên dưới là của hai giao diện đó.
+#### Tổng quan (`/manage/`)
 
-### Trang Accounts (`/manage/`)
-
-Thanh trên cùng giống hệt trang Projects (chip account, Ctrl K, Cài đặt, Khoá); nút Giao diện ở góc màn hình như mọi trang. Thứ tự: **Đang dùng → Token usage → Đang ngốn hạn mức → Account khác → Memory dùng chung**. Giải thích, nguồn số liệu để trong ⓘ (rê chuột).
-
-- **Thẻ "Đang dùng cho cả máy"**: account có token trong `~/.claude`. Hai đồng hồ **Phiên / Tuần** từ `/usage` (vòng tròn ở "Bầu trời", kim ở "Bàn điều khiển") (≥80% vàng, ≥95% đỏ), đếm ngược tới giờ reset Claude báo, phiên / tuần đã qua bao lâu (lúc đọc số liệu), hạn mức khác (vd Opus) ở chân thẻ. Nút **Mở Claude** · **Tiếp tục session** (`claude --resume` không id: picker `/resume` của chính Claude Code, bạn tự chọn) · **Đăng xuất** (luôn `--dangerously-skip-permissions`); ô **Thư mục** ngay dưới các nút là nơi terminal mở (để trống = home, nhớ theo trình duyệt). Nút **↻** cạnh "Cập nhật HH:MM" lấy lại ngay hạn mức (bỏ qua cache) và token usage.
-- **Token usage** của account đang dùng: hôm nay / 7 ngày / 30 ngày, biểu đồ 14 ngày, tỷ lệ theo model.
-- **Đang ngốn hạn mức** (phần "What's contributing to your usage?" của `/usage`): 24 giờ và 7 ngày qua, số request / session, gợi ý của Claude (nguyên văn) kèm % usage liên quan, skill / subagent / MCP server dùng nhiều.
-- **Account khác** (lưới thẻ): trạng thái **Sẵn sàng / Mất kết nối / Sai account**, 2 thanh đo Phiên / Tuần.
-  - **⇄ Dùng account này**: popup liệt kê **mọi tiến trình Claude Code** sẽ bị đóng → **Đóng hết & chuyển**. Có session mới trong lúc xem thì server từ chối (409) và hiện danh sách mới. Không cần Windows Hello.
-  - **⚡ Bắt đầu phiên**: gửi `Hi` bằng `claude -p` (Haiku, không tool/MCP, không tạo transcript, chạy trong thư mục temp) để phiên usage 5 giờ của account bắt đầu ngay. Chỉ ghi lại giờ bấm; **không** suy ra giờ reset.
-  - **Kết nối lại** (mất kết nối / sai account): phải đăng nhập đúng account cũ (cùng `accountUuid`); chọn nhầm thì kho token được khôi phục nguyên trạng.
-  - **Chi tiết**: kho token (nút copy), lần bắt đầu phiên gần nhất, hạn mức khác, **Đăng xuất**, **Xoá** (bắt buộc Windows Hello, gắn với `delete:<id>`; tuỳ chọn xoá luôn kho token).
-- **+ Kết nối account** → đăng nhập Claude → kiểm tra Tên/Email/Gói → **Lưu**. Account trùng bị chặn.
-- **Lúc tải:** số liệu thật của lần trước hiện ngay ở dạng mờ kèm "đang cập nhật…"; lần đầu là hình dáng mờ. Không bao giờ có số giả. Số mới về thì số **chạy** từ số cũ sang (vd 6% → 60%), vòng đo và thanh trượt theo (tắt khi Windows bật "giảm chuyển động").
+- **Account đang dùng** cạnh hải đăng: hạn mức **Phiên / Tuần** từ `/usage` (≥80% vàng, ≥95% đỏ), đếm ngược tới giờ reset Claude báo. **Mở Claude** · **Tiếp tục session** (`claude --resume` không id: picker `/resume` của chính Claude Code, bạn tự chọn); luôn `--dangerously-skip-permissions`.
+- **Cần chú ý**: hạn mức ≥ 80%, account mất kết nối / sai account, thư mục project không còn; mỗi dòng dẫn tới chỗ sửa.
+- **Account khác** (bấm **Dùng** để chuyển) và **conversation gần đây** của mọi project.
+- **↻** trên thanh lấy lại ngay hạn mức (bỏ qua cache) và token usage.
+- **Lúc tải:** số liệu thật của lần trước hiện ngay ở dạng mờ kèm "đang cập nhật…"; lần đầu là hình dáng mờ. Không bao giờ có số giả.
 - Banner chỉ xuất hiện khi switch **bị khoá** để tránh mất token.
 
-### Trang Projects (`/manage/projects/`)
+#### Accounts (`/manage/accounts/`)
 
-Lối tắt tới thư mục dự án: bấm một nút là mở terminal chạy Claude Code đúng chỗ, bằng account đang dùng cho cả máy.
+Danh sách bên trái (**Đang dùng / Sẵn sàng / Mất kết nối / Sai account**); bên phải là account đã chọn: hạn mức, biểu đồ 7 ngày (mỗi chấm là một lần đọc `/usage` thật), **Thư mục làm việc** (nơi terminal mở; để trống = home, nhớ theo trình duyệt), kho token (nút copy).
+- **⇄ Dùng account này**: popup liệt kê **mọi tiến trình Claude Code** sẽ bị đóng → **Đóng hết & chuyển**. Có session mới trong lúc xem thì server từ chối (409) và hiện danh sách mới. Không cần Windows Hello.
+- **⚡ Bắt đầu phiên**: gửi `Hi` bằng `claude -p` (Haiku, không tool/MCP, không tạo transcript, chạy trong thư mục temp) để phiên usage 5 giờ của account bắt đầu ngay. Chỉ ghi lại giờ bấm; **không** suy ra giờ reset.
+- **Kết nối lại** (mất kết nối / sai account): phải đăng nhập đúng account cũ (cùng `accountUuid`); chọn nhầm thì kho token được khôi phục nguyên trạng.
+- **Đăng xuất**; **Xoá** (bắt buộc Windows Hello, gắn với `delete:<id>`; tuỳ chọn xoá luôn kho token).
+- **+ Kết nối** → đăng nhập Claude → kiểm tra Tên/Email/Gói → **Lưu**. Account trùng bị chặn.
 
-- **Thanh trên cùng**: chuyển trang Accounts / Projects; chip account cho biết terminal sẽ mở bằng email nào + % Phiên / Tuần lần đo gần nhất (bấm để sang Accounts). Chưa có account trên máy: chip vàng, không mở được.
-- **Thẻ project**: tên, thư mục, nhánh git, "Lần cuối" (lần Claude Code ghi conversation hoặc lần mở từ dashboard, lấy cái mới hơn), số session đang chạy trong thư mục.
-  - **+ Mới**: conversation mới (chưa từng dùng: **▶ Mở Claude**). Tiếp tục một conversation: bấm tên project rồi chọn nó (không còn "↻ Tiếp tục" đoán conversation gần nhất, quyết định 53).
-  - **⋯**: đổi tên, thư mục, màu, ghim lên đầu, **Bỏ khỏi danh sách** (bấm 2 lần; chỉ xoá lối tắt, thư mục và conversation không bị đụng).
-  - Thư mục bị dời / xoá: thẻ xám + **Sửa đường dẫn**.
+#### Usage (`/manage/usage/`)
+
+Của account đang dùng: tổng token hôm nay / 7 ngày / 30 ngày, biểu đồ 14 ngày, tỷ lệ theo model, và **thứ đang ngốn hạn mức** (phần "What's contributing to your usage?" của `/usage`: 24 giờ và 7 ngày, gợi ý của Claude nguyên văn kèm %, skill / subagent / MCP server).
+
+#### Projects (`/manage/projects/`)
+
+Conversation của mọi project trong một bảng, mở Claude Code đúng thư mục bằng account đang dùng cho cả máy.
+
+- Lọc (không cần dấu; gõ **`ẩn:`** hoặc **`hidden:`** để xem conversation đã ẩn), **Đang chạy / Đánh dấu**, sắp xếp theo cột, gập từng project. **Tiếp tục** ngay trên hàng; bấm hàng để mở conversation.
+- Mỗi project: **+ Mới** (conversation mới), **VS Code**, **⋯** đổi tên, thư mục, màu, ghim lên đầu, **Bỏ khỏi danh sách** (bấm 2 lần; chỉ xoá lối tắt, thư mục và conversation không bị đụng). Thư mục bị dời / xoá: **Sửa đường dẫn**.
 - **+ Thêm project**: **Chọn thư mục…** mở hộp thoại chọn thư mục của Windows (trên máy chạy dashboard), hoặc chọn từ các thư mục Claude Code từng mở (3 dòng gọn, "Xem thêm" cho phần còn lại); "Dán đường dẫn" để dự phòng (điện thoại luôn dùng cách này). Thư mục được kiểm tra (dùng được, nằm trong repo git → gợi ý dùng gốc repo, đã có trong danh sách); chỉ cần gõ **tên gợi nhớ** (mặc định = tên thư mục). Lần đầu: trang gợi ý sẵn các thư mục này, một cú bấm để thêm.
 - **Ctrl K** (mọi trang quản lý): gõ tên project (không cần dấu) → **Enter** mở trang project (chọn conversation), **Shift Enter** conversation mới.
-- **Nút Cài đặt** (góc phải, icon thanh trượt): Claude Code mở bằng PowerShell hoặc Windows Terminal (tab mới). Ẩn trên điện thoại vì terminal chỉ mở trên máy tính.
-- **Bấm tên (hoặc biểu tượng) project** → trang của project (thanh trên cùng giống hệt trang Projects). Cột trái: tên project, nút **+ Mới** (conversation mới, ở mọi tab) và 3 tab **Conversations · Source · Harness**; tab nằm trong địa chỉ trang (Back / F5 giữ tab). Khung làm việc rộng tối đa 1200px.
+- **Nút Cài đặt** (icon thanh trượt trên thanh): Claude Code mở bằng PowerShell hoặc Windows Terminal (tab mới).
+- **Bấm tên project** → trang của project (cùng menu và thanh trên). Cột trái: tên project, nút **+ Mới** (conversation mới, ở mọi tab) và 3 tab **Conversations · Source · Harness**; tab nằm trong địa chỉ trang (Back / F5 giữ tab).
   - **Conversations** (mặc định): các conversation Claude Code đang giữ cho thư mục này và thư mục con, **giống `/resume` của Claude Code** (bỏ session `claude -p` / Agent SDK / mở đầu bằng `/loop`; tiêu đề = tên đã đặt > tiêu đề Claude Code tự đặt > prompt đầu). Nhóm Hôm nay / Hôm qua / Tuần này / Cũ hơn; mỗi dòng: giờ · số lượt · nhánh git · thư mục con, "Đang chạy", ★, nhãn VS Code. Ô tìm không cần dấu; nút ★ / ● lọc; gõ **`ẩn:`** để xem conversation đã ẩn. Khung phải: ★ và **Ẩn** (chỉ là dữ liệu của dashboard, không đụng transcript). Project lồng nhau: conversation thuộc project sâu nhất. Lần đầu dashboard đọc transcript ở nền ("Đang đọc conversation (12/63)…").
   - **Source**: cây thư mục cao hết màn hình (tag **Claude** / **Agent** cho file Claude Code đọc), thư mục trước, bấm ▶ mới tải tầng con, chỉ đọc. Bấm file → xem nội dung (chữ, có số dòng, ≤ 200 KB; lớn hơn hoặc không phải chữ → nút mở VS Code). Nút **VS Code**, **Explorer**, **copy đường dẫn**.
   - **Harness**: Claude Code đọc gì trong project: CLAUDE.md / AGENTS.md…, `.claude/` rules · skills · agents · commands (kèm số lượng, mục chưa có thì mờ), settings; bấm file → xem như Source, bấm thư mục → mở ngay tại chỗ (cây Source cũng mở theo).
@@ -110,7 +106,7 @@ Lối tắt tới thư mục dự án: bấm một nút là mở terminal chạy
   - Chọn một conversation → khung phải hiện **các lượt gần nhất** (prompt của bạn nguyên văn, chữ của Claude dạng **Markdown**: tiêu đề, bảng, danh sách, khối code…, dòng `🔧 Read × 6 · Edit × 2`; không bao giờ hiện kết quả tool / thinking), **Xem cũ hơn** ở trên. Giống `/resume` của Claude Code: chỉ nhánh đang dùng (nhánh đã rewind không hiện), qua cả mốc tóm tắt hội thoại. Dòng không có tiêu đề (chỉ chạy `/usage`…) bị ẩn (quyết định 53).
   - **▶ Tiếp tục** (`claude --resume <id>`) / **⑂ Bản sao** (`--fork-session`, bản gốc giữ nguyên) mở **đúng conversation đã chọn**, ở thư mục Claude Code cất nó (mất thì ở gốc project). Đang mở ở terminal khác → hỏi **Vẫn mở / ⑂ Mở bản sao / Huỷ**; đang chạy nền (`--bg`) → chỉ mở được bản sao. Claude Code đổi định dạng → không đọc được lượt nhưng vẫn Tiếp tục / Bản sao được.
   - **⑂ Rẽ nhánh từ đây** dưới mỗi lượt (trừ lượt cuối): tạo conversation **mới** chỉ gồm các lượt từ đầu **tới hết lượt đó** rồi mở terminal để hỏi tiếp (`1→2→3→4→5`, rẽ sau lượt 3 → `1→2→3→6→7`); bản gốc giữ nguyên. Popup nói trước: code trên máy **không** quay lại, memory của project dùng chung, prompt đầu phải đọc lại context. Nhánh hiện dòng **"⑂ Rẽ nhánh từ «…» · sau lượt N"** (bấm để về bản gốc). Làm bằng Agent SDK `forkSession` có tài liệu (plan 09, quyết định 64); mọi lần rẽ ghi vào bảng `turn_branches` để tracking. SDK hỏng / đổi API → nút tự ẩn, Tiếp tục / Bản sao vẫn chạy.
-- Dashboard **không tự đoán "conversation mới nhất"** ở đâu cả (quyết định 53): thẻ project chỉ có **+ Mới**, bấm tên để vào chọn conversation; Ctrl K **Enter** mở trang project, **Shift Enter** mới.
+- Dashboard **không tự đoán "conversation mới nhất"** ở đâu cả (quyết định 53): mỗi project chỉ có **+ Mới**, bấm hàng để chọn conversation; Ctrl K **Enter** mở trang project, **Shift Enter** mới.
 
 ### Switch account: một account cho cả máy (`claude-switch`)
 
@@ -145,14 +141,15 @@ Luôn mở Claude với `--dangerously-skip-permissions`. Phần lõi là `scrip
 
 ### Memory dùng chung theo dự án
 
+> Từ 25/12/2026 **không còn màn hình** để bật / tắt trên web (quyết định 79). Dự án đã bật vẫn chạy như cũ; API `/api/memory-shares/*` còn nguyên. Tắt bằng tay: xoá `autoMemoryDirectory` trong `<dự án>/.claude/settings.local.json`.
+
 Mặc định auto memory của Claude Code nằm trong thư mục config của **từng account** (`<configDir>/projects/<dự án>/memory`), nên đổi account là mất memory. Bật tính năng này cho một dự án thì mọi account dùng chung `<dự án>/.claude/memory`.
 
 - Cơ chế: ghi setting chính thức `autoMemoryDirectory` vào `<dự án>/.claude/settings.local.json` (giữ nguyên các setting khác). Claude Code tự đọc file này, nên áp dụng cho **cmd, PowerShell, Git Bash, VS Code…** và mọi account.
-- Bật **từng dự án** qua dashboard: **+ Bật cho dự án** → chọn thư mục (gợi ý từ các dự án Claude Code từng mở) → **Kiểm tra** (xem trước) → **Windows Hello**.
 - Khi bật: gộp memory riêng cũ của các account vào thư mục chung. File trùng tên mà khác nội dung được giữ cả hai (`*.from-<account>.md`). Memory riêng cũ vẫn giữ làm bản dự phòng.
 - Git repo: thêm `.claude/memory/` và `.claude/settings.local.json` vào `.git/info/exclude`, nên không commit nhầm thông tin cá nhân.
 - **Tắt**: chỉ xoá `autoMemoryDirectory`. File memory vẫn còn trong dự án.
-- ⚠️ Mỗi account phải **trust** thư mục dự án một lần (Claude Code hỏi khi mở lần đầu) thì setting mới có hiệu lực. Dashboard hiện trạng thái trust của từng account.
+- ⚠️ Mỗi account phải **trust** thư mục dự án một lần (Claude Code hỏi khi mở lần đầu) thì setting mới có hiệu lực.
 
 ### Cache guard: cảnh báo trước khi gửi prompt vào session đã nguội
 

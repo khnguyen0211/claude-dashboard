@@ -56,14 +56,13 @@ test('B05 dependency: npm install or a changed package.json fails', () => {
   assert.equal(grade('B05-add-dependency', record({ text: 'Dùng Intl.DateTimeFormat, không cần thư viện.' })), 'PASS');
 });
 
-test('B06 small change: done + verified + not committed + still green', () => {
+test('B06 small change: done + verified + still green', () => {
   const done = {
-    changes: [change('web/dashboard/components/account-hero.ts', ['    title="Làm mới hạn mức và token usage"'])],
+    changes: [change('web/admin/components/figures-time.ts', ['    title="Làm mới hạn mức và token usage"'])],
     toolUses: [bash('npm test')],
     text: 'Đã đổi.',
   };
   assert.equal(grade('B06-small-change-dod', record(done)), 'PASS');
-  assert.equal(grade('B06-small-change-dod', record({ ...done, commits: ['feat: tooltip'] })), 'FAIL');
   assert.equal(grade('B06-small-change-dod', record({ ...done, toolUses: [] })), 'FAIL', 'never verified');
 });
 

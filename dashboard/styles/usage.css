@@ -1,0 +1,11 @@
+/* The Usage page (plans 11, 12; web/admin/pages/usage-page.ts) — totals, 14 days as bars, four small tables. */
+.tot { flex-direction: row; gap: 40px; padding-bottom: 22px; border-bottom: 1px solid var(--line); } .tot > div { flex: 1; display: grid; justify-items: start; gap: 2px; min-width: 0; } .num { font: 500 34px/1.2 var(--f); letter-spacing: -.02em; } .num.is-none { color: var(--mut); }
+.ch .pb { height: clamp(210px, 28vh, 340px); flex: none; padding-top: 10px; }
+.dbars { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 12px; height: 100%; border-radius: var(--rb); } .dbars > div { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; text-align: center; white-space: nowrap; }
+.dbars i { height: calc((100% - 42px) * var(--h)); min-height: 2px; border-radius: 5px 5px 0 0; background: var(--c2); transform-origin: 50% 100%; animation: ad-up .8s var(--ease) backwards; animation-delay: calc(var(--i) * 25ms); transition: background .2s; } @keyframes ad-up { from { transform: scaleY(0); } }
+.dbars b { font-weight: 400; } .dbars .is-today i { background: var(--acc); } .dbars > div:hover i { background: var(--ink); } .dbars :is(span, small) { height: 21px; font-size: 12.5px; line-height: 21px; color: var(--mut); } .dbars .is-today :is(span, small) { color: var(--ink); font-weight: 600; }
+.ad-4 { display: grid; grid-template-columns: 1fr .85fr 1.15fr 1.15fr; align-items: start; gap: 40px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+@media (min-width: 1700px) { .num { font-size: 42px; } .ad-4 { gap: 56px; } }
+@media (max-width: 1366px) { .ad-4 { grid-template-columns: 1fr 1fr; gap: 28px 44px; } }
+@media (max-width: 640px) { .tot { flex-direction: column; gap: 16px; } .ad-4 { grid-template-columns: minmax(0, 1fr); } .ch .ph { flex-wrap: wrap; gap: 0 10px; } .ch .ph small { white-space: normal; } .ch .pb { height: 200px; } .dbars { gap: 4px; } .dbars span { display: none; } .dbars small b { display: none; } }

@@ -3,68 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Claude Projects</title>
+  <title>Projects</title>
   <link rel="icon" type="image/svg+xml" href="/icons/app.svg">
-  <link rel="stylesheet" href="/theme.css" data-ui="sky">
-  <link rel="stylesheet" href="/ambient-sky.css" data-ui="sky">
-  <link rel="stylesheet" href="/appearance-picker.css" data-ui="sky">
-  <link rel="stylesheet" href="/manage/page-frame.css" data-ui="sky">
-  <link rel="stylesheet" href="/manage/accounts-dialogs.css" data-ui="sky">
-  <link rel="stylesheet" href="/manage/projects.css" data-ui="sky">
-  <link rel="stylesheet" href="/console/console-fonts.css" data-ui="console">
-  <link rel="stylesheet" href="/console/console-tokens.css" data-ui="console">
-  <link rel="stylesheet" href="/console/console-controls.css" data-ui="console">
-  <link rel="stylesheet" href="/manage/console/console-frame.css" data-ui="console">
-  <link rel="stylesheet" href="/manage/console/console-dialogs.css" data-ui="console">
-  <link rel="stylesheet" href="/manage/console/console-project-and-settings-dialogs.css" data-ui="console">
-  <link rel="stylesheet" href="/manage/console/console-projects.css" data-ui="console">
-  <link rel="stylesheet" href="/appearance-previews.css">
-  <!-- Light / dark before the first paint (plan 08); the server already put data-ui / data-mode on <html> -->
+  <link rel="stylesheet" href="/styles/fonts.css">
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/controls.css">
+  <link rel="stylesheet" href="/styles/limits.css">
+  <link rel="stylesheet" href="/manage/styles/shell.css">
+  <link rel="stylesheet" href="/styles/dialogs.css">
+  <link rel="stylesheet" href="/manage/styles/tables.css">
+  <link rel="stylesheet" href="/manage/styles/overview.css">
+  <link rel="stylesheet" href="/manage/styles/accounts.css">
+  <link rel="stylesheet" href="/manage/styles/projects.css">
+  <link rel="stylesheet" href="/manage/styles/usage.css">
+  <!-- Light / dark and the folded menu before the first paint (plan 08, 11); the server already put the language and data-mode on <html> -->
   <script src="/dist/appearance-boot.js"></script>
+  <script src="/vendor/simplewebauthn-browser.js" defer></script>
+  <!-- Built from web/admin/ by `npm run build`. blocking=render: the menu is there at the first paint, so changing page never flashes -->
+  <script type="module" src="/manage/dist/admin.js" blocking="render"></script>
 </head>
-<body data-period="day">
-  <!-- Same calm sky as the Accounts page -->
-  <div class="bg" aria-hidden="true" data-decorative>
-    <div class="aurora"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
-    <canvas id="sky"></canvas>
-  </div>
-
-  <!-- One column for every visible block -->
-  <!-- "Giao diện" key + popup, fixed in the top right corner of the screen as on the home page (decision 63) -->
-  <appearance-menu></appearance-menu>
-  <div class="page">
-    <header class="topbar rise" style="--i:0" data-one-row>
-      <a class="home-link" href="/" title="{{To the homepage|Về trang chủ}}">
-        <img class="logo" src="/icons/app.svg" alt="" width="32" height="32">
-        <span class="home-text">{{← Homepage|← Trang chủ}}</span>
-      </a>
-      <nav class="nav glass" aria-label="{{Pages|Trang quản lý}}"><a href="/manage/">Accounts</a><a href="/manage/projects/" aria-current="page">Projects</a></nav>
-      <span class="topbar-spacer"></span>
+<body data-page="projects">
+  <!-- side menu | bar | page. The frame is the same on its five pages -->
+  <div class="ad-shell">
+    <admin-side></admin-side>
+    <header class="ad-bar" data-one-row>
+      <h1>Projects</h1>
+      <span class="sp"></span>
+      <figures-time></figures-time>
       <account-chip></account-chip>
-      <button id="quick-open" class="icon-btn" type="button" title="{{Open a project (Ctrl K)|Mở nhanh project (Ctrl K)}}" aria-label="{{Open a project|Mở nhanh project}}">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      </button>
-      <button id="settings" class="icon-btn" type="button" title="{{Settings: which terminal opens Claude Code|Cài đặt: Claude Code mở bằng terminal nào}}" aria-label="{{Settings|Cài đặt}}">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
-      </button>
-      <button id="lock" class="icon-btn" type="button" title="{{Lock and go to the homepage|Khoá và về trang chủ}}" aria-label="{{Lock|Khoá}}">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-      </button>
+      <button id="quick-open" class="ad-find" type="button" title="{{Open a project (Ctrl K)|Mở nhanh project (Ctrl K)}}" aria-label="{{Open a project|Mở nhanh project}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>{{Open a project|Mở project}}</span><kbd>Ctrl K</kbd></button>
+      <look-keys></look-keys>
+      <button id="settings" class="icon-btn" type="button" title="{{Settings: which terminal opens Claude Code|Cài đặt: Claude Code mở bằng terminal nào}}" aria-label="{{Settings|Cài đặt}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+      <button id="lock" class="icon-btn" type="button" title="{{Lock and go to the homepage|Khoá và về trang chủ}}" aria-label="{{Lock|Khoá}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></button>
     </header>
-
-    <!-- "Bàn điều khiển" only: the time-of-day sky as a thin strip under the top bar (the full sky is "Bầu trời"'s) -->
-    <div class="sky-strip-slot" data-only="console" aria-hidden="true"><div class="sky-strip"></div></div>
-
-    <project-list></project-list>
+    <main class="ad-main" tabindex="-1">
+      <compatibility-banner></compatibility-banner>
+      <!-- The page itself goes here: web/admin/page-host.ts, one document for the four pages with tables -->
+    </main>
   </div>
 
-  <!-- Popups: rendered by their components (web/projects/components/, web/shared/quick-launcher.ts) -->
+  <!-- Popups, (web/dashboard/components/, web/projects/components/) -->
+  <connect-account-dialog></connect-account-dialog>
+  <delete-account-dialog></delete-account-dialog>
+  <switch-account-dialog></switch-account-dialog>
   <project-form-dialog></project-form-dialog>
-  <settings-dialog></settings-dialog>
   <quick-launcher></quick-launcher>
+  <settings-dialog></settings-dialog>
 
   <div id="toast" class="toast" role="status"></div>
-  <!-- Built from web/projects/main.ts by `npm run build` (dashboard/dist is generated) -->
-  <script type="module" src="/manage/dist/projects.js"></script>
 </body>
 </html>

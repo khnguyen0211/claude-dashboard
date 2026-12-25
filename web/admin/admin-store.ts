@@ -1,5 +1,5 @@
 // State only the pages of "Hải đăng" have (plan 11): the conversations of every project, how their table is filtered and
-// sorted, the limit history of the accounts looked at. Accounts and projects stay in the stores the other UIs use
+// sorted, the limit history of the accounts looked at. Accounts and projects stay in the stores of web/dashboard/ and web/projects/
 // (web/dashboard/dashboard-store.ts, web/projects/projects-store.ts).
 import type { LimitsReading } from '../shared/api-types.ts';
 import { Store } from '../shared/store.ts';

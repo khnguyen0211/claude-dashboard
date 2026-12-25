@@ -1,7 +1,7 @@
-// Plans 08 (rows 1-2) and 12 (row 1): the appearance settings (which UI, colour mode, language) — accepted values, defaults, stale values.
+// Plans 08 and 12: the look settings (colour mode, language) — accepted values, defaults, stale values.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_SETTINGS, assertSettingValue, settingOrDefault } from '../../../src/domain/settings/app-settings.ts';
+import { DEFAULT_SETTINGS, assertSettingValue, isSettingKey, settingOrDefault } from '../../../src/domain/settings/app-settings.ts';
 import { ManageSettings } from '../../../src/application/settings/manage-settings.ts';
 import type { AppSettings } from '../../../src/application/ports/app-settings.ts';
 import type { Settings } from '../../../src/domain/settings/app-settings.ts';
@@ -17,19 +17,16 @@ function memorySettings(): AppSettings {
   } as AppSettings;
 }
 
-test('appearance: "Hải đăng" in English, following Windows, until the owner chooses (decisions 72-74)', () => {
-  assert.equal(DEFAULT_SETTINGS.ui, 'admin');
+test('look: English, following Windows, until the owner chooses (decision 74); there is one UI, nothing to choose (79)', () => {
   assert.equal(DEFAULT_SETTINGS.mode, 'system');
   assert.equal(DEFAULT_SETTINGS.language, 'en');
+  assert.equal(isSettingKey('ui'), false);
 });
 
-test('appearance: every UI, the three modes and the two languages are accepted, anything else is SETTING_INVALID', () => {
-  for (const ui of ['sky', 'console', 'admin']) assert.doesNotThrow(() => assertSettingValue('ui', ui));
+test('look: the three modes and the two languages are accepted, anything else is SETTING_INVALID', () => {
   for (const mode of ['system', 'light', 'dark']) assert.doesNotThrow(() => assertSettingValue('mode', mode));
   for (const language of ['en', 'vi']) assert.doesNotThrow(() => assertSettingValue('language', language));
   for (const [key, value] of [
-    ['ui', 'neon'],
-    ['ui', ''],
     ['mode', 'auto'],
     ['mode', true],
     ['language', 'fr'],
@@ -39,22 +36,16 @@ test('appearance: every UI, the three modes and the two languages are accepted, 
   }
 });
 
-test('appearance: a stored value that is no longer valid reads back as the default', () => {
-  assert.equal(settingOrDefault('ui', 'retro'), 'admin');
+test('look: a stored value that is no longer valid reads back as the default', () => {
   assert.equal(settingOrDefault('mode', 'auto'), 'system');
   assert.equal(settingOrDefault('language', 'fr'), 'en');
   assert.equal(settingOrDefault('language', 'vi'), 'vi');
-  assert.equal(settingOrDefault('ui', 'console'), 'console');
 });
 
-test('appearance: one bad value refuses the whole change (nothing saved)', () => {
+test('look: one bad value refuses the whole change (nothing saved), a removed setting too', () => {
   const settings = new ManageSettings({ settings: memorySettings() });
-  assert.throws(() => settings.update({ ui: 'console', mode: 'sepia' }), { code: 'SETTING_INVALID' });
-  assert.deepEqual([settings.get().ui, settings.get().mode], ['admin', 'system']);
-  assert.deepEqual(settings.update({ ui: 'console', mode: 'dark' }), {
-    terminal: 'powershell',
-    ui: 'console',
-    mode: 'dark',
-    language: 'en',
-  });
+  assert.throws(() => settings.update({ language: 'vi', mode: 'sepia' }), { code: 'SETTING_INVALID' });
+  assert.throws(() => settings.update({ ui: 'sky' }), { code: 'SETTING_INVALID' });
+  assert.deepEqual([settings.get().language, settings.get().mode], ['en', 'system']);
+  assert.deepEqual(settings.update({ language: 'vi', mode: 'dark' }), { terminal: 'powershell', mode: 'dark', language: 'vi' });
 });

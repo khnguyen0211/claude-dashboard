@@ -5,9 +5,6 @@ import { DomainError } from '../shared/domain-error.ts';
 /** Which terminal the dashboard opens Claude Code in. */
 export type TerminalApp = 'powershell' | 'windows-terminal';
 
-/** Which complete UI every page uses: "Bầu trời" (glass, sky), "Bàn điều khiển" (console) (plan 08) or "Hải đăng" / Lighthouse (admin, plans 11-12). */
-export type UiTheme = 'sky' | 'console' | 'admin';
-
 /** Light or dark: following Windows, or forced. */
 export type ColorMode = 'system' | 'light' | 'dark';
 
@@ -16,18 +13,16 @@ export type Language = 'en' | 'vi';
 
 export interface Settings {
   readonly terminal: TerminalApp;
-  readonly ui: UiTheme;
   readonly mode: ColorMode;
   readonly language: Language;
 }
 
 export type SettingKey = keyof Settings;
 
-export const DEFAULT_SETTINGS: Settings = { terminal: 'powershell', ui: 'admin', mode: 'system', language: 'en' };
+export const DEFAULT_SETTINGS: Settings = { terminal: 'powershell', mode: 'system', language: 'en' };
 
 const VALID: { readonly [K in SettingKey]: (value: unknown) => value is Settings[K] } = {
   terminal: (value): value is TerminalApp => value === 'powershell' || value === 'windows-terminal',
-  ui: (value): value is UiTheme => value === 'sky' || value === 'console' || value === 'admin',
   mode: (value): value is ColorMode => value === 'system' || value === 'light' || value === 'dark',
   language: (value): value is Language => value === 'en' || value === 'vi',
 };

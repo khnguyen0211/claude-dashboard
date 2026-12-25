@@ -1,0 +1,50 @@
+/* The home page of "Hải đăng" (plan 12, approved mockup admin-refresh-v1/v4): the sea fills the page, the clock is written on the
+   sky, what you work with lies in front like a quay. Locked: a bigger clock and the lamp-yellow "Mở khoá" key. Tokens, buttons,
+   figures, popups: the other files here. */
+.hm { position: relative; display: grid; grid-template-rows: 64px minmax(220px, 1fr) auto; min-height: 100vh; min-height: 100dvh; } .hm :is(.top, .sky, .quay) { position: relative; z-index: 2; min-width: 0; }
+.hm lighthouse-scene { position: fixed; z-index: 0; inset: 0; }
+/* Writing on a picture: the ink follows the brightness behind it, on a soft ground of its own */
+.hm[data-tone="bright"] { --sky-ink: #0a262e; --scrim: rgb(255 255 255 / .44); } .hm[data-tone="dark"] { --sky-ink: #fff; --scrim: rgb(3 14 30 / .4); }
+.hm::before { content: ""; position: fixed; z-index: 1; inset: 0 0 auto; height: min(62vh, 620px); background: linear-gradient(var(--scrim, transparent) 40%, transparent); pointer-events: none; }
+.hm :is(.top, .sky) { color: var(--sky-ink); }
+
+.top { display: flex; align-items: center; gap: 8px; padding: 0 clamp(16px, 3vw, 52px); } .top > b { font-size: 16px; font-weight: 600; }
+.top :is(.seg, .icon-btn, .ad-find) { background: var(--p1); color: var(--mut); } .top .icon-btn:hover { background: var(--p3); color: var(--ink); } .top .seg [aria-pressed="true"] { background: var(--p3); }
+.top .ad-find { display: flex; align-items: center; gap: 9px; width: 214px; height: 34px; padding: 0 8px 0 11px; border-radius: var(--rb); } .top .ad-find span { flex: 1; white-space: nowrap; } .top .ad-find:hover { color: var(--ink); }
+[data-lock="locked"] .when-open { display: none; }
+
+/* ---- The clock ---- */
+.sky { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: clamp(4px, 2.2vh, 26px) clamp(16px, 3vw, 52px) 24px; }
+.time { width: fit-content; max-width: 100%; } .clock { display: flex; align-items: flex-end; margin-left: -.05em; font-size: clamp(72px, 7.6vw, 138px); font-weight: 500; line-height: 1; white-space: nowrap; }
+.clock-group { display: inline-flex; } .digit { position: relative; display: inline-block; width: .66em; height: 1em; clip-path: inset(0 -.1em); } /* a rolling digit is cut above and below, never at its sides: it is wider than its place */
+.num { position: absolute; inset: 0 .033em 0 -.033em; text-align: center; letter-spacing: -.066em; } /* set here, in its own em: the seconds are smaller */
+.num.in { animation: ad-digit-in .4s var(--ease) both; } .num.out { animation: ad-digit-out .4s var(--ease) both; } @keyframes ad-digit-in { from { transform: translateY(55%); opacity: 0; } } @keyframes ad-digit-out { to { transform: translateY(-55%); opacity: 0; } }
+.colon { width: .32em; text-align: center; translate: 0 -.12em; } .seconds { margin: 0 0 .1em .3em; font-size: .34em; opacity: .8; }
+.date { display: grid; gap: 1px; margin-top: 10px; font-size: 17px; } .date b { font-weight: 600; }
+[data-lock="locked"] .sky { padding-bottom: clamp(24px, 4.5vh, 48px); grid-row: 2 / 4; } [data-lock="locked"] .clock { font-size: clamp(80px, 9.6vw, 184px); }
+
+/* ---- Unlock, and the pages ---- */
+.enter { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px; }
+.hello-key { display: inline-flex; align-items: center; justify-content: center; gap: 12px; height: 56px; padding: 0 26px 0 22px; border-radius: 12px; background: var(--lamp); color: var(--on-lamp); font-size: 16.5px; font-weight: 600; white-space: nowrap; transition: background .2s, scale .12s; }
+.hello-key:hover { background: #ffd28d; } .hello-key:active { scale: .985; } .hello-key .ic { width: 25px; height: 25px; } .hello-key.is-asking { cursor: progress; } .is-asking .ic { animation: ad-breathe 1.4s ease-in-out infinite; } .hello-hint { padding: 8px 14px; border-radius: var(--rb); background: var(--p1); color: var(--ink); }
+.apps { display: flex; gap: 8px; min-width: 0; } .app { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 15px; border-radius: var(--rb); white-space: nowrap; background: var(--p1); color: var(--ink); transition: background .16s; } .app:hover { background: var(--p3); } .app b { font-weight: 600; } .app .ic { color: var(--mut); } .app .end { width: 14px; }
+
+/* ---- The quay ---- */
+.quay { display: grid; grid-template-columns: 1.16fr .92fr 1fr; gap: 14px; padding: 0 clamp(14px, 2.6vw, 44px) clamp(14px, 2.6vw, 30px); } .berth { min-width: 0; padding: 18px 22px; border-radius: 16px; background: var(--p1); }
+.in-use header { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; } .who { min-width: 0; } .who :is(h2, span) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .who h2 { font-size: 26px; line-height: 1.25; } .who span { color: var(--mut); } .who .is-warn { color: var(--warn); } .who .ghost-line { margin-top: 12px; }
+.in-use .lms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 26px; } .in-use .lm:nth-child(n + 3) { display: none; } .in-use .lm .pc { font-size: 30px; font-weight: 600; } .in-use .lm-foot small + small { display: none; }
+.in-use .apps { margin-top: 18px; } .in-use .app { flex: 1 1 auto; height: 44px; padding: 0 12px; background: var(--p2); } .in-use .app:hover { background: var(--p3); } .in-use .app .ic { color: var(--acc2); }
+:is(.others, .recent) header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; } :is(.others, .recent) li { display: grid; align-items: center; gap: 12px; min-height: 40px; border-top: 1px solid var(--line); } :is(.others, .recent) li:first-child { border-top: 0; }
+.others li { grid-template-columns: minmax(122px, .8fr) minmax(0, 1fr) auto; } .others ul { max-height: 206px; overflow: auto; } .others li .btn { min-width: 60px; } .others li .btn .ic { display: none; } .wk { display: grid; grid-template-columns: minmax(0, 1fr) 42px; align-items: center; gap: 10px; } .wk .pc { text-align: right; } .others .stt { min-width: 0; overflow: hidden; }
+.recent li { grid-template-columns: 12px minmax(0, 1fr) auto; } .recent time { font-size: 13.5px; color: var(--mut); white-space: nowrap; } .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; transition: color .16s; } .others .nm { font-weight: 600; } .nm:hover { color: var(--acc-t); }
+
+/* ---- Passkey gate ---- */
+.gate { width: min(400px, calc(100% - 32px)); margin: auto; padding: 28px 26px 22px; border: 0; border-radius: 18px; text-align: center; color: var(--ink); background: var(--raise); box-shadow: var(--pop); }
+.gate[open] { animation: ad-in .25s var(--ease); } .gate::backdrop { background: var(--veil); } .gate-icon { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; background: var(--lamp); color: var(--on-lamp); }
+.gate h2 { font-size: 18px; } .gate-text { margin-top: 6px; color: var(--mut); } .gate-status { min-height: 20px; margin-top: 12px; font-size: 13px; color: var(--mut); overflow-wrap: anywhere; } .gate-status.error { color: var(--bad); }
+.setup-form { margin-top: 14px; } .setup-form input { height: 46px; text-align: center; font-size: 20px; letter-spacing: .3em; } .gate-actions { display: flex; justify-content: center; gap: 8px; margin-top: 14px; } .gate-actions .btn { --h: 38px; min-width: 110px; }
+
+@media (min-width: 1700px) { :is(.others, .recent) li { min-height: 46px; } .others ul { max-height: 280px; } .who h2 { font-size: 30px; } }
+@media (max-width: 1100px) { .berth { padding: 16px; } .others li { gap: 8px; } .others .stt i { display: none; } .hm { grid-template-rows: 64px minmax(300px, 1fr) auto; } .quay { grid-template-columns: 1fr 1fr; } .in-use { grid-column: 1 / -1; } .top .ad-find :is(span, kbd) { display: none; } .top .ad-find { width: 34px; padding: 0; justify-content: center; } .enter { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 640px) { .hm { grid-template-rows: 60px minmax(280px, 1fr) auto; } .top { padding: 0 12px 0 16px; gap: 6px; } [data-lock="open"] .top > b { display: none; } .top .ad-find { width: 40px; height: 40px; } .lk-lang { margin: 0; } .clock, [data-lock="locked"] .clock { font-size: 80px; } .enter { align-items: stretch; gap: 8px; } .enter .apps { flex-direction: column; gap: 6px; } .app b { flex: 1; text-align: left; } .hello-key { padding: 0 12px; }
+  .quay { grid-template-columns: minmax(0, 1fr); gap: 10px; } .berth { padding: 14px 16px; } .in-use .apps { flex-direction: column; } .in-use .lm-foot small { white-space: normal; } .others ul { max-height: none; } .others li { min-height: 54px; } .recent li { min-height: 48px; } }

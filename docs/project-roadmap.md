@@ -32,7 +32,8 @@ _Cập nhật: 25/12/2026._
 | 22/11/2026 | **Thiết kế lại UI — CHỐT** (quyết định 69): `mockups/staging-1/v1/` là bản đã duyệt, logo "Meter" (`mockups/staging-1/shared/brand/`), homepage = dải thời gian + launcher có bản thu nhỏ cửa sổ thật / màn khoá đồng hồ lớn; xoá các vòng mockup khác. Tiếp theo: plan + code theo bản này |
 | 12/12/2026 | **Plan 10 — Chi tiết `/usage`**, chờ chủ dự án review: sửa lỗi không đọc được hạn mức khi Claude Code đổi định dạng; hiện tiến độ phiên / tuần và mục "Đang ngốn hạn mức" (quyết định 70, `plans/10-usage-details.md`) |
 | 25/12/2026 | **Plan 11 — Giao diện "Quản trị"** (mockup v15, quyết định 71), **chờ chủ dự án review trên app thật**: nay là **giao diện mặc định** (quyết định 72); còn lại: gỡ giao diện không dùng, "Memory dùng chung" có giữ không (`plans/11-admin-ui.md` §5) |
-| 25/12/2026 | **Plan 12 — Giao diện "Hải đăng" và hai ngôn ngữ** (mockup admin-refresh-v1 v4, quyết định 73–74), **chờ chủ dự án review trên app thật**: thay da của "Quản trị", trang chủ mới có dữ liệu sau khi mở khoá, tiếng Anh mặc định + tiếng Việt cho mọi giao diện. Chưa làm: CLI hai ngôn ngữ; quyết định có gỡ hai giao diện cũ không |
+| 25/12/2026 | **Plan 12 — Giao diện "Hải đăng" và hai ngôn ngữ** (mockup admin-refresh-v1 v4, quyết định 73–74), **chờ chủ dự án review trên app thật**: thay da của "Quản trị", trang chủ mới có dữ liệu sau khi mở khoá, tiếng Anh mặc định + tiếng Việt cho mọi giao diện. Chưa làm: CLI hai ngôn ngữ |
+| 25/12/2026 | **Chỉ còn một giao diện** (quyết định 79): gỡ "Bầu trời", "Bàn điều khiển", nút "Giao diện" và cài đặt `ui`; file của "Hải đăng" về `dashboard/`, `public/styles/`; kịch bản test còn giá trị chuyển sang giao diện mới. Icon Pixel (77), menu đổi trang tại chỗ (76), nước gợn (75) |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 | Việc | Ghi chú |
@@ -43,7 +44,7 @@ _Cập nhật: 25/12/2026._
 | **Claude Code trong trang** (terminal thật trong trình duyệt) | `plans/06-web-terminal.md`, mockup chat-v1 (đã gỡ 22/11/2026, còn trong git), quyết định 57–58. **Chờ chủ dự án review plan vòng cuối**, rồi Phase 0 (kiểm K9–K16, thử gõ tiếng Việt) |
 | **Harness** | Feature riêng, theo `docs/claude-code-integration.md` |
 | **Sổ tay Claude Code mới** | Chờ plan của chủ dự án (bản cũ: commit `9cb195c`) |
-| **Design system** | Gom mọi màu / bo góc / chuyển động thành token, trang mẫu UI (đã có: 2 giao diện chọn được, plan 08; còn: màu riêng trong CSS/TS của "Bầu trời", icon SVG thay ký tự ↻ ⚠ ⇄) |
+| **Design system** | Gom mọi màu / bo góc / chuyển động thành token, trang mẫu UI (còn: icon SVG thay ký tự ▶ ⑂ ★ ở trang project) |
 
 ## Việc dở / nợ kỹ thuật
 - Eval agent: chạy lại khi đổi luật / model; kịch bản B có điểm yếu đã biết ở `docs/agent-evals.md` (mỗi kịch bản 1–2 lượt mỗi model là ít để kết luận chắc).

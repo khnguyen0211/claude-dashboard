@@ -9,7 +9,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Sandbox } from '../support/sandbox.js';
 import { WIDTHS, launchBrowser, openPage } from './support/ui-browser.js';
-import { auditLayout } from './support/layout-audit.js';
 import { lineId, sessionId, writeTranscript } from './support/transcript-writer.js';
 
 const sandbox = new Sandbox().activate();
@@ -458,44 +457,6 @@ test('clicks: choose, ★, hide and "ẩn:", + Mới; tabs live in the URL (Back
     await ui.page.locator('.pd-tree .node').first().waitFor();
     assert.equal(await ui.page.locator('.pd-pane[data-tab="conversations"]').isHidden(), true);
     assert.deepEqual(ui.errors, []);
-  } finally {
-    await ui.close();
-  }
-});
-
-test('the [data-wide] rule is red on a broken work area (too wide, off centre) and green on the real one', async () => {
-  const id = await seed('claude-account-dashboard', { conversations: false });
-  const ui = await openPage(browser, { width: 1920, height: 1080 });
-  try {
-    await visit(ui, id);
-    const wide = /wide block breaks its limits/;
-    assert.equal(
-      (await ui.page.evaluate(auditLayout)).some((p) => wide.test(p)),
-      false,
-    );
-    await ui.page.locator('.pd-work').evaluate((el) => (el.style.width = '1400px'));
-    assert.ok(
-      (await ui.page.evaluate(auditLayout)).some((p) => wide.test(p)),
-      'red when wider than 1200px',
-    );
-    await ui.page.locator('.pd-work').evaluate((el) => ((el.style.width = ''), (el.style.marginLeft = '60px')));
-    assert.ok(
-      (await ui.page.evaluate(auditLayout)).some((p) => wide.test(p)),
-      'red when off centre',
-    );
-    await ui.page.locator('.pd-work').evaluate((el) => ((el.style.marginLeft = ''), (el.style.width = '')));
-    await ui.page.locator('.topbar').evaluate((el) => (el.style.width = '1150px')); // the wide block's exception covers only itself
-    const others = await ui.page.evaluate(auditLayout);
-    assert.ok(
-      others.some((p) => /wider than the page column: header/.test(p)) && others.some((p) => /content wider than its box/.test(p)),
-      others.join('\n'),
-    );
-    await ui.page.locator('.topbar').evaluate((el) => (el.style.width = ''));
-    await ui.page.locator('.pd-work').evaluate((el) => (el.removeAttribute('data-wide'), (el.style.width = '1150px')));
-    assert.ok(
-      (await ui.page.evaluate(auditLayout)).some((p) => /wider than the page column/.test(p)),
-      'red without data-wide',
-    );
   } finally {
     await ui.close();
   }

@@ -20,17 +20,13 @@ const VIETNAMESE = /[ăâđêôơưáàảãạắằẳẵặấầẩẫậé�
 /** What the owner reads: the page without its comments. */
 const visible = (html) => html.replace(/<!--[\s\S]*?-->/g, '');
 
-test('pages: no choice yet = English; no placeholder left, no Vietnamese in the fixed texts of any UI', async () => {
-  for (const ui of ['admin', 'sky', 'console']) {
-    await app.post('/api/settings', { ui });
-    for (const path of ui === 'admin' ? PAGES : ['/', '/manage/', '/manage/projects/', '/manage/projects/detail/?id=x']) {
-      const { body } = await app.get(path);
-      assert.match(body, /<html lang="en"/, `${ui} ${path}`);
-      assert.doesNotMatch(body, /\{\{/, `${ui} ${path}: a text without its language chosen`);
-      assert.doesNotMatch(visible(body), VIETNAMESE, `${ui} ${path}`);
-    }
+test('pages: no choice yet = English; no placeholder left, no Vietnamese in the fixed texts', async () => {
+  for (const path of PAGES) {
+    const { body } = await app.get(path);
+    assert.match(body, /<html lang="en"/, path);
+    assert.doesNotMatch(body, /\{\{/, `${path}: a text without its language chosen`);
+    assert.doesNotMatch(visible(body), VIETNAMESE, path);
   }
-  await app.post('/api/settings', { ui: 'admin' });
 });
 
 test('pages: Vietnamese once chosen, saved with the other settings', async () => {
@@ -47,12 +43,12 @@ test('pages: Vietnamese once chosen, saved with the other settings', async () =>
 test('locked home page: it shows the language and light / dark its address asks for; the other pages ignore it, nothing is saved', async () => {
   app.auth.authenticated = false;
   try {
-    assert.match((await app.get('/?language=vi&mode=dark')).body, /<html lang="vi" data-ui="admin" data-mode="dark">/);
-    assert.match((await app.get('/?language=xx&mode=%22onload')).body, /<html lang="en" data-ui="admin" data-mode="system">/);
+    assert.match((await app.get('/?language=vi&mode=dark')).body, /<html lang="vi" data-mode="dark">/);
+    assert.match((await app.get('/?language=xx&mode=%22onload')).body, /<html lang="en" data-mode="system">/);
   } finally {
     app.auth.authenticated = true;
   }
-  assert.match((await app.get('/manage/?language=vi&mode=dark')).body, /<html lang="en" data-ui="admin" data-mode="system">/);
+  assert.match((await app.get('/manage/?language=vi&mode=dark')).body, /<html lang="en" data-mode="system">/);
   assert.equal((await app.get('/api/settings')).body.language, 'en');
 });
 

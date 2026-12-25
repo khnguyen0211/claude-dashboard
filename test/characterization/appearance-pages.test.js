@@ -1,5 +1,5 @@
-// Characterization (plan 08 row 4): every page leaves the server already in the owner's UI and colour mode — the public
-// home page too, even without a session — and with only that UI's stylesheets.
+// Characterization (plans 08, 12): every page leaves the server already in the owner's colour mode and language — the public home
+// page too, even without a session — with its own stylesheets and the app's one icon.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { Sandbox } from '../support/sandbox.js';
@@ -16,7 +16,7 @@ after(async () => {
   sandbox.dispose();
 });
 
-const PAGES = ['/', '/manage/', '/manage/projects/', '/manage/projects/detail/?id=x'];
+const PAGES = ['/', '/manage/', '/manage/accounts/', '/manage/projects/', '/manage/projects/detail/?id=x', '/manage/usage/'];
 
 async function page(path) {
   const res = await app.get(path);
@@ -24,81 +24,53 @@ async function page(path) {
   return res.body;
 }
 
-test('pages: "Hải đăng" in English, following Windows, until the owner chooses (decisions 72-74); only its stylesheets', async () => {
+test('pages: English, following Windows, until the owner chooses (decisions 74, 79)', async () => {
   for (const path of PAGES) {
     const html = await page(path);
-    assert.match(html, /<html lang="en" data-ui="admin" data-mode="system">/, path);
-    assert.match(html, /href="\/admin\/admin-tokens\.css"/, path);
-    assert.doesNotMatch(html, /data-ui="(sky|console)"/, `${path}: no stylesheet of another UI`);
+    assert.match(html, /<html lang="en" data-mode="system">/, path);
     assert.match(html, /<script src="\/dist\/appearance-boot\.js"><\/script>/, `${path}: light / dark before the first paint`);
-  }
-});
-
-test('pages: "Bầu trời" chosen: only its stylesheets', async () => {
-  await app.post('/api/settings', { ui: 'sky', language: 'vi' });
-  for (const path of PAGES) {
-    const html = await page(path);
-    assert.match(html, /<html lang="vi" data-ui="sky" data-mode="system">/, path);
-    assert.match(html, /href="\/theme\.css" data-ui="sky"/, path);
-    assert.doesNotMatch(html, /data-ui="(console|admin)"/, `${path}: no stylesheet of another UI`);
+    if (path !== '/') assert.match(html, /<admin-side>/, `${path}: the side menu`);
   }
 });
 
 test('pages: a saved choice is on every page at the next load, the public home page included', async () => {
-  await app.post('/api/settings', { ui: 'console', mode: 'dark' });
+  await app.post('/api/settings', { mode: 'dark', language: 'vi' });
   try {
-    for (const path of PAGES) {
-      const html = await page(path);
-      assert.match(html, /<html lang="vi" data-ui="console" data-mode="dark">/, path);
-      assert.match(html, /console-tokens\.css" data-ui="console"/, path);
-      assert.doesNotMatch(html, /data-ui="sky"/, `${path}: no "Bầu trời" stylesheet`);
-    }
+    for (const path of PAGES) assert.match(await page(path), /<html lang="vi" data-mode="dark">/, path);
     app.auth.authenticated = false;
-    assert.match(await page('/'), /data-ui="console" data-mode="dark"/, 'locked home page');
+    assert.match(await page('/'), /<html lang="vi" data-mode="dark">/, 'locked home page');
   } finally {
     app.auth.authenticated = true;
-    await app.post('/api/settings', { ui: 'sky', mode: 'system' });
+    await app.post('/api/settings', { mode: 'system', language: 'en' });
   }
 });
 
-test('"Hải đăng": its own pages behind the same addresses, only its stylesheets; its extra addresses lead other UIs home (plan 11 rows 2-3)', async () => {
-  await app.post('/api/settings', { ui: 'sky', mode: 'system' });
-  for (const path of ['/manage/accounts/', '/manage/usage/']) {
-    const res = await app.get(path);
-    assert.deepEqual([res.status, res.headers.location], [302, '/manage/'], `${path} in "Bầu trời"`);
+test('every stylesheet, font and icon a page asks for is served', async () => {
+  const asked = new Set();
+  for (const path of PAGES) for (const [, url] of (await page(path)).matchAll(/(?:href|src)="(\/[^"]+\.(?:css|svg))"/g)) asked.add(url);
+  for (const css of [...asked].filter((u) => u.endsWith('.css'))) {
+    for (const [, url] of (await page(css)).matchAll(/url\((\/[^)]+)\)/g)) asked.add(url);
   }
-  await app.post('/api/settings', { ui: 'admin', mode: 'light' });
-  try {
-    for (const path of [...PAGES, '/manage/accounts/', '/manage/usage/']) {
-      const html = await page(path);
-      assert.match(html, /<html lang="vi" data-ui="admin" data-mode="light">/, path);
-      assert.match(html, /href="\/admin\/admin-tokens\.css"/, path);
-      assert.doesNotMatch(html, /data-ui="(sky|console)"/, `${path}: no stylesheet of another UI`);
-      if (path !== '/') assert.match(html, /<admin-side>/, `${path}: the side menu`);
-      assert.match(html, /<script src="\/dist\/appearance-boot\.js"><\/script>/, path);
-    }
-  } finally {
-    await app.post('/api/settings', { ui: 'sky', mode: 'system' });
+  assert.ok(asked.size > 20, 'found them');
+  for (const url of asked) {
+    const res = await app.get(url);
+    assert.equal(res.status, 200, url);
+    if (url.endsWith('.woff2')) assert.equal(res.headers['content-type'], 'font/woff2', url);
   }
 });
 
-test('fonts of "Bàn điều khiển" are served as woff2', async () => {
-  const res = await app.get('/fonts/console/space-grotesk-latin.woff2');
-  assert.deepEqual([res.status, res.headers['content-type']], [200, 'font/woff2']);
+test('one icon for the whole app (decision 77), in the tab and in the frame', async () => {
+  for (const path of PAGES) {
+    const html = await page(path);
+    assert.deepEqual([...new Set(html.match(/\/icons\/[\w.-]+/g))], ['/icons/app.svg'], path);
+    assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\/icons\/app\.svg">/, path);
+  }
 });
 
-test('one icon for the whole app (decision 77): every page of every UI uses the same file, in the tab and in its frame', async () => {
-  try {
-    for (const ui of ['admin', 'sky', 'console']) {
-      await app.post('/api/settings', { ui });
-      for (const path of [...PAGES, ...(ui === 'admin' ? ['/manage/accounts/', '/manage/usage/'] : [])]) {
-        const html = await page(path);
-        assert.deepEqual([...new Set(html.match(/\/icons\/[\w.-]+/g))], ['/icons/app.svg'], `${ui} ${path}`);
-        assert.match(html, /<link rel="icon" type="image\/svg\+xml" href="\/icons\/app\.svg">/, `${ui} ${path}`);
-      }
-    }
-  } finally {
-    await app.post('/api/settings', { ui: 'sky' });
-  }
-  assert.equal((await app.get('/icons/app.svg')).status, 200);
+test('a choice of the removed UIs is refused, and one saved earlier changes nothing (decision 79)', async () => {
+  const res = await app.post('/api/settings', { ui: 'sky' });
+  assert.deepEqual([res.status, res.body.code], [400, 'SETTING_INVALID']);
+  sandbox.db().run("INSERT INTO app_settings (key, value, updated_at) VALUES ('ui', '\"sky\"', '2026-10-29T00:00:00Z')");
+  assert.deepEqual((await app.get('/api/settings')).body, { terminal: 'powershell', mode: 'system', language: 'en' });
+  assert.match(await page('/manage/'), /<admin-side>/);
 });

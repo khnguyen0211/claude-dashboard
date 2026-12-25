@@ -18,7 +18,7 @@ export class CompatibilityBanner extends WiredElement<{ readonly store: Dashboar
     const report = this.#view?.state.compatibility;
     const blocking = report?.issues.filter((i) => i.blocking) ?? [];
     if (!blocking.length) return nothing;
-    return html`<div id="compat-banner" class="compat-banner glass rise is-blocked" style="--i:1" role="status">
+    return html`<div id="compat-banner" class="compat-banner is-blocked" role="status">
       <span aria-hidden="true">⚠</span>
       <div>
         <strong>${tr('Switching is locked so that no token is lost', 'Switch đang bị khoá để tránh mất token')}</strong>

@@ -1,0 +1,16 @@
+/* "Hải đăng" / Lighthouse (plan 12, approved mockup admin-refresh-v1/v4): the colours every other stylesheet reads. Sea green
+   carries the interface, signal red marks the lighthouse and where you are, lamp gold is the light. Light = clear morning air;
+   dark = evening sea, saturated, never grey. Fonts: Be Vietnam Pro + JetBrains Mono (fonts.css, self-hosted).
+   --bg ground · --p1 sheet · --p2 step up · --p3 chosen / hover · --acc action · --acc2 where you are · --c2 other data */
+:root {
+  --bg: #cfe4e3; --p1: #fafdfb; --p2: #e7f2f0; --p3: #d5e8e6; --field: #fff; --raise: #fff; --line: #dbe9e6; --line2: #aac8c5; --track: #cfe1de;
+  --ink: #0e2b33; --mut: #47666b; --acc: #0b6470; --acc-t: #0a5b66; --on-acc: #fff; --acc2: #c8452f; --c2: #6fa3a5; --run: #1d8064; --warn: #8a5600; --bad: #b3332a;
+  --seg-on: #fafdfb; --side-track: #b2d0ce; --side-hover: #bfdad8; --sky-ink: #0e2b33; --lamp: #ffc46b; --on-lamp: #2b1a00;
+  --pop: 0 0 0 1px rgb(14 43 51 / .08), 0 30px 70px -24px rgb(14 43 51 / .5); --veil: rgb(12 46 56 / .42);
+  --r: 14px; --rb: 10px; --f: 'Be Vietnam Pro', 'Segoe UI', sans-serif; --mono: 'JetBrains Mono', Consolas, monospace;
+  --ease: cubic-bezier(.22, 1, .36, 1); color-scheme: light; }
+:root[data-theme="dark"] {
+  --bg: #071a26; --p1: #0f2735; --p2: #173443; --p3: #204354; --field: #0a202c; --raise: #163140; --line: #1c3a49; --line2: #3a6072; --track: #1f3f4e;
+  --ink: #e9f3f2; --mut: #9dbcc2; --acc: #ffc46b; --acc-t: #ffcd80; --on-acc: #2b1a00; --acc2: #ff8a66; --c2: #4f8c98; --run: #6fd0ab; --warn: #ffb648; --bad: #ff8d7c;
+  --seg-on: #315a6c; --side-track: #1f3f4e; --side-hover: #173443; --sky-ink: #f4f8f6;
+  --pop: 0 0 0 1px #2d5263, 0 34px 80px -20px #000; --veil: rgb(2 10 16 / .62); color-scheme: dark; }

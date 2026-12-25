@@ -2,7 +2,6 @@
 // on the server that breaks the page is a type error in web/, not a blank screen). Type-only imports
 // are erased by esbuild; `npm run depcruise` forbids any other import from src/.
 import type { CompatibilityIssue, CompatibilityReport } from '../../src/application/ports/claude-compatibility.ts';
-import type { ProjectMemoryStatus } from '../../src/application/ports/project-memory.ts';
 
 export type { AccountView } from '../../src/application/accounts/account-reader.ts';
 export type { SwitchPreview, SwitchResult } from '../../src/application/accounts/switch/switch-account.ts';
@@ -11,7 +10,6 @@ export type { AccountState } from '../../src/domain/account/account-state.ts';
 export type { Activation } from '../../src/application/ports/activation-repository.ts';
 export type { ClaudeSession } from '../../src/application/ports/claude-session-manager.ts';
 export type { LoginView } from '../../src/application/ports/claude-logins.ts';
-export type { ProjectMemoryEnabled, ProjectMemoryOwnerView, ProjectMemoryStatus } from '../../src/application/ports/project-memory.ts';
 export type { TerminalLaunch, TerminalMode } from '../../src/application/ports/terminal-launcher.ts';
 export type {
   UsageContributors,
@@ -27,7 +25,7 @@ export type { LaunchRequest, LaunchResult } from '../../src/application/projects
 export type { ClaudeSetup, ProjectDirView, ProjectEntryView, ProjectFileView } from '../../src/application/projects/browse-project.ts';
 export type { FileContent, OpenApp } from '../../src/application/ports/project-files.ts';
 export type { LimitsReading } from '../../src/application/ports/usage-limit-history.ts';
-export type { ColorMode, Language, Settings, TerminalApp, UiTheme } from '../../src/domain/settings/app-settings.ts';
+export type { ColorMode, Language, Settings, TerminalApp } from '../../src/domain/settings/app-settings.ts';
 export type { ProjectAction, ProjectState } from '../../src/domain/project/project-policy.ts';
 export type {
   ConversationFilter,
@@ -51,12 +49,6 @@ export interface ProjectInput {
 /** GET /api/system/compatibility: the report plus a Vietnamese message per issue. */
 export interface CompatibilityView extends Omit<CompatibilityReport, 'issues'> {
   readonly issues: ReadonlyArray<CompatibilityIssue & { readonly message: string }>;
-}
-
-/** GET /api/memory-shares */
-export interface KnownProjects {
-  readonly enabled: ProjectMemoryStatus[];
-  readonly suggestions: string[];
 }
 
 /** Body of every error answer (plus extra data such as `sessions` on SESSIONS_CHANGED). */

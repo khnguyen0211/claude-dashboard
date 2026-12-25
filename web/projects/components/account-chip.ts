@@ -5,12 +5,11 @@ import { html, nothing, type TemplateResult } from 'lit';
 import { limitLevel } from '../../shared/account-format.ts';
 import { WiredElement } from '../../shared/light-element.ts';
 import { StoreController } from '../../shared/store.ts';
-import { byUi } from '../../shared/theme-parts.ts';
 import type { MachineAccount, ProjectsState, ProjectsStore } from '../projects-store.ts';
 import { tr } from '../../shared/i18n.ts';
 
-/** Where the account is switched: "Hải đăng" opens on its overview, its accounts have a page of their own. */
-const ACCOUNTS_PAGE = byUi({ sky: '/manage/', console: '/manage/', admin: '/manage/accounts/' });
+/** Where the account is switched. */
+const ACCOUNTS_PAGE = '/manage/accounts/';
 
 const pct = (label: string, value: number | null): TemplateResult | typeof nothing =>
   value === null ? nothing : html`<span class="lbl">${label} </span><b class=${limitLevel(value).cls}>${Math.round(value)}%</b>`;
@@ -37,10 +36,10 @@ export class AccountChip extends WiredElement<{ store: ProjectsStore }> {
     const state = this.#view?.state;
     if (!state) return nothing;
     const a = state.account;
-    if (a === undefined) return html`<span class="chip glass is-ghost" aria-hidden="true"><span class="sk ghost-line"></span></span>`;
+    if (a === undefined) return html`<span class="chip is-ghost" aria-hidden="true"><span class="sk ghost-line"></span></span>`;
     if (a === null) {
       return html`<a
-        class="chip glass is-warn"
+        class="chip is-warn"
         href=${ACCOUNTS_PAGE}
         id="account-chip"
         title="${tr('~/.claude is not signed in: choose an account on the Accounts page', '~/.claude chưa đăng nhập account nào: chọn account ở trang Accounts')}"
@@ -50,7 +49,7 @@ export class AccountChip extends WiredElement<{ store: ProjectsStore }> {
     }
     const sep = a.session !== null && a.week !== null ? html`<span class="sep">·</span>` : nothing;
     const figures = a.session !== null || a.week !== null;
-    return html`<a class="chip glass ${figures ? 'has-figures' : ''}" href=${ACCOUNTS_PAGE} id="account-chip" title=${title(a)}>
+    return html`<a class="chip ${figures ? 'has-figures' : ''}" href=${ACCOUNTS_PAGE} id="account-chip" title=${title(a)}>
       <span class="dot"></span><span class="email one-line">${a.email}</span
       ><span class="initial" aria-hidden="true">${a.email.charAt(0).toUpperCase()}</span>
       <span class="pct">${pct(tr('Session', 'Phiên'), a.session)}${sep}${pct(tr('Week', 'Tuần'), a.week)}</span>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accounts</title>
+  <link rel="icon" type="image/svg+xml" href="/icons/app.svg">
+  <link rel="stylesheet" href="/styles/fonts.css">
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/controls.css">
+  <link rel="stylesheet" href="/styles/limits.css">
+  <link rel="stylesheet" href="/manage/styles/shell.css">
+  <link rel="stylesheet" href="/styles/dialogs.css">
+  <link rel="stylesheet" href="/manage/styles/tables.css">
+  <link rel="stylesheet" href="/manage/styles/overview.css">
+  <link rel="stylesheet" href="/manage/styles/accounts.css">
+  <link rel="stylesheet" href="/manage/styles/projects.css">
+  <link rel="stylesheet" href="/manage/styles/usage.css">
+  <!-- Light / dark and the folded menu before the first paint (plan 08, 11); the server already put the language and data-mode on <html> -->
+  <script src="/dist/appearance-boot.js"></script>
+  <script src="/vendor/simplewebauthn-browser.js" defer></script>
+  <!-- Built from web/admin/ by `npm run build`. blocking=render: the menu is there at the first paint, so changing page never flashes -->
+  <script type="module" src="/manage/dist/admin.js" blocking="render"></script>
+</head>
+<body data-page="accounts">
+  <!-- side menu | bar | page. The frame is the same on its five pages -->
+  <div class="ad-shell">
+    <admin-side></admin-side>
+    <header class="ad-bar" data-one-row>
+      <h1>Accounts</h1>
+      <span class="sp"></span>
+      <figures-time></figures-time>
+      <account-chip></account-chip>
+      <button id="quick-open" class="ad-find" type="button" title="{{Open a project (Ctrl K)|Mở nhanh project (Ctrl K)}}" aria-label="{{Open a project|Mở nhanh project}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>{{Open a project|Mở project}}</span><kbd>Ctrl K</kbd></button>
+      <look-keys></look-keys>
+      <button id="settings" class="icon-btn" type="button" title="{{Settings: which terminal opens Claude Code|Cài đặt: Claude Code mở bằng terminal nào}}" aria-label="{{Settings|Cài đặt}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+      <button id="lock" class="icon-btn" type="button" title="{{Lock and go to the homepage|Khoá và về trang chủ}}" aria-label="{{Lock|Khoá}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></button>
+    </header>
+    <main class="ad-main" tabindex="-1">
+      <compatibility-banner></compatibility-banner>
+      <!-- The page itself goes here: web/admin/page-host.ts, one document for the four pages with tables -->
+    </main>
+  </div>
+
+  <!-- Popups, (web/dashboard/components/, web/projects/components/) -->
+  <connect-account-dialog></connect-account-dialog>
+  <delete-account-dialog></delete-account-dialog>
+  <switch-account-dialog></switch-account-dialog>
+  <project-form-dialog></project-form-dialog>
+  <quick-launcher></quick-launcher>
+  <settings-dialog></settings-dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>

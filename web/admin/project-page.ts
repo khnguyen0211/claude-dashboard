@@ -1,4 +1,4 @@
-// Entry of a project's page in "Hải đăng" (plan 11): the page of the other UIs as it is (web/project-detail/main.ts: conversations,
+// Entry of a project's page (plan 11): its content (web/project-detail/main.ts: conversations,
 // source, harness, launching), inside the side menu. The menu's figures are the last known ones: nothing here runs `/usage`.
 import '../project-detail/main.ts';
 import { ApiClient } from '../shared/api-client.ts';

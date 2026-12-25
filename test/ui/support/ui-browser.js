@@ -14,11 +14,7 @@ export const WIDTHS = [
   { name: 'phone-390', width: 390, height: 844 },
 ];
 
-/** The UI the run renders (plan 08): "sky" by default, "console" under `npm run test:ui:console` (own screenshot folder). */
-// Written down for the sandbox and the test server too: these scenarios are about THIS UI, whatever the app's default is
-process.env.CAD_UI_THEME ??= 'sky';
-export const UI_THEME = process.env.CAD_UI_THEME;
-const SHOT_DIR = path.resolve(import.meta.dirname, '..', '..', '..', 'test-output', UI_THEME === 'sky' ? 'ui' : `ui-${UI_THEME}`);
+const SHOT_DIR = path.resolve(import.meta.dirname, '..', '..', '..', 'test-output', 'ui');
 
 export async function launchBrowser() {
   let lastError;

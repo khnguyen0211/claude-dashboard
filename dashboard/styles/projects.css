@@ -1,0 +1,14 @@
+/* The Projects page (plans 11, 12; web/admin/pages/projects-page.ts) — the toolbar and the project heads inside the table
+   (rows: tables.css). The folders Claude Code opened (first visit, project form): public/styles/dialogs.css. */
+.ad-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.flt { display: flex; align-items: center; gap: 9px; width: 260px; height: 34px; padding: 0 8px 0 11px; border-radius: var(--rb); color: var(--mut); background: var(--field); box-shadow: inset 0 0 0 1px var(--line2); } .flt input { flex: 1; width: 0; color: var(--ink); } .flt:focus-within { box-shadow: inset 0 0 0 2px var(--acc); } .flt:focus-within kbd { visibility: hidden; }
+.ad-grow { flex: 1 0 auto !important; min-height: 300px; } @media (min-width: 641px) { .ad-grow { flex: 1 1 0 !important; } .ad-grow .pb { overflow: auto; } }
+
+.ses .gr td { height: 48px; padding: 6px 0 0; border-top-color: var(--line2); color: var(--mut); } .ses tbody:first-of-type .gr td { border-top: 0; } .gr div { display: flex; align-items: center; gap: 12px; min-width: 0; } .gr-fold + * { margin-left: -4px; } .gr .star { margin-left: -6px; }
+.gr-fold { display: grid; place-items: center; flex: none; width: 26px; height: 40px; } .gr-fold .ic { transition: rotate .2s; } .shut { rotate: -90deg; }
+.gr-name { font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; } a.gr-name:hover { text-decoration: underline; text-underline-offset: 3px; } .gr div > span:not([class]) { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; } .gr .live { margin-left: 6px; }
+.gr-path { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; font-size: 13px; } .gr-acts { display: flex; align-items: center; gap: 4px; margin-left: auto; } .gr .icon-btn { --h: 28px; }
+.ses .gr-more td { height: 38px; padding-left: 26px; }
+
+@media (max-width: 1100px) { .gr-path { display: none; } .flt { width: 200px; } }
+@media (max-width: 640px) { .gr div > span:not([class]) { display: none; } .flt { width: 100%; height: 40px; } .flt kbd, .ad-tools > .sp { display: none; } .ad-tools .seg { flex: 1; } .ad-tools .seg button { flex: 1; text-align: center; padding: 0 6px; } .ad-tools > .btn { width: 100%; } .ses .gr td { height: 52px; } .gr div { gap: 8px; } .gr-fold + * { margin-left: -2px; } .gr .icon-btn { --h: 40px; } }

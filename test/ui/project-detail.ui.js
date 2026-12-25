@@ -143,7 +143,7 @@ test('clicks: card name opens the page (Conversations first); Source; + Mới; f
   const ui = await openPage(browser, { width: 1366, height: 900 });
   try {
     await ui.page.goto(`${base}/manage/projects/`);
-    await ui.page.locator(`.p-card[data-project="${id}"] .p-link`).click();
+    await ui.page.locator(`tbody[data-project="${id}"] .gr-name`).click();
     await ui.page.waitForURL(`**/manage/projects/detail/?id=${id}`);
     await ui.page.locator('[data-tab-link="conversations"][aria-current="page"]').waitFor(); // the default tab (decision 51)
     await ui.page.locator('[data-tab-link="source"]').click();

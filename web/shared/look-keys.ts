@@ -1,6 +1,4 @@
-// <look-keys>: EN | VI and the sun / moon in the bar of "Hải đăng" (plan 12), on every page of it and on its home page: the two
-// choices changed most often, one click away. Every choice ("Theo máy", the other UIs) stays in the "Giao diện" popup
-// (web/shared/appearance-menu.ts); what a click does is the page's (saved, or kept in the address while the home page is locked).
+// <look-keys>: EN | VI and the sun / moon in the bar of every page (plan 12, decision 79). What a click does is the page's (saved, or kept in the address while the home page is locked).
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ColorMode, Language } from './appearance-modes.ts';
 import { WiredElement } from './light-element.ts';
