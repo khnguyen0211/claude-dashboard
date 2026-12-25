@@ -4,6 +4,7 @@ import { tr } from '../../shared/i18n.ts';
 import { inLunarMonth } from '../dates.ts';
 import type { Air, Scenery } from '../scenery.ts';
 import { autumn } from './autumn.ts';
+import { midAutumnMusic } from './scores/mid-autumn.ts';
 
 const LANTERNS: Air = {
   sprite: 'lantern',
@@ -35,4 +36,5 @@ export const midAutumn: Scenery = {
     dark: { tint: '#171a44', accent: '#ffcb5e', mark: '#ff8a5c', data: '#9aa8f5' },
   },
   air: { light: LANTERNS, dark: LANTERNS },
+  music: midAutumnMusic,
 };

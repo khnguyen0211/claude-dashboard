@@ -3,6 +3,7 @@ import { tr } from '../../shared/i18n.ts';
 import { betweenDays } from '../dates.ts';
 import type { Air, Scenery } from '../scenery.ts';
 import { spring } from './spring.ts';
+import { valentineMusic } from './scores/valentine.ts';
 
 const HEARTS: Air = {
   sprite: 'heart',
@@ -37,4 +38,5 @@ export const valentine: Scenery = {
     dark: { tint: '#33101f', accent: '#ffa5be', mark: '#ff7d9c', data: '#d79be0' },
   },
   air: { light: HEARTS, dark: HEARTS },
+  music: valentineMusic,
 };

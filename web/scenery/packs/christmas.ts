@@ -3,6 +3,7 @@ import { tr } from '../../shared/i18n.ts';
 import { betweenDays } from '../dates.ts';
 import type { Scenery } from '../scenery.ts';
 import { winter } from './winter.ts';
+import { christmasMusic } from './scores/christmas.ts';
 
 export const christmas: Scenery = {
   id: 'christmas',
@@ -20,4 +21,5 @@ export const christmas: Scenery = {
     dark: { tint: '#0b2417', accent: '#ffc862', mark: '#ff7a6e', data: '#6fcf97' },
   },
   air: winter.air,
+  music: christmasMusic,
 };

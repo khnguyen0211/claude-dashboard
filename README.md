@@ -52,6 +52,7 @@ Chế độ phát triển, chạy thử an toàn trên sandbox, xử lý sự c�
 
 - `/` là trang chủ công khai: một ngọn hải đăng trên biển theo đúng giờ trong ngày, đồng hồ, ngày. Đang khoá thì **không hiện gì về account**.
 - **Cảnh theo mùa và lễ**: màu của cả giao diện và hòn đảo đổi theo tháng này (cây hồng, xanh, cam, phủ tuyết), kèm cánh hoa, hải âu / đom đóm, lá rơi hoặc tuyết; các ngày lễ có cảnh riêng: Tết (mai vàng, pháo hoa), Valentine, Trung thu (trăng lớn, lồng đèn), Halloween, Giáng sinh (đèn màu). Tuyết đọng dần trên các nút, rê chuột để phủi. Trang quản lý cũng có, rơi phía sau chữ và bảng số. Phím ❄ (hình theo mùa) trên thanh: chọn cảnh khác hoặc tắt.
+- **Nhạc nền**: phím loa cạnh phím cảnh, tắt sẵn mỗi lần mở app. Mỗi mùa / lễ một bài êm, chậm để làm việc; đổi cảnh thì đổi bài, sang trang khác nhạc vẫn tiếp tục.
 - **Mở khoá bằng Windows Hello** (PIN): đèn hải đăng sáng, trang chủ hiện account đang dùng + hạn mức, account khác (bấm **Dùng** để chuyển) và conversation gần đây. Bấm thẳng **Claude Management / Projects / Usage** khi đang khoá: mở khoá rồi vào trang đó.
 - Mọi chuyển động tự tắt khi Windows bật "giảm chuyển động".
 - **Lần đầu:** chưa có passkey → nhập **mã setup 6 số** in trong console khi `npm start` → Windows Hello tạo passkey. Sai 5 lần → mã đổi.

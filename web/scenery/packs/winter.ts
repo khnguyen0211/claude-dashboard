@@ -2,6 +2,7 @@
 import { tr } from '../../shared/i18n.ts';
 import { inMonths } from '../dates.ts';
 import type { Air, Scenery } from '../scenery.ts';
+import { winterMusic } from './scores/winter.ts';
 
 const SNOW: Air = {
   sprite: 'snow',
@@ -36,4 +37,5 @@ export const winter: Scenery = {
     dark: { tint: '#0c1c34', accent: '#a9d4ff', mark: '#ff8a7a', data: '#6fb4f0' },
   },
   air: { light: SNOW, dark: SNOW },
+  music: winterMusic,
 };

@@ -10,6 +10,7 @@ import { changeScenery } from '../scenery/change-scenery.ts';
 import { applyScenery } from '../scenery/current.ts';
 import { isSceneryChoice, type SceneryChoice } from '../scenery/registry.ts';
 import { SceneryKey } from '../scenery/scenery-key.ts';
+import '../scenery/music/music-key.ts';
 import '../scenery/weather/scenery-weather.ts';
 import { QuickLauncher } from '../shared/quick-launcher.ts';
 import { createToast, errorMessage } from '../shared/toast.ts';

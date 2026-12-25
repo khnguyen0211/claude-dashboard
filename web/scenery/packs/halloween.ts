@@ -3,6 +3,7 @@ import { tr } from '../../shared/i18n.ts';
 import { betweenDays } from '../dates.ts';
 import type { Air, Scenery } from '../scenery.ts';
 import { autumn } from './autumn.ts';
+import { halloweenMusic } from './scores/halloween.ts';
 
 const BATS: Air = {
   sprite: 'bat',
@@ -39,4 +40,5 @@ export const halloween: Scenery = {
   },
   // Dark bats are lost on a dark sky: there they catch the light of the moon
   air: { light: BATS, dark: { ...BATS, colours: ['#0b0614', '#120a20', '#8d76b8'] } },
+  music: halloweenMusic,
 };

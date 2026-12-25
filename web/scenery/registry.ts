@@ -10,7 +10,8 @@ import { summer } from './packs/summer.ts';
 import { tet } from './packs/tet.ts';
 import { valentine } from './packs/valentine.ts';
 import { winter } from './packs/winter.ts';
-import type { Scenery } from './scenery.ts';
+import { seaMusic } from './packs/scores/sea.ts';
+import type { Scenery, Score } from './scenery.ts';
 
 export type { SceneryChoice };
 
@@ -18,6 +19,9 @@ export const SEASONS: readonly Scenery[] = [spring, summer, autumn, winter];
 /** In the order of the year; when two share a day the first one is on (Tet over Valentine). */
 export const FESTIVALS: readonly Scenery[] = [tet, valentine, midAutumn, halloween, christmas];
 const ALL: readonly Scenery[] = [...FESTIVALS, ...SEASONS];
+
+/** What plays when no scenery is on. */
+export const PLAIN_MUSIC: Score = seaMusic;
 
 /** By today's date, or no scenery at all: the two choices that are not a pack. */
 export const AUTO = 'auto';

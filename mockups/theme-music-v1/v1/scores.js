@@ -18,7 +18,7 @@ window.ThemeScores = (() => {
         A4:2 A4:1 | C5:1.5 B4:.5 A4:1 | G4:1.5 A4:.5 G4:1 | E4:3 | A4:2 A4:1 | C5:1.5 B4:.5 A4:1 | G4:1.5 A4:.5 G4:1 | E4:3 |
         D5:2 D5:1 | F5:1.5 D5:.5 B4:1 | C5:3 | E5:3 | C5:1 G4:1 E4:1 | G4:1.5 F4:.5 D4:1 | C4:3 | -:3`,
     },
-    play({ band, bar, pass, chord, notes, t, beat, seconds, human }) {
+    play({ band, bar, pass, chord, notes, t, seconds, human }) {
       const [bass, ...hand] = chord;
       band.pad(t(0), [bass, ...hand.map((n) => n - 12)], seconds, 0.8);
       band.piano(t(0), bass, 3, 0.55 * human());

@@ -2,6 +2,7 @@
 import { tr } from '../../shared/i18n.ts';
 import { inMonths } from '../dates.ts';
 import type { Air, Scenery } from '../scenery.ts';
+import { springMusic } from './scores/spring.ts';
 
 const PETALS: Air = {
   sprite: 'petal',
@@ -36,4 +37,5 @@ export const spring: Scenery = {
     dark: { tint: '#0c2a1c', accent: '#ffb3cb', mark: '#ff8fb4', data: '#7fd6a0' },
   },
   air: { light: PETALS, dark: PETALS },
+  music: springMusic,
 };

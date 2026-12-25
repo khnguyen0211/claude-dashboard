@@ -2,6 +2,7 @@
 import { tr } from '../../shared/i18n.ts';
 import { inMonths } from '../dates.ts';
 import type { Air, Scenery } from '../scenery.ts';
+import { autumnMusic } from './scores/autumn.ts';
 
 const LEAVES: Air = {
   sprite: 'leaf',
@@ -36,4 +37,5 @@ export const autumn: Scenery = {
     dark: { tint: '#2c1a10', accent: '#ffb765', mark: '#ff8f5a', data: '#9cc46a' },
   },
   air: { light: LEAVES, dark: LEAVES },
+  music: autumnMusic,
 };

@@ -19,8 +19,8 @@ export const snowOn = (page, selector, layer = 0) =>
     },
     [selector, layer],
   );
-export const until = async (what, ok, message) => {
-  for (let i = 0; i < 40; i++) {
+export const until = async (what, ok, message, seconds = 4) => {
+  for (let i = 0; i < seconds * 10; i++) {
     if (ok(await what())) return;
     await new Promise((r) => setTimeout(r, 100));
   }

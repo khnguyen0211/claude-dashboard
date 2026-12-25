@@ -4,6 +4,7 @@ import { tr } from '../../shared/i18n.ts';
 import { either, inLunarMonth } from '../dates.ts';
 import type { Air, Scenery } from '../scenery.ts';
 import { spring } from './spring.ts';
+import { tetMusic } from './scores/tet.ts';
 
 const BLOSSOMS: Air = {
   sprite: 'blossom',
@@ -36,4 +37,5 @@ export const tet: Scenery = {
     dark: { tint: '#341014', accent: '#ffcb45', mark: '#ff7a5c', data: '#7fcf95' },
   },
   air: { light: BLOSSOMS, dark: { ...BLOSSOMS, company: 'fireworks' } },
+  music: tetMusic,
 };

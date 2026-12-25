@@ -2,6 +2,7 @@
 import { tr } from '../../shared/i18n.ts';
 import { inMonths } from '../dates.ts';
 import type { Air, Scenery } from '../scenery.ts';
+import { summerMusic } from './scores/summer.ts';
 
 const SEEDS: Air = {
   sprite: 'seed',
@@ -48,4 +49,5 @@ export const summer: Scenery = {
     dark: { tint: '#06203a', accent: '#ffcf5e', mark: '#ff9a62', data: '#4fc3e8' },
   },
   air: { light: SEEDS, dark: FIREFLIES },
+  music: summerMusic,
 };

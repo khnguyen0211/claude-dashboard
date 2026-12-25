@@ -72,6 +72,47 @@ export interface PageColours {
   readonly lamp?: string;
 }
 
+/** Who can play: music/instruments.ts. */
+export type InstrumentName = 'piano' | 'box' | 'kalimba' | 'harp' | 'zither' | 'flute' | 'pad';
+
+interface Part {
+  readonly by: InstrumentName;
+  /** 0..1 */
+  readonly loud: number;
+  /** Octaves up or down from what is written. */
+  readonly octave?: number;
+  /** -1 left .. 1 right. */
+  readonly pan?: number;
+  /** The rounds it plays in (0 and 1 take turns); absent = both. */
+  readonly round?: 0 | 1;
+}
+/** Notes one after the other: "D5:2 B4:1 -:1 | ..." (name:beats, "-" = rest, "|" = next bar). `from` = only notes at least so many beats long. */
+export interface Melody extends Part {
+  readonly line: string;
+  readonly from?: number;
+}
+/** What the hand does with every chord: [beat, which note]; 0 = the bass, 1.. = the notes above it. */
+export interface Pattern extends Part {
+  readonly steps: readonly (readonly [beat: number, note: number])[];
+}
+/** The whole chord, held. */
+export interface Held extends Part {
+  readonly held: true;
+}
+
+/**
+ * Quiet music to work by (plan 15), as data: music/ plays it. Slow, few notes, no climax. One chord a bar, "bass note note note | ...".
+ */
+export interface Score {
+  readonly bpm: number;
+  /** Beats a bar. */
+  readonly beats: number;
+  readonly chords: string;
+  readonly parts: readonly (Melody | Pattern | Held)[];
+  /** Evens out the pieces, about -31 dB each: quiet beside anything else that plays. 1 = as written. */
+  readonly level?: number;
+}
+
 export interface Scenery {
   /** Saved as the owner's choice and written in the address: never change it. Lower case and "-". */
   readonly id: string;
@@ -83,4 +124,5 @@ export interface Scenery {
   readonly scene: SceneLook;
   readonly page: { readonly light: PageColours; readonly dark: PageColours };
   readonly air: { readonly light: Air; readonly dark: Air };
+  readonly music: Score;
 }

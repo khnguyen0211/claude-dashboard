@@ -6,6 +6,7 @@ import { changeLanguage, changeMode } from './change-appearance.ts';
 import { LookKeys } from './look-keys.ts';
 import { changeScenery } from '../scenery/change-scenery.ts';
 import { SceneryKey } from '../scenery/scenery-key.ts';
+import '../scenery/music/music-key.ts';
 import '../scenery/weather/scenery-weather.ts';
 import type { Toast } from './toast.ts';
 
