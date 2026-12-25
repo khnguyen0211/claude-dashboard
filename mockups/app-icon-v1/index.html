@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview</title>
+<link rel="icon" type="image/svg+xml" href="v1/small.svg">
+<link rel="stylesheet" href="shared/review.css">
+</head>
+<body>
+<header class="bar">
+  <b>Icon của app, vòng 1</b>
+  <nav><a href="#now">Hiện trạng</a><a href="#all">10 hướng</a><a href="#one">Xem kỹ</a><a href="#tabs">So ở cỡ tab</a></nav>
+  <span class="sp"></span>
+  <button id="theme" type="button">Sáng / Tối</button>
+</header>
+<main>
+  <section id="now">
+    <h1>Mỗi nơi đang một kiểu</h1>
+    <p class="lead">App đang có 5 hình khác nhau, không hình nào nói hết việc app làm. Vòng này chọn <b>một</b> hình cho mọi nơi.</p>
+    <div class="now" id="now-list"></div>
+    <p class="job"><b>Icon phải nói được:</b> nhiều account Claude Code trên một máy, mỗi lúc chỉ một account được dùng, đổi trong vài giây, nhìn thấy hạn mức.</p>
+  </section>
+  <section id="all">
+    <h2>10 hướng</h2>
+    <p class="lead">Bấm một icon để xem kỹ. Tab của chính trang này cũng đổi theo.</p>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section id="one" aria-live="polite"></section>
+  <section id="tabs">
+    <h2>So ở cỡ tab trình duyệt</h2>
+    <p class="lead">Nơi bạn thấy icon nhiều nhất chỉ rộng 16 điểm ảnh.</p>
+    <div class="strips" id="strips"></div>
+  </section>
+  <section id="note">
+    <h2>Nhận xét</h2>
+    <textarea id="text" rows="5" placeholder="Thích gì, chưa thích gì..."></textarea>
+    <button id="copy" type="button">Sao chép điểm và nhận xét</button> <span id="copied" role="status"></span>
+  </section>
+</main>
+<script src="shared/icons.js"></script>
+<script src="shared/review.js"></script>
+</body>
+</html>

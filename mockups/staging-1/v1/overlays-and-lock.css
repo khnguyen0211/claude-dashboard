@@ -1,0 +1,72 @@
+/* v11 "TTY" — overlay panes (switch, fzf finder, keys) over a dimmed session and real buttons.
+   The homepage / lock screen lives in homepage.css. */
+.scrim {
+  position: fixed; inset: 0; z-index: 50;
+  display: grid; place-items: center;
+  padding: 40px 16px 72px;
+  background: var(--scrim);
+  animation: scrim-in 160ms var(--ease) both;
+}
+@keyframes scrim-in { from { opacity: 0; } }
+.ovp { width: min(880px, 100%); max-height: calc(100dvh - 120px); box-shadow: var(--shadow-ov); animation: ov-in 220ms var(--ease) both; }
+@keyframes ov-in { from { clip-path: inset(0 0 calc(100% - 24px) 0); } to { clip-path: inset(-40px -40px -80px -40px); } }
+.ovp .pane-b { padding-top: 16px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px;
+  border: 1px solid var(--line); color: var(--ink); font-weight: 600; white-space: nowrap;
+  transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+}
+.btn:hover { border-color: var(--ink-2); background: var(--sel); }
+.btn.pri { background: var(--acc); border-color: var(--acc); color: var(--on-acc); }
+.btn.pri:hover { filter: brightness(1.06); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn kbd { font-size: 12px; font-weight: 400; line-height: 16px; padding: 0 5px; border: 1px solid currentColor; opacity: 0.65; }
+.btn .ic { width: 16px; height: 16px; }
+
+/* switch */
+.sw .sw-acc { min-height: 26px; }
+.sw-warn { margin: 6px 6px 0; padding: 2px 8px; border-left: 2px solid currentColor; }
+.sw-note { margin: 6px 6px 0; font-size: 12.5px; }
+.steps { padding: 0 6px; }
+.step { display: flex; align-items: center; min-height: var(--row); white-space: nowrap; gap: 0; }
+.step .br { color: var(--dim); }
+.step > span:last-child { margin-left: 1.5ch; overflow: hidden; text-overflow: ellipsis; }
+.step .ok { color: var(--acc); font-weight: 700; white-space: pre; }
+.step .busy { color: var(--warn); white-space: pre; }
+.step .busy .spin::before { width: 1ch; }
+.step > span:nth-child(2) { width: 6ch; display: inline-block; text-align: center; }
+.st-wait > span:last-child { color: var(--dim); }
+.st-ok { animation: step-print 1ms linear both; }
+@keyframes step-print { from { visibility: hidden; } }
+.sw-prompt { margin: 10px 6px 2px; padding: 6px 10px; background: var(--sel); }
+.sw-btns { justify-content: flex-end; gap: 10px; padding: 8px 12px; border-top: 1px solid var(--line); }
+
+/* fzf finder */
+.fz { width: min(1080px, 100%); height: min(580px, calc(100dvh - 120px)); }
+.fz-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); padding-top: 14px; }
+.fz-main { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+.fz-in { display: flex; align-items: center; gap: 1ch; padding: 2px 12px 8px; border-bottom: 1px dashed var(--line); font-size: 14px; }
+.fz-in .acc { font-weight: 700; }
+.fz-in input { flex: 1; min-width: 0; background: none; border: 0; outline: none; caret-color: var(--acc); padding: 2px 0; }
+.fz-in:focus-within { border-bottom-color: var(--line-a); }
+.fz-list { flex: 1; min-height: 0; overflow: auto; padding: 6px 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.fz-r {
+  display: grid; grid-template-columns: 4ch minmax(0, 1fr) minmax(0, 20ch); gap: 1.5ch; align-items: center;
+  width: 100%; min-height: 22px; padding: 0 12px; white-space: nowrap;
+}
+.fz-r > * { overflow: hidden; text-overflow: ellipsis; }
+.fz-r:hover:not(.cur) { background: var(--sel); }
+.fz-r.cur { background: var(--acc); color: var(--on-acc); }
+.fz-r.cur * { color: inherit !important; }
+.fz-k { font-size: 12px; color: var(--dim); }
+.fz-k.k-act { color: var(--acc); }
+.fz-k.k-win { color: var(--path); }
+.fz-r mark { background: none; color: var(--acc); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.fz-none { padding: 6px 12px; }
+.fz-pv { padding: 4px 14px 10px; overflow: auto; min-width: 0; }
+.pv-t { font-weight: 600; margin-bottom: 8px; color: var(--ink); }
+.pv-k { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.fz-pv .kv { grid-template-columns: 9ch minmax(0, 1fr); }
+
+.help { width: min(520px, 100%); }

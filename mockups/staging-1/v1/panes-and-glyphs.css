@@ -1,0 +1,154 @@
+/* v11 "TTY" — panes (box border, title inset on the top border, key footer, focus = bright border) and the
+   character-cell glyphs drawn with CSS so they line up in any font: meters, sparkline / bar columns, git graph,
+   tree lines, table rows (selected = inverse video). Entry motion: border draws, rows print top-down. */
+
+/* ---------- pane ---------- */
+.pane {
+  position: relative;
+  display: flex; flex-direction: column;
+  min-width: 0; min-height: 0;
+  background: var(--pane);
+  border: 1px solid var(--line);
+  transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease), background-color 200ms var(--ease);
+}
+.pane.is-focus { border-color: var(--line-a); box-shadow: var(--shadow); background: var(--pane-hi); z-index: 1; }
+.pane-t {
+  position: absolute; top: -11px; left: 8px; right: 8px;
+  display: flex; align-items: center; gap: 8px;
+  margin: 0; font: inherit; height: 20px; pointer-events: none;
+}
+.pane-t > * { pointer-events: auto; }
+.pane-t .tt {
+  padding: 0 6px; color: var(--dim); font-weight: 600;
+  background: linear-gradient(var(--bg) 50%, var(--pane) 50%);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.pane.is-focus .pane-t .tt { color: var(--acc); background: linear-gradient(var(--bg) 50%, var(--pane-hi) 50%); }
+.pane-t .tt::before { content: '─ '; color: var(--line); font-weight: 400; }
+.pane.is-focus .pane-t .tt::before { color: var(--line-a); }
+.pane-t .tt .sub { color: var(--ink-2); font-weight: 400; }
+.pane-t .tn {
+  margin-left: auto; padding: 0 6px; color: var(--dim); white-space: nowrap;
+  background: linear-gradient(var(--bg) 50%, var(--pane) 50%);
+}
+.pane.is-focus .pane-t .tn { background: linear-gradient(var(--bg) 50%, var(--pane-hi) 50%); }
+.pane-t .upd { display: none; color: var(--warn); font-weight: 400; }
+html[data-view='loading'] .pane.num .pane-t .upd { display: inline; }
+html[data-view='loading'] .pane.num .pane-b { opacity: 0.45; }
+
+.pane-b { flex: 1; min-height: 0; overflow: auto; padding: 14px 12px 8px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.pane-k {
+  flex: none; display: flex; gap: 10px; align-items: center;
+  padding: 4px 10px 5px; border-top: 1px dashed var(--line);
+  white-space: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+}
+.pane-k .sp { margin-left: auto; color: var(--dim); }
+
+/* sub-tabs inside a pane title: conversations | source | harness | terminal(soon) */
+.ptabs { display: flex; gap: 0; background: linear-gradient(var(--bg) 50%, var(--pane) 50%); padding: 0 4px; }
+.pane.is-focus .ptabs { background: linear-gradient(var(--bg) 50%, var(--pane-hi) 50%); }
+.ptab { padding: 0 8px; height: 20px; color: var(--dim); white-space: nowrap; }
+.ptab + .ptab { border-left: 1px solid var(--line); }
+.ptab:hover { color: var(--ink); }
+.ptab[aria-current='page'] { color: var(--on-acc); background: var(--acc); font-weight: 600; border-color: transparent; }
+.ptab.soon { cursor: default; }
+.ptab.soon i { font-style: normal; font-size: 11.5px; }
+
+/* section label inside a pane: "── processes ──" */
+.lbl { display: flex; align-items: center; gap: 8px; color: var(--dim); margin: 10px 0 4px; white-space: nowrap; }
+.lbl:first-child { margin-top: 0; }
+.lbl::after { content: ''; flex: 1; border-top: 1px dashed var(--line); }
+.lbl b { color: var(--ink-2); font-weight: 600; }
+
+/* ---------- rows / tables ---------- */
+.tbl { display: grid; min-width: 0; }
+.tr {
+  display: grid; grid-template-columns: var(--cols); column-gap: 1.5ch; align-items: center;
+  min-height: var(--row); padding: 0 6px; width: 100%; white-space: nowrap;
+}
+.tr > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tr.th { color: var(--dim); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+button.tr:hover { background: var(--sel); }
+.tr.cur { background: var(--sel); }
+.pane.is-focus .tr.cur { background: var(--acc); color: var(--on-acc); }
+.pane.is-focus .tr.cur * { color: inherit !important; }
+.pane.is-focus .tr.cur .mtr i { background: color-mix(in srgb, var(--on-acc) 22%, transparent); }
+.pane.is-focus .tr.cur .mtr i.f, .pane.is-focus .tr.cur .mtr i.p { background: var(--on-acc); }
+.tr .r { text-align: right; }
+.tr2 { padding-top: 3px; padding-bottom: 3px; }
+.tr2 .l2 { display: block; color: var(--dim); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
+
+/* state marks */
+.st-act { color: var(--acc); font-weight: 600; }
+.st-dis { color: var(--danger); }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; vertical-align: 1px; margin-right: 6px; }
+.run { color: var(--acc); }
+.star .ic { width: 13px; height: 13px; color: var(--warn); vertical-align: -2px; }
+.star.off .ic { color: var(--line); }
+
+/* ---------- meter: [████████▌     ] 38% (one cell = one character) ---------- */
+.mtr { display: inline-flex; align-items: center; white-space: nowrap; vertical-align: middle; }
+.mtr::before { content: '['; color: var(--dim); margin-right: 1px; }
+.mtr .cells { display: inline-flex; }
+.mtr::after { content: ']'; color: var(--dim); margin-left: 1px; }
+.mtr i {
+  display: block; width: 1ch; height: 13px; background: var(--trk);
+  box-shadow: inset -1px 0 0 var(--pane);
+}
+.mtr i.f { background: currentColor; }
+.mtr i.p { background: linear-gradient(90deg, currentColor calc(var(--w) * 100%), var(--trk) 0); }
+.mtr + .pct { margin-left: 1ch; }
+.pct { font-variant-numeric: tabular-nums; font-weight: 600; }
+.mtr.lv-ok { color: var(--ink-2); }
+.anim .mtr i.f, .anim .mtr i.p { animation: cell-on 1ms linear both; animation-delay: calc(var(--c) * 26ms + var(--d, 0ms) + 160ms); }
+@keyframes cell-on { from { background: var(--trk); } }
+
+/* ---------- columns of character rows (sparkline + usage bars) ---------- */
+.cols { display: flex; align-items: flex-end; }
+.col {
+  width: var(--cw, 2ch); flex: none; position: relative;
+  height: var(--h); /* computed in JS in eighths of a row */
+  background: repeating-linear-gradient(to top, var(--ink-2) 0 calc(var(--rh) - 2px), transparent 0 var(--rh));
+  background-position: bottom;
+}
+.col.zero { height: 2px; background: var(--line); }
+.col.today { background: repeating-linear-gradient(to top, var(--acc) 0 calc(var(--rh) - 2px), transparent 0 var(--rh)); }
+.anim .col { animation: col-up 360ms var(--ease) both; animation-delay: calc(var(--c) * 18ms + 80ms); transform-origin: bottom; }
+@keyframes col-up { from { clip-path: inset(100% -2ch 0 -2ch); } to { clip-path: inset(-30px -2ch 0 -2ch); } }
+
+/* ---------- git graph lane (recent conversations) ---------- */
+.gr { position: relative; width: 4ch; height: 100%; min-height: var(--row); align-self: stretch; overflow: visible !important; }
+.gr::before { content: ''; position: absolute; left: 0.9ch; top: 0; bottom: 0; border-left: 1.5px solid var(--line); }
+.gr.first::before { top: 50%; }
+.gr.last::before { bottom: 50%; }
+.gr .nd { position: absolute; left: calc(0.9ch - 4px); top: calc(50% - 4px); width: 9px; height: 9px; border-radius: 50%; background: var(--pane); border: 1.5px solid var(--ink-2); }
+.gr .nd.run { background: var(--acc); border-color: var(--acc); }
+.gr .ln2 { position: absolute; left: 2.9ch; top: 0; bottom: 0; border-left: 1.5px solid var(--acc); }
+.gr .fork-out { position: absolute; left: 0.9ch; top: 50%; width: 2ch; height: 50%; border-top: 1.5px solid var(--acc); border-right: 1.5px solid var(--acc); border-top-right-radius: 6px; }
+.gr .nd2 { position: absolute; left: calc(2.9ch - 4px); top: calc(50% - 4px); width: 9px; height: 9px; border-radius: 50%; background: var(--pane); border: 1.5px solid var(--acc); }
+.gr .ln2.end { bottom: 50%; }
+
+/* ---------- tree lines (├── └──) ---------- */
+.tree-row { display: flex; align-items: stretch; min-height: var(--row); white-space: nowrap; padding: 0 6px; width: 100%; }
+.tree-row:hover { background: var(--sel); }
+.tl { width: 3ch; flex: none; position: relative; }
+.tl.pipe::before, .tl.tee::before, .tl.elbow::before { content: ''; position: absolute; left: 0.6ch; top: 0; bottom: 0; border-left: 1px solid var(--dim); }
+.tl.elbow::before { bottom: 50%; }
+.tl.tee::after, .tl.elbow::after { content: ''; position: absolute; left: 0.6ch; width: 1.9ch; top: 50%; border-top: 1px solid var(--dim); }
+.tree-row .nm { align-self: center; }
+.tree-row .nm.dir { color: var(--path); font-weight: 600; }
+.tree-row .nm.dir::after { content: '/'; color: var(--dim); font-weight: 400; }
+.tree-row .tag { align-self: center; margin-left: 1.5ch; color: var(--dim); font-size: 12px; }
+.tree-row.cur { background: var(--sel); }
+.pane.is-focus .tree-row.cur { background: var(--acc); color: var(--on-acc); }
+.pane.is-focus .tree-row.cur .nm { color: inherit; }
+
+/* ---------- entry: one wave top → bottom (once per window; delays from TTY.cascade, by position on screen) ----------
+   panes open downward from their title strip, then each row fades + rises 8px when the wave reaches it. */
+.anim .pane { animation: pane-open 440ms var(--ease) both; animation-delay: var(--pd, 0ms); }
+@keyframes pane-open {
+  from { clip-path: inset(0 0 calc(100% - 22px) 0); opacity: 0.35; }
+  to { clip-path: inset(-30px -30px -30px -30px); opacity: 1; }
+}
+.anim .pr { animation: row-in 400ms var(--ease) both; animation-delay: var(--d, 0ms); }
+@keyframes row-in { from { opacity: 0; transform: translateY(8px); } }

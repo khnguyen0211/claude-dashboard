@@ -1,0 +1,44 @@
+<!doctype html>
+<!--
+  v2 "Plane": the whole app is ONE drawing, never a stack of pages. Accounts, the machine, projects, conversations…
+  have a fixed place on a plane and are wired together; going somewhere = the camera flies there, so you always know
+  where you are and what connects to what. Homepage = the camera pulled back (live miniatures). Ctrl K = the camera
+  leans towards what you are typing. A switch is seen on the wires: contact opens, token travels, contact closes.
+-->
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CAD plane</title>
+  <link rel="icon" href="../shared/brand/icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="plane-frame.css" />
+  <link rel="stylesheet" href="plane-regions.css" />
+</head>
+<body>
+  <header id="bar"></header>
+  <main id="stage">
+    <div id="world"></div>
+    <div id="tags"></div>
+    <div id="free"></div>
+    <div id="edges"></div>
+  </main>
+  <div id="overlay"></div>
+  <script src="../shared/sample-data-en.js"></script>
+  <script src="../shared/sample-data-extra.js"></script>
+  <script src="../shared/icons.js"></script>
+  <script src="../shared/render-helpers.js"></script>
+  <script src="../shared/mockup-bridge.js"></script>
+  <script src="../shared/time-facts.js"></script>
+  <script src="../shared/brand/brand-mark.js"></script>
+  <script src="../shared/motion-engine.js"></script>
+  <script src="../shared/content-parts.js"></script>
+  <script src="camera.js"></script>
+  <script src="machine-wiring.js"></script>
+  <script src="regions.js"></script>
+  <script src="overview.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
