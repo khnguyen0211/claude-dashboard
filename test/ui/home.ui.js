@@ -251,3 +251,77 @@ test('clock: every digit is drawn whole, in the middle of its place (the right e
     });
     assert.deepEqual(bad, []);
   }));
+
+// ---- Seasons (plan 13) ----
+const inked = (page) =>
+  page.evaluate(() => {
+    const c = document.querySelector('season-weather canvas');
+    const { data } = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+    let n = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i]) n++;
+    return n;
+  });
+
+for (const season of ['spring', 'summer', 'autumn', 'winter'])
+  test(`${season}, less motion: the page holds at every width, locked and unlocked`, async () => {
+    for (const locked of [true, false]) {
+      app.auth.authenticated = !locked;
+      await everyWidth(`season-${season}-${locked ? 'locked' : 'open'}`, async (_ui, page) => {
+        await open(page, `/?season=${season}`);
+        await page.locator(locked ? '#unlock' : '.berth').first().waitFor();
+        await page.waitForTimeout(150);
+        if (season === 'winter') assert.ok((await inked(page)) > 500, 'snow lies on the keys and cards even without motion');
+      });
+    }
+  });
+
+test('the season key: at once, in the address while locked, saved once unlocked; "none" stops the weather; the snow never takes a click', async () => {
+  app.auth.authenticated = false;
+  await on('/', async (ui, page) => {
+    await fakeHello(page);
+    await open(page);
+    const choose = async (c) => {
+      if (!(await page.locator('#season-pop:popover-open').count())) await page.locator('#season-key').click();
+      await page.locator(`[data-season-choice="${c}"]`).click();
+    };
+    await choose('autumn');
+    assert.equal(new URL(page.url()).search, '?season=autumn');
+    assert.equal(await page.locator('season-weather').getAttribute('data-kind'), 'leaf');
+    await ui.check('season-popup');
+    await choose('winter');
+    await page.keyboard.press('Escape');
+    const key = await page.locator('#unlock').boundingBox();
+    await page.mouse.click(key.x + key.width / 2, key.y + 3); // through the snow
+    await page.locator('#unlock.is-asking').waitFor();
+    await page.evaluate(() => window.answerHello());
+    await page.locator('.in-use[data-account="a"]').waitFor();
+    assert.equal((await app.get('/api/settings')).body.season, 'winter');
+    await choose('off');
+    assert.equal(await page.locator('season-weather').getAttribute('data-kind'), 'none');
+    await page.waitForTimeout(200);
+    assert.equal(await inked(page), 0);
+    assert.equal((await app.get('/api/settings')).body.season, 'off');
+  }, { motion: true });
+});
+
+test('snow falls, and the pointer sweeps it off a key', () =>
+  on('/', async (_ui, page) => {
+    app.auth.authenticated = false;
+    await open(page, '/?season=winter');
+    await page.locator('#unlock').waitFor();
+    await page.waitForTimeout(1500);
+    const key = await page.locator('#unlock').boundingBox();
+    const snow = () =>
+      page.evaluate(({ x, y, width }) => {
+        const c = document.querySelector('season-weather canvas');
+        const s = c.width / innerWidth;
+        const { data } = c.getContext('2d').getImageData((x + 30) * s, (y - 3) * s, (width - 60) * s, 3 * s);
+        let n = 0;
+        for (let i = 3; i < data.length; i += 4) if (data[i] > 120) n++;
+        return n / (data.length / 4);
+      }, key);
+    assert.ok((await snow()) > 0.6, 'the key wears snow');
+    for (let pass = 0; pass < 3; pass++) await page.mouse.move(key.x + (pass % 2 ? 0 : key.width), key.y - 3, { steps: 24 });
+    await page.waitForTimeout(900);
+    assert.ok((await snow()) < 0.4, 'swept');
+  }, { motion: true }));

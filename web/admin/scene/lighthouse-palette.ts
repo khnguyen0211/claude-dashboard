@@ -42,7 +42,7 @@ const DARK: readonly Row[] = [
 
 const channels = (hex: string): number[] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
-function mix(a: string, b: string, f: number): string {
+export function mix(a: string, b: string, f: number): string {
   const to = channels(b);
   return `#${channels(a)
     .map((v, i) =>

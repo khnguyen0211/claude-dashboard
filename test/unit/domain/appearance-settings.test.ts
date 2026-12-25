@@ -20,6 +20,7 @@ function memorySettings(): AppSettings {
 test('look: English, following Windows, until the owner chooses (decision 74); there is one UI, nothing to choose (79)', () => {
   assert.equal(DEFAULT_SETTINGS.mode, 'system');
   assert.equal(DEFAULT_SETTINGS.language, 'en');
+  assert.equal(DEFAULT_SETTINGS.season, 'auto');
   assert.equal(isSettingKey('ui'), false);
 });
 
@@ -47,5 +48,10 @@ test('look: one bad value refuses the whole change (nothing saved), a removed se
   assert.throws(() => settings.update({ language: 'vi', mode: 'sepia' }), { code: 'SETTING_INVALID' });
   assert.throws(() => settings.update({ ui: 'sky' }), { code: 'SETTING_INVALID' });
   assert.deepEqual([settings.get().language, settings.get().mode], ['en', 'system']);
-  assert.deepEqual(settings.update({ language: 'vi', mode: 'dark' }), { terminal: 'powershell', mode: 'dark', language: 'vi' });
+  assert.deepEqual(settings.update({ language: 'vi', mode: 'dark' }), {
+    terminal: 'powershell',
+    mode: 'dark',
+    language: 'vi',
+    season: 'auto',
+  });
 });

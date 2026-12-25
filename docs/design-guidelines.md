@@ -39,7 +39,8 @@ Khi thiết kế mới, làm mockup trước, chủ dự án duyệt rồi mới
 
 ### 3.1 "Hải đăng" (plan 11, 12)
 - **Một ý, một khoảnh khắc**: ngọn hải đăng = workspace. Khoá thì đèn tắt; mở khoá thì đèn sáng, tia đèn quét đúng một vòng (3,6 giây). Đổi
-  account hoặc sang phút mới: thêm một vòng chậm. Đổi Sáng / Tối: màu mới dâng lên như thuỷ triều. Còn lại chỉ **mặt nước gợn nhẹ** (quyết định 75), trời và đảo đứng yên. Không thêm hiệu ứng khác.
+  account hoặc sang phút mới: thêm một vòng chậm. Đổi Sáng / Tối: màu mới dâng lên như thuỷ triều. Còn lại chỉ **mặt nước gợn nhẹ** (quyết định 75), trời và đảo đứng yên, và **mùa** (quyết định 80, plan 13): tuyết,
+  cánh hoa, lá, hải âu, chỉ ở trang chủ. Thứ rơi không che chữ của nút và thẻ, không cản cú bấm. Không thêm hiệu ứng khác.
 - **Khung giống hệt trên mọi trang**: menu nằm trên nền xanh biển (logo, 4 trang, account đang dùng ở đáy, thu gọn) | **một tờ bo góc** gồm thanh trên và
   trang. Trong tờ không có hộp: các mục ngăn nhau bằng kẻ mảnh. Trang cuộn, khung đứng yên; ≤ 1100px menu chỉ còn icon, điện thoại thành thanh dưới.
   `test/ui/layout.ui.js` so toạ độ khung trên mọi trang.

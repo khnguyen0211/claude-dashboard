@@ -2,6 +2,7 @@
 // src/interfaces/http/appearance-html.ts); this module resolves it into data-theme (light | dark, the one attribute the CSS
 // reads), follows Windows until the owner chooses, applies a new choice and tells the other open tabs about it.
 import { isColorMode, themeFor, DEFAULT_MODE, type ColorMode, type Language } from './appearance-modes.ts';
+import { isSeasonChoice, seasonOf, type Season, type SeasonChoice } from './season.ts';
 
 const root = (): HTMLElement => document.documentElement;
 const darkQuery = (): MediaQueryList => matchMedia('(prefers-color-scheme: dark)');
@@ -9,6 +10,19 @@ const darkQuery = (): MediaQueryList => matchMedia('(prefers-color-scheme: dark)
 export function currentMode(): ColorMode {
   const mode = root().dataset['mode'];
   return isColorMode(mode) ? mode : DEFAULT_MODE;
+}
+
+export function currentSeasonChoice(): SeasonChoice {
+  const season = root().dataset['season'];
+  return isSeasonChoice(season) ? season : 'auto';
+}
+
+/** The season on screen, or null: none (plan 13). */
+export const currentSeason = (): Season | null => seasonOf(currentSeasonChoice());
+
+/** Another season, at once: the scene and the weather watch data-season. */
+export function applySeason(choice: SeasonChoice): void {
+  root().dataset['season'] = choice;
 }
 
 function resolveTheme(): void {
@@ -40,6 +54,7 @@ const CHANNEL = 'cad-appearance';
 export interface AppearanceChange {
   readonly mode?: ColorMode;
   readonly language?: Language;
+  readonly season?: SeasonChoice;
 }
 
 /** After a choice was saved: tell the other tabs (the sender's own boot listener sees nothing new and does nothing). */
@@ -59,6 +74,7 @@ function followOtherTabs(): void {
   new BroadcastChannel(CHANNEL).addEventListener('message', ({ data }: MessageEvent<AppearanceChange>) => {
     const leaving = root().classList.contains('ui-leaving'); // this page is already reloading into it
     const otherLanguage = data?.language !== undefined && data.language !== root().lang;
+    if (isSeasonChoice(data?.season)) applySeason(data.season);
     if (otherLanguage && !leaving) location.reload();
     else if (isColorMode(data?.mode) && data.mode !== currentMode()) applyMode(data.mode);
   });

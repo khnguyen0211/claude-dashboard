@@ -43,12 +43,12 @@ test('pages: Vietnamese once chosen, saved with the other settings', async () =>
 test('locked home page: it shows the language and light / dark its address asks for; the other pages ignore it, nothing is saved', async () => {
   app.auth.authenticated = false;
   try {
-    assert.match((await app.get('/?language=vi&mode=dark')).body, /<html lang="vi" data-mode="dark">/);
-    assert.match((await app.get('/?language=xx&mode=%22onload')).body, /<html lang="en" data-mode="system">/);
+    assert.match((await app.get('/?language=vi&mode=dark')).body, /<html lang="vi" data-mode="dark" data-season="auto">/);
+    assert.match((await app.get('/?language=xx&mode=%22onload')).body, /<html lang="en" data-mode="system" data-season="auto">/);
   } finally {
     app.auth.authenticated = true;
   }
-  assert.match((await app.get('/manage/?language=vi&mode=dark')).body, /<html lang="en" data-mode="system">/);
+  assert.match((await app.get('/manage/?language=vi&mode=dark')).body, /<html lang="en" data-mode="system" data-season="auto">/);
   assert.equal((await app.get('/api/settings')).body.language, 'en');
 });
 

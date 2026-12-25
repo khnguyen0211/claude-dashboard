@@ -3,6 +3,8 @@
 // that follows: a fixed dark sea there read as a flash. Only the drawing is kept (localStorage), nothing about the owner.
 import type { Theme } from '../../shared/appearance-modes.ts';
 import { brightness, skyAt } from './lighthouse-palette.ts';
+import { horizonOf, type SceneMoment } from './scene-uniforms.ts';
+import { seasonSky } from './season-look.ts';
 
 const WIDTH = 960;
 const SAME_HOURS = 1.5;
@@ -13,41 +15,42 @@ export type Tone = 'bright' | 'dark';
 
 interface Kept {
   readonly hour: number;
+  readonly season: string | null;
   readonly image: string;
 }
 
 const key = (view: string, theme: Theme): string => `scene.v1.${view}.${theme}`;
 
-/** The CSS background and the ink of the text on it. `horizon` = how far down the sea begins, 0..1. */
-export function firstPicture(
-  view: string,
-  theme: Theme,
-  hour: number,
-  horizon: number,
-): { readonly background: string; readonly tone: Tone } {
-  const sky = skyAt(theme, hour);
+/** The CSS background and the ink of the text on it. */
+export function firstPicture(moment: SceneMoment): { readonly background: string; readonly tone: Tone } {
+  const { view, theme, season, values } = moment;
+  const { hour } = values;
+  const sky = seasonSky(skyAt(theme, hour), season, theme);
   const tone = (brightness(sky.top) + brightness(sky.low)) / 2 > BRIGHT ? 'bright' : 'dark';
   try {
     const kept = JSON.parse(localStorage.getItem(key(view, theme)) ?? 'null') as Kept | null;
     const apart = kept ? Math.abs(kept.hour - hour) : 24;
-    if (kept && Math.min(apart, 24 - apart) < SAME_HOURS && /^data:image\/jpeg;base64,[\w+/=]+$/.test(kept.image))
+    if (kept && kept.season === season && Math.min(apart, 24 - apart) < SAME_HOURS && /^data:image\/jpeg;base64,[\w+/=]+$/.test(kept.image))
       return { background: `url("${kept.image}") center / cover`, tone };
   } catch {
     // blocked or unreadable storage: the plain one
   }
   const sea = (share: number) => `color-mix(in srgb, ${sky.sea} ${share}%, ${sky.low})`;
-  const line = `${(horizon * 100).toFixed(1)}%`;
+  const line = `${((1 - horizonOf(moment)) * 100).toFixed(1)}%`;
   return { background: `linear-gradient(${sky.top}, ${sky.low} ${line}, ${sea(12)} ${line}, ${sea(62)})`, tone };
 }
 
 /** Keeps the first finished picture for the next visit. */
-export function keepPicture(view: string, theme: Theme, hour: number, canvas: HTMLCanvasElement): void {
+export function keepPicture({ view, theme, season, values }: SceneMoment, canvas: HTMLCanvasElement): void {
   const small = document.createElement('canvas');
   small.width = Math.min(WIDTH, canvas.width);
   small.height = Math.max(1, Math.round((small.width * canvas.height) / canvas.width));
   try {
     small.getContext('2d')?.drawImage(canvas, 0, 0, small.width, small.height);
-    localStorage.setItem(key(view, theme), JSON.stringify({ hour, image: small.toDataURL('image/jpeg', 0.8) } satisfies Kept));
+    localStorage.setItem(
+      key(view, theme),
+      JSON.stringify({ hour: values.hour, season, image: small.toDataURL('image/jpeg', 0.8) } satisfies Kept),
+    );
   } catch {
     // full or blocked storage: the next visit starts with the plain one
   }

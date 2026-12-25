@@ -1,11 +1,13 @@
 // Entry of the home page (public/home.html, plan 12). Locked, it asks the server one thing: is there a session.
 // Windows Hello opens it in place (web/home/passkey-gate.ts); then the same stores, commands and popups as the managed pages
-// fill it. The language and light / dark chosen while locked travel in the address and are saved once unlocked.
+// fill it. The language, light / dark and season chosen while locked travel in the address and are saved once unlocked.
 import { ApiClient } from '../shared/api-client.ts';
-import { applyMode } from '../shared/appearance.ts';
+import { applyMode, applySeason } from '../shared/appearance.ts';
 import { isColorMode, isLanguage, type ColorMode, type Language } from '../shared/appearance-modes.ts';
-import { changeLanguage, changeMode } from '../shared/change-appearance.ts';
+import { changeLanguage, changeMode, changeSeason } from '../shared/change-appearance.ts';
 import { LookKeys } from '../shared/look-keys.ts';
+import { SeasonKey } from '../shared/season-key.ts';
+import { isSeasonChoice, type SeasonChoice } from '../shared/season.ts';
 import { QuickLauncher } from '../shared/quick-launcher.ts';
 import { createToast, errorMessage } from '../shared/toast.ts';
 import { tr } from '../shared/i18n.ts';
@@ -23,6 +25,7 @@ import { switchPair } from '../admin/components/switch-pair.ts';
 import '../admin/scene/lighthouse-scene.ts';
 import { endTabMemory, recallTab, rememberTab } from '../admin/tab-memory.ts';
 import { createHomeSession } from './home-session.ts';
+import './weather/season-weather.ts';
 import { WorkspaceHome } from './workspace-home.ts';
 
 const REFRESH_MS = 60_000;
@@ -65,8 +68,12 @@ const actions = wireAccountActions({
 /** Saves what was chosen while the page was locked; the address goes back to "/". */
 async function saveAskedLook(): Promise<void> {
   const asked = new URLSearchParams(location.search);
-  const [language, mode] = [asked.get('language'), asked.get('mode')];
-  const change = { ...(isLanguage(language) ? { language } : {}), ...(isColorMode(mode) ? { mode } : {}) };
+  const [language, mode, season] = [asked.get('language'), asked.get('mode'), asked.get('season')];
+  const change = {
+    ...(isLanguage(language) ? { language } : {}),
+    ...(isColorMode(mode) ? { mode } : {}),
+    ...(isSeasonChoice(season) ? { season } : {}),
+  };
   if (!Object.keys(change).length) return;
   try {
     await api.updateSettings(change);
@@ -102,7 +109,7 @@ const gate = new PasskeyGate(api, {
 
 // ---- the bar ----
 /** Locked: nothing can be saved yet, the choice goes into the address (src/interfaces/http/appearance-html.ts). */
-function askedUrl(change: { readonly language?: Language; readonly mode?: ColorMode }): string {
+function askedUrl(change: { readonly language?: Language; readonly mode?: ColorMode; readonly season?: SeasonChoice }): string {
   const asked = new URLSearchParams(location.search);
   for (const [key, value] of Object.entries(change)) asked.set(key, value);
   return `/?${asked}`;
@@ -113,6 +120,13 @@ element('look-keys', LookKeys).init({
     if (isOpen()) return void changeMode(api, toast, mode);
     applyMode(mode);
     history.replaceState(null, '', askedUrl({ mode }));
+  },
+});
+element('season-key', SeasonKey).init({
+  choose: (season) => {
+    if (isOpen()) return void changeSeason(api, toast, season);
+    applySeason(season);
+    history.replaceState(null, '', askedUrl({ season }));
   },
 });
 element('#quick-open', HTMLButtonElement).addEventListener('click', () => void launcher.open());

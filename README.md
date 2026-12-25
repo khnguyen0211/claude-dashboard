@@ -51,6 +51,7 @@ Chế độ phát triển, chạy thử an toàn trên sandbox, xử lý sự c�
 ### Trang chủ + khoá passkey
 
 - `/` là trang chủ công khai: một ngọn hải đăng trên biển theo đúng giờ trong ngày, đồng hồ, ngày. Đang khoá thì **không hiện gì về account**.
+- **Bốn mùa**: đảo đổi theo mùa của tháng này (cây hồng, xanh, cam, phủ tuyết), kèm cánh hoa, hải âu / đom đóm, lá rơi hoặc tuyết. Tuyết đọng dần trên các nút, rê chuột để phủi; con hải âu đậu trên nút sẽ bay đi khi chuột tới gần. Từ 10/12 đến 6/1 hải đăng quấn đèn màu. Phím ❄ (hình theo mùa) trên thanh: chọn mùa khác hoặc tắt.
 - **Mở khoá bằng Windows Hello** (PIN): đèn hải đăng sáng, trang chủ hiện account đang dùng + hạn mức, account khác (bấm **Dùng** để chuyển) và conversation gần đây. Bấm thẳng **Claude Management / Projects / Usage** khi đang khoá: mở khoá rồi vào trang đó.
 - Mọi chuyển động tự tắt khi Windows bật "giảm chuyển động".
 - **Lần đầu:** chưa có passkey → nhập **mã setup 6 số** in trong console khi `npm start` → Windows Hello tạo passkey. Sai 5 lần → mã đổi.

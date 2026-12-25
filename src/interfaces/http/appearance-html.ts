@@ -1,19 +1,22 @@
 // Puts the owner's colour mode (plan 08) and language (plan 12) into every page before it leaves the server, so the first paint is
 // already right:
-//   <html lang="en" data-mode="dark">  — language, colour mode (web/shared/i18n.ts, appearance.ts read them)
+//   <html lang="en" data-mode="dark" data-season="auto">  — language, colour mode, season (web/shared/i18n.ts, appearance.ts)
 //   {{Search|Tìm}}                      — fixed texts of the HTML files, English | Vietnamese
 // Pure: tested without a server.
 import { settingOrDefault, type Settings } from '../../domain/settings/app-settings.ts';
 
-export type Appearance = Pick<Settings, 'mode' | 'language'>;
+export type Appearance = Pick<Settings, 'mode' | 'language' | 'season'>;
 
 const HTML_TAG = /<html\b([^>]*)>/i;
-const OWN_ATTRS = /\s+(?:lang|data-mode)="[^"]*"/gi;
+const OWN_ATTRS = /\s+(?:lang|data-mode|data-season)="[^"]*"/gi;
 const TEXT = /\{\{([^{}|]*)\|([^{}|]*)\}\}/g;
 
-export function applyAppearance(html: string, { mode, language }: Appearance): string {
+export function applyAppearance(html: string, { mode, language, season }: Appearance): string {
   return html
-    .replace(HTML_TAG, (_tag, attrs: string) => `<html lang="${language}"${attrs.replace(OWN_ATTRS, '')} data-mode="${mode}">`)
+    .replace(
+      HTML_TAG,
+      (_tag, attrs: string) => `<html lang="${language}"${attrs.replace(OWN_ATTRS, '')} data-mode="${mode}" data-season="${season}">`,
+    )
     .replace(TEXT, (_all, en: string, vi: string) => (language === 'en' ? en : vi));
 }
 
@@ -23,9 +26,9 @@ export function applyAppearance(html: string, { mode, language }: Appearance): s
  */
 export function withAskedLook(saved: Appearance, url: string): Appearance {
   const asked = new URL(url, 'http://localhost').searchParams;
-  const wanted = <K extends 'mode' | 'language'>(key: K, now: Settings[K]): Settings[K] => {
+  const wanted = <K extends keyof Appearance>(key: K, now: Settings[K]): Settings[K] => {
     const value = settingOrDefault(key, asked.get(key));
     return value === asked.get(key) ? value : now;
   };
-  return { mode: wanted('mode', saved.mode), language: wanted('language', saved.language) };
+  return { mode: wanted('mode', saved.mode), language: wanted('language', saved.language), season: wanted('season', saved.season) };
 }
