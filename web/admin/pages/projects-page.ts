@@ -1,5 +1,5 @@
-// <admin-projects>: the Projects page of "Hải đăng" (plan 11): every project's conversations in one table, a foldable group per
-// project (its page, VS Code, a new conversation, edit), a filter ("ẩn:" = the hidden ones), running / starred, sortable
+// <admin-projects>: the Projects page of "Hải đăng" (plans 11, 14): every project's conversations in one table, a foldable group per
+// project, or a grid with a card per project (its page, VS Code, a new conversation, edit), a filter ("ẩn:" = the hidden ones), running / starred, sortable
 // columns. First visit: the folders Claude Code opened, one click to add.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ConversationView, ProjectView } from '../../shared/api-types.ts';
@@ -7,11 +7,13 @@ import { WiredElement } from '../../shared/light-element.ts';
 import { StoreController } from '../../shared/store.ts';
 import { folderSuggestionList } from '../../projects/components/folder-suggestion-list.ts';
 import type { ProjectsState, ProjectsStore } from '../../projects/projects-store.ts';
-import { icon } from '../admin-icons.ts';
-import type { AdminState, AdminStore } from '../admin-store.ts';
+import { icon, type IconName } from '../admin-icons.ts';
+import type { AdminState, AdminStore, ProjectsView } from '../admin-store.ts';
+import { ghostCards, projectGrid } from '../components/project-card.ts';
 import { projectGroup, type ProjectGroupHandlers } from '../components/project-group.ts';
 import { RowMotion } from '../components/row-motion.ts';
 import { ghostRows, sessionTable, visibleColumns, type SessionTableOptions } from '../components/session-table.ts';
+import { keepProjectsView } from '../projects-view-memory.ts';
 import { filterCounts, nextSort, sessionGroups, type SessionFilter } from '../sessions-view.ts';
 import { tr } from '../../shared/i18n.ts';
 
@@ -33,6 +35,11 @@ const FILTERS: ReadonlyArray<readonly [SessionFilter, string]> = [
   ['starred', tr('Starred', 'Đánh dấu')],
 ];
 
+const VIEWS: ReadonlyArray<readonly [ProjectsView, IconName, string]> = [
+  ['list', 'rows', tr('As a list', 'Dạng danh sách')],
+  ['grid', 'grid', tr('As cards', 'Dạng thẻ')],
+];
+
 export class AdminProjects extends WiredElement<AdminProjectsDeps> {
   readonly #motion = new RowMotion(this);
   #projects: StoreController<ProjectsState> | null = null;
@@ -48,6 +55,8 @@ export class AdminProjects extends WiredElement<AdminProjectsDeps> {
   #set(patch: Partial<AdminState>): void {
     this.#motion.capture();
     this.deps.admin.update(patch);
+    if (patch.view || patch.folds)
+      keepProjectsView(this.deps.admin.state, new Set((this.#projects?.state.projects ?? []).map((p) => p.id)));
   }
 
   #toolbar(projects: readonly ProjectView[], s: AdminState): TemplateResult {
@@ -73,6 +82,21 @@ export class AdminProjects extends WiredElement<AdminProjectsDeps> {
         )}
       </div>
       <span class="sp"></span>
+      <div class="views" role="group" aria-label="${tr('Show projects', 'Cách hiện project')}">
+        ${VIEWS.map(
+          ([view, sign, name]) =>
+            html`<button
+              type="button"
+              data-view=${view}
+              title=${name}
+              aria-label=${name}
+              aria-pressed=${String(s.view === view)}
+              @click=${() => s.view !== view && this.#set({ view })}
+            >
+              ${s.view === view ? icon('check') : nothing}${icon(sign)}
+            </button>`,
+        )}
+      </div>
       <button class="btn primary" type="button" id="add-project" data-ledge="9" @click=${() => this.deps.edit(null)}>
         ${icon('plus')}${tr('Add project', 'Thêm project')}
       </button>
@@ -125,14 +149,18 @@ export class AdminProjects extends WiredElement<AdminProjectsDeps> {
                     ${tr('Clear the filter', 'Bỏ lọc')}
                   </button>
                 </p>`
-              : sessionTable(
-                  state.projects
-                    ? groups.map((g) => projectGroup(g, s, state.running[g.project.id] ?? 0, o, on))
-                    : html`<tbody>
-                        ${ghostRows(o.columns.length, 6)}
-                      </tbody>`,
-                  o,
-                )
+              : s.view === 'grid'
+                ? state.projects
+                  ? projectGrid(groups, s, state.running, o, on)
+                  : ghostCards()
+                : sessionTable(
+                    state.projects
+                      ? groups.map((g) => projectGroup(g, s, state.running[g.project.id] ?? 0, o, on))
+                      : html`<tbody>
+                          ${ghostRows(o.columns.length, 6)}
+                        </tbody>`,
+                    o,
+                  )
           }
         </div>
       </section>`;

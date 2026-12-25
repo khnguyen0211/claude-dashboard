@@ -6,6 +6,7 @@ import { Store } from '../shared/store.ts';
 import type { ChartRange } from './limit-chart-view.ts';
 import type { ProjectSessions, SessionFilter, SessionSort } from './sessions-view.ts';
 
+export type ProjectsView = 'list' | 'grid';
 export type HistoryLoad = readonly LimitsReading[] | { readonly error: string };
 
 export interface AdminState {
@@ -15,8 +16,10 @@ export interface AdminState {
   readonly query: string;
   readonly filter: SessionFilter;
   readonly sort: SessionSort;
-  /** Project groups folded by the owner. */
-  readonly closed: ReadonlySet<string>;
+  /** The Projects page as one table or as cards (plan 14). */
+  readonly view: ProjectsView;
+  /** Project groups the owner folded (true) or opened (false); the others: a quiet one starts folded. */
+  readonly folds: ReadonlyMap<string, boolean>;
   /** Project groups showing every row (a long one starts cut). */
   readonly full: ReadonlySet<string>;
   /** "<session id>" / "new:<project id>" of terminals being opened. */
@@ -35,7 +38,8 @@ export const createAdminStore = (picked: string | null = null): AdminStore =>
     query: '',
     filter: 'all',
     sort: { key: 'time', dir: -1 },
-    closed: new Set(),
+    view: 'list',
+    folds: new Map(),
     full: new Set(),
     opening: new Set(),
     history: new Map(),

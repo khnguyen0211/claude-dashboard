@@ -29,6 +29,7 @@ import { AdminOverview } from './pages/overview-page.ts';
 import { AdminProjects } from './pages/projects-page.ts';
 import { AdminUsage } from './pages/usage-page.ts';
 import { PageHost } from './page-host.ts';
+import { recallProjectsView } from './projects-view-memory.ts';
 import { endTabMemory, recallTab, rememberTab } from './tab-memory.ts';
 import { tr } from '../shared/i18n.ts';
 
@@ -52,6 +53,7 @@ const accounts = createDashboardStore(lastKnown.load()); // previous visit's fig
 const projects = createProjectsStore();
 const admin = createAdminStore(asked('id'));
 recallTab({ accounts, projects, admin });
+recallProjectsView(admin);
 rememberTab({ accounts, projects, admin });
 
 const accountsData = new DashboardData(api, accounts, lastKnown);

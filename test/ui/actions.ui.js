@@ -106,7 +106,7 @@ test('projects: search on the server, filters, sort, fold, more rows, and a row 
     const { page } = ui;
     const group = (name) => page.locator(`tbody[data-project="${ids[name]}"]`);
     const rows = (name) => group(name).locator('tr[data-session]');
-    assert.equal(await rows('sample-app').count(), 10, 'a long group starts cut');
+    assert.equal(await rows('sample-app').count(), 5, 'a long group starts cut');
     await group('sample-app').locator('[data-cmd="more"]').click();
     assert.equal(await rows('sample-app').count(), 12);
 

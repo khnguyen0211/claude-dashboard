@@ -35,6 +35,7 @@ _Cập nhật: 25/12/2026._
 | 25/12/2026 | **Plan 12 — Giao diện "Hải đăng" và hai ngôn ngữ** (mockup admin-refresh-v1 v4, quyết định 73–74), **chờ chủ dự án review trên app thật**: thay da của "Quản trị", trang chủ mới có dữ liệu sau khi mở khoá, tiếng Anh mặc định + tiếng Việt cho mọi giao diện. Chưa làm: CLI hai ngôn ngữ |
 | 25/12/2026 | **Chỉ còn một giao diện** (quyết định 79): gỡ "Bầu trời", "Bàn điều khiển", nút "Giao diện" và cài đặt `ui`; file của "Hải đăng" về `dashboard/`, `public/styles/`; kịch bản test còn giá trị chuyển sang giao diện mới. Icon Pixel (77), menu đổi trang tại chỗ (76), nước gợn (75) |
 | 25/12/2026 | **Plan 13 — Cảnh theo mùa và lễ** (quyết định 80, 81), chờ chủ dự án review: bốn mùa + Tết, Valentine, Trung thu, Halloween, Giáng sinh, mỗi cái một gói cắm vào; ở trang chủ và trang quản lý; màu cả giao diện theo gói |
+| 25/12/2026 | **Plan 14 — Trang Projects: danh sách hoặc thẻ** (quyết định 84), chờ chủ dự án review: 5 dòng mỗi project, project lâu không dùng gập sẵn, đầu nhóm dính khi cuộn |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 | Việc | Ghi chú |

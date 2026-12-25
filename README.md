@@ -94,7 +94,7 @@ Của account đang dùng: tổng token hôm nay / 7 ngày / 30 ngày, biểu đ
 
 Conversation của mọi project trong một bảng, mở Claude Code đúng thư mục bằng account đang dùng cho cả máy.
 
-- Lọc (không cần dấu; gõ **`ẩn:`** hoặc **`hidden:`** để xem conversation đã ẩn), **Đang chạy / Đánh dấu**, sắp xếp theo cột, gập từng project. **Tiếp tục** ngay trên hàng; bấm hàng để mở conversation.
+- Lọc (không cần dấu; gõ **`ẩn:`** hoặc **`hidden:`** để xem conversation đã ẩn), **Đang chạy / Đánh dấu**, sắp xếp theo cột, gập từng project. Nút hai nửa bên phải: xem **dạng danh sách** hoặc **dạng thẻ**. Mỗi project hiện 5 conversation đầu (cộng những cái đang chạy); project không dùng quá 14 ngày thì gập sẵn. App nhớ cách xem và những project bạn gập / mở. **Tiếp tục** ngay trên hàng; bấm hàng để mở conversation.
 - Mỗi project: **+ Mới** (conversation mới), **VS Code**, **⋯** đổi tên, thư mục, màu, ghim lên đầu, **Bỏ khỏi danh sách** (bấm 2 lần; chỉ xoá lối tắt, thư mục và conversation không bị đụng). Thư mục bị dời / xoá: **Sửa đường dẫn**.
 - **+ Thêm project**: **Chọn thư mục…** mở hộp thoại chọn thư mục của Windows (trên máy chạy dashboard), hoặc chọn từ các thư mục Claude Code từng mở (3 dòng gọn, "Xem thêm" cho phần còn lại); "Dán đường dẫn" để dự phòng (điện thoại luôn dùng cách này). Thư mục được kiểm tra (dùng được, nằm trong repo git → gợi ý dùng gốc repo, đã có trong danh sách); chỉ cần gõ **tên gợi nhớ** (mặc định = tên thư mục). Lần đầu: trang gợi ý sẵn các thư mục này, một cú bấm để thêm.
 - **Ctrl K** (mọi trang quản lý): gõ tên project (không cần dấu) → **Enter** mở trang project (chọn conversation), **Shift Enter** conversation mới.

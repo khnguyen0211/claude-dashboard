@@ -1,16 +1,18 @@
-// One project in the table of the Projects page of "Hải đăng" (plan 11): its head (fold, name = its page, ★, how many, folder, VS
-// Code, "Mới", "⋯") and its conversations, the first ones until the owner asks for all. Buttons from allowedActions only.
+// One project in the table of the Projects page of "Hải đăng" (plans 11, 14): its head (fold, name = its page, ★, how many, folder, VS
+// Code, "Mới", "⋯"), which stays in sight while its rows scroll, and its conversations, the first ones until the owner asks
+// for all. A project not used for two weeks starts folded. Buttons from allowedActions only.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ProjectView } from '../../shared/api-types.ts';
-import { canProject, projectPageUrl } from '../../shared/project-format.ts';
+import { canProject, lastUsedLabel, projectPageUrl } from '../../shared/project-format.ts';
 import { icon } from '../admin-icons.ts';
 import { toggled, type AdminState } from '../admin-store.ts';
-import type { SessionGroup } from '../sessions-view.ts';
+import { firstRows, isQuiet, lastWorkedAt, type SessionGroup } from '../sessions-view.ts';
 import { ghostRows, sessionRows, type SessionTableOptions } from './session-table.ts';
 import { plural, tr } from '../../shared/i18n.ts';
 
-/** Rows of a group before "Xem thêm": a project can hold hundreds. */
-const ROWS = 10;
+/** Rows of a group before "Xem thêm": a project can hold hundreds. More while a search or a filter narrows the list. */
+const ROWS = 5;
+const ROWS_NARROWED = 10;
 
 export interface ProjectGroupHandlers {
   readonly launchNew: (p: ProjectView) => void;
@@ -20,18 +22,21 @@ export interface ProjectGroupHandlers {
   readonly set: (patch: Partial<AdminState>) => void;
 }
 
-function note({ project, load, rows }: SessionGroup, running: number): TemplateResult {
+/** How many conversations, how many run, or what is wrong. `last` = also when it was last used (nothing else tells it). */
+export function projectNote(g: SessionGroup, running: number, last = false): TemplateResult {
+  const { project, load, rows } = g;
   if (project.state === 'missing') return html`<span class="is-bad">${tr('Folder not found', 'Không tìm thấy thư mục')}</span>`;
   if (load?.status === 'error')
     return html`<span class="is-bad" title=${load.message ?? ''}>${tr('Could not load', 'Không tải được')}</span>`;
   if (load?.indexing) return html`<span>${tr('Reading', 'Đang đọc')} ${load.indexing.done}/${load.indexing.total}…</span>`;
+  const used = last ? lastUsedLabel(lastWorkedAt(g))?.replace(/^./, (first) => first.toLowerCase()) : null; // inside a sentence
   const count = load && load.status === 'ok' ? tr(plural(rows.length, 'conversation'), `${rows.length} conversation`) : '';
   return html`<span
-    >${count}${running ? html`<i class="live" title="${running} ${tr('Claude Code processes running here', 'tiến trình Claude Code đang chạy ở đây')}"></i>${running} ${tr('running', 'đang chạy')}` : nothing}</span
+    >${count}${running ? html`<i class="live" title="${running} ${tr('Claude Code processes running here', 'tiến trình Claude Code đang chạy ở đây')}"></i>${running} ${tr('running', 'đang chạy')}` : nothing}${used ? html`<i class="mid">·</i>${tr('last used', 'dùng lần cuối')} ${used}` : nothing}</span
   >`;
 }
 
-function actions(p: ProjectView, opening: boolean, { launchNew, openEditor, edit }: ProjectGroupHandlers): TemplateResult {
+export function projectActions(p: ProjectView, opening: boolean, { launchNew, openEditor, edit }: ProjectGroupHandlers): TemplateResult {
   return html`<span class="gr-acts">
     ${
       canProject(p, 'browseFiles')
@@ -81,8 +86,9 @@ export function projectGroup(
   on: ProjectGroupHandlers,
 ): TemplateResult {
   const p = g.project;
-  const shut = s.closed.has(p.id);
-  const cut = s.full.has(p.id) ? g.rows : g.rows.slice(0, ROWS);
+  const narrowed = s.filter !== 'all' || Boolean(s.query.trim());
+  const shut = s.folds.get(p.id) ?? (!narrowed && isQuiet(g, processes)); // what is searched for is never hidden by itself
+  const cut = s.full.has(p.id) ? g.rows : firstRows(g.rows, narrowed ? ROWS_NARROWED : ROWS);
   const more = g.rows.length - cut.length;
   const waiting = canProject(p, 'viewConversations') && (!g.load || (g.load.status === 'loading' && !g.rows.length));
   const wide = o.columns.length;
@@ -95,14 +101,14 @@ export function projectGroup(
             type="button"
             aria-expanded=${String(!shut)}
             aria-label="${shut ? tr('Unfold', 'Mở') : tr('Fold', 'Gập')} ${p.name}"
-            @click=${() => on.set({ closed: toggled(s.closed, p.id) })}
+            @click=${() => on.set({ folds: new Map(s.folds).set(p.id, !shut) })}
           >
             ${icon('chevronDown', shut ? 'shut' : '')}
           </button>
           ${canProject(p, 'browseFiles') ? html`<a class="gr-name" href=${projectPageUrl(p)} title="${tr("Open the project's page", 'Mở trang project')}">${p.name}</a>` : html`<b class="gr-name">${p.name}</b>`}
-          ${p.pinned ? icon('star', 'star') : nothing} ${note(g, processes)}
+          ${p.pinned ? icon('star', 'star') : nothing} ${projectNote(g, processes, shut)}
           <span class="gr-path mono" title=${p.path}><bdi>${p.path}</bdi></span
-          >${actions(p, s.opening.has(`new:${p.id}`), on)}
+          >${projectActions(p, s.opening.has(`new:${p.id}`), on)}
         </div>
       </td>
     </tr>
