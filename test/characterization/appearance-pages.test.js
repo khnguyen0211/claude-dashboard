@@ -27,7 +27,7 @@ async function page(path) {
 test('pages: English, following Windows, until the owner chooses (decisions 74, 79)', async () => {
   for (const path of PAGES) {
     const html = await page(path);
-    assert.match(html, /<html lang="en" data-mode="system" data-season="auto">/, path);
+    assert.match(html, /<html lang="en" data-mode="system" data-scenery="auto">/, path);
     assert.match(html, /<script src="\/dist\/appearance-boot\.js"><\/script>/, `${path}: light / dark before the first paint`);
     if (path !== '/') assert.match(html, /<admin-side>/, `${path}: the side menu`);
   }
@@ -36,9 +36,9 @@ test('pages: English, following Windows, until the owner chooses (decisions 74, 
 test('pages: a saved choice is on every page at the next load, the public home page included', async () => {
   await app.post('/api/settings', { mode: 'dark', language: 'vi' });
   try {
-    for (const path of PAGES) assert.match(await page(path), /<html lang="vi" data-mode="dark" data-season="auto">/, path);
+    for (const path of PAGES) assert.match(await page(path), /<html lang="vi" data-mode="dark" data-scenery="auto">/, path);
     app.auth.authenticated = false;
-    assert.match(await page('/'), /<html lang="vi" data-mode="dark" data-season="auto">/, 'locked home page');
+    assert.match(await page('/'), /<html lang="vi" data-mode="dark" data-scenery="auto">/, 'locked home page');
   } finally {
     app.auth.authenticated = true;
     await app.post('/api/settings', { mode: 'system', language: 'en' });
@@ -71,6 +71,6 @@ test('a choice of the removed UIs is refused, and one saved earlier changes noth
   const res = await app.post('/api/settings', { ui: 'sky' });
   assert.deepEqual([res.status, res.body.code], [400, 'SETTING_INVALID']);
   sandbox.db().run("INSERT INTO app_settings (key, value, updated_at) VALUES ('ui', '\"sky\"', '2026-10-29T00:00:00Z')");
-  assert.deepEqual((await app.get('/api/settings')).body, { terminal: 'powershell', mode: 'system', language: 'en', season: 'auto' });
+  assert.deepEqual((await app.get('/api/settings')).body, { terminal: 'powershell', mode: 'system', language: 'en', scenery: 'auto' });
   assert.match(await page('/manage/'), /<admin-side>/);
 });

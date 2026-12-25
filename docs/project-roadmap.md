@@ -34,7 +34,7 @@ _Cập nhật: 25/12/2026._
 | 25/12/2026 | **Plan 11 — Giao diện "Quản trị"** (mockup v15, quyết định 71), **chờ chủ dự án review trên app thật**: nay là **giao diện mặc định** (quyết định 72); còn lại: gỡ giao diện không dùng, "Memory dùng chung" có giữ không (`plans/11-admin-ui.md` §5) |
 | 25/12/2026 | **Plan 12 — Giao diện "Hải đăng" và hai ngôn ngữ** (mockup admin-refresh-v1 v4, quyết định 73–74), **chờ chủ dự án review trên app thật**: thay da của "Quản trị", trang chủ mới có dữ liệu sau khi mở khoá, tiếng Anh mặc định + tiếng Việt cho mọi giao diện. Chưa làm: CLI hai ngôn ngữ |
 | 25/12/2026 | **Chỉ còn một giao diện** (quyết định 79): gỡ "Bầu trời", "Bàn điều khiển", nút "Giao diện" và cài đặt `ui`; file của "Hải đăng" về `dashboard/`, `public/styles/`; kịch bản test còn giá trị chuyển sang giao diện mới. Icon Pixel (77), menu đổi trang tại chỗ (76), nước gợn (75) |
-| 25/12/2026 | **Plan 13 — Bốn mùa ở cảnh hải đăng** (quyết định 80), chờ chủ dự án review: cảnh đổi theo mùa, tuyết đọng trên nút, cánh hoa, lá, hải âu, đom đóm, đèn cuối năm |
+| 25/12/2026 | **Plan 13 — Cảnh theo mùa và lễ** (quyết định 80, 81), chờ chủ dự án review: bốn mùa + Trung thu, Giáng sinh, mỗi cái một gói cắm vào; ở trang chủ và trang quản lý |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 | Việc | Ghi chú |

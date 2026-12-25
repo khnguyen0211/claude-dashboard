@@ -45,7 +45,7 @@ function conversation(sid: string, cwdKey: string, at: string, prompt: string): 
 
 test('migration v3 adds the two tables once; launches_by_session (v2) is not recreated', (t) => {
   const db = openDb(t);
-  assert.equal(db.schemaVersion, 5); // v5: turn_branches (plans/09)
+  assert.equal(db.schemaVersion, 6); // v6: season setting renamed (plans/13)
   const tables = db.all<{ name: string }>(
     `SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'conversation%' ORDER BY name`,
   );
@@ -73,6 +73,20 @@ test('migration v4 on a v3 file: rows keep their data, the origin column is rena
     started_from: 'cli',
     reader_version: 0,
   });
+});
+
+test('migration v6 on a v5 file: the season the owner chose is the scenery now (plans/13)', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cad-v6-'));
+  const file = path.join(dir, 'app.db');
+  const v5 = SqliteDatabase.open(file, MIGRATIONS.slice(0, 5));
+  v5.run(`INSERT INTO app_settings (key, value, updated_at) VALUES ('season', '"autumn"', '2026-12-25')`);
+  v5.close();
+  const v6 = SqliteDatabase.open(file, MIGRATIONS);
+  t.after(() => {
+    v6.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+  assert.deepEqual(v6.all('SELECT key, value FROM app_settings'), [{ key: 'scenery', value: '"autumn"' }]);
 });
 
 test('index: a summary round-trips; a folder lists itself and its sub-folders, newest first, never a sibling', (t) => {

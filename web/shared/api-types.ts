@@ -25,7 +25,7 @@ export type { LaunchRequest, LaunchResult } from '../../src/application/projects
 export type { ClaudeSetup, ProjectDirView, ProjectEntryView, ProjectFileView } from '../../src/application/projects/browse-project.ts';
 export type { FileContent, OpenApp } from '../../src/application/ports/project-files.ts';
 export type { LimitsReading } from '../../src/application/ports/usage-limit-history.ts';
-export type { ColorMode, Language, SeasonChoice, Settings, TerminalApp } from '../../src/domain/settings/app-settings.ts';
+export type { ColorMode, Language, SceneryChoice, Settings, TerminalApp } from '../../src/domain/settings/app-settings.ts';
 export type { ProjectAction, ProjectState } from '../../src/domain/project/project-policy.ts';
 export type {
   ConversationFilter,

@@ -4,7 +4,7 @@
 import type { Theme } from '../../shared/appearance-modes.ts';
 import { brightness, skyAt } from './lighthouse-palette.ts';
 import { horizonOf, type SceneMoment } from './scene-uniforms.ts';
-import { seasonSky } from './season-look.ts';
+import { scenerySky } from './scenery-look.ts';
 
 const WIDTH = 960;
 const SAME_HOURS = 1.5;
@@ -15,22 +15,27 @@ export type Tone = 'bright' | 'dark';
 
 interface Kept {
   readonly hour: number;
-  readonly season: string | null;
+  readonly scenery: string;
   readonly image: string;
 }
 
 const key = (view: string, theme: Theme): string => `scene.v1.${view}.${theme}`;
 
 /** The CSS background and the ink of the text on it. */
-export function firstPicture(moment: SceneMoment): { readonly background: string; readonly tone: Tone } {
-  const { view, theme, season, values } = moment;
+export function firstPicture(moment: SceneMoment, scenery: string): { readonly background: string; readonly tone: Tone } {
+  const { view, theme, look, values } = moment;
   const { hour } = values;
-  const sky = seasonSky(skyAt(theme, hour), season, theme);
+  const sky = scenerySky(skyAt(theme, hour), look, theme);
   const tone = (brightness(sky.top) + brightness(sky.low)) / 2 > BRIGHT ? 'bright' : 'dark';
   try {
     const kept = JSON.parse(localStorage.getItem(key(view, theme)) ?? 'null') as Kept | null;
     const apart = kept ? Math.abs(kept.hour - hour) : 24;
-    if (kept && kept.season === season && Math.min(apart, 24 - apart) < SAME_HOURS && /^data:image\/jpeg;base64,[\w+/=]+$/.test(kept.image))
+    if (
+      kept &&
+      kept.scenery === scenery &&
+      Math.min(apart, 24 - apart) < SAME_HOURS &&
+      /^data:image\/jpeg;base64,[\w+/=]+$/.test(kept.image)
+    )
       return { background: `url("${kept.image}") center / cover`, tone };
   } catch {
     // blocked or unreadable storage: the plain one
@@ -41,7 +46,7 @@ export function firstPicture(moment: SceneMoment): { readonly background: string
 }
 
 /** Keeps the first finished picture for the next visit. */
-export function keepPicture({ view, theme, season, values }: SceneMoment, canvas: HTMLCanvasElement): void {
+export function keepPicture({ view, theme, values }: SceneMoment, scenery: string, canvas: HTMLCanvasElement): void {
   const small = document.createElement('canvas');
   small.width = Math.min(WIDTH, canvas.width);
   small.height = Math.max(1, Math.round((small.width * canvas.height) / canvas.width));
@@ -49,7 +54,7 @@ export function keepPicture({ view, theme, season, values }: SceneMoment, canvas
     small.getContext('2d')?.drawImage(canvas, 0, 0, small.width, small.height);
     localStorage.setItem(
       key(view, theme),
-      JSON.stringify({ hour: values.hour, season, image: small.toDataURL('image/jpeg', 0.8) } satisfies Kept),
+      JSON.stringify({ hour: values.hour, scenery, image: small.toDataURL('image/jpeg', 0.8) } satisfies Kept),
     );
   } catch {
     // full or blocked storage: the next visit starts with the plain one

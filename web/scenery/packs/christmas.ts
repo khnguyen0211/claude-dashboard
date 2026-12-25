@@ -1,0 +1,14 @@
+// Christmas and New Year: winter, with coloured lights wound round the lighthouse.
+import { tr } from '../../shared/i18n.ts';
+import { betweenDays } from '../dates.ts';
+import type { Scenery } from '../scenery.ts';
+import { winter } from './winter.ts';
+
+export const christmas: Scenery = {
+  id: 'christmas',
+  name: tr('Christmas', 'Giáng sinh'),
+  sign: 'M12 3l4.5 5.5H14l4 5h-3l4.500 5.500h-15L9 13.500H6l4-5H7.500zM12 19v2.500',
+  when: betweenDays('12-10', '01-06'),
+  scene: { ...winter.scene, lights: ['#ff7059', '#ffd275', '#70f4a9', '#94cbff'] },
+  air: winter.air,
+};

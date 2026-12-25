@@ -94,7 +94,12 @@ export class AdminSide extends WiredElement<AdminSideDeps> {
       <nav aria-label="${tr('Pages', 'Trang quản lý')}">
         ${MENU.map(
           ([page, ic]) =>
-            html`<a href=${PAGES[page]} title=${PAGE_NAMES[page]} data-page=${page} aria-current=${page === this.#page ? 'page' : nothing}
+            html`<a
+              href=${PAGES[page]}
+              title=${PAGE_NAMES[page]}
+              data-page=${page}
+              aria-current=${page === this.#page ? 'page' : nothing}
+              data-ledge=${page === this.#page ? 8 : nothing}
               >${icon(ic)}<span>${PAGE_NAMES[page]}</span>${page === 'overview' && need ? html`<em title="${need} ${tr('need attention', 'việc cần chú ý')}">${need}</em>` : nothing}</a
             >`,
         )}

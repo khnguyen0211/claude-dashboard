@@ -41,7 +41,15 @@ export class WorkspaceHome extends AccountsView<WorkspaceHomeDeps> {
   #locked(asking: boolean): TemplateResult {
     const { unlock } = this.deps;
     return html`<div class="enter" data-in>
-      <button class="hello-key ${asking ? 'is-asking' : ''}" id="unlock" type="button" ?disabled=${asking} @click=${() => unlock('/')}>
+      <button
+        class="hello-key ${asking ? 'is-asking' : ''}"
+        id="unlock"
+        type="button"
+        data-ledge
+        data-perch
+        ?disabled=${asking}
+        @click=${() => unlock('/')}
+      >
         <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 11c0 3.5-1 6.5-2.5 9" />
           <path d="M8.5 7.5A5 5 0 0 1 17 11c0 2-.3 4-1 6" />
@@ -61,7 +69,7 @@ export class WorkspaceHome extends AccountsView<WorkspaceHomeDeps> {
           : html`<nav class="apps" aria-label="${tr('Unlock and open', 'Mở khoá và mở')}">
               ${APPS.map(
                 (a) =>
-                  html`<button class="app" id=${a.id} type="button" @click=${() => unlock(a.href)}>
+                  html`<button class="app" id=${a.id} type="button" data-ledge @click=${() => unlock(a.href)}>
                     ${icon(a.icon)}<b>${a.name}</b>${icon('lock', 'end')}
                   </button>`,
               )}

@@ -1,7 +1,7 @@
 // Plan 13 row 4: the snow on a ledge grows to a limit, is round at its ends, takes a flake, and is swept off by the pointer.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STEP, SnowPile, shoulder } from '../../../web/home/weather/snow-pile.ts';
+import { STEP, SnowPile, shoulder } from '../../../web/scenery/weather/snow-pile.ts';
 
 const top = (p: SnowPile) => Math.max(...p.heights);
 function pile(width = 300, most = 20): SnowPile {

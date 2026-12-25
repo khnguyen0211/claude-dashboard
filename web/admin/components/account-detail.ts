@@ -95,7 +95,7 @@ function limits(ctx: AccountRowContext, a: AccountView, h: HistoryView): Templat
 /** The head and the sections of the chosen account. */
 export function accountDetail(ctx: AccountRowContext, a: AccountView, history: HistoryView): TemplateResult {
   const note = NOTES[a.state];
-  return html`<header class="hd">
+  return html`<header class="hd" data-ledges="10">
       <div class="hd-who">
         <h2>${displayName(a)}</h2>
         <span title=${subtitle(a)}>${[a.email, planLabel(a)].filter(Boolean).join(' · ')}</span>

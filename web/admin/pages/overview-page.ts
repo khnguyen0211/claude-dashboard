@@ -95,7 +95,7 @@ export class AdminOverview extends AccountsView<OverviewDeps> {
         ><span title=${subtitle(a)}>${[a.email, planLabel(a)].filter(Boolean).join(' · ')}</span>
       </div>
       ${can(a, 'readLimits') ? limitBlocks(state.limits.get(a.id), state.stale.has(staleKey('limits', a.id))) : nothing}
-      <div class="acts">
+      <div class="acts" data-ledges="9">
         ${commandButton(ctx, a, 'run', html`${icon('terminal')}${tr('Open Claude', 'Mở Claude')}`, 'primary')}
         ${commandButton(ctx, a, 'continue', html`${icon('play')}${tr('Resume a session', 'Tiếp tục session')}`)}
       </div>`;
@@ -115,7 +115,9 @@ export class AdminOverview extends AccountsView<OverviewDeps> {
           >${state.accounts.length ? tr('Press “Use” on an account below.', 'Bấm “Dùng” ở một account bên dưới.') : tr('Connect the first account on the Accounts page.', 'Kết nối account đầu tiên ở trang Accounts.')}</span
         >
       </div>
-      <div class="acts"><a class="btn primary" href=${PAGES.accounts}>${tr('Open Accounts', 'Mở trang Accounts')}</a></div>`;
+      <div class="acts" data-ledges="9">
+        <a class="btn primary" href=${PAGES.accounts}>${tr('Open Accounts', 'Mở trang Accounts')}</a>
+      </div>`;
   }
 
   #others(state: DashboardState, ctx: AccountRowContext): TemplateResult {

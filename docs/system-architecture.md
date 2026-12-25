@@ -117,8 +117,8 @@ Không chỗ nào đoán "conversation mới nhất" (quyết định 53): chưa
 - **Trang chủ** (`public/home.html` + `web/home/`): công khai, nên khi khoá chỉ gọi `/api/auth/status`. `PasskeyGate` nhận
   một `GateHost`: trang tự hiện "đang chờ Windows Hello" và ở lại sau khi mở; hộp thoại chỉ hiện khi có lỗi hoặc nhập mã setup. Mở xong mới nạp store, lệnh, popup
   (cùng module với các trang quản lý). CSS dùng chung với trang chủ nằm ở `public/styles/` vì `/manage/` cần phiên.
-- **Mùa** (plan 13): cài đặt `season` đi cùng đường với `mode` và `language` (`<html data-season>`). Cảnh và `<season-weather>` (`web/home/weather/`) theo dõi thuộc tính đó nên đổi
-  mùa không tải lại trang.
+- **Cảnh theo mùa / lễ** (plan 13): `web/scenery/`. Gói (`packs/`, chỉ dữ liệu) → danh sách (`registry.ts`) → máy chạy (`weather/`, `sprites/`, cảnh hải đăng). Cài đặt `scenery` = mã gói, server không biết
+  có gói nào; ai hiển thị thì theo dõi `<html data-scenery>` nên đổi cảnh không tải lại trang.
 - **Trang quản lý** (`dashboard/`, code `web/admin/`): một entry và **một document** cho 4 trang (`main.ts`; `page-host.ts` đổi trang tại chỗ bằng `history.pushState`,
   giữ component đã mở; quyết định 76), một cho trang project (`project-page.ts` bọc `web/project-detail/main.ts`). Lệnh + popup account nối ở
   `web/dashboard/account-actions-wiring.ts`, dùng chung với trang chủ. `tab-memory.ts` giữ danh sách trong `sessionStorage` khi sang document khác

@@ -2,10 +2,12 @@
 //   open 0→1   the lamp is lit and the beam goes round: the workspace was unlocked
 //   beat 0→1   one more slow turn: a new minute, or another account took the machine over
 //   hour       the time of day, when it jumps
+//   wear 0→1   from the look of the scenery before to that of the one now
 export interface SceneValues {
   open: number;
   beat: number;
   hour: number;
+  wear: number;
 }
 
 interface Track {
@@ -31,7 +33,7 @@ export interface TimelineDeps {
 }
 
 export class SceneTimeline {
-  readonly values: SceneValues = { open: 0, beat: 1, hour: 12 };
+  readonly values: SceneValues = { open: 0, beat: 1, hour: 12, wear: 1 };
   readonly #deps: TimelineDeps;
   #tracks: Track[] = [];
   #frame = 0;

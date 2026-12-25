@@ -11,6 +11,9 @@
 html:not([data-pass])::view-transition-group(*) { animation-duration: .18s; } ::view-transition-old(ad-side), ::view-transition-old(ad-bar) { display: none; } ::view-transition-new(ad-side), ::view-transition-new(ad-bar) { animation: none; }
 .now .mtr i { animation: none; } /* nothing in the frame plays an entrance */
 
+/* The sheet itself lies under what falls (public/styles/scenery.css), the menu, the bar and the page above it */
+.ad-shell::before { content: ""; grid-row: 1 / 3; grid-column: -2 / -1; border-radius: var(--r); background: var(--p1); } :is(.ad-side, .ad-bar, .ad-main) { position: relative; z-index: 2; }
+
 /* ---- Side menu ---- */
 .ad-side { --track: var(--side-track); --p3: var(--side-hover); grid-area: side; display: flex; flex-direction: column; padding: 0 12px 0 14px; overflow: hidden auto; white-space: nowrap; }
 .ad-brand { display: flex; align-items: center; gap: 11px; flex: none; height: 56px; padding: 0 10px; font-size: 16px; } .ad-brand b { font-weight: 600; }
@@ -24,7 +27,7 @@ html:not([data-pass])::view-transition-group(*) { animation-duration: .18s; } ::
 .ad-fold { height: 36px; font-size: 13.5px; } .ad-fold .ic { transition: rotate .3s; }
 
 /* ---- Bar ---- */
-.ad-bar { grid-area: bar; display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 18px 0 28px; background: var(--p1); border-radius: var(--r) var(--r) 0 0; border-bottom: 1px solid var(--line); }
+.ad-bar { grid-area: bar; display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 18px 0 28px; border-radius: var(--r) var(--r) 0 0; border-bottom: 1px solid var(--line); }
 .ad-bar h1 { font-size: 19px; white-space: nowrap; }
 .ad-find { display: flex; align-items: center; gap: 9px; flex: none; width: 214px; height: 34px; margin-right: 10px; padding: 0 8px 0 11px; border-radius: var(--rb); color: var(--mut); background: var(--field); box-shadow: inset 0 0 0 1px var(--line2); }
 .ad-find span { flex: 1; white-space: nowrap; } .ad-find:hover { color: var(--ink); } .ad-read { font-size: 13px; color: var(--mut); white-space: nowrap; }
@@ -33,7 +36,7 @@ html:not([data-pass])::view-transition-group(*) { animation-duration: .18s; } ::
 
 /* ---- Page: sections on the sheet, a rule between them, no boxes ---- */
 :is([data-page="projects"], [data-page="project"]) figures-time, :is([data-page="projects"], [data-page="usage"]) compatibility-banner { display: none !important; }
-.ad-main { grid-area: main; display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 24px 28px 32px; border-radius: 0 0 var(--r) var(--r); background: var(--p1); overflow: auto; } :is(.ad-main, .ad-main > :not([class])) > * { flex: none; } /* the page scrolls, its sections never shrink; also inside a component host */
+.ad-main { grid-area: main; display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 24px 28px 32px; border-radius: 0 0 var(--r) var(--r); overflow: auto; } :is(.ad-main, .ad-main > :not([class])) > * { flex: none; } /* the page scrolls, its sections never shrink; also inside a component host */
 .ad-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .ph { flex: none; display: flex; align-items: center; gap: 12px; min-height: 34px; } .ph h2 { white-space: nowrap; } .ph small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; } .pb { flex: 1; min-height: 0; } .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ad-hint { padding: 10px 0 0; font-size: 13px; color: var(--mut); }
@@ -49,7 +52,7 @@ html:not([data-pass])::view-transition-group(*) { animation-duration: .18s; } ::
   .ad-bar { padding: 0 12px 0 20px; } .ad-bar .chip { display: flex; margin-right: 6px; } .chip .email { display: none; } .chip .initial { display: block; font-weight: 600; } .ad-main { padding: 20px; } .ad-read, .ad-find span, .ad-find kbd, .on-wide { display: none; } .ad-find { width: 34px; margin: 0; padding: 0; justify-content: center; background: none; box-shadow: none; } .ad-find:hover { background: var(--p3); }
 }
 @media (max-width: 640px) {
-  .ad-shell, [data-menu="folded"] .ad-shell { grid-template: 'bar' 54px 'main' minmax(0, 1fr) 'side' 56px / minmax(0, 1fr); padding: 0; } .ad-bar { border-radius: 0; gap: 0; padding: 0 6px 0 16px; } .ad-main { padding: 16px; } .ad-side { padding: 0 8px; overflow: hidden; justify-content: center; } .ad-brand { display: none; }
+  .ad-shell, [data-menu="folded"] .ad-shell { grid-template: 'bar' 54px 'main' minmax(0, 1fr) 'side' 56px / minmax(0, 1fr); padding: 0; } .ad-shell::before, .ad-bar { border-radius: 0; } .ad-bar { gap: 0; padding: 0 6px 0 16px; } .ad-main { padding: 16px; } .ad-side { padding: 0 8px; overflow: hidden; justify-content: center; } .ad-brand { display: none; }
   .ad-side nav { display: flex; justify-content: space-around; margin: 0; } .ad-side nav a, [data-menu="folded"] .ad-side nav a { width: 72px; height: 44px; } .ad-find { width: 40px; height: 40px; } .chip :is(.pct, .chip-text) { display: none; }
-  .on-pc { display: none; } .ad-bar .chip { display: none !important; } .ad-bar .lk-lang { margin: 0; padding: 0; background: none; } .ad-bar .lk-lang button { width: 40px; height: 40px; line-height: 40px; } .ad-bar .lk-lang [aria-pressed="true"] { display: none; } /* one row: the other language is one key; the account in use is on the page itself */
+  .on-pc { display: none; } .ad-bar :is(.chip, #scenery-key) { display: none !important; } .ad-bar .lk-lang { margin: 0; padding: 0; background: none; } .ad-bar .lk-lang button { width: 40px; height: 40px; line-height: 40px; } .ad-bar .lk-lang [aria-pressed="true"] { display: none; } /* one row: the other language is one key; the account in use is on the page itself */
 }

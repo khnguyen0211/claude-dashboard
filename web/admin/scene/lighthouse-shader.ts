@@ -4,7 +4,7 @@
 // more of them made the first picture wait for seconds. The water can be drawn alone (uPart): it moves, the rest stands still.
 // prettier-ignore
 export const LIGHTHOUSE_SHADER = `precision highp float;uniform vec2 uRes;
-uniform float uDark,uHour,uOpen,uIntro,uPulse,uLamp,uYaw,uNight,uShift,uZoom,uTilt; uniform float uPart,uTree,uSnow,uFlowers,uFest,uGrassLine; uniform vec2 uWindA,uWindB; uniform vec3 uLeaf,uLeaf2,uGrass; uniform vec3 uTop,uLow,uGlow,uSea,uRock,uBand,uWarm,uSunDir;
+uniform float uDark,uHour,uOpen,uIntro,uPulse,uLamp,uYaw,uNight,uShift,uZoom,uTilt; uniform float uPart,uTree,uSnow,uFlowers,uFest,uGrassLine,uDisc; uniform vec2 uWindA,uWindB; uniform vec3 uLeaf,uLeaf2,uGrass,uBulb1,uBulb2,uBulb3,uBulb4; uniform vec3 uTop,uLow,uGlow,uSea,uRock,uBand,uWarm,uSunDir;
 float h1(float n){return fract(sin(n)*43758.5453);} float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
@@ -21,7 +21,7 @@ vec2 map(vec3 p){
   vec3 t=p-vec3(0.,.8,0.); d=U(d,vec2(cone(t,3.7,.62,.4),2.)); d=U(d,vec2(cone(t-vec3(0.,3.68,0.),.12,.62,.66),3.));
   float rail=max(abs(length(t.xz)-.62)-.012,abs(t.y-4.08)-.015); d=U(d,vec2(rail,3.));
   d=U(d,vec2(cone(t-vec3(0.,3.8,0.),.2,.36,.36),2.)); d=U(d,vec2(cone(t-vec3(0.,4.,0.),.72,.3,.3),4.)); d=U(d,vec2(cone(t-vec3(0.,4.72,0.),.5,.42,.03),5.)); d=U(d,vec2(length(t-vec3(0.,5.26,0.))-.055,3.));
-  // the tree that wears the season; far from it only the ball round it counts
+  // the tree that wears the scenery; far from it only the ball round it counts
   if(uTree>.5){ vec3 k=p-vec3(-1.95,1.72,.25); float b=length(k)-1.15; if(b>.3) d=U(d,vec2(b,8.)); else {
     float lf=sm(sm(length(k-vec3(.02,.42,0.))-.4,length(k-vec3(-.4,.1,.1))-.34,.1),sm(length(k-vec3(.42,.16,-.02))-.35,length(k-vec3(.02,.02,.3))-.3,.1),.1);
     d=U(d,vec2((lf-sin(k.x*13.+1.)*sin(k.y*14.)*sin(k.z*13.+2.)*.05-sin(k.x*31.)*sin(k.y*29.+1.)*sin(k.z*33.)*.028)*.62,8.)); vec3 u=k+vec3(-.05*sin(k.y*4.),0.,0.); d=U(d,vec2(max(length(u.xz)-.075+u.y*.03,abs(u.y+.62)-.62)*.8,9.)); } }
@@ -31,7 +31,7 @@ vec2 map(vec3 p){
 vec3 sky(vec3 rd,float sharp){
   float e=max(rd.y,0.); vec3 c=mix(uLow,uTop,pow(clamp(e*2.1,0.,1.),.62)); float s=max(dot(rd,uSunDir),0.);
   c+=uGlow*(pow(s,6.)*.32+pow(s,40.)*.6); c+=uGlow*exp(-e*9.)*.24*pow(max(dot(normalize(rd.xz),normalize(uSunDir.xz)),0.),3.);
-  c=mix(c,uGlow*1.5+.12,smoothstep(.99935,.9995,s)*sharp);
+  c=mix(c,uGlow*1.5+.12,smoothstep(1.-.00065*uDisc*uDisc,1.-.0005*uDisc*uDisc,s)*sharp);
   float cl=fb(vec2(rd.x*2.2+3.,rd.y*13.)+vec2(uHour*.05,0.)); float m=smoothstep(.5,.78,cl)*smoothstep(.02,.12,e)*smoothstep(.62,.2,e); c=mix(c,mix(uLow,uGlow+uLow*.4,.45)*1.12,m*.55*sharp);
   if(uNight>.01){ vec2 g=rd.xy/(1.2+abs(rd.z))*330.; vec2 i=floor(g); float st=step(.993,h2(i))*smoothstep(.42,.0,length(fract(g)-.5)); c+=st*uNight*(.35+.65*h2(i+7.))*smoothstep(.04,.25,e)*sharp*(1.-m); }
   return c;
@@ -49,10 +49,10 @@ vec3 shadeObj(vec3 p,float m,vec3 rd){
   else if(m>6.5){ c=mix(uGrass,uGrass*.55,ns(p.xz*9.)); float f=ns(p.xz*17.+3.); c=mix(c,mix(vec3(.95,.45,.6),vec3(1.,.93,.7),step(.5,ns(p.xz*5.))),uFlowers*smoothstep(.78,.86,f)); } else if(m>5.5){c=vec3(.8,.78,.72);vec3 g=p-vec3(1.75,1.02,-.05);float win=step(abs(g.x+.22),.11)*step(abs(g.y+.02),.11)+step(abs(g.x-.24),.11)*step(abs(g.y+.02),.11);if(g.z>.4&&win>.5){c=vec3(.08);em=uWarm*(.25+.75*uLamp)*max(uNight,uLamp*.45);}}
   else if(m>4.5) c=uBand*.9; else if(m>3.5){c=vec3(.25);em=uWarm*uLamp*2.2;} else if(m>2.5) c=vec3(.09,.1,.12);
   else if(m>1.5){float y=p.y-.8; c=mix(vec3(.86,.85,.81),uBand,step(.5,fract(y/1.48+.02))); float a=atan(p.x,p.z); if(abs(a-.25)<.1&&abs(y-1.9)<.11||abs(a+.12)<.11&&abs(y-.9)<.12){c=vec3(.07);em=uWarm*uLamp*.8;} if(abs(a-.12)<.24&&y<.42)c=uBand*.35;}
-  // snow lies on what looks up; coloured lights wind round the tower at the end of the year
+  // snow lies on what looks up; coloured lights wind round the tower
   float sn=m>3.5&&m<4.5?0.:uSnow*smoothstep(.3,.62,n.y+(fb(p.xz*3.+p.y)-.5)*.5+(m>7.5&&m<8.5?.42:0.)); c=mix(c,vec3(.95,.96,.98),sn); em=em*(1.-sn)+sn*(uLow*.16+uGlow*.05)*(1.-.75*uNight);
-  if(uFest>.5&&m>1.5&&m<2.5&&p.y>1.&&p.y<4.45){ float a=atan(p.x,p.z)/6.2832,w=(p.y-.95)*1.35+a,rw=fract(w)-.5; float b=a*13.+floor(w)*.37,q=fract(b)-.5,i=mod(floor(b)+floor(w)*2.,4.);
-    float dot2=q*q*.045*(.45+.05*p.y)+rw*rw*.55; em+=(i<1.?vec3(1.,.16,.1):i<2.?vec3(1.,.66,.18):i<3.?vec3(.16,.9,.4):vec3(.3,.6,1.))*(smoothstep(.0021,.0004,dot2)*1.9+exp(-dot2*260.)*.35)*(.45+.55*max(uLamp,uNight)); }
+  if(uFest>.01&&m>1.5&&m<2.5&&p.y>1.&&p.y<4.45){ float a=atan(p.x,p.z)/6.2832,w=(p.y-.95)*1.35+a,rw=fract(w)-.5; float b=a*13.+floor(w)*.37,q=fract(b)-.5,i=mod(floor(b)+floor(w)*2.,4.);
+    float dot2=q*q*.045*(.45+.05*p.y)+rw*rw*.55; em+=uFest*(i<1.?uBulb1:i<2.?uBulb2:i<3.?uBulb3:uBulb4)*(smoothstep(.0021,.0004,dot2)*1.9+exp(-dot2*260.)*.35)*(.45+.55*max(uLamp,uNight)); }
   float sh=max(dot(n,uSunDir),0.); if(sh>0.) sh*=shadow(p+n*.02,uSunDir);
   float ao=clamp(.35+map(p+n*.25).x*3.,0.,1.); vec3 amb=mix(uLow,uTop,.5+.5*n.y); vec3 col=c*(amb*(.62+.25*n.y)*ao+uGlow*sh*1.75);
   vec3 L=LP-p;float l=dot(L,L);col+=c*uWarm*uLamp*max(dot(n,normalize(L)),0.)*(.9/(1.+l*.55)); col+=c*pow(1.-max(dot(n,-rd),0.),3.)*uGlow*.22; return col+em;

@@ -63,7 +63,15 @@ export function inUseCard(ctx: AccountRowContext): TemplateResult {
     </div>`;
   }
   const blocks = a ? (can(a, 'readLimits') ? limitBlocks(limits.get(a.id), stale.has(staleKey('limits', a.id))) : nothing) : nothing;
-  return html`<section class="berth in-use ${a ? 'use' : ''}" data-in style="--i:0" data-account=${a?.id ?? nothing} aria-label=${title}>
+  return html`<section
+    class="berth in-use ${a ? 'use' : ''}"
+    data-ledge
+    data-perch
+    data-in
+    style="--i:0"
+    data-account=${a?.id ?? nothing}
+    aria-label=${title}
+  >
     <header>
       ${head}${a ? commandButton(ctx, a, 'run', html`${icon('terminal')}${tr('Open Claude', 'Mở Claude')}`, 'primary') : nothing}
     </header>
@@ -100,7 +108,7 @@ export function othersCard(ctx: AccountRowContext): TemplateResult {
       ${tr('No other account yet.', 'Chưa có account nào khác.')}
       <a class="lk" href=${PAGES.accounts}>${tr('Connect one', 'Kết nối account')}</a>
     </p>`;
-  return html`<section class="berth others" data-in style="--i:1" aria-label="${tr('Other accounts', 'Account khác')}">
+  return html`<section class="berth others" data-ledge data-in style="--i:1" aria-label="${tr('Other accounts', 'Account khác')}">
     <header>
       <h2>${tr('Other accounts', 'Account khác')}</h2>
       ${others?.length ? html`<small>${tr('week', 'tuần')}</small>` : nothing}
@@ -129,7 +137,7 @@ export function recentCard(rows: readonly SessionRow[] | null, running: number):
       ${tr('No conversation yet.', 'Chưa có conversation nào.')}
       <a class="lk" href=${PAGES.projects}>${tr('Open Projects', 'Mở trang Projects')}</a>
     </p>`;
-  return html`<section class="berth recent" data-in style="--i:2" aria-label="${tr('Continue', 'Tiếp tục')}">
+  return html`<section class="berth recent" data-ledge data-in style="--i:2" aria-label="${tr('Continue', 'Tiếp tục')}">
     <header>
       <h2>${tr('Continue', 'Tiếp tục')}</h2>
       ${running ? html`<small>${tr(`${running} running`, `${running} đang chạy`)}</small>` : nothing}

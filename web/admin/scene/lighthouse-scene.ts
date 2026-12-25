@@ -1,14 +1,15 @@
 // <lighthouse-scene>: the picture of "Hải đăng" (plan 12), behind the home page (view="page") and beside the account in use on the
 // overview (view="band"). The sky and the sea are those of the real hour, the island
-// wears the season (season-look.ts). `lit` = the workspace is unlocked: setting it lights
+// wears the scenery of the season or the festival (scenery-look.ts) and turns slowly into another one. `lit` = the workspace is unlocked: setting it lights
 // the lamp and the beam goes round once; `account` = who uses the machine: another one, or a new minute, is one more slow
 // turn. Otherwise only the water moves (sea-loop.ts). In an element marked data-scene-ink it says whether the sky behind the
 // text is bright or dark (sky-ink.ts). Until the graphics card is ready: first-picture.ts.
-import { currentSeason } from '../../shared/appearance.ts';
+import { currentScenery, SCENERY_ATTRIBUTE } from '../../scenery/current.ts';
 import type { Theme } from '../../shared/appearance-modes.ts';
 import { firstPicture, keepPicture } from './first-picture.ts';
 import { LIGHTHOUSE_SHADER } from './lighthouse-shader.ts';
-import { SceneTimeline } from './scene-timeline.ts';
+import { SceneTimeline, glide } from './scene-timeline.ts';
+import { fullLook, mixLooks, type FullLook } from './scenery-look.ts';
 import { horizonOf, sceneUniforms, type SceneMoment } from './scene-uniforms.ts';
 import { seaDrift } from './sea-drift.ts';
 import { SeaLoop } from './sea-loop.ts';
@@ -19,6 +20,7 @@ const LIGHT_MS = 3600;
 const DOUSE_MS = 1600;
 const BEAT_MS = 5200;
 const HOUR_MS = 900;
+const WEAR_MS = 1800;
 
 const themeNow = (): Theme => (document.documentElement.dataset['theme'] === 'dark' ? 'dark' : 'light');
 const hourNow = (d = new Date()): number => d.getHours() + d.getMinutes() / 60;
@@ -29,7 +31,10 @@ export class LighthouseScene extends HTMLElement {
   #clock: ReturnType<typeof setInterval> | undefined;
   readonly #still = matchMedia('(prefers-reduced-motion: reduce)');
   readonly #resized = new ResizeObserver(() => this.#draw(this.#time.moving));
-  readonly #themed = new MutationObserver(() => this.#draw(false));
+  readonly #themed = new MutationObserver(() => this.#dress());
+  /** What the island wears, and what it wore before. */
+  #worn = currentScenery();
+  #before: FullLook = fullLook(this.#worn?.scene ?? null);
   readonly #seen = new IntersectionObserver(([e]) => (e?.isIntersecting ? this.#sea.start() : this.#sea.stop()));
   readonly #sea = new SeaLoop({
     frame: () => this.#flow(),
@@ -52,14 +57,14 @@ export class LighthouseScene extends HTMLElement {
       this.classList.add('is-ready');
       if (this.hasAttribute('lit')) this.#time.values.open = this.dataset['arrive'] === 'lit' ? 1 : 0;
       this.#draw(false);
-      if (this.#shader) keepPicture(this.#moment(), this.#shader.canvas);
+      if (this.#shader) keepPicture(this.#moment(), this.#worn?.id ?? 'none', this.#shader.canvas);
       this.#light();
       this.#seen.observe(this);
     });
     this.replaceChildren(this.#shader.canvas);
     if (this.#shader.ready) this.#back();
     this.#resized.observe(this);
-    this.#themed.observe(document.documentElement, { attributeFilter: ['data-theme', 'data-season'] });
+    this.#themed.observe(document.documentElement, { attributeFilter: ['data-theme', SCENERY_ATTRIBUTE] });
     this.#clock = setInterval(() => this.#tick(), 1000);
   }
 
@@ -91,7 +96,7 @@ export class LighthouseScene extends HTMLElement {
 
   /** Until the shader is ready: what will be there, roughly. */
   #showFirst(): void {
-    const { background, tone } = firstPicture(this.#moment());
+    const { background, tone } = firstPicture(this.#moment(), this.#worn?.id ?? 'none');
     this.style.background = background;
     const page = this.closest<HTMLElement>('[data-scene-ink]');
     if (page) page.dataset['tone'] ??= tone;
@@ -109,6 +114,7 @@ export class LighthouseScene extends HTMLElement {
   }
 
   #tick(): void {
+    if (currentScenery() !== this.#worn) this.#dress(); // "auto" at midnight
     const now = hourNow();
     const gone = Math.abs(now - this.#time.values.hour);
     if (gone < 1 / 90 || this.#time.moving || document.hidden) return;
@@ -120,9 +126,23 @@ export class LighthouseScene extends HTMLElement {
     }
   }
 
+  /** Another scenery: its look comes over the island; another theme is simply drawn. */
+  #dress(): void {
+    const now = currentScenery();
+    if (now === this.#worn) return this.#draw(false);
+    this.#before = this.#look();
+    this.#worn = now;
+    this.#time.values.wear = 0;
+    this.#time.play('wear', 1, WEAR_MS);
+  }
+
+  #look(): FullLook {
+    return mixLooks(this.#before, fullLook(this.#worn?.scene ?? null), glide(this.#time.values.wear));
+  }
+
   #moment(): SceneMoment {
     const aspect = this.clientWidth / (this.clientHeight || 1);
-    return { view: this.#view, aspect, theme: themeNow(), season: currentSeason(), values: this.#time.values };
+    return { view: this.#view, aspect, theme: themeNow(), look: this.#look(), values: this.#time.values };
   }
 
   /** The water goes on from where it was: a hidden tab or a pause never makes it jump. */

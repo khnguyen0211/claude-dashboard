@@ -1,7 +1,8 @@
 // The gulls of a summer day (plan 13): a few glide far off over the sea; one stands on a ledge of the page, looks about, flies off when
 // the pointer comes near and comes back later.
 import { flyingGull, sittingGull } from './gull-drawing.ts';
-import type { Sky } from './falling.ts';
+import type { Sky } from '../weather/falling.ts';
+import type { Company, Spot } from './company-contract.ts';
 
 const AWAY_SECONDS = 26;
 const LAND_SECONDS = 2.6;
@@ -15,21 +16,14 @@ interface Glider {
   time: number;
 }
 
-/** Where the sitting one may stand: the middle of a ledge, in page pixels. */
-export interface Perch {
-  readonly x: number;
-  readonly y: number;
-}
-
-export class Gulls {
+export class Gulls implements Company {
   #far: Glider[] = [];
   #state: 'sitting' | 'leaving' | 'away' | 'coming' = 'sitting';
   #time = 0;
-  #at: Perch = { x: 0, y: 0 };
+  #at: Spot = { x: 0, y: 0 };
   #look: 1 | -1 = 1;
 
-  /** One step and its drawing. `still` = no movement asked for: they stay where they are. */
-  draw(pen: CanvasRenderingContext2D, sky: Sky, perch: Perch | null, pointer: Perch | null, seconds: number): void {
+  draw(pen: CanvasRenderingContext2D, sky: Sky, perch: Spot | null, pointer: Spot | null, seconds: number): void {
     if (!this.#far.length) this.#far = Array.from({ length: 4 }, (_, i) => this.#glider(sky, i));
     for (const [i, g] of this.#far.entries()) {
       g.time += seconds;
@@ -52,7 +46,7 @@ export class Gulls {
     };
   }
 
-  #near(pen: CanvasRenderingContext2D, perch: Perch, pointer: Perch | null, seconds: number): void {
+  #near(pen: CanvasRenderingContext2D, perch: Spot, pointer: Spot | null, seconds: number): void {
     this.#time += seconds;
     const t = this.#time;
     if (this.#state === 'sitting') {

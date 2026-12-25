@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/styles/limits.css">
   <link rel="stylesheet" href="/manage/styles/shell.css">
   <link rel="stylesheet" href="/styles/dialogs.css">
+  <link rel="stylesheet" href="/styles/scenery.css">
   <link rel="stylesheet" href="/manage/styles/tables.css">
   <link rel="stylesheet" href="/manage/styles/overview.css">
   <link rel="stylesheet" href="/manage/styles/accounts.css">
@@ -26,13 +27,14 @@
   <!-- side menu | bar | page. The frame is the same on its five pages -->
   <div class="ad-shell">
     <admin-side></admin-side>
-    <header class="ad-bar" data-one-row>
+    <header class="ad-bar" data-one-row data-ledge="10">
       <h1>Accounts</h1>
       <span class="sp"></span>
       <figures-time></figures-time>
       <account-chip></account-chip>
       <button id="quick-open" class="ad-find" type="button" title="{{Open a project (Ctrl K)|Mở nhanh project (Ctrl K)}}" aria-label="{{Open a project|Mở nhanh project}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>{{Open a project|Mở project}}</span><kbd>Ctrl K</kbd></button>
       <look-keys></look-keys>
+      <scenery-key></scenery-key>
       <button id="settings" class="icon-btn" type="button" title="{{Settings: which terminal opens Claude Code|Cài đặt: Claude Code mở bằng terminal nào}}" aria-label="{{Settings|Cài đặt}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
       <button id="lock" class="icon-btn" type="button" title="{{Lock and go to the homepage|Khoá và về trang chủ}}" aria-label="{{Lock|Khoá}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></button>
     </header>
@@ -49,6 +51,9 @@
   <project-form-dialog></project-form-dialog>
   <quick-launcher></quick-launcher>
   <settings-dialog></settings-dialog>
+
+  <!-- The scenery's air, behind the tables and texts (web/scenery/) -->
+  <scenery-weather place="sheet" ground="14" aria-hidden="true" data-decorative></scenery-weather>
 
   <div id="toast" class="toast" role="status"></div>
 </body>

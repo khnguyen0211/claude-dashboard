@@ -73,7 +73,7 @@ export class AdminProjects extends WiredElement<AdminProjectsDeps> {
         )}
       </div>
       <span class="sp"></span>
-      <button class="btn primary" type="button" id="add-project" @click=${() => this.deps.edit(null)}>
+      <button class="btn primary" type="button" id="add-project" data-ledge="9" @click=${() => this.deps.edit(null)}>
         ${icon('plus')}${tr('Add project', 'Thêm project')}
       </button>
     </div>`;

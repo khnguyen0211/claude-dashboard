@@ -1,10 +1,9 @@
-// The shader's values for one moment (plan 12): where the camera looks, the colours of the hour and the season, how lit the lamp is,
+// The shader's values for one moment (plan 12): where the camera looks, the colours of the hour and the scenery, how lit the lamp is,
 // where the beam points. Pure: everything it needs is passed in.
 import type { Theme } from '../../shared/appearance-modes.ts';
-import type { Season } from '../../shared/season.ts';
 import type { Uniforms } from './gl-parts.ts';
 import { linear, skyAt } from './lighthouse-palette.ts';
-import { seasonSky, seasonUniforms } from './season-look.ts';
+import { lookUniforms, scenerySky, type FullLook } from './scenery-look.ts';
 import { glide, type SceneValues } from './scene-timeline.ts';
 
 export interface SceneMoment {
@@ -12,7 +11,8 @@ export interface SceneMoment {
   readonly view: string;
   readonly aspect: number;
   readonly theme: Theme;
-  readonly season: Season | null;
+  /** The scenery's, or one on its way to the next (scenery-look.ts). */
+  readonly look: FullLook;
   readonly values: Readonly<SceneValues>;
 }
 
@@ -38,9 +38,9 @@ export function horizonOf(moment: SceneMoment): number {
 }
 
 export function sceneUniforms(moment: SceneMoment): Uniforms {
-  const { theme, season, values } = moment;
+  const { theme, look, values } = moment;
   const { open, beat, hour } = values;
-  const sky = seasonSky(skyAt(theme, hour), season, theme);
+  const sky = scenerySky(skyAt(theme, hour), look, theme);
   const { shift, zoom, tilt } = cameraOf(moment);
   const sun = [-0.15 + 0.04 * Math.sin(hour), sky.sun, -0.86];
   const far = Math.hypot(...sun);
@@ -62,6 +62,6 @@ export function sceneUniforms(moment: SceneMoment): Uniforms {
     uShift: shift,
     uZoom: zoom,
     uTilt: tilt,
-    ...seasonUniforms(season),
+    ...lookUniforms(look, theme === 'dark' ? 1 : sky.night),
   };
 }

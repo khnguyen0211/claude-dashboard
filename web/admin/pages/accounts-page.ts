@@ -97,7 +97,7 @@ export class AdminAccounts extends AccountsView<AdminAccountsDeps> {
     const chosen = s.accounts ? this.#chosen(s.accounts) : undefined;
     return html`<div class="ad-md">
       <section class="ad-panel lst" data-in style="--i:0" aria-label="${tr('Accounts', 'Danh sách account')}">
-        <header class="ph">
+        <header class="ph" data-ledges="8">
           <h2>${s.accounts ? tr(plural(s.accounts.length, 'account'), `${s.accounts.length} account`) : 'Accounts'}</h2>
           <span class="sp"></span
           ><button id="connect" class="btn sm primary" type="button" @click=${() => this.deps.onConnect()}>

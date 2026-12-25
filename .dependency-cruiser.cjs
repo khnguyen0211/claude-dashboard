@@ -18,6 +18,8 @@ module.exports = {
     { name: 'pages-not-server', severity: 'error', from: { path: '^(dashboard|public)/' }, to: { path: '^(src|lib|server)' } },
     { name: 'web-only-server-types', severity: 'error', from: { path: '^web/' }, to: { path: '^(src|lib|server)', dependencyTypesNot: ['type-only'] } },
     { name: 'web-types-not-adapters', severity: 'error', from: { path: '^web/' }, to: { path: '^src/(infrastructure|interfaces|composition)' } },
+    // A scenery pack is only data (plan 13): the contract, dates, texts, another pack to build on. Never the page, the scene or the engine
+    { name: 'scenery-packs-are-data', severity: 'error', from: { path: '^web/scenery/packs/' }, to: { pathNot: '^web/(scenery/(packs/|scenery\\.ts|dates\\.ts)|shared/i18n\\.ts)' } },
     { name: 'no-test-code-in-app', severity: 'error', from: { pathNot: '^test/' }, to: { path: '^test/' } },
   ],
   options: {

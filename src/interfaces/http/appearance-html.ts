@@ -1,21 +1,21 @@
 // Puts the owner's colour mode (plan 08) and language (plan 12) into every page before it leaves the server, so the first paint is
 // already right:
-//   <html lang="en" data-mode="dark" data-season="auto">  — language, colour mode, season (web/shared/i18n.ts, appearance.ts)
+//   <html lang="en" data-mode="dark" data-scenery="auto">  — language, colour mode, scenery (web/shared/i18n.ts, appearance.ts)
 //   {{Search|Tìm}}                      — fixed texts of the HTML files, English | Vietnamese
 // Pure: tested without a server.
 import { settingOrDefault, type Settings } from '../../domain/settings/app-settings.ts';
 
-export type Appearance = Pick<Settings, 'mode' | 'language' | 'season'>;
+export type Appearance = Pick<Settings, 'mode' | 'language' | 'scenery'>;
 
 const HTML_TAG = /<html\b([^>]*)>/i;
-const OWN_ATTRS = /\s+(?:lang|data-mode|data-season)="[^"]*"/gi;
+const OWN_ATTRS = /\s+(?:lang|data-mode|data-scenery)="[^"]*"/gi;
 const TEXT = /\{\{([^{}|]*)\|([^{}|]*)\}\}/g;
 
-export function applyAppearance(html: string, { mode, language, season }: Appearance): string {
+export function applyAppearance(html: string, { mode, language, scenery }: Appearance): string {
   return html
     .replace(
       HTML_TAG,
-      (_tag, attrs: string) => `<html lang="${language}"${attrs.replace(OWN_ATTRS, '')} data-mode="${mode}" data-season="${season}">`,
+      (_tag, attrs: string) => `<html lang="${language}"${attrs.replace(OWN_ATTRS, '')} data-mode="${mode}" data-scenery="${scenery}">`,
     )
     .replace(TEXT, (_all, en: string, vi: string) => (language === 'en' ? en : vi));
 }
@@ -30,5 +30,5 @@ export function withAskedLook(saved: Appearance, url: string): Appearance {
     const value = settingOrDefault(key, asked.get(key));
     return value === asked.get(key) ? value : now;
   };
-  return { mode: wanted('mode', saved.mode), language: wanted('language', saved.language), season: wanted('season', saved.season) };
+  return { mode: wanted('mode', saved.mode), language: wanted('language', saved.language), scenery: wanted('scenery', saved.scenery) };
 }
