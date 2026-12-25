@@ -24,10 +24,15 @@ export const midAutumn: Scenery = {
   when: inLunarMonth(8, 10, 16),
   scene: {
     ...autumn.scene,
-    air: { low: '#ffcf8f', top: '#6f86b8', sea: '#33616f', glow: '#ffc65c' },
-    amount: 0.45,
+    air: { low: '#ffcf8f', top: '#8a86b4', sea: '#5a6468', glow: '#ffc65c' },
+    amount: 0.5,
+    evening: { low: '#6a5a9a', top: '#14163c', sea: '#1a2050', glow: '#ffc65c' },
     lights: ['#ff5a3c', '#ffc24a', '#ff8a2e', '#ffe08a'],
     moon: 2.3,
+  },
+  page: {
+    light: { tint: '#f9ddaa', accent: '#a84d10', mark: '#d9432e', data: '#4a55a2', lamp: '#ffc24a' },
+    dark: { tint: '#171a44', accent: '#ffcb5e', mark: '#ff8a5c', data: '#9aa8f5' },
   },
   air: { light: LANTERNS, dark: LANTERNS },
 };

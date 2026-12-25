@@ -27,8 +27,13 @@ export const spring: Scenery = {
     line: 0.3,
     flowers: 1,
     snow: 0,
-    air: { low: '#ffdfe6', top: '#8fc3e6', sea: '#2f8f93' },
-    amount: 0.3,
+    air: { low: '#fbe6ea', top: '#a8d4e0', sea: '#4fa39a', glow: '#fff0d8' },
+    amount: 0.6,
+    evening: { low: '#3f6b5c', top: '#0a2620', sea: '#0b3a33', glow: '#a9d3a4' },
+  },
+  page: {
+    light: { tint: '#d5e8cf', accent: '#1f7a4d', mark: '#d8487a', lamp: '#ffb9cf' },
+    dark: { tint: '#0c2a1c', accent: '#ffb3cb', mark: '#ff8fb4', data: '#7fd6a0' },
   },
   air: { light: PETALS, dark: PETALS },
 };

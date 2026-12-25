@@ -120,6 +120,31 @@ test('managed pages: what falls is behind the page, what lies takes no click; th
     LIGHT,
   ));
 
+test('the whole page wears the colours of its scenery: at the first paint, at a switch without a reload, and none with "none"', () =>
+  on('/', async (_ui, page) => {
+    const ground = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const key = () => page.evaluate(() => getComputedStyle(document.querySelector('.hd .btn.primary')).backgroundColor);
+    await app.post('/api/settings', { scenery: 'off' });
+    await open(page, PAGES.accounts);
+    const [plain, plainKey] = [await ground(), await key()];
+    assert.equal(plain, 'rgb(207, 228, 227)', 'the sea green of tokens.css');
+    await choose(page, 'valentine');
+    await until(async () => (await ground()) !== plain && (await key()) !== plainKey, Boolean, 'ground and keys changed');
+    await page.waitForTimeout(1600);
+    const [r, g, b] = (await ground()).match(/\d+/g).map(Number);
+    assert.ok(r > g + 20 && r > b, `the ground is pink: ${r} ${g} ${b}`);
+    const settled = await ground();
+    await page.keyboard.press('Escape');
+    await page.addInitScript(() => requestAnimationFrame(() => (window.firstGround = getComputedStyle(document.documentElement).getPropertyValue('--bg'))));
+    await page.reload();
+    await page.locator('.hd').waitFor();
+    assert.equal(await ground(), settled);
+    const token = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg'));
+    assert.equal(await page.evaluate(() => window.firstGround), token, 'already pink at the first frame');
+    await choose(page, 'off');
+    await until(ground, (now) => now === plain, 'back to the sea green');
+  }, LIGHT));
+
 test("a project's page has the same key and the same air", () =>
   on('/', async (ui, page) => {
     await app.post('/api/settings', { scenery: 'spring' });

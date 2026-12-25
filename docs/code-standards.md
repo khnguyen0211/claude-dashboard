@@ -74,7 +74,7 @@ Thêm:
 - **Khối giao diện mới:** theo `docs/design-guidelines.md`; component trong `web/<trang>/components/`, luật
   thuần trong `*-view.ts` có unit test; kịch bản trong `test/ui/`.
 - **Mùa / lễ mới (gói cảnh, plan 13):** một file trong `web/scenery/packs/` theo hợp đồng `web/scenery/scenery.ts` (mã, tên, biểu tượng, `when`,
-  màu cảnh, thứ rơi; dựa trên gói khác bằng `...autumn.scene`) + một dòng trong `web/scenery/registry.ts`. Không sửa CSS, trang, server;
+  màu cảnh, `page` = vài màu gốc của giao diện, thứ rơi; dựa trên gói khác bằng `...autumn.scene`) + một dòng trong `web/scenery/registry.ts`. Không sửa CSS, trang, server;
   test hợp đồng và test UI tự chạy cho gói mới. Chỉ khi cần **hình hạt mới**: tên trong `SpriteName` + hình trong `web/scenery/sprites/sprites.ts`
   (thiếu thì typecheck đỏ). Chỗ mới cho tuyết đọng: gắn `data-ledge` vào phần tử.
 - **Ô ứng dụng mới ở trang chủ:** một dòng trong `APPS` của `web/home/home-cards.ts`; cổng passkey tự áp dụng.

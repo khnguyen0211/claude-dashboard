@@ -29,8 +29,13 @@ export const halloween: Scenery = {
     grass: '#6f6a35',
     air: { low: '#ffab5e', top: '#7a5fa8', sea: '#3d4a6b', glow: '#ffa23f' },
     amount: 0.6,
+    evening: { low: '#6d3a86', top: '#1a0e30', sea: '#241640', glow: '#ffa23f' },
     lights: ['#ff8a1f', '#a463ff', '#ff8a1f', '#7fe05a'],
     moon: 2.4,
+  },
+  page: {
+    light: { tint: '#fbd5ae', accent: '#6a35a8', mark: '#d95f0e', lamp: '#ffa04a' },
+    dark: { tint: '#22123a', accent: '#ff9f45', mark: '#ff8a3c', data: '#b48cf0' },
   },
   // Dark bats are lost on a dark sky: there they catch the light of the moon
   air: { light: BATS, dark: { ...BATS, colours: ['#0b0614', '#120a20', '#8d76b8'] } },

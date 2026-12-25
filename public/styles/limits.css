@@ -2,7 +2,7 @@
    (web/admin/components/limit-parts.ts), the marks of an account and a conversation, and the lighthouse's frame
    (web/admin/scene/lighthouse-scene.ts). */
 .mtr { display: block; height: var(--bh, 6px); border-radius: 9px; background: var(--track); overflow: hidden; } .mtr i { display: block; height: 100%; border-radius: inherit; background: var(--c2); transition: width .8s var(--ease); animation: ad-wide 1s .16s var(--ease) backwards; } @keyframes ad-wide { from { width: 0; } }
-:is(.use, .now) .mtr i { background: var(--acc); } .mtr.lv-warn i { background: var(--warn); } .mtr.lv-critical i { background: var(--bad); }
+:is(.use, .now) .mtr i { background: var(--data); } .mtr.lv-warn i { background: var(--warn); } .mtr.lv-critical i { background: var(--bad); }
 .pc { font-weight: 600; } .pc.lv-warn { color: var(--warn); } .pc.lv-critical { color: var(--bad); } .pc.is-none { color: var(--mut); font-weight: 400; }
 .lm { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; align-content: start; gap: 8px 10px; min-width: 0; --bh: 8px; } .lm-name { font-weight: 500; } .lm .pc { font-size: 26px; font-weight: 500; line-height: 1; } .lm .mtr { grid-column: 1 / -1; } .lm small { white-space: nowrap; } .lm-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; } .lm small b { font-weight: 500; }
 .ad-problem .limit-raw { overflow: auto; max-height: 160px; font: 13px/1.5 var(--mono); }

@@ -39,8 +39,13 @@ export const summer: Scenery = {
     line: 0.22,
     flowers: 0.35,
     snow: 0,
-    air: { low: '#d6f3f2', top: '#2f9be0', sea: '#0a93a0' },
-    amount: 0.38,
+    air: { low: '#dff4f2', top: '#3a9fdc', sea: '#0a93a8', glow: '#f2dca4' },
+    amount: 0.65,
+    evening: { low: '#22608a', top: '#06203f', sea: '#053a5a', glow: '#e8b866' },
+  },
+  page: {
+    light: { tint: '#c8e2ef', accent: '#0b6fa8', mark: '#e2703a' },
+    dark: { tint: '#06203a', accent: '#ffcf5e', mark: '#ff9a62', data: '#4fc3e8' },
   },
   air: { light: SEEDS, dark: FIREFLIES },
 };

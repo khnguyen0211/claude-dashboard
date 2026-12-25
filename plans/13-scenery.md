@@ -38,7 +38,12 @@ một phím bông tuyết ở góc để tắt.
 
 **Thêm một lễ**: xem `docs/code-standards.md`, mục "Adding things".
 
-**Không làm**: mùa đổi màu nút, chữ của giao diện (mỗi gói sẽ kéo theo kiểm tương phản sáng / tối của mọi trang; chưa ai yêu cầu).
+**Màu của cả giao diện** (quyết định 83; `web/scenery/colours/`):
+- Gói khai báo vài màu gốc cho Sáng và Tối (`page`: nền, nút chính, chỗ đang đứng, thanh số liệu, phím mở khoá). `page-colours.ts` suy ra mọi token của `public/styles/tokens.css`:
+  lấy **sắc độ** của gói, **giữ nguyên độ chói** của token gốc, nên tương phản chữ không đổi.
+- Màu có nghĩa (cảnh báo, lỗi, đang chạy) không gói nào đụng tới. Gói có nút đỏ, cam, vàng phải khai báo màu thanh số liệu riêng, để con số bình thường không giống cảnh báo.
+- `dress-page.ts` chạy trong `appearance-boot.js`, trước khung hình đầu; đổi gói thì màu chuyển dần 1,4 giây cùng lúc với cảnh (trang trên 3.000 phần tử: mờ dần một lần, vì mỗi bước chuyển phải tính lại cả trang). "Không" = màu gốc xanh biển.
+- Trời, biển trong hình ngả theo cùng tông (`scene.air`, theme Tối: `scene.evening`), giờ trong ngày vẫn nhận ra được.
 
 ## 2. Ma trận hành vi ↔ test
 | # | Hành vi | Test |
@@ -57,6 +62,9 @@ một phím bông tuyết ở góc để tắt.
 | 12 | Trang một project có cùng phím, cùng không khí | `test/ui/scenery-manage.ui.js` |
 | 13 | "Giảm chuyển động": bố cục dịch thì tuyết đi theo nút | `test/ui/scenery-manage.ui.js` |
 | 14 | Bí ngô, đôi hải âu ngồi trên nút mở khoá cả khi giảm chuyển động | `test/ui/scenery.ui.js` |
+| 16 | Màu gốc trong code = `tokens.css`; mọi gói, Sáng và Tối, giữ tương phản chữ của thiết kế gốc | `test/unit/web/page-colours.test.ts` |
+| 17 | Thanh số liệu bình thường không giống cảnh báo / lỗi; hai màu đó không đổi theo gói | `test/unit/web/page-colours.test.ts` |
+| 18 | Cả trang mang màu của gói từ khung hình đầu, đổi không tải lại, "Không" về màu gốc | `test/ui/scenery-manage.ui.js` |
 | 15 | Tết theo âm lịch, thắng Valentine khi trùng; Halloween | `test/unit/web/scenery.test.ts` |
 
 ## 3. Đo

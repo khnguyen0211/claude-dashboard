@@ -27,9 +27,14 @@ export const valentine: Scenery = {
     leaf: '#ff9db8',
     leaf2: '#d8406c',
     air: { low: '#ffbccb', top: '#b693cf', sea: '#6b6f9c', glow: '#ff8fa3' },
-    amount: 0.5,
+    amount: 0.55,
+    evening: { low: '#9a3f66', top: '#2a0c20', sea: '#3a1430', glow: '#ff8fb0' },
     lights: ['#ff5b7f', '#ffc2d1', '#ff5b7f', '#ffe3ea'],
     moon: 1.6,
+  },
+  page: {
+    light: { tint: '#fbd0db', accent: '#c21f56', mark: '#d92c55', data: '#93408f', lamp: '#ffa9c0' },
+    dark: { tint: '#33101f', accent: '#ffa5be', mark: '#ff7d9c', data: '#d79be0' },
   },
   air: { light: HEARTS, dark: HEARTS },
 };

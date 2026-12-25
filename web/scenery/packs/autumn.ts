@@ -27,8 +27,13 @@ export const autumn: Scenery = {
     line: 0.34,
     flowers: 0,
     snow: 0,
-    air: { low: '#ffd9a8', top: '#86a9bd', sea: '#3b7274' },
-    amount: 0.36,
+    air: { low: '#ffd9a8', top: '#c79f8c', sea: '#6d7a63', glow: '#ffbe7a' },
+    amount: 0.5,
+    evening: { low: '#a5603a', top: '#2c1a18', sea: '#3a2a22', glow: '#ff9a4a' },
+  },
+  page: {
+    light: { tint: '#f6dcbc', accent: '#a34a12', mark: '#c8452f', data: '#5f7a1e', lamp: '#ffb765' },
+    dark: { tint: '#2c1a10', accent: '#ffb765', mark: '#ff8f5a', data: '#9cc46a' },
   },
   air: { light: LEAVES, dark: LEAVES },
 };

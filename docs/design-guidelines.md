@@ -40,13 +40,13 @@ Khi thiết kế mới, làm mockup trước, chủ dự án duyệt rồi mới
 ### 3.1 "Hải đăng" (plan 11, 12)
 - **Một ý, một khoảnh khắc**: ngọn hải đăng = workspace. Khoá thì đèn tắt; mở khoá thì đèn sáng, tia đèn quét đúng một vòng (3,6 giây). Đổi
   account hoặc sang phút mới: thêm một vòng chậm. Đổi Sáng / Tối: màu mới dâng lên như thuỷ triều. Còn lại chỉ **mặt nước gợn nhẹ** (quyết định 75), trời và đảo đứng yên, và **cảnh theo mùa / lễ** (quyết định 80, 81,
-  plan 13): tuyết, cánh hoa, lá, lồng đèn. Trang chủ: không che chữ của nút và thẻ. Trang quản lý: rơi sau chữ và bảng số, chỉ đọng trên phần tử có `data-ledge`. Không cản cú bấm. Gói cảnh không có CSS riêng. Không thêm hiệu ứng khác.
+  plan 13): tuyết, cánh hoa, lá, lồng đèn. Trang chủ: không che chữ của nút và thẻ. Trang quản lý: rơi sau chữ và bảng số, chỉ đọng trên phần tử có `data-ledge`. Không cản cú bấm. Gói cảnh không có CSS riêng, màu giao diện của nó suy ra từ vài màu gốc. Không thêm hiệu ứng khác.
 - **Khung giống hệt trên mọi trang**: menu nằm trên nền xanh biển (logo, 4 trang, account đang dùng ở đáy, thu gọn) | **một tờ bo góc** gồm thanh trên và
   trang. Trong tờ không có hộp: các mục ngăn nhau bằng kẻ mảnh. Trang cuộn, khung đứng yên; ≤ 1100px menu chỉ còn icon, điện thoại thành thanh dưới.
   `test/ui/layout.ui.js` so toạ độ khung trên mọi trang.
 - **Trang chủ** (`public/home.html`, `web/home/`): biển đầy màn hình, đồng hồ viết trên trời, thẻ nằm trước biển như bến tàu. Chữ trên cảnh đổi màu
   theo độ sáng phía sau (`data-tone`, đo từ chính bức vẽ), không đặt cứng theo Sáng / Tối.
-- **Màu**: xanh biển = giao diện, đỏ tín hiệu = hải đăng và chỗ đang đứng (`--acc2`), vàng đèn = ánh sáng (nút chính ở Tối, phím mở khoá). Sáng = trời sớm trong;
+- **Màu** (gốc, khi không chọn cảnh nào; mùa / lễ thay sắc độ của các token này, quyết định 83, `web/scenery/colours/`: code chỉ dùng token, không viết mã màu): xanh biển = giao diện, đỏ tín hiệu = hải đăng và chỗ đang đứng (`--acc2`), vàng đèn = ánh sáng (nút chính ở Tối, phím mở khoá). Sáng = trời sớm trong;
   Tối = biển đêm đậm màu, không xám. Token: `public/styles/tokens.css`; nút, ô nhập, popup, hạn mức,
   khung cảnh: `public/styles/` (dùng chung với trang chủ); khung và từng trang: `dashboard/styles/`. Chữ: Be Vietnam Pro, JetBrains Mono.
 - **Cảnh** (`web/admin/scene/`): một shader, biên dịch nền; trong lúc đợi hoặc không có WebGL thì hiện bức vẽ lần trước hoặc trời và biển bằng CSS **cùng màu với cảnh** (`first-picture.ts`),

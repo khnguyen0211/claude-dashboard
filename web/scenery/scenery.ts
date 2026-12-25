@@ -26,6 +26,13 @@ export interface Air {
   readonly company?: CompanyName;
 }
 
+export interface SkyTint {
+  readonly low: string;
+  readonly top: string;
+  readonly sea: string;
+  readonly glow: string;
+}
+
 /** What the island, the sky and the sea wear. */
 export interface SceneLook {
   readonly leaf: string;
@@ -36,13 +43,33 @@ export interface SceneLook {
   /** 0..1 */
   readonly flowers: number;
   readonly snow: number;
-  /** A breath of colour in the air: at the horizon, at the top, in the sea, in the light of the sun or the moon. */
-  readonly air: { readonly low: string; readonly top: string; readonly sea: string; readonly glow?: string };
+  /** The colour of the air, the one of `page`: at the horizon, at the top, in the sea, in the light of the sun or the moon. */
+  readonly air: SkyTint;
+  /** How much of it, 0..1: the hour of the day always shows through. */
   readonly amount: number;
+  /** The same for the dark theme: its own deep colours, white text lies on them. */
+  readonly evening: SkyTint;
   /** Four colours of light bulbs wound round the tower. */
   readonly lights?: readonly [string, string, string, string];
   /** How many times larger the moon is. */
   readonly moon?: number;
+}
+
+/**
+ * The page's colours, as a few named ones; the rest is worked out (colours/page-colours.ts), which keeps every text as readable as before:
+ * only the hue and the strength of these count, not how light they are.
+ */
+export interface PageColours {
+  /** The ground, the menu, lines, chosen rows: as strong as the ground may be. */
+  readonly tint: string;
+  /** Main keys, links, what is chosen. */
+  readonly accent: string;
+  /** Where you are: the sign of the page shown. */
+  readonly mark: string;
+  /** Bars and charts. Needed when `accent` is a red, an orange or a yellow: a calm figure must not look like a warning. */
+  readonly data?: string;
+  /** The key that unlocks the workspace; the lamp's gold when absent. */
+  readonly lamp?: string;
 }
 
 export interface Scenery {
@@ -54,5 +81,6 @@ export interface Scenery {
   /** "Auto": is it the time for it? */
   readonly when: (date: Date) => boolean;
   readonly scene: SceneLook;
+  readonly page: { readonly light: PageColours; readonly dark: PageColours };
   readonly air: { readonly light: Air; readonly dark: Air };
 }

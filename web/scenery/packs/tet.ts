@@ -26,9 +26,14 @@ export const tet: Scenery = {
     ...spring.scene,
     leaf: '#ffe04a',
     leaf2: '#eda20c',
-    air: { low: '#ffdca0', top: '#8fb6dc', sea: '#2f8790' },
-    amount: 0.4,
+    air: { low: '#ffe0a0', top: '#e9b48c', sea: '#6f8a70', glow: '#ffd067' },
+    amount: 0.55,
+    evening: { low: '#8f2f2a', top: '#2a0a12', sea: '#3a1216', glow: '#ffb648' },
     lights: ['#ff3b2f', '#ffcf4a', '#ff3b2f', '#ffcf4a'],
+  },
+  page: {
+    light: { tint: '#fbe0ad', accent: '#c0281c', mark: '#c0281c', data: '#2f7d4f', lamp: '#ffcb45' },
+    dark: { tint: '#341014', accent: '#ffcb45', mark: '#ff7a5c', data: '#7fcf95' },
   },
   air: { light: BLOSSOMS, dark: { ...BLOSSOMS, company: 'fireworks' } },
 };
