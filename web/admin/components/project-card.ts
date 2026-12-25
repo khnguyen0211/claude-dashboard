@@ -9,7 +9,7 @@ import { icon } from '../admin-icons.ts';
 import type { AdminState } from '../admin-store.ts';
 import { sessionUrl } from '../admin-urls.ts';
 import { cardRows, isQuiet, QUIET_DAYS, sessionTime, type SessionGroup, type SessionRow } from '../sessions-view.ts';
-import { projectActions, projectNote, type ProjectGroupHandlers } from './project-group.ts';
+import { projectActions, projectNote, projectSign, type ProjectGroupHandlers } from './project-group.ts';
 import type { SessionTableOptions } from './session-table.ts';
 
 const ROWS = 3;
@@ -55,6 +55,7 @@ function card(
   const open = canProject(p, 'browseFiles');
   return html`<article class="prj ${small ? 'is-small' : ''}" data-project=${p.id} data-ledge="9" aria-label=${p.name}>
     <header>
+      ${projectSign(p)}
       ${open ? html`<a class="prj-name" href=${projectPageUrl(p)} title=${p.path}>${p.name}</a>` : html`<b class="prj-name" title=${p.path}>${p.name}</b>`}
       ${p.pinned ? icon('star', 'star') : nothing}
     </header>

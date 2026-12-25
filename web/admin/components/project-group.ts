@@ -3,7 +3,7 @@
 // for all. A project not used for two weeks starts folded. Buttons from allowedActions only.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ProjectView } from '../../shared/api-types.ts';
-import { canProject, lastUsedLabel, projectPageUrl } from '../../shared/project-format.ts';
+import { canProject, initials, lastUsedLabel, projectPageUrl } from '../../shared/project-format.ts';
 import { icon } from '../admin-icons.ts';
 import { toggled, type AdminState } from '../admin-store.ts';
 import { firstRows, isQuiet, lastWorkedAt, type SessionGroup } from '../sessions-view.ts';
@@ -35,6 +35,10 @@ export function projectNote(g: SessionGroup, running: number, last = false): Tem
     >${count}${running ? html`<i class="live" title="${running} ${tr('Claude Code processes running here', 'tiến trình Claude Code đang chạy ở đây')}"></i>${running} ${tr('running', 'đang chạy')}` : nothing}${used ? html`<i class="mid">·</i>${tr('last used', 'dùng lần cuối')} ${used}` : nothing}</span
   >`;
 }
+
+/** The project's own colour and letters, the same as in the Ctrl K launcher. */
+export const projectSign = (p: ProjectView): TemplateResult =>
+  html`<span class="p-icon sm" style="--pc:${p.color}" aria-hidden="true">${initials(p.name)}</span>`;
 
 export function projectActions(p: ProjectView, opening: boolean, { launchNew, openEditor, edit }: ProjectGroupHandlers): TemplateResult {
   return html`<span class="gr-acts">
@@ -105,6 +109,7 @@ export function projectGroup(
           >
             ${icon('chevronDown', shut ? 'shut' : '')}
           </button>
+          ${projectSign(p)}
           ${canProject(p, 'browseFiles') ? html`<a class="gr-name" href=${projectPageUrl(p)} title="${tr("Open the project's page", 'Mở trang project')}">${p.name}</a>` : html`<b class="gr-name">${p.name}</b>`}
           ${p.pinned ? icon('star', 'star') : nothing} ${projectNote(g, processes, shut)}
           <span class="gr-path mono" title=${p.path}><bdi>${p.path}</bdi></span

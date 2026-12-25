@@ -46,6 +46,19 @@ async function open(ui, url) {
   await ui.page.waitForLoadState('networkidle');
 }
 
+test('the "Open a project" key: Ctrl K keeps clear of its edge at every width', async () => {
+  for (const size of WIDTHS.filter((w) => w.width > 1100))
+    for (const url of ['/', '/manage/']) {
+      const ui = await openPage(browser, size);
+      await ui.page.goto(`${base}${url}`);
+      const kbd = ui.page.locator('#quick-open kbd');
+      await kbd.waitFor();
+      const air = await kbd.evaluate((k) => k.closest('button').getBoundingClientRect().right - k.getBoundingClientRect().right);
+      assert.ok(air >= 7, `${url} ${size.name}: ${air.toFixed(1)} px`);
+      await ui.close();
+    }
+});
+
 for (const [name, url] of Object.entries(PAGES)) {
   test(`${name} in English, every width`, async () => {
     const results = await Promise.allSettled(

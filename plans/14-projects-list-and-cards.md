@@ -12,6 +12,7 @@ khoảng 8 màn hình. Vì vậy không chia trang (một project bị cắt đ�
 - **Nút chuyển** (`data-view`) hai nửa, nửa đang chọn có dấu ✓: danh sách (mặc định) hoặc thẻ. Bộ lọc, tìm kiếm, trạng thái dùng chung.
 - **Danh sách**: mỗi nhóm hiện 5 dòng đầu theo thứ tự đang sắp, cộng mọi conversation đang chạy (đang lọc hoặc tìm: 10); còn đúng một dòng thì hiện luôn. Đầu nhóm dính dưới hàng tiêu đề cột khi cuộn.
 - **Thẻ**: tên, số conversation, lần cuối dùng, 3 conversation (đang chạy trước, rồi mới nhất; đang lọc: 6), ▷ tiếp tục trong terminal, "Thêm N" sang trang project.
+- **Hai cấp dễ phân biệt**: hàng project là một dải nền có biểu tượng chữ cái mang màu riêng của project (như ở Ctrl K) và tên lớn; conversation là chữ thường, lùi vào trong (đang chạy: đậm hơn).
 - **Project yên ắng** = không ai làm việc quá 14 ngày (theo thư mục hoặc conversation mới nhất): danh sách thì gập sẵn, có ghi lần cuối dùng; thẻ thì nhỏ, nằm dưới tiêu đề riêng.
   Không bao giờ yên ắng: đã ghim, đang chạy, chưa dùng lần nào, mất thư mục, lỗi tải. Đang lọc hoặc tìm thì không tự gập.
 - **Nhớ theo trình duyệt** (`localStorage`, như menu thu gọn): cách xem và những project chủ dự án tự gập / mở. Chỉ có mã project.
