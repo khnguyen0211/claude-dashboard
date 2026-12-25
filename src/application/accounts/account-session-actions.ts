@@ -1,23 +1,14 @@
-// Logging an account in or out, and opening Claude Code for it. Each asserts the account policy:
-// e.g. the active account's token (THE token of the machine) is never re-logged in from here, and
-// Claude is only opened for the active account (login windows excepted).
-import { assertAllowed, type AccountAction } from '../../domain/account/account-policy.ts';
+// Logging an account in or out. Each asserts the account policy: e.g. the active account's token (THE token of the
+// machine) is never re-logged in from here.
+import { assertAllowed } from '../../domain/account/account-policy.ts';
 import type { ClaudeCli } from '../ports/claude-cli.ts';
 import type { ClaudeLogins, LoginView } from '../ports/claude-logins.ts';
 import type { EventPublisher } from '../ports/event-bus.ts';
 import type { MachineLockPort } from '../ports/machine-lock.ts';
-import type { TerminalLaunch, TerminalLauncher, TerminalMode } from '../ports/terminal-launcher.ts';
+import type { TerminalLauncher } from '../ports/terminal-launcher.ts';
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import type { AccountEntry, AccountReader } from './account-reader.ts';
 import type { RunningAccounts } from './running-accounts.ts';
-
-const TERMINAL_ACTIONS: Readonly<Record<TerminalMode, AccountAction>> = {
-  run: 'openTerminal',
-  continue: 'continueSession',
-  login: 'login',
-};
-
-const isTerminalMode = (mode: unknown): mode is TerminalMode => typeof mode === 'string' && Object.hasOwn(TERMINAL_ACTIONS, mode);
 
 /** What the login and terminal adapters need to know about an account. */
 function targetOf({ account, state, location }: AccountEntry) {
@@ -35,7 +26,7 @@ export interface AccountSessionDeps {
   readonly reader: AccountReader;
   readonly logins: ClaudeLogins;
   readonly cli: Pick<ClaudeCli, 'logout'>;
-  readonly terminal: TerminalLauncher;
+  readonly terminal: Pick<TerminalLauncher, 'openLogin'>;
   readonly events: EventPublisher;
   /** Refuses to log out an account whose own terminals are running (plans/16). */
   readonly running: Pick<RunningAccounts, 'assertIdle'>;
@@ -81,11 +72,11 @@ export class AccountSessionActions {
     return message;
   }
 
-  openTerminal(accountId: string, mode: unknown, cwd: string | undefined): TerminalLaunch {
-    if (!isTerminalMode(mode)) throw new DomainError('UNKNOWN_TERMINAL_MODE', { mode: String(mode) });
+  /** A window to type /login in, for an account that needs it. Working in a folder: OpenFolder / LaunchProject. */
+  openLoginTerminal(accountId: string): void {
     const entry = this.#deps.reader.entry(accountId);
-    assertAllowed(entry.state, TERMINAL_ACTIONS[mode]);
+    assertAllowed(entry.state, 'login');
     if (this.#deps.lock.holder()) throw new DomainError('SWITCH_IN_PROGRESS');
-    return this.#deps.terminal.launch(targetOf(entry), mode, cwd);
+    this.#deps.terminal.openLogin(targetOf(entry));
   }
 }

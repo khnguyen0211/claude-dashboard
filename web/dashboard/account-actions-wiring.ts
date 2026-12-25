@@ -8,7 +8,7 @@ import type { AccountsViewDeps } from './components/accounts-view.ts';
 import { ConnectAccountDialog } from './components/connect-account-dialog.ts';
 import { DeleteAccountDialog } from './components/delete-account-dialog.ts';
 import { SwitchAccountDialog, type SwitchDialogDeps } from './components/switch-account-dialog.ts';
-import { workDir, type DashboardStore } from './dashboard-store.ts';
+import type { DashboardStore } from './dashboard-store.ts';
 import { LoginFlows } from './login-flows.ts';
 import { tr } from '../shared/i18n.ts';
 
@@ -19,6 +19,8 @@ export interface AccountActionsPage {
   readonly reload: (options?: { fresh?: boolean }) => Promise<void>;
   readonly refreshFigures: (account: AccountView) => Promise<void>;
   readonly onSwitched: () => void;
+  /** "Open Claude" / "Resume a session" (web/projects/open-folder.ts). */
+  readonly openFolder: (mode: 'new' | 'choose') => Promise<void>;
   /** After "Save" in the connect popup (e.g. choose the new account). */
   readonly onConnected?: (id: string) => void;
   /** Shown under the title of the switch popup. */
@@ -57,7 +59,7 @@ export function wireAccountActions(page: AccountActionsPage): AccountActions {
     api,
     toast,
     logins,
-    workDir: () => workDir.load(), // the field in the active account's panel
+    openFolder: page.openFolder,
     reload,
     openSwitch: (a) => void switchDialog.open(a),
     openDelete: (a) => void deleteDialog.open(a, store.state.usage.get(a.id)),

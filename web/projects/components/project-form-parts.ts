@@ -24,6 +24,8 @@ const FOLDER_ICON = html`<svg
 </svg>`;
 
 export interface FolderFieldView {
+  /** Prefix of the element ids (default pf, the project form): the field is in two popups of the same page. */
+  readonly id?: string;
   readonly path: string;
   /** The folder dialog is open on the computer. */
   readonly browsing: boolean;
@@ -37,10 +39,11 @@ export interface FolderFieldView {
 /** Nothing chosen: one big "Choose a folder…"; chosen: the folder (name + where) with "Change"; pasting: a path input. */
 export function folderField(v: FolderFieldView): TemplateResult {
   const chosen = v.path.trim();
+  const id = v.id ?? 'pf';
   const { name, parent } = splitFolder(chosen);
   const pick = v.typing
     ? html`<input
-        id="pf-path"
+        id="${id}-path"
         class="mono"
         type="text"
         spellcheck="false"
@@ -56,11 +59,11 @@ export function folderField(v: FolderFieldView): TemplateResult {
           <span class="pf-folder-text"
             ><b class="one-line">${name}</b><span class="p-path one-line" title=${chosen}><bdi>${parent}</bdi></span></span
           >
-          <button class="btn sm pf-browse" type="button" id="pf-browse" ?disabled=${v.browsing} @click=${v.browse}>
+          <button class="btn sm pf-browse" type="button" id="${id}-browse" ?disabled=${v.browsing} @click=${v.browse}>
             ${v.browsing ? tr('Opening…', 'Đang mở…') : tr('Change', 'Đổi')}
           </button>
         </div>`
-      : html`<button class="pf-pick pf-browse" type="button" id="pf-browse" ?disabled=${v.browsing} @click=${v.browse}>
+      : html`<button class="pf-pick pf-browse" type="button" id="${id}-browse" ?disabled=${v.browsing} @click=${v.browse}>
           ${FOLDER_ICON}<span
             >${v.browsing ? tr('A window is opening on the computer…', 'Đang mở hộp thoại trên máy tính…') : tr('Choose a folder…', 'Chọn thư mục…')}</span
           >
@@ -68,7 +71,7 @@ export function folderField(v: FolderFieldView): TemplateResult {
   return html`<div class="field">
     <span class="pf-label"
       >${tr('Folder', 'Thư mục')}
-      ${v.typing ? nothing : html`<button class="link-btn" type="button" id="pf-type" @click=${v.startTyping}>${tr('Paste a path', 'Dán đường dẫn')}</button>`}</span
+      ${v.typing ? nothing : html`<button class="link-btn" type="button" id="${id}-type" @click=${v.startTyping}>${tr('Paste a path', 'Dán đường dẫn')}</button>`}</span
     >
     ${pick}
   </div>`;

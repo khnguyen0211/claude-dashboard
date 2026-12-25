@@ -71,7 +71,7 @@ Menu trái có 4 trang; bấm menu chỉ đổi nội dung, khung đứng yên. 
 
 #### Tổng quan (`/manage/`)
 
-- **Account đang dùng** cạnh hải đăng: hạn mức **Phiên / Tuần** từ `/usage` (≥80% vàng, ≥95% đỏ), đếm ngược tới giờ reset Claude báo. **Mở Claude** · **Tiếp tục session** (`claude --resume` không id: picker `/resume` của chính Claude Code, bạn tự chọn); luôn `--dangerously-skip-permissions`.
+- **Account đang dùng** cạnh hải đăng: hạn mức **Phiên / Tuần** từ `/usage` (≥80% vàng, ≥95% đỏ), đếm ngược tới giờ reset Claude báo. **Mở Claude** · **Tiếp tục session** (`claude --resume` không id: picker `/resume` của chính Claude Code, bạn tự chọn); luôn `--dangerously-skip-permissions`. Cả hai (và nút **Mở Claude** ở trang chủ) hỏi **thư mục** và **account** trước: chọn bằng hộp thoại Windows, bấm một project có sẵn hoặc dán đường dẫn; thư mục dùng lần trước được gợi lại. Không mở được ở thư mục home, thư mục chứa nó hay cả ổ đĩa.
 - **Cần chú ý**: hạn mức ≥ 80%, account mất kết nối / sai account, thư mục project không còn; mỗi dòng dẫn tới chỗ sửa.
 - **Account khác** (bấm **Dùng** để chuyển) và **conversation gần đây** của mọi project.
 - **↻** trên thanh lấy lại ngay hạn mức (bỏ qua cache) và token usage.
@@ -80,7 +80,7 @@ Menu trái có 4 trang; bấm menu chỉ đổi nội dung, khung đứng yên. 
 
 #### Accounts (`/manage/accounts/`)
 
-Danh sách bên trái (**Đang dùng / Sẵn sàng / Mất kết nối / Sai account**); bên phải là account đã chọn: hạn mức, biểu đồ 7 ngày (mỗi chấm là một lần đọc `/usage` thật), **Thư mục làm việc** (nơi terminal mở; để trống = home, nhớ theo trình duyệt), kho token (nút copy).
+Danh sách bên trái (**Đang dùng / Sẵn sàng / Mất kết nối / Sai account**); bên phải là account đã chọn: hạn mức, biểu đồ 7 ngày (mỗi chấm là một lần đọc `/usage` thật), kho token (nút copy).
 - **⇄ Dùng account này**: popup liệt kê **mọi tiến trình Claude Code** sẽ bị đóng → **Đóng hết & chuyển**. Có session mới trong lúc xem thì server từ chối (409) và hiện danh sách mới. Không cần Windows Hello.
 - **⚡ Bắt đầu phiên**: gửi `Hi` bằng `claude -p` (Haiku, không tool/MCP, không tạo transcript, chạy trong thư mục temp) để phiên usage 5 giờ của account bắt đầu ngay. Chỉ ghi lại giờ bấm; **không** suy ra giờ reset.
 - **Kết nối lại** (mất kết nối / sai account): phải đăng nhập đúng account cũ (cùng `accountUuid`); chọn nhầm thì kho token được khôi phục nguyên trạng.

@@ -20,6 +20,7 @@ import { DashboardData } from '../dashboard/dashboard-data.ts';
 import { createDashboardStore } from '../dashboard/dashboard-store.ts';
 import { LastKnownFiguresCache } from '../dashboard/last-known-figures.ts';
 import { LaunchDialog } from '../projects/components/launch-dialog.ts';
+import { wireOpenFolder } from '../projects/open-folder.ts';
 import { ProjectsData } from '../projects/projects-data.ts';
 import { createProjectsStore } from '../projects/projects-store.ts';
 import { PasskeyGate } from './passkey-gate.ts';
@@ -67,6 +68,7 @@ const actions = wireAccountActions({
   refreshFigures: (account) => accountsData.refreshFigures(account),
   onSwitched: () => void loadProjects(),
   switchNote: (to) => switchPair(accounts.state, to),
+  openFolder: wireOpenFolder({ api, dialog: launching, toast, opened: () => void loadProjects() }),
 });
 
 // ---- unlocking ----

@@ -33,24 +33,6 @@ export interface DashboardState {
 
 export const staleKey = (kind: 'limits' | 'usage', accountId: string): string => `${kind}:${accountId}`;
 
-const CWD_KEY = 'cwd';
-
-/** localStorage that never throws (private windows, blocked storage). */
-const browserPrefs = {
-  get<T>(key: string, fallback: T): T {
-    try {
-      return (JSON.parse(localStorage.getItem(key) ?? 'null') as T | null) ?? fallback;
-    } catch {
-      return fallback;
-    }
-  },
-  set(key: string, value: unknown): void {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch {}
-  },
-};
-
 export type DashboardStore = Store<DashboardState>;
 
 /** `lastKnown`: figures of the previous visit, shown (dimmed) until fresh ones arrive. */
@@ -69,9 +51,3 @@ export function createDashboardStore(lastKnown: LastKnownFigures = { limits: {},
     ]),
   });
 }
-
-/** The working folder field of the active account's panel ("Open Claude" opens a terminal there; account-hero.ts). */
-export const workDir = {
-  load: (): string => browserPrefs.get(CWD_KEY, ''),
-  save: (value: string): void => browserPrefs.set(CWD_KEY, value),
-};

@@ -13,8 +13,7 @@ const ACTION_LABELS: Readonly<Record<string, string>> = {
   startUsageWindow: 'start a session with',
   readLimits: 'read the limits of',
   readTokenUsage: 'read the token usage of',
-  openTerminal: 'open Claude with',
-  continueSession: 'resume a session with',
+  openProject: 'open Claude with',
   logout: 'sign out of',
   remove: 'remove',
 };
@@ -77,8 +76,6 @@ export const ERROR_MESSAGES_EN: MessageTable = {
     `Cannot ${ACTION_LABELS[action] ?? action} an account that is ${STATE_LABELS[state] ?? state}.`,
 
   USAGE_ONLY_FOR_ACTIVE: () => 'Token usage is read from ~/.claude, so only the account in use has it.',
-  TERMINAL_ONLY_FOR_ACTIVE: () => 'Claude opens with the account in use only. Press "Use" first.',
-  UNKNOWN_TERMINAL_MODE: ({ mode }) => `There is no way to open Claude called "${mode}"`,
   WORK_DIR_NOT_FOUND: ({ dir }) => `The folder does not exist: ${dir}`,
   ACTIVATION_RUNNING: () => 'A session is already being started for this account, wait a moment.',
   ACTIVE_ACCOUNT_LOGIN: () => 'The account in use is already logged in in ~/.claude, it is not logged in again here.',
@@ -117,8 +114,8 @@ export const ERROR_MESSAGES_EN: MessageTable = {
 
   PROJECT_PATH_NOT_ABSOLUTE: () => 'An absolute path to the project folder is needed.',
   PROJECT_DIR_NOT_FOUND: ({ dir }) => `The folder does not exist: ${dir}`,
-  PROJECT_DIR_IS_DRIVE_ROOT: () => 'The root of a drive cannot be a project.',
-  PROJECT_DIR_IS_HOME: () => 'The home folder cannot be a project.',
+  PROJECT_DIR_IS_DRIVE_ROOT: () => 'Not a whole drive: choose the folder of the work itself.',
+  PROJECT_DIR_IS_HOME: () => 'Not the home folder, nor a folder that contains it: choose the folder of the work itself.',
   SETTINGS_FILE_INVALID: ({ file }) => `The file is not valid JSON, it was not changed so that no data is lost: ${file}`,
   PROJECT_MEMORY_NOT_ENABLED: () => 'This project does not share its memory yet.',
   PROJECT_NOT_FOUND: () => 'This project does not exist (it may have been removed from the list).',

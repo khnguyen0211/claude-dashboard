@@ -10,7 +10,7 @@ export type { AccountState } from '../../src/domain/account/account-state.ts';
 export type { Activation } from '../../src/application/ports/activation-repository.ts';
 export type { ClaudeSession } from '../../src/application/ports/claude-session-manager.ts';
 export type { LoginView } from '../../src/application/ports/claude-logins.ts';
-export type { TerminalLaunch, TerminalMode } from '../../src/application/ports/terminal-launcher.ts';
+export type { OpenFolderRequest, OpenFolderResult } from '../../src/application/projects/open-folder.ts';
 export type {
   UsageContributors,
   UsageLimit,

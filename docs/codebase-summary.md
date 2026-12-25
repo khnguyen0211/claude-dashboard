@@ -39,7 +39,7 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
       account-reader.ts           Account + dữ kiện từ file Claude Code → state, allowedActions, view trả cho API (không bao giờ có token); ai đang sở hữu ~/.claude
       account-queries.ts          Danh sách (đang dùng đầu tiên), trạng thái 1 account; danh sách / email / tìm kiếm cho CLI
       connect-account.ts          Popup kết nối: nháp → Lưu (chống trùng) / Huỷ
-      account-session-actions.ts  Đăng nhập web, đăng xuất, mở terminal
+      account-session-actions.ts  Đăng nhập (web hoặc trong terminal), đăng xuất
       account-usage.ts            Hạn mức (/usage, mỗi lần đọc thành công được lưu lịch sử), số /usage lần trước, token usage (chỉ account đang dùng)
       remove-account.ts           Xoá: policy → dữ liệu cũ chưa gộp → Windows Hello "delete:<id>" → xoá
       running-accounts.ts         Số conversation đang chạy của mỗi account; từ chối đăng xuất / xoá account đang có terminal (plan 16)
@@ -53,6 +53,7 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
     projects/                     Lối tắt tới thư mục dự án: ProjectQueries (danh sách, gợi ý, kiểm tra thư mục, session đang chạy), Add/Update/RemoveProject, LaunchProject (mở Claude Code: mới / Tiếp tục / Bản sao conversation chủ máy chọn, ở thư mục Claude Code cất nó; không đoán "mới nhất"), PickProjectFolder (hộp thoại chọn thư mục, một cái mỗi lúc), BrowseProject (tab Cấu trúc: một tầng thư mục, xem file chỉ đọc, mở VS Code / Explorer; bỏ mục bị lọc + bị .gitignore)
     projects/launch-turn-branch.ts  Phần rẽ nhánh của LaunchProject (plan 09): kiểm điểm rẽ, gọi TurnBrancher, ghi mọi lần thử (turn_branches + event + console)
     projects/launch-account.ts    Account nào mở project (của máy, hoặc account khác chạy song song) + chuẩn bị kho của nó (plan 16)
+    projects/open-folder.ts       Mở Claude ở thư mục chủ máy chọn ("Open Claude", "Resume a session"): không bao giờ có thư mục mặc định (quyết định 92)
   i18n/                           Câu cho người (trang web: tiếng Anh và tiếng Việt; console, CLI: chỉ tiếng Anh): lỗi (thiếu mã ở một ngôn ngữ = lỗi biên dịch), kiểm tra tương thích, khôi phục switch, chuyển JSON → app.db; ASCII cho CLI
   infrastructure/                 Tầng duy nhất được đụng fs / child_process / os
     claude-code/                  Lớp cách ly Claude Code (ACL): MỌI hiểu biết về file/lệnh/định dạng của Claude Code
@@ -78,7 +79,7 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
       project-memory-files.ts     Port ProjectMemoryFiles: setting autoMemoryDirectory, gộp memory riêng, .git/info/exclude
       claude-project-dirs.ts      projects/<slug>/: slug, thư mục transcript của một thư mục dự án
       transcript-usage-reader.ts, usage-text-parser.ts, usage-contributors-parser.ts, usage-limits-reader.ts  Token usage từ transcript; hạn mức + tiến độ phiên / tuần và phần "cái gì ngốn hạn mức" từ /usage
-      claude-terminal-launcher.ts Cửa sổ PowerShell chạy `claude --dangerously-skip-permissions`
+      claude-terminal-launcher.ts Port TerminalLauncher; cửa sổ để gõ /login cho một account
       claude-installed-check.ts   Trước khi mở terminal: `claude` có trên PATH không (không → CLAUDE_NOT_FOUND)
       vault-onboarding.ts         Đánh dấu onboarding trong kho sau `claude auth login`
       account-workspace/          Kho của account dùng chung thiết lập với ~/.claude (plan 16): shared-folder-links (junction, gộp / giữ lại cái cũ), shared-config-files (CLAUDE.md, settings, trust, MCP), shared-config-entries.json (DANH SÁCH dùng chung)
@@ -111,7 +112,7 @@ web/                              Code giao diện MỌI trang: TypeScript + Lit
     components/                   accounts-view (lớp nền của mọi component account: store, lệnh, trạng thái bận), limit-views (hạn mức chính, vì sao không có số), command-button, <reset-countdown>, <compatibility-banner> (chỉ khi switch bị khoá), 3 popup: kết nối, xoá, chuyển
   projects/                       Project: state, dữ liệu, form
     projects-store.ts, projects-data.ts  State (projects, gợi ý, account của máy, session đang chạy, nút đang bận); nạp + tải lại khi focus
-    components/                   <account-chip> (account terminal sẽ dùng + % lần đo gần nhất) · <project-form-dialog> + project-form-parts (thêm / sửa / bỏ: chọn thư mục trước, rồi tên gợi nhớ / màu / ghim) · folder-suggestion-list (thư mục Claude Code từng mở: một dòng gọn mỗi thư mục, cột thẳng hàng, "Xem thêm") · <settings-dialog> (popup "Cài đặt" của mọi trang quản lý: terminal mở Claude Code) · <launch-dialog> (chọn account trước khi mở; luật ở launch-view.ts, plan 16)
+    components/                   <account-chip> (account terminal sẽ dùng + % lần đo gần nhất) · <project-form-dialog> + project-form-parts (thêm / sửa / bỏ: chọn thư mục trước, rồi tên gợi nhớ / màu / ghim) · folder-suggestion-list (thư mục Claude Code từng mở: một dòng gọn mỗi thư mục, cột thẳng hàng, "Xem thêm") · <settings-dialog> (popup "Cài đặt" của mọi trang quản lý: terminal mở Claude Code) · <launch-dialog> + launch-folder (chọn account, và thư mục khi không mở từ project; luật ở launch-view.ts, nối ở open-folder.ts, last-folder.ts)
   project-detail/                 Trang của một project (/manage/projects/detail/?id=&tab=, mockup v4): main, page-tabs (tab trong URL: thuần, có test), detail-store (MỘT store của trang: tab, thư mục / file, conversation) / detail-data, tree-rows (thuần, có test); components/ <project-side-head> (tên, + Mới, tab) · <project-tree> · <file-view>; conversations/ conversations-data (danh sách, lượt, mở terminal), conversation-row-view (nhóm ngày, dòng thông tin: thuần, có test), turn-view (dòng tool: thuần, có test), markdown/ (markdown-blocks + markdown-inline: Markdown câu trả lời của Claude → cây dữ liệu, thuần, có test; markdown-cache: instance do pane giữ, parse mỗi câu một lần), components <conversation-list> · <conversation-pane> · conversation-turns · markdown-view (cây Markdown → template Lit) · <running-dialog> (đang chạy ở terminal khác / chạy nền); harness/ harness-rows (thuần, có test), components <harness-list>
     turn-branch-launch.ts, conversations/turn-branch-data.ts, conversations/components/turn-branch-dialog.ts  "⑂ Rẽ nhánh từ đây" (plan 09): nối popup, hỏi → POST launch turn-branch → chọn nhánh mới; chữ của popup / dòng nguồn gốc ở turn-view.ts
     conversation-launch.ts        Mở terminal từ trang project: chọn account → mở, trả lời "đang chạy nơi khác"

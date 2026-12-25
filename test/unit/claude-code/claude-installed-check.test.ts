@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { assertClaudeInstalled } from '../../../src/infrastructure/claude-code/claude-installed-check.ts';
-import { launchTerminal } from '../../../src/infrastructure/claude-code/claude-terminal-launcher.ts';
+import { openLoginWindow } from '../../../src/infrastructure/claude-code/claude-terminal-launcher.ts';
 import { openClaudeSession } from '../../../src/infrastructure/claude-code/claude-session-opener.ts';
 
 const SKIP = process.platform !== 'win32' && 'Windows layouts';
@@ -47,9 +47,9 @@ test('assertClaudeInstalled: refuses a PATH without claude, accepts one with it 
   }
 });
 
-test('Accounts buttons (launchTerminal): no claude -> CLAUDE_NOT_FOUND, no window opened', { skip: SKIP }, async () => {
-  await withoutClaudeOnPath((cwd) => {
-    assert.throws(() => launchTerminal({ id: 'a', envConfigDir: null, profile: null }, 'run', cwd), notFound);
+test('the login window (openLoginWindow): no claude -> CLAUDE_NOT_FOUND, no window opened', { skip: SKIP }, async () => {
+  await withoutClaudeOnPath(() => {
+    assert.throws(() => openLoginWindow({ id: 'a', envConfigDir: null, profile: null }), notFound);
   });
 });
 
@@ -64,11 +64,11 @@ test('Projects (openClaudeSession): no claude -> CLAUDE_NOT_FOUND, no window ope
 });
 
 test('a missing folder is still reported first (the owner fixes the path before installing anything)', { skip: SKIP }, async () => {
-  await withoutClaudeOnPath(() => {
-    const missing = path.join(os.tmpdir(), `cad-missing-${crypto.randomUUID()}`);
-    assert.throws(
-      () => launchTerminal({ id: 'a', envConfigDir: null, profile: null }, 'run', missing),
-      (err) => (err as { code?: string }).code === 'WORK_DIR_NOT_FOUND',
-    );
+  await withoutClaudeOnPath(async () => {
+    const cwd = path.join(os.tmpdir(), `cad-missing-${crypto.randomUUID()}`);
+    const target = { id: 'a', envConfigDir: null, profile: null };
+    await assert.rejects(openClaudeSession({ target, session: { kind: 'choose' }, cwd, title: 't', terminal: 'powershell' }), {
+      code: 'WORK_DIR_NOT_FOUND',
+    });
   });
 });

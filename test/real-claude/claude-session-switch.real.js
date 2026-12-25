@@ -13,7 +13,7 @@ import { planTermination } from '../../src/infrastructure/os/termination-plan.ts
 import { terminateProcesses } from '../../src/infrastructure/os/process-terminator.ts';
 import { ancestorPids } from '../../src/infrastructure/claude-code/claude-process-detection.ts';
 import { listAllProcesses } from '../../src/infrastructure/os/process-list.ts';
-import { launchTerminal } from '../../src/infrastructure/claude-code/claude-terminal-launcher.ts';
+import { openClaudeSession } from '../../src/infrastructure/claude-code/claude-session-opener.ts';
 import { ClaudeCliRunner } from '../../src/infrastructure/claude-code/claude-cli-runner.ts';
 import { SKIP_UNLESS_WINDOWS as SKIP, isAlive, killTree, removeDir, waitFor, findWindowShell } from './real-claude-helpers.js';
 
@@ -24,7 +24,8 @@ test('"Mở Claude" opens a real session that the inventory lists and the switch
   const marker = `cad-real-${process.pid}`;
   const startedAt = Date.now() - 1000; // safety: only a Claude process created by THIS test may be stopped
   // The dashboard's own launcher: new console window, `claude --dangerously-skip-permissions`
-  launchTerminal({ id: marker, isActive: true, envConfigDir: null, profile: { email: marker } }, 'run', dir);
+  const target = { id: marker, envConfigDir: null, profile: { email: marker } };
+  await openClaudeSession({ target, session: { kind: 'new', sessionId: crypto.randomUUID() }, cwd: dir, title: marker, terminal: 'powershell' });
   try {
     const { session, processes } = await waitFor(async () => {
       const inv = await listClaudeCodeSessions(new ClaudeCliRunner());

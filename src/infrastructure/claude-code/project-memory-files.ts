@@ -47,7 +47,7 @@ export function assertUsableProjectDir(dir: string, home: string = homeDir()): v
   if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) throw new DomainError('PROJECT_DIR_NOT_FOUND', { dir });
   const resolved = path.resolve(dir);
   if (path.dirname(resolved) === resolved) throw new DomainError('PROJECT_DIR_IS_DRIVE_ROOT');
-  if (pathKey(resolved) === pathKey(home)) throw new DomainError('PROJECT_DIR_IS_HOME');
+  if (`${pathKey(home)}/`.startsWith(`${pathKey(resolved)}/`)) throw new DomainError('PROJECT_DIR_IS_HOME'); // home, or a folder above it
 }
 
 /** Keep personal memory out of commits without touching the shared .gitignore. */

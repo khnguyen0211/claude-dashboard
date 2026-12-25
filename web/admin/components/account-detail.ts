@@ -1,5 +1,5 @@
 // The chosen account on the Accounts page of "Lighthouse" (plan 11): who it is and what can be done with it now, then titled sections
-// — limits, how they filled up, working folder, token vault, and the dangerous ones last. Every button is a registered account
+// — limits, how they filled up, token vault, and the dangerous ones last. Every button is a registered account
 // command, shown only when the API allows it.
 import { html, nothing, type TemplateResult } from 'lit';
 import { activationLabel, planLabel } from '../../shared/account-format.ts';
@@ -8,7 +8,7 @@ import { badgeOf, can, displayName, startWindowTitle, subtitle } from '../../das
 import type { AccountRowContext } from '../../dashboard/components/account-row-context.ts';
 import { commandButton } from '../../dashboard/components/command-button.ts';
 import { loginPanel } from '../../dashboard/components/login-panel.ts';
-import { staleKey, workDir } from '../../dashboard/dashboard-store.ts';
+import { staleKey } from '../../dashboard/dashboard-store.ts';
 import { icon } from '../admin-icons.ts';
 import type { HistoryLoad } from '../admin-store.ts';
 import type { ChartRange } from '../limit-chart-view.ts';
@@ -55,24 +55,6 @@ const section = (title: string, note: string, body: unknown, name: string): Temp
     <div class="set-body">${body}</div>
   </section>`;
 
-function folder(): TemplateResult {
-  return section(
-    tr('Working folder', 'Thư mục làm việc'),
-    tr('“Open Claude” and “Resume a session” open the terminal here.', '“Mở Claude” và “Tiếp tục session” mở terminal ở đây.'),
-    html`<input
-      id="cwd"
-      class="mono"
-      type="text"
-      placeholder="${tr('Default: home', 'Mặc định: home')}"
-      spellcheck="false"
-      aria-label="${tr('Working folder', 'Thư mục làm việc')}"
-      .value=${workDir.load()}
-      @change=${(e: Event) => workDir.save((e.target as HTMLInputElement).value)}
-    />`,
-    'folder',
-  );
-}
-
 function limits(ctx: AccountRowContext, a: AccountView, h: HistoryView): TemplateResult {
   const last = activationLabel(a.lastActivation);
   return html`${section(
@@ -92,6 +74,11 @@ function limits(ctx: AccountRowContext, a: AccountView, h: HistoryView): Templat
   ${section(tr('History', 'Lịch sử'), tr('How the limit filled up.', 'Hạn mức đã tăng thế nào.'), limitHistory(h.load, h.range, h.choose), 'history')}`;
 }
 
+/** "Open Claude", "Resume a session": the popup asks for the folder and the account (this one is chosen already). */
+const openButtons = (ctx: AccountRowContext, a: AccountView): TemplateResult =>
+  html`${commandButton(ctx, a, 'run', html`${icon('terminal')}${tr('Open Claude', 'Mở Claude')}`, 'primary')}
+  ${commandButton(ctx, a, 'continue', html`${icon('play')}${tr('Resume a session', 'Tiếp tục session')}`)}`;
+
 /** The head and the sections of the chosen account. */
 export function accountDetail(ctx: AccountRowContext, a: AccountView, history: HistoryView): TemplateResult {
   const note = NOTES[a.state];
@@ -102,8 +89,7 @@ export function accountDetail(ctx: AccountRowContext, a: AccountView, history: H
       </div>
       ${stateMark(a)}
       <div class="acts">
-        ${commandButton(ctx, a, 'run', html`${icon('terminal')}${tr('Open Claude', 'Mở Claude')}`, 'primary')}
-        ${commandButton(ctx, a, 'continue', html`${icon('play')}${tr('Resume a session', 'Tiếp tục session')}`)}
+        ${a.state === 'active' ? openButtons(ctx, a) : nothing}
         ${commandButton(ctx, a, 'switch', html`${icon('swap')}${tr('Use this account', 'Dùng account này')}`, 'primary btn-switch', SWITCH_TITLE)}
         ${commandButton(ctx, a, 'login-web', html`${icon('key')}${tr('Reconnect', 'Kết nối lại')}`, 'primary')}
         ${commandButton(ctx, a, 'login-terminal', tr('In a terminal', 'Qua terminal'))}
@@ -111,7 +97,7 @@ export function accountDetail(ctx: AccountRowContext, a: AccountView, history: H
     </header>
     <div class="pb thin-scroll">
       ${note ? html`<p class="ad-note">${icon('alert')}${note}</p>` : nothing} ${loginPanel(a.id, ctx.state.logins.get(a.id), ctx.login)}
-      ${can(a, 'readLimits') ? limits(ctx, a, history) : nothing} ${can(a, 'openTerminal') ? folder() : nothing}
+      ${can(a, 'readLimits') ? limits(ctx, a, history) : nothing}
       ${section(
         tr('Token vault', 'Kho token'),
         tr(

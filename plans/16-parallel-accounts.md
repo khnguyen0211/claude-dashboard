@@ -10,7 +10,7 @@
 | B | Switch đóng Claude Code xong, terminal còn lại phải dùng được ngay | Terminal kẹt chế độ của Claude: Ctrl+C in ra `^[[99;5u`, gõ không thấy chữ |
 | C | Cache guard chặn khi conversation sang **account khác** | Cache tách theo tổ chức (account): sang account khác là gửi lại 100%, guard không biết |
 
-**Ngoài phạm vi**: VS Code; nút Mở Claude không gắn project; tự chọn account theo hạn mức; hai account cùng ghi một conversation;
+**Ngoài phạm vi**: VS Code; tự chọn account theo hạn mức; hai account cùng ghi một conversation;
 hộp thoại switch hiện số token mỗi session (2b của plan 07).
 
 **Chủ dự án chốt**: switch account chính vẫn đóng **mọi** Claude Code, kể cả terminal của account khác (danh sách ghi rõ account);
@@ -126,3 +126,15 @@ và so account thì đúng cả khi `/login` tay. Trạng thái nằm cạnh scr
 3. `Windows Terminal` 1.25 có chuyển env của bên gọi, nhưng tài liệu của Microsoft không hứa; vẫn đặt biến trong câu lệnh.
 
 **Chưa kiểm**: MCP cần OAuth trên account thứ hai; terminal trong VS Code sau switch; Windows Terminal bản cũ hơn.
+
+## 7. Bổ sung 26/12/2026: "Open Claude" và "Resume a session" (quyết định 92)
+Trước đây hai nút này mở Claude ở thư mục home khi ô "Thư mục làm việc" trống. Nay dùng cùng popup với mở project, hỏi thêm thư mục.
+
+| # | Hành vi | Tầng | File test |
+|---|---|---|---|
+| 19 | Mở đúng thư mục, đúng account; project giữ tên và lịch sử; `choose` không ghi lịch sử | characterization | `test/characterization/accounts-actions.test.js` |
+| 20 | Từ chối: không có thư mục, home, thư mục chứa home, ổ đĩa, thư mục mất, account mất kết nối, đang switch | characterization | như trên |
+| 21 | Popup: chưa chọn thì không mở được; duyệt, bấm project, dán đường dẫn; nhớ thư mục cuối; thư mục cũ mất thì chọn lại | UI 4 khổ × sáng / tối | `test/ui/open-folder.ui.js` |
+| 22 | Trang chủ dùng cùng popup | UI 4 khổ | `test/ui/home.ui.js` |
+| 23 | Thứ tự gợi ý thư mục, tiêu đề popup | unit | `test/unit/web/launch-view.test.ts` |
+| 24 | Mọi lệnh mở terminal đều có cờ bỏ qua xác nhận; `choose` = `--resume` không id | unit | `test/unit/claude-code/claude-launch-flags.test.js` |

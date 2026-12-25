@@ -17,7 +17,7 @@ export interface AccountRouteDeps {
   readonly connect: Pick<ConnectAccount, 'startDraft' | 'commit' | 'discard'>;
   readonly sessions: Pick<
     AccountSessionActions,
-    'startLogin' | 'submitLoginCode' | 'loginStatus' | 'cancelLogin' | 'logout' | 'openTerminal'
+    'startLogin' | 'submitLoginCode' | 'loginStatus' | 'cancelLogin' | 'logout' | 'openLoginTerminal'
   >;
   readonly usage: Pick<AccountUsage, 'limits' | 'tokenUsage' | 'lastKnownLimits' | 'limitHistory'>;
   readonly runningAccounts: Pick<RunningAccounts, 'counts'>;
@@ -71,18 +71,18 @@ export function registerAccountRoutes(router: Router, d: AccountRouteDeps): void
       return ok(await d.switching.execute(ctx.params.id as string, { confirmedPids }));
     })
 
-    // "Start session" and terminals
+    // "Start session"
     .post('/api/accounts/:id/activate', async (ctx) => ok(await d.startUsageWindow.execute(ctx.params.id as string)))
-    .post('/api/accounts/:id/terminal', async (ctx) => {
-      const body = await ctx.body();
-      return ok(d.sessions.openTerminal(ctx.params.id as string, optionalString(body, 'mode'), optionalString(body, 'cwd')));
-    })
 
     // Web login through the official `claude auth login`
     .get('/api/accounts/:id/login', (ctx) => ok(d.sessions.loginStatus(ctx.params.id as string)))
     .post('/api/accounts/:id/login', async (ctx) =>
       ok(d.sessions.startLogin(ctx.params.id as string, optionalString(await ctx.body(), 'email'))),
     )
+    .post('/api/accounts/:id/login/terminal', (ctx) => {
+      d.sessions.openLoginTerminal(ctx.params.id as string);
+      return ok({ ok: true });
+    })
     .post('/api/accounts/:id/login/code', async (ctx) =>
       ok(d.sessions.submitLoginCode(ctx.params.id as string, optionalString(await ctx.body(), 'code'))),
     )

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SKIP_PERMISSIONS_FLAG } from '../../../src/infrastructure/claude-code/claude-launch-flags.ts';
-import { MODES } from '../../../src/infrastructure/claude-code/claude-terminal-launcher.ts';
+import { claudeCommand } from '../../../src/infrastructure/claude-code/claude-session-opener.ts';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
@@ -14,14 +14,16 @@ test('the flag is the one Claude Code documents', () => {
   assert.equal(SKIP_PERMISSIONS_FLAG, '--dangerously-skip-permissions');
 });
 
-test('every terminal mode (run, continue, login) starts claude with the flag', () => {
-  for (const [mode, spec] of Object.entries(MODES)) {
-    assert.match(spec.cmd, /^claude --dangerously-skip-permissions\b/, `mode ${mode}`);
-  }
+test('every way to open a terminal starts claude with the flag', () => {
+  const [sessionId, copyId] = ['11111111-2222-4333-8444-555555555555', '99999999-2222-4333-8444-555555555555'];
+  for (const session of [{ kind: 'new', sessionId }, { kind: 'resume', sessionId }, { kind: 'fork', sessionId, copyId }, { kind: 'choose' }])
+    assert.match(claudeCommand(session), /^claude --dangerously-skip-permissions( |$)/, session.kind);
+  const login = fs.readFileSync(path.join(ROOT, 'src', 'infrastructure', 'claude-code', 'claude-terminal-launcher.ts'), 'utf8');
+  assert.deepEqual(login.match(/`claude [^`]*`/g), ['`claude ${SKIP_PERMISSIONS_FLAG}`'], 'the login window');
 });
 
-test('"Tiếp tục session" opens Claude Code\'s own picker (--resume without an id): nothing guesses the latest (decision 53)', () => {
-  assert.equal(MODES.continue.cmd, 'claude --dangerously-skip-permissions --resume');
+test('"Resume a session" opens Claude Code\'s own picker (--resume without an id): nothing guesses the latest (decision 53)', () => {
+  assert.equal(claudeCommand({ kind: 'choose' }), 'claude --dangerously-skip-permissions --resume');
 });
 
 // claude -p runs (usage limits, "Bắt đầu phiên"): checked on the real argument list in

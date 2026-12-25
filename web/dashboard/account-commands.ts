@@ -12,8 +12,8 @@ export interface AccountCommandDeps {
   readonly api: ApiClient;
   readonly toast: Toast;
   readonly logins: LoginFlows;
-  /** The top bar's working folder ("" = home). */
-  readonly workDir: () => string;
+  /** "Open Claude" / "Resume a session": asks for the folder and the account, then opens the terminal (launch-dialog.ts). */
+  readonly openFolder: (mode: 'new' | 'choose') => Promise<void>;
   readonly reload: () => Promise<void>;
   readonly openSwitch: (account: AccountView) => void;
   readonly openDelete: (account: AccountView) => void;
@@ -57,26 +57,14 @@ export function createAccountCommands(d: AccountCommandDeps): ActionRegistry {
           await d.reload();
         },
       })
-      .register('run', {
-        requires: 'openTerminal',
-        async run(a) {
-          const r = await d.api.openTerminal(a.id, 'run', d.workDir());
-          d.toast(tr(`Opened a terminal in ${r.cwd}`, `Đã mở terminal tại ${r.cwd}`));
-        },
-      })
-      .register('continue', {
-        requires: 'continueSession',
-        async run(a) {
-          const r = await d.api.openTerminal(a.id, 'continue', d.workDir());
-          d.toast(tr(`Opened a terminal in ${r.cwd}`, `Đã mở terminal tại ${r.cwd}`));
-        },
-      })
+      .register('run', { requires: 'openProject', run: () => d.openFolder('new') })
+      .register('continue', { requires: 'openProject', run: () => d.openFolder('choose') })
       // Reconnect a previously connected account (credentials gone or another account in the vault)
       .register('login-web', { requires: 'login', run: (a) => d.logins.start(a.id, a.email ?? undefined) })
       .register('login-terminal', {
         requires: 'login',
         async run(a) {
-          await d.api.openTerminal(a.id, 'login', d.workDir());
+          await d.api.openLoginTerminal(a.id);
           d.toast(tr('Opened a terminal: type /login, then press Refresh', 'Đã mở terminal — gõ /login rồi bấm Làm mới'));
         },
       })

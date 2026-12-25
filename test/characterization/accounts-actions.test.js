@@ -161,28 +161,58 @@ test('activate: sends Hi with the cheap flags, records the activation; refused w
 });
 
 // Phase 4 (AccountPolicy): a login window only for an account that needs one (was: any non-active account)
-test('terminal: run/continue only for the active account; login only for a disconnected one', async () => {
+test('login window: only for a disconnected account; nothing opens Claude without a folder any more (decision 92)', async () => {
   sandbox.seed([A, B, { id: 'c', uuid: 'uuid-c', email: 'c@x.com', loggedIn: false }]);
-  assert.match((await app.post('/api/accounts/b/terminal', { mode: 'run' })).body.error, /Chỉ mở Claude bằng account đang dùng/);
-  assert.equal((await app.post('/api/accounts/a/terminal', { mode: 'continue', cwd: 'C:\\p' })).status, 200);
-  assert.equal((await app.post('/api/accounts/c/terminal', { mode: 'login' })).status, 200);
-  assert.equal((await app.post('/api/accounts/b/terminal', { mode: 'login' })).body.code, 'ACTION_NOT_ALLOWED');
-  assert.equal((await app.post('/api/accounts/a/terminal', { mode: 'bogus' })).body.code, 'UNKNOWN_TERMINAL_MODE');
-  assert.deepEqual(app.terminals, [{ id: 'a', mode: 'continue', cwd: 'C:\\p' }, { id: 'c', mode: 'login', cwd: undefined }]);
+  assert.deepEqual((await app.post('/api/accounts/c/login/terminal')).body, { ok: true });
+  assert.equal((await app.post('/api/accounts/b/login/terminal')).body.code, 'ACTION_NOT_ALLOWED');
+  assert.equal((await app.post('/api/accounts/a/login/terminal')).body.code, 'ACTIVE_ACCOUNT_LOGIN');
+  assert.deepEqual(app.terminals, [{ id: 'c', envConfigDir: sandbox.vault('c').dir }]);
+  assert.equal((await app.post('/api/accounts/a/terminal', { mode: 'run' })).status, 404, 'the old endpoint (home by default) is gone');
 });
 
-// Plan 04 T1.7 (rule 1): a terminal starts a token-using claude, so it waits for a running switch
-test('terminal: refused while a switch holds the machine lock', async () => {
+test('open a folder: the chosen one, with the machine account or another; a project keeps its name and history', async () => {
   sandbox.seed([A, B]);
+  sandbox.writeFile(path.join(sandbox.vault('b').dir, '.merged-into-live.json'), {});
+  const dir = path.join(sandbox.home, 'work', 'shop');
+  fs.mkdirSync(dir, { recursive: true });
+  const open = (body) => app.post('/api/folders/open', body);
+
+  assert.deepEqual((await open({ path: dir, mode: 'new' })).body, { cwd: dir, accountEmail: 'a@x.com' });
+  const first = app.opened.at(-1);
+  assert.deepEqual([first.cwd, first.title, first.session.kind, first.target.envConfigDir], [dir, 'shop', 'new', null]);
+
+  await app.post('/api/projects', { path: dir, name: 'My shop' });
+  assert.equal((await open({ path: dir, mode: 'choose', accountId: 'b' })).body.accountEmail, 'b@x.com');
+  const second = app.opened.at(-1);
+  assert.deepEqual([second.title, second.session, second.target.envConfigDir], ['My shop · b@x.com', { kind: 'choose' }, sandbox.vault('b').dir]);
+  assert.equal((await app.get('/api/projects')).body[0].lastLaunch, null, 'which conversation was picked there is not known: nothing recorded');
+  await open({ path: dir, mode: 'new' });
+  assert.equal((await app.get('/api/projects')).body[0].lastLaunch.accountEmail, 'a@x.com');
+});
+
+test('open a folder: refused without one, for the home folder, above it, a whole drive, a missing one; nothing opens', async () => {
+  sandbox.seed([A, { id: 'c', uuid: 'uuid-c', email: 'c@x.com', loggedIn: false }]);
+  const before = app.opened.length;
+  const code = async (body) => (await app.post('/api/folders/open', { mode: 'new', ...body })).body.code;
+  assert.equal(await code({}), 'INVALID_REQUEST');
+  assert.equal(await code({ path: '' }), 'PROJECT_PATH_NOT_ABSOLUTE');
+  assert.equal(await code({ path: sandbox.home }), 'PROJECT_DIR_IS_HOME');
+  assert.equal(await code({ path: path.dirname(sandbox.home) }), 'PROJECT_DIR_IS_HOME');
+  assert.equal(await code({ path: path.parse(sandbox.home).root }), 'PROJECT_DIR_IS_DRIVE_ROOT');
+  assert.equal(await code({ path: path.join(sandbox.home, 'gone') }), 'PROJECT_DIR_NOT_FOUND');
+  const dir = path.join(sandbox.home, 'work');
+  fs.mkdirSync(dir, { recursive: true });
+  assert.equal(await code({ path: dir, mode: 'continue' }), 'INVALID_REQUEST');
+  assert.equal(await code({ path: dir, accountId: 'c' }), 'ACCOUNT_NOT_CONNECTED');
+  // Rule 1: a terminal starts a token-using claude, so it waits for a running switch
   const lockFile = path.join(sandbox.dataDir, 'account-switch.lock');
   sandbox.writeFile(lockFile, { pid: process.pid, purpose: 'switch to b', acquiredAt: new Date().toISOString(), token: 't' });
   try {
-    const r = await app.post('/api/accounts/a/terminal', { mode: 'run' });
-    assert.deepEqual([r.status, r.body.code], [423, 'SWITCH_IN_PROGRESS']);
-    assert.equal(app.terminals.some((t) => t.mode === 'run'), false, 'nothing opened');
+    assert.equal(await code({ path: dir }), 'SWITCH_IN_PROGRESS');
   } finally {
     fs.rmSync(lockFile, { force: true });
   }
+  assert.equal(app.opened.length, before);
 });
 
 test('logout: runs `claude auth logout` in the vault; the account is then disconnected', async () => {

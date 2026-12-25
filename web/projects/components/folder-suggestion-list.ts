@@ -11,6 +11,8 @@ const SHOWN = 3;
 const MAX = 12;
 
 export interface SuggestionListOptions {
+  /** Above the list (default: folders Claude Code opened). */
+  readonly title?: string;
   /** Word on the right of each row: "Add" / "Choose". */
   readonly action: string;
   readonly choose: (path: string) => void;
@@ -33,7 +35,7 @@ export function folderSuggestionList(list: readonly FolderSuggestion[], options:
   if (!all.length) return nothing;
   const rest = Math.max(0, all.length - SHOWN);
   return html`<div class="fs">
-    <div class="p-suggest-title">${tr('Opened by Claude Code before', 'Claude Code từng mở')}</div>
+    <div class="p-suggest-title">${options.title ?? tr('Opened by Claude Code before', 'Claude Code từng mở')}</div>
     <ul class="fs-rows">
       ${all.map((s, i) => row(s, i, options))}
     </ul>

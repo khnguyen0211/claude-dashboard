@@ -42,8 +42,6 @@ export interface ErrorParams {
 
   // Account actions
   USAGE_ONLY_FOR_ACTIVE: None;
-  TERMINAL_ONLY_FOR_ACTIVE: None;
-  UNKNOWN_TERMINAL_MODE: { mode: string };
   WORK_DIR_NOT_FOUND: { dir: string };
   ACTIVATION_RUNNING: None;
   ACTIVE_ACCOUNT_LOGIN: None;

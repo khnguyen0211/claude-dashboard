@@ -2,6 +2,7 @@
 // account's own config folder (CLAUDE_CONFIG_DIR, documented for several accounts at once; plans/16), a
 // conversation whose id is always known up front, in PowerShell or a Windows Terminal tab.
 //   new    -> claude --dangerously-skip-permissions --session-id <uuid>
+//   choose -> claude --dangerously-skip-permissions --resume (no id: Claude Code's own list, the owner picks; decision 53)
 //   resume -> claude --dangerously-skip-permissions --resume <uuid>
 //   fork   -> claude --dangerously-skip-permissions --resume <uuid> --fork-session --session-id <copy uuid>
 //             (the copy is written under exactly that id: checked with real Claude Code 2.1.304, plans/05 §2.4 K6)
@@ -24,6 +25,7 @@ const MAX_TITLE = 60;
 
 /** The `claude` command line of a session spec; SESSION_ID_INVALID unless every id is a UUID. */
 export function claudeCommand(session: ClaudeSessionSpec): string {
+  if (session.kind === 'choose') return `claude ${SKIP_PERMISSIONS_FLAG} --resume`;
   const ids = session.kind === 'fork' ? [session.sessionId, session.copyId] : [session.sessionId];
   if (!ids.every((id) => SESSION_ID_RE.test(id))) throw new DomainError('SESSION_ID_INVALID');
   const base = `claude ${SKIP_PERMISSIONS_FLAG}`;

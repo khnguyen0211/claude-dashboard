@@ -36,8 +36,8 @@ function registry(): ActionRegistry {
     .register('activate', { requires: 'startUsageWindow', run: noop })
     .register('delete', { requires: 'remove', run: noop })
     .register('logout', { requires: 'logout', run: noop })
-    .register('run', { requires: 'openTerminal', run: noop })
-    .register('continue', { requires: 'continueSession', run: noop })
+    .register('run', { requires: 'openProject', run: noop })
+    .register('continue', { requires: 'openProject', run: noop })
     .register('login-web', { requires: 'login', run: noop })
     .register('login-terminal', { requires: 'login', run: noop });
 }
@@ -49,7 +49,7 @@ const buttons = (a: AccountView): AccountCommandId[] =>
 
 test('buttons follow allowedActions of each state', () => {
   assert.deepEqual(buttons(view('active')), ['logout', 'run', 'continue']);
-  assert.deepEqual(buttons(view('ready')), ['switch', 'activate', 'delete', 'logout']);
+  assert.deepEqual(buttons(view('ready')), ['switch', 'activate', 'delete', 'logout', 'run', 'continue']);
   assert.deepEqual(buttons(view('disconnected')), ['delete', 'login-web', 'login-terminal']);
   assert.deepEqual(buttons(view('mismatch')), ['delete', 'login-web', 'login-terminal']);
 });

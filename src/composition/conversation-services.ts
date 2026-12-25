@@ -17,6 +17,7 @@ import type { TerminalLauncher } from '../application/ports/terminal-launcher.ts
 import type { TurnBrancher } from '../application/ports/turn-brancher.ts';
 import type { LaunchAccounts } from '../application/projects/launch-account.ts';
 import { LaunchProject } from '../application/projects/launch-project.ts';
+import { OpenFolder } from '../application/projects/open-folder.ts';
 import { CachedRunningSessions } from '../infrastructure/claude-code/cached-running-sessions.ts';
 import { FsTranscriptStore } from '../infrastructure/claude-code/conversations/fs-transcript-store.ts';
 import { TranscriptLineParser } from '../infrastructure/claude-code/conversations/transcript-line-parser.ts';
@@ -79,6 +80,15 @@ export function composeConversationServices(d: ConversationServiceDeps) {
       events: d.events,
       turnBranches: { brancher: d.turnBrancher, transcripts, branches, log: (line) => console.log(line) },
       indexer,
+    }),
+    openFolder: new OpenFolder({
+      folders,
+      projects,
+      accounts: d.launchAccounts,
+      lock: d.lock,
+      launcher: d.terminal,
+      launches,
+      settings: d.settings,
     }),
     turnBranches: branches,
     /** Startup, in the background: index every project's transcripts once (failures only mean a cold index). */

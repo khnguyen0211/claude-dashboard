@@ -31,7 +31,7 @@ test('log out an account whose terminal is running: refused, its token is not to
     events: t.events,
     cli: { logout: async (target) => (loggedOut.push(target.envConfigDir), 'bye') },
     logins: { start: unused, submitCode: unused, status: unused, cancel: unused },
-    terminal: { launch: unused, open: unused },
+    terminal: { openLogin: unused },
     lock: { holder: () => null },
     running: new RunningAccounts({ sessions: { list: async () => sessions }, owner: () => ({ id: 'a', email: null }) }),
   });

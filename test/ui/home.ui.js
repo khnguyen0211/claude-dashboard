@@ -10,13 +10,12 @@ process.env.FAKE_CLAUDE_USAGE = USAGE;
 const { WIDTHS, launchBrowser, openPage } = await import('./support/ui-browser.js');
 const sandbox = new Sandbox().activate();
 const { startTestServer, fakeSessionManager, claudeProcess } = await import('../support/test-server.js');
-const terminals = [];
 let app;
 let browser;
 let base;
 
 before(async () => {
-  app = await startTestServer({ sessionManager: fakeSessionManager([claudeProcess(4100)]), terminals });
+  app = await startTestServer({ sessionManager: fakeSessionManager([claudeProcess(4100)]) });
   base = `http://localhost:${app.port}`;
   browser = await launchBrowser();
 });
@@ -157,12 +156,22 @@ for (const colorScheme of ['light', 'dark']) {
     }, { colorScheme }));
 }
 
+test('home page: "Open Claude" asks for the folder and the account too, every width (decision 92)', () =>
+  everyWidth('home-open-folder', async (_ui, page) => {
+    await open(page);
+    await page.locator('.in-use [data-act="run"]').click();
+    await page.locator('#launch-dialog[open] .fs-row').first().waitFor();
+    assert.equal(await page.locator('#la-open').isDisabled(), true, 'nothing opens before a folder is chosen');
+  }));
+
 test('the cards act: open Claude, switch the machine, open a conversation, reconnect', () =>
   on('/', async (ui, page) => {
     await open(page);
     await page.locator('.in-use [data-act="run"]').click();
-    await page.locator('#toast.show', { hasText: 'Đã mở terminal tại' }).waitFor();
-    assert.equal(terminals.at(-1).id, 'a');
+    await page.locator('#launch-dialog[open] .fs-row', { hasText: 'sample-app' }).click(); // never a folder by itself (decision 92)
+    await page.locator('#la-open:enabled').click();
+    await page.locator('#toast.show', { hasText: 'Đã mở Claude tại sample-app' }).waitFor();
+    assert.equal(app.opened.at(-1).target.id, 'a');
     await page.locator('.others li[data-account="b"] .btn-switch').click();
     await page.locator('#switch-dialog[open] #sw-sessions li').first().waitFor();
     await ui.check('home-switch');

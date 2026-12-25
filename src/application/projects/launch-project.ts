@@ -21,7 +21,7 @@ import type { LaunchLog, LaunchMode } from '../ports/launch-log.ts';
 import type { MachineLockPort } from '../ports/machine-lock.ts';
 import type { ProjectFolders } from '../ports/project-folders.ts';
 import type { ProjectRepository } from '../ports/project-repository.ts';
-import type { ClaudeSessionSpec, TerminalLauncher } from '../ports/terminal-launcher.ts';
+import type { KnownSessionSpec, TerminalLauncher } from '../ports/terminal-launcher.ts';
 import type { LaunchAccounts } from './launch-account.ts';
 import { makeTurnBranch, type MadeTurnBranch, type TurnBranchDeps } from './launch-turn-branch.ts';
 
@@ -64,7 +64,7 @@ export interface LaunchProjectDeps {
 }
 
 interface Opening {
-  readonly session: ClaudeSessionSpec;
+  readonly session: KnownSessionSpec;
   readonly cwd: string;
   readonly branch: MadeTurnBranch | null;
 }
@@ -149,7 +149,7 @@ export class LaunchProject {
       return { session: { kind: 'resume', sessionId: branch.sessionId }, cwd, branch }; // the branch lives next to the original
     }
     const kind = openAs(chosen.state, request.mode, request.ifRunning ?? null);
-    const session: ClaudeSessionSpec =
+    const session: KnownSessionSpec =
       kind === 'fork' ? { kind, sessionId: chosen.sessionId, copyId: newId() } : { kind, sessionId: chosen.sessionId };
     return { session, cwd, branch: null };
   }

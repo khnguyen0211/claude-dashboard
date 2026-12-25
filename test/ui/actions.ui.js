@@ -3,6 +3,7 @@
 // and what the tab keeps between two pages.
 import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import { ACCOUNTS, S, USAGE, seedDay } from './support/seed.js';
 import { Sandbox, readJson } from '../support/sandbox.js';
 
@@ -10,7 +11,6 @@ process.env.FAKE_CLAUDE_USAGE = USAGE;
 const { launchBrowser, openPage } = await import('./support/ui-browser.js');
 const sandbox = new Sandbox().activate();
 const { startTestServer, fakeSessionManager, claudeProcess } = await import('../support/test-server.js');
-const terminals = [];
 const opened = [];
 const openedFiles = [];
 let app;
@@ -19,7 +19,7 @@ let base;
 let ids;
 
 before(async () => {
-  app = await startTestServer({ sessionManager: fakeSessionManager([claudeProcess(4100)]), terminals, opened, openedFiles });
+  app = await startTestServer({ sessionManager: fakeSessionManager([claudeProcess(4100)]), opened, openedFiles });
   base = `http://localhost:${app.port}`;
   browser = await launchBrowser();
 });
@@ -75,13 +75,13 @@ test('"Cần chú ý" lists the full week, the lost token and the missing folder
     await ui.page.locator('.sets[data-account="d"] [data-act="login-web"]').waitFor();
   }));
 
-test('accounts: open Claude in the chosen folder, start a session, log out, the history of the chosen account', () =>
+test('accounts: open Claude asks for the folder, start a session, log out, the history of the chosen account', () =>
   on('/manage/accounts/', 'accounts', async (ui) => {
-    await ui.page.locator('#cwd').fill(sandbox.home);
-    await ui.page.locator('#cwd').blur();
     await ui.page.locator('[data-act="run"]').click();
-    await toast(ui, 'Đã mở terminal tại');
-    assert.deepEqual(terminals.at(-1), { id: 'a', mode: 'run', cwd: sandbox.home });
+    await ui.page.locator('#launch-dialog[open] .fs-row', { hasText: 'sample-app' }).click();
+    await ui.page.locator('#la-open:enabled').click();
+    await toast(ui, 'Đã mở Claude tại sample-app');
+    assert.equal(opened.at(-1).cwd, path.join(sandbox.home, 'work', 'sample-app'));
 
     assert.ok((await ui.page.locator('.pt').count()) >= 7, 'one dot per reading of the week');
     await ui.page.locator('[data-range="day"]').click();
@@ -137,6 +137,7 @@ test('projects: search on the server, filters, sort, fold, more rows, and a row 
 test('projects: "Mới", "Tiếp tục" and VS Code do what they say', () =>
   on('/manage/projects/', 'projects-launch', async (ui) => {
     const sample = ui.page.locator(`tbody[data-project="${ids['sample-app']}"]`);
+    const before = opened.length;
     const withMachineAccount = () => ui.page.locator('#launch-dialog[open] #la-open').click(); // several accounts: asked first (plans/16)
     await sample.locator('[data-cmd="new"]').click();
     await withMachineAccount();
@@ -144,8 +145,8 @@ test('projects: "Mới", "Tiếp tục" and VS Code do what they say', () =>
     await sample.locator(`[data-session="${S(1)}"] [data-cmd="resume"]`).click();
     await withMachineAccount();
     await toast(ui, 'Tiếp tục conversation · sample-app');
-    assert.equal(opened.length, 2);
-    assert.ok(JSON.stringify(opened[1]).includes(S(1)), 'the conversation of that row');
+    assert.equal(opened.length, before + 2);
+    assert.ok(JSON.stringify(opened.at(-1)).includes(S(1)), 'the conversation of that row');
     await sample.locator('[data-cmd="vscode"]').click();
     await toast(ui, 'Đang mở sample-app trong VS Code');
     assert.equal(openedFiles.at(-1).app, 'vscode');

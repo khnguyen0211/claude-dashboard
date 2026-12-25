@@ -29,6 +29,7 @@ test('claude command: fixed flags + checked UUIDs, always skipping permission pr
     claudeCommand({ kind: 'fork', sessionId: UUID, copyId: COPY }),
     `claude --dangerously-skip-permissions --resume ${UUID} --fork-session --session-id ${COPY}`,
   );
+  assert.equal(claudeCommand({ kind: 'choose' }), 'claude --dangerously-skip-permissions --resume', "Claude Code's own list");
   for (const bad of ['', 'x; calc', `${UUID} --evil`, UUID.toUpperCase().replace(/-/g, '')]) {
     assert.throws(() => claudeCommand({ kind: 'new', sessionId: bad }), { code: 'SESSION_ID_INVALID' }, bad);
     assert.throws(() => claudeCommand({ kind: 'fork', sessionId: UUID, copyId: bad }), { code: 'SESSION_ID_INVALID' }, bad);
@@ -109,6 +110,8 @@ test('project folders: usable folder check, last conversation time of exactly th
   fs.mkdirSync(project, { recursive: true });
   assert.equal(folders.inspect(`"${project}"`).path, project, 'a path pasted quoted from Explorer');
   assert.throws(() => folders.inspect(homeDir()), { code: 'PROJECT_DIR_IS_HOME' });
+  assert.throws(() => folders.inspect(path.dirname(homeDir())), { code: 'PROJECT_DIR_IS_HOME' }, 'a folder that contains the home folder');
+  assert.throws(() => folders.inspect(path.parse(homeDir()).root), { code: 'PROJECT_DIR_IS_DRIVE_ROOT' });
   assert.equal(folders.lastConversationAt(project), null);
 
   const slugDir = path.join(home, '.claude', 'projects', projectSlug(project));

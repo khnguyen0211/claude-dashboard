@@ -12,8 +12,7 @@ const ACTION_LABELS: Readonly<Record<string, string>> = {
   startUsageWindow: 'bắt đầu phiên',
   readLimits: 'đọc hạn mức',
   readTokenUsage: 'đọc token usage',
-  openTerminal: 'mở Claude',
-  continueSession: 'tiếp tục session',
+  openProject: 'mở Claude bằng',
   logout: 'đăng xuất',
   remove: 'xoá',
 };
@@ -83,8 +82,6 @@ export const ERROR_MESSAGES_VI: MessageTable = {
   ACTION_NOT_ALLOWED: ({ action, state }) => `Không thể ${ACTION_LABELS[action] ?? action} khi account ${STATE_LABELS[state] ?? state}.`,
 
   USAGE_ONLY_FOR_ACTIVE: () => 'Token usage đọc từ ~/.claude, chỉ có ở account đang dùng.',
-  TERMINAL_ONLY_FOR_ACTIVE: () => 'Chỉ mở Claude bằng account đang dùng. Bấm "Chuyển sang" trước.',
-  UNKNOWN_TERMINAL_MODE: ({ mode }) => `Không có chế độ mở Claude "${mode}"`,
   WORK_DIR_NOT_FOUND: ({ dir }) => `Thư mục không tồn tại: ${dir}`,
   ACTIVATION_RUNNING: () => 'Account này đang được activate, chờ chút.',
   ACTIVE_ACCOUNT_LOGIN: () => 'Account đang dùng đã đăng nhập trong ~/.claude, không đăng nhập lại ở đây.',
@@ -122,8 +119,8 @@ export const ERROR_MESSAGES_VI: MessageTable = {
 
   PROJECT_PATH_NOT_ABSOLUTE: () => 'Cần đường dẫn tuyệt đối tới thư mục dự án.',
   PROJECT_DIR_NOT_FOUND: ({ dir }) => `Thư mục không tồn tại: ${dir}`,
-  PROJECT_DIR_IS_DRIVE_ROOT: () => 'Không dùng gốc ổ đĩa làm dự án.',
-  PROJECT_DIR_IS_HOME: () => 'Không dùng thư mục home làm dự án.',
+  PROJECT_DIR_IS_DRIVE_ROOT: () => 'Không dùng cả ổ đĩa: hãy chọn đúng thư mục làm việc.',
+  PROJECT_DIR_IS_HOME: () => 'Không dùng thư mục home hay thư mục chứa nó: hãy chọn đúng thư mục làm việc.',
   SETTINGS_FILE_INVALID: ({ file }) => `File không phải JSON hợp lệ, không sửa để tránh mất dữ liệu: ${file}`,
   PROJECT_MEMORY_NOT_ENABLED: () => 'Dự án này chưa bật memory dùng chung.',
   PROJECT_NOT_FOUND: () => 'Project không tồn tại (có thể đã bị bỏ khỏi danh sách).',

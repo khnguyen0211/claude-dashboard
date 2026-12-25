@@ -32,7 +32,7 @@
 | Nút Switch tài khoản (preview) | `GET /api/accounts/:id/switch-preview` | ❌ Không — list process OS |
 | Nút Switch tài khoản (execute) | `POST /api/accounts/:id/switch` | ✅ Kill Claude processes; move token files |
 | Nút Bắt đầu phiên (Activate) | `POST /api/accounts/:id/activate` | ✅ Chạy `claude -p "Hi"` (Haiku) |
-| Nút Mở terminal | `POST /api/accounts/:id/terminal` | ✅ Mở terminal với `claude --dangerously-skip-permissions` |
+| Nút Open Claude / Resume a session | `POST /api/folders/open` | ✅ Hỏi thư mục + account, rồi mở terminal với `claude --dangerously-skip-permissions` |
 | Popup Connect Account (thêm tài khoản) — bắt đầu draft | `POST /api/accounts` | ❌ Không |
 | Popup Connect Account — login | `POST /api/accounts/:id/login` + `GET /api/accounts/:id/login` + `POST /api/accounts/:id/login/code` + `POST /api/accounts/:id/login/cancel` | ✅ Chạy `claude auth login` |
 | Popup Connect Account — commit/discard | `POST /api/accounts/:id/commit` / `POST /api/accounts/:id/discard` | ❌ Không |
@@ -218,15 +218,12 @@
 - **Step 3**: Parse response; lưu activation record
 - Return `Activation { ...}`
 
-#### `POST /api/accounts/:id/terminal`
-- **Step 1**: Validate `mode` ∈ `{ run, continue, login }`
-- **Step 2**: `assertAllowed(state, TERMINAL_ACTIONS[mode])`
+#### `POST /api/folders/open`
+- **Step 1**: Kiểm thư mục (`ProjectFolders.inspect`): từ chối home, thư mục chứa home, cả ổ đĩa, thư mục không có
+- **Step 2**: Account (`LaunchAccounts.resolve`): của máy, hoặc account khác chạy song song
 - **Step 3**: `lock.holder()` → từ chối nếu đang switch
-- **Step 4**: `terminal.launch(target, mode, cwd)`:
-  - `run` → mở Windows Terminal / PowerShell với `claude --dangerously-skip-permissions`
-  - `continue` → mở với `claude --continue`
-  - `login` → mở với `claude auth login`
-- Return `TerminalLaunch { terminal, cwd }`
+- **Step 4**: `terminal.open`: `new` → conversation mới; `choose` → `claude --resume` (picker của Claude Code)
+- Return `OpenFolderResult { cwd, accountEmail }`
 
 #### Login flow: `POST /api/accounts/:id/login`
 - **Step 1**: `assertAllowed(state, 'login')`

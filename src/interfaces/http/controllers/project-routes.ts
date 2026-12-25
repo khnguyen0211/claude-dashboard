@@ -3,6 +3,7 @@
 import type { AddProject } from '../../../application/projects/add-project.ts';
 import type { BrowseProject } from '../../../application/projects/browse-project.ts';
 import type { LaunchProject, LaunchRequest } from '../../../application/projects/launch-project.ts';
+import type { OpenFolder } from '../../../application/projects/open-folder.ts';
 import type { PickProjectFolder } from '../../../application/projects/pick-project-folder.ts';
 import type { ProjectQueries } from '../../../application/projects/project-queries.ts';
 import type { RemoveProject } from '../../../application/projects/remove-project.ts';
@@ -18,6 +19,7 @@ export interface ProjectRouteDeps {
   readonly updateProject: Pick<UpdateProject, 'execute'>;
   readonly removeProject: Pick<RemoveProject, 'execute'>;
   readonly launchProject: Pick<LaunchProject, 'execute'>;
+  readonly openFolder: Pick<OpenFolder, 'execute'>;
   readonly pickProjectFolder: Pick<PickProjectFolder, 'execute'>;
   readonly browseProject: Pick<BrowseProject, 'tree' | 'file' | 'open'>;
 }
@@ -34,6 +36,15 @@ export function registerProjectRoutes(router: Router, d: ProjectRouteDeps): void
     // The computer's folder dialog (instead of typing a path); { path: null } = cancelled
     .post('/api/projects/pick-folder', async (ctx) => ok(await d.pickProjectFolder.execute(optionalString(await ctx.body(), 'start'))))
     .post('/api/projects/inspect', async (ctx) => ok(d.projectQueries.inspectPath(requiredString(await ctx.body(), 'path'))))
+    // "Open Claude" / "Resume a session": any usable folder, a project or not; never a default one (decision 92)
+    .post('/api/folders/open', async (ctx) => {
+      const body = await ctx.body();
+      const mode = requiredString(body, 'mode');
+      if (mode !== 'new' && mode !== 'choose') throw new DomainError('INVALID_REQUEST');
+      return ok(
+        await d.openFolder.execute({ path: requiredString(body, 'path'), mode, accountId: optionalString(body, 'accountId') ?? null }),
+      );
+    })
     .post('/api/projects', async (ctx) => {
       const body = await ctx.body();
       const id = d.addProject.execute({

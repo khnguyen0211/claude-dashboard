@@ -47,7 +47,7 @@ test('state is derived: draft, active (its uuid is live), ready, disconnected, m
 });
 
 test('policy mirrors the dashboard: what each state may do', () => {
-  assert.deepEqual(allowedActions('active'), ['readLimits', 'readTokenUsage', 'openTerminal', 'continueSession', 'openProject', 'logout']);
+  assert.deepEqual(allowedActions('active'), ['readLimits', 'readTokenUsage', 'openProject', 'logout']);
   assert.deepEqual(allowedActions('ready'), ['switch', 'startUsageWindow', 'readLimits', 'openProject', 'logout', 'remove']);
   assert.deepEqual(allowedActions('disconnected'), ['login', 'remove']);
   assert.deepEqual(allowedActions('mismatch'), ['login', 'remove']);
@@ -69,7 +69,6 @@ test('refusals are the specific domain errors the UI already explains', () => {
   assert.equal(refusal('ready', 'commit'), 'ACCOUNT_ALREADY_SAVED');
   assert.equal(refusal('draft', 'remove'), 'ACTION_NOT_ALLOWED');
   assert.equal(refusal('ready', 'readTokenUsage'), 'USAGE_ONLY_FOR_ACTIVE');
-  assert.equal(refusal('ready', 'openTerminal'), 'TERMINAL_ONLY_FOR_ACTIVE');
   assert.equal(refusal('disconnected', 'startUsageWindow'), 'ACCOUNT_NOT_CONNECTED');
   assert.equal(refusal('ready', 'switch'), null);
   // A project opens with the machine's account, or another connected one side by side (plans/16)

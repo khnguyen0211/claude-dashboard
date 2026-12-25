@@ -2,8 +2,15 @@
 // warning is worth the owner's attention.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { AccountView, LimitsReading } from '../../../web/shared/api-types.ts';
-import { cacheWarning, choiceNote, launchChoices, launchTitle, type LaunchQuestion } from '../../../web/projects/launch-view.ts';
+import type { AccountView, LimitsReading, ProjectView } from '../../../web/shared/api-types.ts';
+import {
+  cacheWarning,
+  choiceNote,
+  folderChoices,
+  launchChoices,
+  launchTitle,
+  type LaunchQuestion,
+} from '../../../web/projects/launch-view.ts';
 
 const acc = (id: string, state: AccountView['state'], allowed = true) =>
   ({ id, email: `${id}@example.com`, state, allowedActions: allowed ? ['openProject'] : [] }) as unknown as AccountView;
@@ -61,4 +68,22 @@ test("cache warning: never for a new conversation; when the account differs from
   assert.equal(cacheWarning(ask('fork'), a), '', 'not known: the machine account is the usual one');
   assert.match(cacheWarning(ask('fork'), b), /của account khác.*Copy to/);
   assert.equal(launchTitle(ask('turn-branch')), 'Rẽ nhánh conversation · shop');
+});
+
+test('no project: the popup is named after the button; projects first, then folders Claude Code opened, each once', () => {
+  assert.equal(launchTitle({ project: null, mode: 'new' }), 'Mở Claude');
+  assert.equal(launchTitle({ project: null, mode: 'choose' }), 'Tiếp tục session');
+  const project = (path: string, usable = true) =>
+    ({ path, lastUsedAt: null, allowedActions: usable ? ['launch'] : ['edit'] }) as unknown as ProjectView;
+  const list = folderChoices(
+    [project('C:/work/shop'), project('C:/gone', false)],
+    [
+      { path: 'c:/work/SHOP', lastUsedAt: null },
+      { path: 'C:/work/blog', lastUsedAt: null },
+    ],
+  );
+  assert.deepEqual(
+    list.map((c) => c.path),
+    ['C:/work/shop', 'C:/work/blog'],
+  );
 });

@@ -1,13 +1,15 @@
 // The "which account?" popup of a launch (plans/16): what it lists and when it is worth asking. Pure, unit-tested in Node
 // (test/unit/web/launch-view.test.ts). Who may open a project is the server's answer (`allowedActions`), never derived here.
-import type { AccountView, LimitsReading, ProjectView } from '../shared/api-types.ts';
+import type { AccountView, FolderSuggestion, LimitsReading, ProjectView } from '../shared/api-types.ts';
 import { clockTime } from '../shared/account-format.ts';
 import { tr } from '../shared/i18n.ts';
 import { machineAccount } from './projects-store.ts';
 
 export interface LaunchQuestion {
-  readonly project: Pick<ProjectView, 'name'>;
-  readonly mode: 'new' | 'resume' | 'fork' | 'turn-branch';
+  /** null = no project: the popup asks for the folder too. */
+  readonly project: Pick<ProjectView, 'name'> | null;
+  /** choose = Claude Code's own list of conversations. */
+  readonly mode: 'new' | 'resume' | 'fork' | 'turn-branch' | 'choose';
   /** Of the conversation: the account the dashboard last opened it with; null = not known. */
   readonly lastAccountEmail?: string | null;
 }
@@ -48,9 +50,20 @@ const TITLES: Readonly<Record<LaunchQuestion['mode'], string>> = {
   resume: tr('Resume the conversation', 'Tiếp tục conversation'),
   fork: tr('Copy of the conversation', 'Bản sao conversation'),
   'turn-branch': tr('Branch of the conversation', 'Rẽ nhánh conversation'),
+  choose: tr('Resume a session', 'Tiếp tục session'),
 };
 
-export const launchTitle = (q: LaunchQuestion): string => `${TITLES[q.mode]} · ${q.project.name}`;
+export function launchTitle(q: LaunchQuestion): string {
+  if (q.project) return `${TITLES[q.mode]} · ${q.project.name}`;
+  return q.mode === 'choose' ? TITLES.choose : tr('Open Claude', 'Mở Claude');
+}
+
+/** What the folder can be chosen from in one click: the projects whose folder is there, then folders Claude Code opened. */
+export function folderChoices(projects: readonly ProjectView[], opened: readonly FolderSuggestion[]): FolderSuggestion[] {
+  const own = projects.filter((p) => p.allowedActions.includes('launch')).map((p) => ({ path: p.path, lastUsedAt: p.lastUsedAt }));
+  const known = new Set(own.map((p) => p.path.toLowerCase()));
+  return [...own, ...opened.filter((o) => !known.has(o.path.toLowerCase()))];
+}
 
 /** Under an account's name: what the owner should know before choosing it; '' = nothing. */
 export function choiceNote(c: LaunchChoice, terminals: number): string {

@@ -12,16 +12,14 @@ export type AccountAction =
   | 'startUsageWindow'
   | 'readLimits'
   | 'readTokenUsage'
-  | 'openTerminal'
-  | 'continueSession'
-  | 'openProject' // a project's terminal: also side by side with the machine's account (plans/16)
+  | 'openProject' // a terminal in a chosen folder: also side by side with the machine's account (plans/16)
   | 'logout'
   | 'remove';
 
 const ALLOWED: { readonly [S in AccountState]: readonly AccountAction[] } = {
   draft: ['login', 'commit', 'discard'],
   // Its token is THE token of the machine: never removed or re-logged in from here
-  active: ['readLimits', 'readTokenUsage', 'openTerminal', 'continueSession', 'openProject', 'logout'],
+  active: ['readLimits', 'readTokenUsage', 'openProject', 'logout'],
   ready: ['switch', 'startUsageWindow', 'readLimits', 'openProject', 'logout', 'remove'],
   disconnected: ['login', 'remove'],
   mismatch: ['login', 'remove'],
@@ -39,8 +37,6 @@ const REFUSAL: Partial<Record<AccountAction, (state: AccountState) => DomainErro
   login: (s) =>
     new DomainError(s === 'active' ? 'ACTIVE_ACCOUNT_LOGIN' : 'ACTION_NOT_ALLOWED', s === 'active' ? {} : { action: 'login', state: s }),
   readTokenUsage: () => new DomainError('USAGE_ONLY_FOR_ACTIVE'),
-  openTerminal: () => new DomainError('TERMINAL_ONLY_FOR_ACTIVE'),
-  continueSession: () => new DomainError('TERMINAL_ONLY_FOR_ACTIVE'),
   openProject: () => new DomainError('ACCOUNT_NOT_CONNECTED'),
   startUsageWindow: () => new DomainError('ACCOUNT_NOT_CONNECTED'),
   readLimits: () => new DomainError('ACCOUNT_NOT_CONNECTED'),

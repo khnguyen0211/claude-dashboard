@@ -12,6 +12,8 @@ import type {
   FolderSuggestion,
   LaunchRequest,
   LaunchResult,
+  OpenFolderRequest,
+  OpenFolderResult,
   LimitsReading,
   MarkChange,
   PathInspection,
@@ -24,8 +26,6 @@ import type {
   LoginView,
   SwitchPreview,
   SwitchResult,
-  TerminalLaunch,
-  TerminalMode,
   TokenUsageSummary,
   TurnPageView,
   UsageLimitsReport,
@@ -103,13 +103,12 @@ export class ApiClient {
   switchPreview = (id: string) => this.request<SwitchPreview>(`/api/accounts/${id}/switch-preview`);
   switchTo = (id: string, confirmedPids: readonly number[]) => this.request<SwitchResult>(`/api/accounts/${id}/switch`, { confirmedPids });
   startUsageWindow = (id: string) => this.request<Activation>(`/api/accounts/${id}/activate`, {});
-  openTerminal = (id: string, mode: TerminalMode, cwd: string) =>
-    this.request<TerminalLaunch>(`/api/accounts/${id}/terminal`, { mode, cwd });
   logout = (id: string) => this.request<{ message: string }>(`/api/accounts/${id}/logout`, {});
 
   // Web login (`claude auth login` on the server)
   loginStatus = (id: string) => this.request<LoginView>(`/api/accounts/${id}/login`);
   startLogin = (id: string, email: string | undefined) => this.request<LoginView>(`/api/accounts/${id}/login`, { email });
+  openLoginTerminal = (id: string) => this.request<{ ok: true }>(`/api/accounts/${id}/login/terminal`, {});
   submitLoginCode = (id: string, code: string) => this.request<LoginView>(`/api/accounts/${id}/login/code`, { code });
   cancelLogin = (id: string) => this.request<LoginView>(`/api/accounts/${id}/login/cancel`, {});
 
@@ -125,6 +124,7 @@ export class ApiClient {
   addProject = (input: ProjectInput) => this.request<ProjectView>('/api/projects', input);
   updateProject = (id: string, changes: ProjectInput) => this.request<ProjectView>(`/api/projects/${id}/update`, changes);
   removeProject = (id: string) => this.request<{ ok: true }>(`/api/projects/${id}/remove`, {});
+  openFolder = (request: OpenFolderRequest) => this.request<OpenFolderResult>('/api/folders/open', request);
   launchProject = (id: string, request: LaunchRequest) => this.request<LaunchResult>(`/api/projects/${id}/launch`, request);
 
   // A project's conversations (Claude Code's transcripts, indexed on the server)

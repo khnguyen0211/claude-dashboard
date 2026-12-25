@@ -14,6 +14,7 @@ import { AccountChip } from '../projects/components/account-chip.ts';
 import { LaunchDialog } from '../projects/components/launch-dialog.ts';
 import { ProjectFormDialog } from '../projects/components/project-form-dialog.ts';
 import { SettingsDialog } from '../projects/components/settings-dialog.ts';
+import { wireOpenFolder } from '../projects/open-folder.ts';
 import { ProjectsData } from '../projects/projects-data.ts';
 import { createProjectsStore } from '../projects/projects-store.ts';
 import { AdminData, loadKnownFigures } from './admin-data.ts';
@@ -98,6 +99,7 @@ const actions = wireAccountActions({
     if (page === 'accounts') history.replaceState(null, '', accountUrl(id));
   },
   switchNote: (to) => switchPair(accounts.state, to),
+  openFolder: wireOpenFolder({ api, dialog: launching, toast, opened: () => void loadProjects() }),
 });
 
 // ---- the frame ----

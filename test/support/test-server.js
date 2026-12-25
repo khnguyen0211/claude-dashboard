@@ -1,7 +1,7 @@
 // Runs the real app (src/composition-root.ts) on a random port with fake collaborators:
 // - auth: a switchable session + a step-up check that accepts `{ ok: true }` and records purposes
 // - sessionManager: a fixed list of "running Claude Code processes"; stop only records the plan
-// - terminal: records launches (Accounts buttons) and opens (projects) instead of opening a window
+// - terminal: records login windows (`terminals`) and opened folders (`opened`) instead of opening a window
 // Import AFTER Sandbox#activate(): the app reads its data paths at import time.
 import http from 'node:http';
 import { DomainError } from '../../src/domain/shared/domain-error.ts';
@@ -55,9 +55,8 @@ export async function startTestServer({ auth = fakeAuth(), sessionManager = fake
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
   const terminal = {
-    launch(target, mode, cwd) {
-      terminals.push({ id: target.id, mode, cwd });
-      return { mode, cwd: cwd || null, title: `Claude - ${target.profile?.email || target.id}` };
+    openLogin(target) {
+      terminals.push({ id: target.id, envConfigDir: target.envConfigDir });
     },
     async open(request) {
       opened.push(request);
