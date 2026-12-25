@@ -13,7 +13,13 @@ const now = () => Math.floor(Date.now() / 1000);
 
 function sandbox() {
   const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cache-guard-'));
-  const env = { ...process.env, CACHE_GUARD_STATE_DIR: stateDir, CACHE_GUARD_OFF: '', CACHE_GUARD_MIN_TOKENS: '' };
+  const env = {
+    ...process.env,
+    CACHE_GUARD_STATE_DIR: stateDir,
+    CLAUDE_CONFIG_DIR: stateDir,
+    CACHE_GUARD_OFF: '',
+    CACHE_GUARD_MIN_TOKENS: '',
+  };
   const run = (script: string, input: unknown, extraEnv: Record<string, string> = {}) => {
     const r = spawnSync(process.execPath, [path.join(DIR, script)], {
       input: typeof input === 'string' ? input : JSON.stringify(input),

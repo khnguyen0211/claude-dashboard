@@ -22,7 +22,21 @@ export function snapshotFromStatus(status, nowSec) {
   };
 }
 
-export const isCold = (snapshot, nowSec) => snapshot.expiresAt === null || nowSec >= snapshot.expiresAt;
+/**
+ * The snapshot with the account whose cache it describes (plans/16 §3.2). A new expiry = a new response, so the account
+ * signed in now; the same expiry = still the last response, whatever account the terminal uses since.
+ */
+export function withAccount(snapshot, saved, account) {
+  const responded = snapshot.expiresAt !== null && snapshot.expiresAt !== (saved?.expiresAt ?? null);
+  return { ...snapshot, account: (responded ? account : (saved?.account ?? account)) ?? null };
+}
+
+/** The cache belongs to another account: caches are never shared between organizations (prompt-caching docs). */
+export const isOtherAccount = (snapshot, account) => Boolean(snapshot.account && account && snapshot.account !== account);
+
+/** Nothing left to reuse: expired, or another account's (`account` = the one signed in now; unknown = by time only). */
+export const isCold = (snapshot, nowSec, account = null) =>
+  isOtherAccount(snapshot, account) || snapshot.expiresAt === null || nowSec >= snapshot.expiresAt;
 
 export const hashPrompt = (prompt) => createHash('sha256').update(String(prompt).trim()).digest('hex');
 
@@ -30,17 +44,17 @@ export const hashPrompt = (prompt) => createHash('sha256').update(String(prompt)
  * What to do with a submitted prompt.
  * @returns {{action: 'allow'} | {action: 'allow-confirmed'} | {action: 'block', message: string, block: {promptHash: string, at: number}}}
  */
-export function decidePrompt({ snapshot, lastBlock, prompt, nowSec, minTokens = DEFAULT_MIN_TOKENS }) {
+export function decidePrompt({ snapshot, lastBlock, prompt, nowSec, minTokens = DEFAULT_MIN_TOKENS, account = null }) {
   const text = String(prompt ?? '').trim();
   if (text.startsWith('/')) return { action: 'allow' }; // /clear, /compact… are the way out, never in the way
-  if (!snapshot || !isCold(snapshot, nowSec)) return { action: 'allow' };
+  if (!snapshot || !isCold(snapshot, nowSec, account)) return { action: 'allow' };
   if (snapshot.recacheTokens === null || snapshot.recacheTokens < minTokens) return { action: 'allow' };
 
   const promptHash = hashPrompt(text);
   if (lastBlock && lastBlock.promptHash === promptHash && nowSec - lastBlock.at <= CONFIRM_WINDOW_SEC) {
     return { action: 'allow-confirmed' };
   }
-  return { action: 'block', message: warningText(snapshot, nowSec), block: { promptHash, at: nowSec } };
+  return { action: 'block', message: warningText(snapshot, nowSec, account), block: { promptHash, at: nowSec } };
 }
 
 /** "3 giờ 12 phút", "45 phút", "dưới 1 phút". */
@@ -55,15 +69,17 @@ export function formatDuration(seconds) {
 
 export const formatTokens = (tokens) => (tokens >= 1000 ? `${Math.round(tokens / 1000).toLocaleString('en-US')}K` : `${tokens}`);
 
-function idleText(snapshot, nowSec) {
+function coldText(snapshot, nowSec, account) {
+  if (isOtherAccount(snapshot, account))
+    return 'Terminal này dùng account khác với lượt trước của conversation: cache của account kia không dùng lại được.';
   const ttlSec = TTL_SECONDS[snapshot.ttl];
   if (!ttlSec || snapshot.expiresAt === null) return 'Cache đã nguội.';
   return `Cache đã nguội: nghỉ ${formatDuration(nowSec - (snapshot.expiresAt - ttlSec))}, quá TTL ${snapshot.ttl}.`;
 }
 
-export function warningText(snapshot, nowSec) {
+export function warningText(snapshot, nowSec, account = null) {
   return [
-    `⚠ ${idleText(snapshot, nowSec)}`,
+    `⚠ ${coldText(snapshot, nowSec, account)}`,
     `Gửi prompt này sẽ ghi lại ~${formatTokens(snapshot.recacheTokens)} token vào cache (một lượt như vậy từng ăn 14% hạn mức phiên).`,
     'Chọn một:',
     '  • /clear rồi bảo Claude đọc handoff: rẻ nhất nếu đã có handoff',
@@ -76,13 +92,14 @@ const ANSI = { green: '\x1b[32m', yellow: '\x1b[33m', red: '\x1b[31m', dim: '\x1
 const paint = (color, text) => `${ANSI[color]}${text}${ANSI.reset}`;
 
 /** The cache part of the status line. */
-export function cacheSegment(snapshot, nowSec, minTokens = DEFAULT_MIN_TOKENS) {
+export function cacheSegment(snapshot, nowSec, minTokens = DEFAULT_MIN_TOKENS, account = null) {
   if (!snapshot) return paint('dim', '· cache: chưa có dữ liệu');
   const size = snapshot.recacheTokens === null ? '' : ` · ${formatTokens(snapshot.recacheTokens)}`;
-  if (isCold(snapshot, nowSec)) {
-    if (snapshot.recacheTokens === null) return paint('dim', '○ cache nguội');
+  if (isCold(snapshot, nowSec, account)) {
+    const why = isOtherAccount(snapshot, account) ? ' · khác account' : '';
+    if (snapshot.recacheTokens === null) return paint('dim', `○ cache nguội${why}`);
     const color = snapshot.recacheTokens >= minTokens ? 'red' : 'dim';
-    return paint(color, `○ cache nguội · lượt tới ghi lại ${formatTokens(snapshot.recacheTokens)}`);
+    return paint(color, `○ cache nguội${why} · lượt tới ghi lại ${formatTokens(snapshot.recacheTokens)}`);
   }
   const left = snapshot.expiresAt - nowSec;
   if (left <= NEAR_EXPIRY_SEC) return paint('yellow', `◐ cache sắp nguội · còn ${formatDuration(left)}${size}`);
@@ -90,9 +107,9 @@ export function cacheSegment(snapshot, nowSec, minTokens = DEFAULT_MIN_TOKENS) {
 }
 
 /** Whole status line: model · folder · cache. */
-export function statusLine(status, snapshot, nowSec, minTokens) {
+export function statusLine(status, snapshot, nowSec, minTokens, account = null) {
   const dir = String(status?.workspace?.current_dir ?? status?.cwd ?? '');
   const folder = dir.split(/[\\/]/).filter(Boolean).pop() ?? '';
   const parts = [status?.model?.display_name, folder].filter(Boolean).map((p) => paint('dim', p));
-  return [...parts, cacheSegment(snapshot, nowSec, minTokens)].join(paint('dim', ' · '));
+  return [...parts, cacheSegment(snapshot, nowSec, minTokens, account)].join(paint('dim', ' · '));
 }

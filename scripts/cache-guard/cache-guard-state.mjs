@@ -1,7 +1,9 @@
 // Cache guard state: one small JSON per session, written by the status line (the only place Claude Code hands out
 // `prompt_cache`) and read by the UserPromptSubmit hook (whose input does not carry it). Lives next to the installed
-// scripts, `<claude dir>/hooks/cache-guard/state/`; CACHE_GUARD_STATE_DIR overrides it (tests, sandboxes).
+// scripts (`~/.claude/hooks/cache-guard/state/`), so terminals of every account share it: a conversation continued with
+// another account finds what the first one recorded (plans/16 §3.2). CACHE_GUARD_STATE_DIR overrides it (tests, sandboxes).
 // The claude dir is ~/.claude, or CLAUDE_CONFIG_DIR when set (documented: code.claude.com/docs/en/settings).
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -13,7 +15,23 @@ export function claudeDir(env = process.env) {
 }
 
 export function stateDir(env = process.env) {
-  return env.CACHE_GUARD_STATE_DIR || path.join(claudeDir(env), 'hooks', 'cache-guard', 'state');
+  return env.CACHE_GUARD_STATE_DIR || path.join(import.meta.dirname, 'state');
+}
+
+/**
+ * Which account this terminal is signed in to, as a short hash (never the id itself), or null when unknown. Claude Code
+ * keeps the account's details in its state file (claude-directory docs); the field names are not documented (seen
+ * 2.1.358), so a change only takes the guard back to judging by time. Caches are per organization, hence that id first.
+ */
+export function currentAccount(env = process.env) {
+  try {
+    const file = path.join(env.CLAUDE_CONFIG_DIR || os.homedir(), '.claude.json');
+    const { organizationUuid, accountUuid } = JSON.parse(fs.readFileSync(file, 'utf8')).oauthAccount;
+    const id = organizationUuid || accountUuid;
+    return id ? createHash('sha256').update(id).digest('hex').slice(0, 16) : null;
+  } catch {
+    return null;
+  }
 }
 
 // Session ids are UUIDs; anything else must never become a path.
