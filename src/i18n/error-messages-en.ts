@@ -68,6 +68,9 @@ export const ERROR_MESSAGES_EN: MessageTable = {
   LEGACY_DATA_NOT_MERGED: ({ vaultDir }) =>
     `The vault ${vaultDir} still holds old data (conversations, history) that is not merged into ~/.claude. Switch accounts once to merge it, then remove the vault.`,
   ACCOUNT_NOT_CONNECTED: () => 'This account is not connected to Claude.',
+  ACCOUNT_IN_USE: ({ count }) => `${count} Claude Code session(s) are running with this account. Close them first.`,
+  ACCOUNT_WORKSPACE_NOT_READY: ({ dir }) =>
+    `Could not prepare ${dir} for this account: another program is using a file in it. Close it and try again.`,
   ACCOUNT_QUERY_AMBIGUOUS: ({ query, known }) => `"${query}" matches several accounts: ${known}`,
   ACCOUNT_QUERY_NO_MATCH: ({ query, known }) => `There is no account "${query}". Known: ${known}`,
   ACTION_NOT_ALLOWED: ({ action, state }) =>

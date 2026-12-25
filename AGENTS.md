@@ -6,8 +6,8 @@ touches their topic. Code and comments in English; docs in Vietnamese; UI and er
 
 ## What this is
 A local, single-owner web app (Windows, Node 24) to run several Claude Code accounts on one machine:
-**one active account for the whole machine** (its token in `~/.claude`), the others parked in vaults
-`~/.claude-<id>`; switch between them, see real `/usage` limits and token usage, share project memory.
+**one active account for the whole machine** (its token in `~/.claude`), the others in vaults
+`~/.claude-<id>`; switch between them, or open a project with another one side by side (decision 87), see real `/usage` limits and token usage, share project memory.
 Gated by a Windows Hello passkey. Also a personal "workspace home" page (`/`) with app tiles.
 Vision, users, non-goals: `docs/project-overview-pdr.md`.
 

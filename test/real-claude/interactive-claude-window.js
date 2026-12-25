@@ -49,10 +49,11 @@ export const turnEnded = (lines) => {
 /**
  * Opens `claude --dangerously-skip-permissions --model haiku <args>` in `cwd`, waits until `done()` is
  * truthy (then a short settle so Claude finishes writing), and closes the window. `marker` must be unique.
+ * `envConfigDir`: another account's own config folder (plans/16); null = the machine's account.
  */
-export async function runInteractive({ cwd, args, marker, done, timeoutMs = 120_000 }) {
+export async function runInteractive({ cwd, args, marker, done, timeoutMs = 120_000, envConfigDir = null }) {
   const command = [`$Host.UI.RawUI.WindowTitle = '${marker}'`, `claude ${SKIP_PERMISSIONS_FLAG} --model haiku ${args}`].join('; ');
-  openConsoleWindow({ title: marker, command, cwd, env: claudeEnvFor({ envConfigDir: null }), noProfile: true });
+  openConsoleWindow({ title: marker, command, cwd, env: claudeEnvFor({ envConfigDir }), noProfile: true });
   try {
     await waitFor(done, timeoutMs, `${marker}: ${args}`);
     await new Promise((r) => setTimeout(r, SETTLE_MS));

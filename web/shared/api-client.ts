@@ -89,6 +89,8 @@ export class ApiClient {
 
   // Accounts
   accounts = () => this.request<AccountView[]>('/api/accounts');
+  /** Account id -> conversations open with it right now. */
+  accountsRunning = () => this.request<Record<string, number>>('/api/accounts/running');
   accountStatus = (id: string) => this.request<AccountView>(`/api/accounts/${id}/status`);
   startDraft = () => this.request<{ id: string }>('/api/accounts', {});
   commitDraft = (id: string) => this.request<AccountView>(`/api/accounts/${id}/commit`, {});

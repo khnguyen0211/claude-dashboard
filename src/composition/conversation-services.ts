@@ -12,10 +12,10 @@ import type { EventPublisher } from '../application/ports/event-bus.ts';
 import type { LaunchLog } from '../application/ports/launch-log.ts';
 import type { MachineLockPort } from '../application/ports/machine-lock.ts';
 import type { ProjectFolders } from '../application/ports/project-folders.ts';
-import type { ConfigOwner } from '../application/ports/project-memory.ts';
 import type { ProjectRepository } from '../application/ports/project-repository.ts';
 import type { TerminalLauncher } from '../application/ports/terminal-launcher.ts';
 import type { TurnBrancher } from '../application/ports/turn-brancher.ts';
+import type { LaunchAccounts } from '../application/projects/launch-account.ts';
 import { LaunchProject } from '../application/projects/launch-project.ts';
 import { CachedRunningSessions } from '../infrastructure/claude-code/cached-running-sessions.ts';
 import { FsTranscriptStore } from '../infrastructure/claude-code/conversations/fs-transcript-store.ts';
@@ -33,8 +33,7 @@ export interface ConversationServiceDeps {
   readonly accounts: Pick<AccountRepository, 'findById'>;
   readonly claudeSessions: Pick<ClaudeSessionManager, 'list'>;
   readonly configs: Pick<ClaudeConfigs, 'live'>;
-  /** Who ~/.claude belongs to (AccountReader.configOwner). */
-  readonly owner: () => ConfigOwner;
+  readonly launchAccounts: LaunchAccounts;
   readonly lock: Pick<MachineLockPort, 'holder'>;
   readonly terminal: Pick<TerminalLauncher, 'open'>;
   readonly settings: Pick<AppSettings, 'all'>;
@@ -70,7 +69,7 @@ export function composeConversationServices(d: ConversationServiceDeps) {
     launchProject: new LaunchProject({
       projects,
       folders,
-      owner: d.owner,
+      accounts: d.launchAccounts,
       lock: d.lock,
       conversations: conversationQueries,
       index,

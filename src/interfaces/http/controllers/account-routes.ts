@@ -2,6 +2,7 @@
 // one use case, returns its result. No business rule here (they live in AccountPolicy / use cases).
 import type { AccountQueries } from '../../../application/accounts/account-queries.ts';
 import type { AccountSessionActions } from '../../../application/accounts/account-session-actions.ts';
+import type { RunningAccounts } from '../../../application/accounts/running-accounts.ts';
 import type { AccountUsage } from '../../../application/accounts/account-usage.ts';
 import type { ConnectAccount } from '../../../application/accounts/connect-account.ts';
 import type { RemoveAccount } from '../../../application/accounts/remove-account.ts';
@@ -19,6 +20,7 @@ export interface AccountRouteDeps {
     'startLogin' | 'submitLoginCode' | 'loginStatus' | 'cancelLogin' | 'logout' | 'openTerminal'
   >;
   readonly usage: Pick<AccountUsage, 'limits' | 'tokenUsage' | 'lastKnownLimits' | 'limitHistory'>;
+  readonly runningAccounts: Pick<RunningAccounts, 'counts'>;
   readonly remove: Pick<RemoveAccount, 'execute'>;
   readonly startUsageWindow: Pick<StartUsageWindow, 'execute'>;
   readonly switching: Pick<SwitchAccount, 'preview' | 'execute'>;
@@ -29,6 +31,8 @@ export function registerAccountRoutes(router: Router, d: AccountRouteDeps): void
     // Connected accounts (active first) | a new draft for the "connect account" popup
     .get('/api/accounts', () => ok(d.queries.list()))
     .post('/api/accounts', () => ok(d.connect.startDraft()))
+    // Conversations open with each account right now (the machine's one, and accounts in terminals of their own)
+    .get('/api/accounts/running', async () => ok(await d.runningAccounts.counts()))
     .get('/api/accounts/:id/status', (ctx) => ok(d.queries.status(ctx.params.id as string)))
 
     // Draft lifecycle

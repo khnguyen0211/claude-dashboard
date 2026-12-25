@@ -15,7 +15,7 @@ refresh, copy sai là mất account; mỗi lần đổi phải đăng nhập l�
 
 ## Mục tiêu (theo thứ tự ưu tiên)
 1. **Không bao giờ mất token / account.** An toàn hơn tiện: thà khoá switch còn hơn làm sai.
-2. **Một account cho cả máy, đổi trong vài giây**: mọi terminal, VS Code, session mới dùng account đang chọn.
+2. **Một account mặc định cho cả máy, đổi trong vài giây**; mỗi terminal của project chọn được account khác để làm song song (quyết định 87).
 3. **Thấy đúng hạn mức của mọi account** (số của Anthropic qua `/usage`) để biết lúc nào nên đổi.
 4. **Giữ nguyên ngữ cảnh làm việc khi đổi account**: lịch sử, memory, trust, MCP, skills dùng chung.
 5. **Trải nghiệm đẹp, yên tĩnh, đáng tin**: mở ra là thấy ngay thứ cần, không nhiễu, không chờ trống.

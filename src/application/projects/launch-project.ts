@@ -1,12 +1,12 @@
-// Use case: open Claude Code in a project's folder, with the machine's account (single-active-account
-// model), in the terminal the owner chose. Order (plan 04 §2.2, plan 05 §5.9, plan 09 §3.1):
-//   policy (folder exists) -> an account is logged in to ~/.claude -> no switch running (rule 1)
+// Use case: open Claude Code in a project's folder, with the machine's account or another connected one in a terminal of its
+// own (launch-account.ts, plans/16), in the terminal app the owner chose. Order (plan 04 §2.2, plan 05 §5.9, plan 09 §3.1):
+//   policy (folder exists) -> the account may open a project -> no switch running (rule 1)
 //   -> which conversation: new = an id made here (--session-id); resume / fork = the one the owner chose in the list
 //      (decision 53: nothing guesses "the latest"), allowed by its state (conversation-policy: a running one asks
 //      first, a background one only copies); turn-branch = a NEW conversation cut after a chosen turn of it
 //      (launch-turn-branch.ts), then resumed -> where: the folder Claude Code keeps it under, else the project folder
 //      (Claude Code finds a session by id in any project since 2.1.223)
-//   -> open the terminal -> record the launch (project, account, conversation) -> ProjectLaunched
+//   -> another account: its config folder shares the owner's setup -> open the terminal -> record the launch (project, account, conversation) -> ProjectLaunched
 import { assertConversationAllowed, openAs, type IfRunning } from '../../domain/conversation/conversation-policy.ts';
 import { assertProjectAllowed, projectState } from '../../domain/project/project-policy.ts';
 import type { Project } from '../../domain/project/project.ts';
@@ -20,15 +20,17 @@ import type { EventPublisher } from '../ports/event-bus.ts';
 import type { LaunchLog, LaunchMode } from '../ports/launch-log.ts';
 import type { MachineLockPort } from '../ports/machine-lock.ts';
 import type { ProjectFolders } from '../ports/project-folders.ts';
-import type { ConfigOwner } from '../ports/project-memory.ts';
 import type { ProjectRepository } from '../ports/project-repository.ts';
 import type { ClaudeSessionSpec, TerminalLauncher } from '../ports/terminal-launcher.ts';
+import type { LaunchAccounts } from './launch-account.ts';
 import { makeTurnBranch, type MadeTurnBranch, type TurnBranchDeps } from './launch-turn-branch.ts';
 
-export type LaunchRequest =
+/** `accountId`: the account of this terminal; absent / null = the machine's. */
+export type LaunchRequest = { readonly accountId?: string | null } & (
   | { readonly mode: 'new' }
   | { readonly mode: 'resume' | 'fork'; readonly sessionId: string; readonly ifRunning?: IfRunning | null }
-  | { readonly mode: 'turn-branch'; readonly sessionId: string; readonly branchPoint: string };
+  | { readonly mode: 'turn-branch'; readonly sessionId: string; readonly branchPoint: string }
+);
 
 export interface LaunchResult {
   readonly mode: LaunchMode;
@@ -46,8 +48,7 @@ export interface LaunchResult {
 export interface LaunchProjectDeps {
   readonly projects: Pick<ProjectRepository, 'findById'>;
   readonly folders: Pick<ProjectFolders, 'exists'>;
-  /** Who ~/.claude belongs to (AccountReader.configOwner). */
-  readonly owner: () => ConfigOwner;
+  readonly accounts: Pick<LaunchAccounts, 'resolve' | 'prepare'>;
   readonly lock: Pick<MachineLockPort, 'holder'>;
   readonly conversations: Pick<ConversationQueries, 'get'>;
   readonly index: Pick<ConversationIndex, 'get'>;
@@ -80,19 +81,19 @@ export class LaunchProject {
     const project = d.projects.findById(id);
     if (!project) throw new DomainError('PROJECT_NOT_FOUND');
     assertProjectAllowed(projectState(d.folders.exists(project.path)), 'launch', project.path);
-    const owner = d.owner();
-    if (!owner.email) throw new DomainError('NO_ACTIVE_ACCOUNT');
+    const account = d.accounts.resolve(request.accountId ?? null);
     if (d.lock.holder()) throw new DomainError('SWITCH_IN_PROGRESS');
-    const accountId = owner.id === 'live' ? null : owner.id; // logged in as an account not saved in the dashboard
+    const { accountId } = account;
 
     const { session, cwd, branch } = await this.#what(project, request, accountId);
     const terminal = d.settings.all().terminal;
     try {
+      d.accounts.prepare(account);
       await d.launcher.open({
-        target: { id: owner.id, envConfigDir: null, profile: { email: owner.email } },
+        target: account.target,
         session,
         cwd,
-        title: project.name,
+        title: account.ownConfig ? `${project.name} · ${account.email}` : project.name, // which tab is which account
         terminal,
       });
     } catch (err) {
@@ -108,10 +109,16 @@ export class LaunchProject {
     const opened = session.kind === 'fork' ? session.copyId : session.sessionId;
     const at = (d.now?.() ?? new Date()).toISOString();
     d.launches.record({ projectId: project.id, accountId, sessionId: opened, mode, cwd, launchedAt: at });
-    d.events.publish({ type: 'ProjectLaunched', projectId: project.id, sessionId: opened, mode });
     const forkedFrom = session.kind === 'fork' ? session.sessionId : null;
     const branchedFrom = branch && request.mode === 'turn-branch' ? { sessionId: request.sessionId, turn: branch.turn } : null;
-    return { mode, sessionId: opened, cwd, terminal, accountEmail: owner.email, forkedFrom, branchedFrom };
+    d.events.publish({
+      type: 'ProjectLaunched',
+      projectId: project.id,
+      sessionId: opened,
+      mode,
+      copyOf: forkedFrom ?? branchedFrom?.sessionId ?? null,
+    });
+    return { mode, sessionId: opened, cwd, terminal, accountEmail: account.email, forkedFrom, branchedFrom };
   }
 
   /** Which conversation Claude Code opens and where: a new one in the project, or the chosen one where it lives. */
@@ -132,7 +139,7 @@ export class LaunchProject {
         {
           projectId: project.id,
           accountId,
-          target: { envConfigDir: null },
+          target: { envConfigDir: null }, // conversations live in ~/.claude, whichever account opens them
           sourceSessionId: chosen.sessionId,
           file: row.file,
           point: request.branchPoint,

@@ -13,7 +13,7 @@ import { DomainError } from '../../../src/domain/shared/domain-error.ts';
 import { DEFAULT_SETTINGS } from '../../../src/domain/settings/app-settings.ts';
 import { RecordingEvents } from '../../support/account-fakes.ts';
 import { FakeTurnBrancher, MemoryTurnBranchLog, turnBranchFailure } from '../../support/conversation-fakes.ts';
-import { FakeFolders, MemoryLaunches, MemoryProjects, RecordingLauncher } from '../../support/project-fakes.ts';
+import { FakeFolders, MemoryLaunches, MemoryProjects, RecordingLauncher, machineAccountOnly } from '../../support/project-fakes.ts';
 
 const CRM = 'C:\\work\\crm';
 const SOURCE = 'a0000000-0000-4000-8000-000000000001';
@@ -39,7 +39,7 @@ function setup(state: ConversationState = 'ready') {
   const launch = new LaunchProject({
     projects,
     folders,
-    owner: () => ({ id: 'a', email: 'a@x.com' }),
+    accounts: machineAccountOnly(() => ({ id: 'a', email: 'a@x.com' })),
     lock: { holder: () => null },
     conversations: { get: async () => view },
     index: { get: () => row },

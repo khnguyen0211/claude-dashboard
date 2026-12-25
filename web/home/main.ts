@@ -19,6 +19,7 @@ import { wireAccountActions } from '../dashboard/account-actions-wiring.ts';
 import { DashboardData } from '../dashboard/dashboard-data.ts';
 import { createDashboardStore } from '../dashboard/dashboard-store.ts';
 import { LastKnownFiguresCache } from '../dashboard/last-known-figures.ts';
+import { LaunchDialog } from '../projects/components/launch-dialog.ts';
 import { ProjectsData } from '../projects/projects-data.ts';
 import { createProjectsStore } from '../projects/projects-store.ts';
 import { PasskeyGate } from './passkey-gate.ts';
@@ -52,6 +53,7 @@ const projectsData = new ProjectsData(api, projects);
 const adminData = new AdminData(api, admin, projects);
 const toast = createToast(element('#toast', HTMLElement));
 const launcher = element('quick-launcher', QuickLauncher);
+const launching = element('launch-dialog', LaunchDialog);
 
 async function loadProjects(): Promise<void> {
   await projectsData.loadProjects();
@@ -93,10 +95,11 @@ async function opened(target = '/'): Promise<void> {
   rememberTab({ accounts, projects, admin });
   session.update({ lock: 'open' });
   document.body.dataset['lock'] = 'open';
-  launcher.init({ api, toast, onLaunched: () => void loadProjects() });
+  launching.init({ api });
+  launcher.init({ api, toast, pickAccount: launching.pick, onLaunched: () => void loadProjects() });
   wireKeys();
   const load = () => {
-    if (actions.busy() || launcher.isOpen()) return;
+    if (actions.busy() || launcher.isOpen() || launching.isOpen()) return;
     void accountsData.loadAccounts();
     void loadProjects();
   };

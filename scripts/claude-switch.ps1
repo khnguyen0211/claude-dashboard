@@ -35,7 +35,7 @@ function claude-switch {
   if (-not $email) {
     node $global:ClaudeSwitchCli list
     if ($env:CLAUDE_CONFIG_DIR) {
-      Write-Host "This window still has CLAUDE_CONFIG_DIR=$env:CLAUDE_CONFIG_DIR (old per-window switch). Run claude-switch <email> or open a new window." -ForegroundColor Yellow
+      Write-Host "This window still has CLAUDE_CONFIG_DIR=$env:CLAUDE_CONFIG_DIR (opened for another account): claude here uses that account. Run claude-switch <email> or open a new window for the machine's one." -ForegroundColor Yellow
     }
     Write-Host 'Usage: claude-switch <email> [-New] [-Session <id>] [-Yes] [claude args]'
     return

@@ -69,7 +69,7 @@ export function registerProjectRoutes(router: Router, d: ProjectRouteDeps): void
       await d.browseProject.open(ctx.params.id as string, optionalString(body, 'path') ?? '', app as 'vscode' | 'explorer');
       return ok({ ok: true });
     })
-    // Opens Claude Code in the project's folder with the machine's account: a new conversation, or the one the owner
+    // Opens Claude Code in the project's folder, with the machine's account or `accountId`: a new conversation, or the one the owner
     // chose (resume / fork; ifRunning = the answer when it runs in another terminal). No "latest" (decision 53).
     .post('/api/projects/:id/launch', async (ctx) =>
       ok(await d.launchProject.execute(ctx.params.id as string, launchRequest(await ctx.body()))),
@@ -78,12 +78,13 @@ export function registerProjectRoutes(router: Router, d: ProjectRouteDeps): void
 
 function launchRequest(body: JsonObject): LaunchRequest {
   const mode = requiredString(body, 'mode');
-  if (mode === 'new') return { mode };
+  const accountId = optionalString(body, 'accountId') ?? null;
+  if (mode === 'new') return { mode, accountId };
   // A turn branch (plans/09 §4.2): the conversation + the end of the turn to cut after (checked by the use case)
   if (mode === 'turn-branch')
-    return { mode, sessionId: requiredString(body, 'sessionId'), branchPoint: requiredString(body, 'branchPoint') };
+    return { mode, accountId, sessionId: requiredString(body, 'sessionId'), branchPoint: requiredString(body, 'branchPoint') };
   const ifRunning = optionalString(body, 'ifRunning') ?? null;
   if ((mode !== 'resume' && mode !== 'fork') || (ifRunning !== null && ifRunning !== 'open' && ifRunning !== 'fork'))
     throw new DomainError('INVALID_REQUEST');
-  return { mode, sessionId: requiredString(body, 'sessionId'), ifRunning };
+  return { mode, accountId, sessionId: requiredString(body, 'sessionId'), ifRunning };
 }

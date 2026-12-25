@@ -19,7 +19,7 @@ import {
   MemoryTurnBranchLog,
   turn,
 } from '../../support/conversation-fakes.ts';
-import { FakeFolders, MemoryLaunches, MemoryProjects, RecordingLauncher } from '../../support/project-fakes.ts';
+import { FakeFolders, MemoryLaunches, MemoryProjects, RecordingLauncher, machineAccountOnly } from '../../support/project-fakes.ts';
 import { DEFAULT_SETTINGS } from '../../../src/domain/settings/app-settings.ts';
 
 const CRM = 'C:\\work\\crm';
@@ -71,7 +71,7 @@ function setup() {
   const launch = new LaunchProject({
     projects,
     folders,
-    owner: () => ({ id: 'a', email: 'a@x.com' }),
+    accounts: machineAccountOnly(() => ({ id: 'a', email: 'a@x.com' })),
     lock: { holder: () => null },
     conversations: queries,
     index,

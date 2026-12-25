@@ -1,4 +1,5 @@
-// Opens Claude Code for a project (TerminalLauncher.open): the machine's account (live ~/.claude), a
+// Opens Claude Code for a project (TerminalLauncher.open): with the machine's account (live ~/.claude) or another
+// account's own config folder (CLAUDE_CONFIG_DIR, documented for several accounts at once; plans/16), a
 // conversation whose id is always known up front, in PowerShell or a Windows Terminal tab.
 //   new    -> claude --dangerously-skip-permissions --session-id <uuid>
 //   resume -> claude --dangerously-skip-permissions --resume <uuid>
@@ -37,9 +38,20 @@ export function safeTitle(text: string): string {
   return `Claude - ${ascii}`.slice(0, MAX_TITLE).trim();
 }
 
+/**
+ * The config folder is chosen in the command itself, not only in the environment handed to the terminal: a tab opened in a
+ * Windows Terminal that already runs may get that program's environment instead, and would silently use the wrong account.
+ */
+export function sessionScript(session: ClaudeSessionSpec, envConfigDir: string | null): string {
+  const config = envConfigDir
+    ? `$env:CLAUDE_CONFIG_DIR = '${envConfigDir.replace(/'/g, "''")}'`
+    : 'Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue';
+  return `${config}; ${claudeCommand(session)}`;
+}
+
 export async function openClaudeSession({ target, session, cwd, title, terminal }: OpenRequest): Promise<void> {
   if (!fs.existsSync(cwd) || !fs.statSync(cwd).isDirectory()) throw new DomainError('WORK_DIR_NOT_FOUND', { dir: cwd });
-  const command = claudeCommand(session);
+  const command = sessionScript(session, target.envConfigDir);
   const windowTitle = safeTitle(title);
   const env = claudeEnvFor(target);
   assertClaudeInstalled(env); // no window that only says "claude is not recognized"

@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSessionInventory } from '../../../src/infrastructure/claude-code/claude-session-inventory.ts';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { buildSessionInventory, listClaudeCodeSessions } from '../../../src/infrastructure/claude-code/claude-session-inventory.ts';
 
 const CLAUDE = 'C:\\nvm4w\\nodejs\\node_modules\\@anthropic-ai\\claude-code\\bin\\claude.exe';
 const proc = (ProcessId, ParentProcessId, Name = 'claude.exe', CommandLine = `"${CLAUDE}" --dangerously-skip-permissions`) => ({
@@ -35,4 +38,23 @@ test('works from the OS list alone when claude agents is unavailable', () => {
   const sessions = buildSessionInventory({ processes: PROCESSES, agents: [], selfPid: 12 });
   assert.deepEqual(sessions.map((s) => s.pid), [10, 20, 30, 40]);
   assert.equal(sessions[0].cwd, null);
+});
+
+test('a session of an account in a terminal of its own carries that account; the machine account\'s ones carry none', () => {
+  const account = { id: 'b', email: 'b@example.com' };
+  const sessions = buildSessionInventory({ processes: PROCESSES, agents: [AGENTS[0], { ...AGENTS[1], account }], selfPid: 12 });
+  assert.deepEqual(sessions.map((s) => s.account), [null, account, null, null]);
+});
+
+test('other accounts are asked only when their folder has session files (no process started otherwise)', { skip: process.platform !== 'win32' }, async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cad-inventory-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'busy', 'sessions'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'busy', 'sessions', '1.json'), '{}');
+  fs.mkdirSync(path.join(root, 'idle', 'sessions'), { recursive: true });
+  const asked = [];
+  const cli = { run: async (target) => { asked.push(target.envConfigDir); return { code: 0, stdout: '[]', stderr: '' }; } };
+  const others = ['busy', 'idle', 'never-used'].map((id) => ({ id, email: `${id}@example.com`, configDir: path.join(root, id) }));
+  await listClaudeCodeSessions(cli, { others });
+  assert.deepEqual(asked, [null, path.join(root, 'busy')]);
 });

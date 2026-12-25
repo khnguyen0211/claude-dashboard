@@ -1,6 +1,6 @@
 // <quick-launcher>: Ctrl+K on every managed page — type a project's name (or folder, no diacritics needed),
 // Enter = open the project's page (its conversations: pick the one to continue, decision 53), Shift+Enter = a new
-// conversation, ↑↓ to choose, Esc to close.
+// conversation (which account: `pickAccount`), ↑↓ to choose, Esc to close.
 // The list is loaded when it opens (always current); only projects that can be opened are offered.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ApiClient } from './api-client.ts';
@@ -13,6 +13,8 @@ import { tr } from './i18n.ts';
 export interface QuickLauncherDeps {
   readonly api: ApiClient;
   readonly toast: Toast;
+  /** Which account a new conversation opens with: its id, null = the machine's, undefined = cancelled. */
+  readonly pickAccount: (question: { project: ProjectView; mode: 'new' }) => Promise<string | null | undefined>;
   /** After a launch (the Projects page reloads its list). */
   readonly onLaunched?: () => void;
 }
@@ -66,7 +68,9 @@ export class QuickLauncher extends WiredElement<QuickLauncherDeps> {
   async #launchNew(p: ProjectView): Promise<void> {
     this.querySelector('dialog')?.close();
     try {
-      const r = await this.deps.api.launchProject(p.id, { mode: 'new' });
+      const accountId = await this.deps.pickAccount({ project: p, mode: 'new' });
+      if (accountId === undefined) return;
+      const r = await this.deps.api.launchProject(p.id, { mode: 'new', accountId });
       this.deps.toast(launchedMessage(p, r));
       this.deps.onLaunched?.();
     } catch (err) {

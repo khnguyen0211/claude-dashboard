@@ -4,12 +4,11 @@
 // in the URL (Back / F5). Coming back to the browser tab re-lists what is shown (files change in the editor, Claude
 // Code writes conversations); the Conversations tab also refreshes every 30 s; never while a popup is open.
 import { ApiClient } from '../shared/api-client.ts';
-import type { IfRunning, ProjectView } from '../shared/api-types.ts';
-import { launchedMessage } from '../shared/project-format.ts';
 import { QuickLauncher } from '../shared/quick-launcher.ts';
 import { createToast, errorMessage } from '../shared/toast.ts';
 import { wireTopbar } from '../shared/page-topbar.ts';
 import { AccountChip } from '../projects/components/account-chip.ts';
+import { LaunchDialog } from '../projects/components/launch-dialog.ts';
 import { SettingsDialog } from '../projects/components/settings-dialog.ts';
 import { ProjectsData } from '../projects/projects-data.ts';
 import { createProjectsStore } from '../projects/projects-store.ts';
@@ -21,6 +20,7 @@ import { ConversationPane } from './conversations/components/conversation-pane.t
 import { RunningDialog } from './conversations/components/running-dialog.ts';
 import { TurnBranchDialog } from './conversations/components/turn-branch-dialog.ts';
 import { ConversationsData } from './conversations/conversations-data.ts';
+import { wireConversationLaunch } from './conversation-launch.ts';
 import { DetailData } from './detail-data.ts';
 import { createDetailStore } from './detail-store.ts';
 import { HarnessList } from './harness/components/harness-list.ts';
@@ -50,38 +50,23 @@ const data = new DetailData(api, store);
 const conversations = new ConversationsData(api, store);
 const toast = createToast(element('#toast', HTMLElement));
 const launcher = element('quick-launcher', QuickLauncher);
+const launching = element('launch-dialog', LaunchDialog);
 const settings = element('settings-dialog', SettingsDialog);
 const running = element('running-dialog', RunningDialog);
 const branching = element('turn-branch-dialog', TurnBranchDialog);
 const project = () => projects.state.projects?.find((p) => p.id === projectId);
-const popupOpen = () => launcher.isOpen() || settings.isOpen() || running.isOpen() || branching.isOpen();
+const popupOpen = () => launcher.isOpen() || launching.isOpen() || settings.isOpen() || running.isOpen() || branching.isOpen();
 
-async function launchNew(p: ProjectView): Promise<void> {
-  const key = `${p.id}:new`;
-  projects.update((s) => ({ busy: new Set([...s.busy, key]) }));
-  try {
-    toast(launchedMessage(p, await api.launchProject(p.id, { mode: 'new' })));
-  } catch (err) {
-    toast(tr(`Could not open ${p.name}: ${errorMessage(err)}`, `Không mở được ${p.name}: ${errorMessage(err)}`));
-  } finally {
-    projects.update((s) => ({ busy: new Set([...s.busy].filter((k) => k !== key)) }));
-    void projectsData.loadProjects();
-    void conversations.load(true);
-  }
-}
-
-/** ▶ Tiếp tục / ⑂ Bản sao of a conversation; when it runs elsewhere the popup asks first (decision 38). */
-async function launchConversation(sessionId: string, mode: 'resume' | 'fork', ifRunning: IfRunning | null = null): Promise<void> {
-  const p = project();
-  try {
-    const r = await conversations.launch(sessionId, mode, ifRunning);
-    if (r && p) toast(launchedMessage(p, r));
-  } catch (err) {
-    toast(tr(`Could not open it: ${errorMessage(err)}`, `Không mở được: ${errorMessage(err)}`));
-  } finally {
-    void projectsData.loadProjects();
-  }
-}
+const launches = wireConversationLaunch({
+  api,
+  projects,
+  store,
+  conversations,
+  project,
+  pickAccount: launching.pick,
+  toast,
+  launched: () => void projectsData.loadProjects(),
+});
 
 async function open(path: string, app: 'vscode' | 'explorer'): Promise<void> {
   try {
@@ -131,20 +116,21 @@ function selectTab(tab: PageTab): void {
 }
 
 element('account-chip', AccountChip).init({ store: projects });
-element('project-side-head', ProjectSideHead).init({ projects, store, launchNew: (p) => void launchNew(p), selectTab });
+element('project-side-head', ProjectSideHead).init({ projects, store, launchNew: (p) => void launches.launchNew(p), selectTab });
 element('conversation-list', ConversationList).init({ store, data: conversations, chosen: scrollTo('#conversation-pane') });
 element('conversation-pane', ConversationPane).init({
   store,
   data: conversations,
   projects,
-  launchNew: (p) => void launchNew(p),
-  launch: (c, mode) => void launchConversation(c.sessionId, mode),
+  launchNew: (p) => void launches.launchNew(p),
+  launch: (c, mode) => void launches.launch(c.sessionId, mode),
   branch: wireTurnBranch({
     api,
     store,
     conversations,
     dialog: branching,
     project,
+    pickAccount: (sessionId) => launches.pickFor(sessionId, 'turn-branch'),
     toast,
     launched: () => void projectsData.loadProjects(),
   }),
@@ -152,9 +138,7 @@ element('conversation-pane', ConversationPane).init({
 });
 running.init({
   store,
-  // A background session can only be copied; one open in a terminal: open it anyway, or a copy
-  answer: (q, ifRunning) =>
-    void (q.background ? launchConversation(q.sessionId, 'fork') : launchConversation(q.sessionId, 'resume', ifRunning)),
+  answer: (q, ifRunning) => void launches.answerRunning(q, ifRunning),
   dismiss: () => conversations.dismiss(),
 });
 element('project-tree', ProjectTree).init({
@@ -166,7 +150,8 @@ element('project-tree', ProjectTree).init({
 });
 element('harness-list', HarnessList).init({ store, data, fileChosen: scrollTo('#file-view') });
 element('file-view', FileView).init({ store, open: (path, app) => void open(path, app), copyPath: (path) => void copyPath(path) });
-launcher.init({ api, toast, onLaunched: () => void projectsData.loadProjects() });
+launching.init({ api });
+launcher.init({ api, toast, pickAccount: launching.pick, onLaunched: () => void projectsData.loadProjects() });
 settings.init({ api, store: projects, toast });
 
 wireTopbar({ api, toast, launcher, settings });

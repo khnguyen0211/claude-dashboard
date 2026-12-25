@@ -99,6 +99,10 @@ Conversation của mọi project trong một bảng, mở Claude Code đúng th�
 - Mỗi project: **+ Mới** (conversation mới), **VS Code**, **⋯** đổi tên, thư mục, màu, ghim lên đầu, **Bỏ khỏi danh sách** (bấm 2 lần; chỉ xoá lối tắt, thư mục và conversation không bị đụng). Thư mục bị dời / xoá: **Sửa đường dẫn**.
 - **+ Thêm project**: **Chọn thư mục…** mở hộp thoại chọn thư mục của Windows (trên máy chạy dashboard), hoặc chọn từ các thư mục Claude Code từng mở (3 dòng gọn, "Xem thêm" cho phần còn lại); "Dán đường dẫn" để dự phòng (điện thoại luôn dùng cách này). Thư mục được kiểm tra (dùng được, nằm trong repo git → gợi ý dùng gốc repo, đã có trong danh sách); chỉ cần gõ **tên gợi nhớ** (mặc định = tên thư mục). Lần đầu: trang gợi ý sẵn các thư mục này, một cú bấm để thêm.
 - **Ctrl K** (mọi trang quản lý): gõ tên project (không cần dấu) → **Enter** mở trang project (chọn conversation), **Shift Enter** conversation mới.
+- **Chọn account cho từng terminal**: mở project (**+ Mới**, **Tiếp tục**, **Bản sao**, **Rẽ nhánh**, Ctrl K) thì popup hỏi account, kèm % Phiên / Tuần lần đọc gần nhất và số conversation đang chạy. Account đang dùng cho cả máy được chọn sẵn (**Enter** là mở như cũ). Account khác chạy **song song** trong terminal riêng: project A dùng account A, project B dùng account B, mỗi bên một hạn mức. Chỉ có một account dùng được thì không hỏi.
+  - Conversation, memory, skills, plugins, `CLAUDE.md`, settings, MCP dùng chung với `~/.claude`. Đổi settings bằng `/config` trong terminal đó thì lần mở sau bị ghi đè theo `~/.claude`. MCP cần đăng nhập thì mỗi account đăng nhập một lần.
+  - Mở conversation của account khác: Claude Code tự hỏi, chọn **Copy to … and continue** để làm tiếp trong một bản sao. Prompt đầu gửi lại toàn bộ (cache không theo sang).
+  - Account đang có terminal chạy thì không đăng xuất / xoá được. Switch account của máy vẫn đóng mọi terminal, danh sách ghi rõ account.
 - **Nút Cài đặt** (icon thanh trượt trên thanh): Claude Code mở bằng PowerShell hoặc Windows Terminal (tab mới).
 - **Bấm tên project** → trang của project (cùng menu và thanh trên). Cột trái: tên project, nút **+ Mới** (conversation mới, ở mọi tab) và 3 tab **Conversations · Source · Harness**; tab nằm trong địa chỉ trang (Back / F5 giữ tab).
   - **Conversations** (mặc định): các conversation Claude Code đang giữ cho thư mục này và thư mục con, **giống `/resume` của Claude Code** (bỏ session `claude -p` / Agent SDK / mở đầu bằng `/loop`; tiêu đề = tên đã đặt > tiêu đề Claude Code tự đặt > prompt đầu). Nhóm Hôm nay / Hôm qua / Tuần này / Cũ hơn; mỗi dòng: giờ · số lượt · nhánh git · thư mục con, "Đang chạy", ★, nhãn VS Code. Ô tìm không cần dấu; nút ★ / ● lọc; gõ **`ẩn:`** để xem conversation đã ẩn. Khung phải: ★ và **Ẩn** (chỉ là dữ liệu của dashboard, không đụng transcript). Project lồng nhau: conversation thuộc project sâu nhất. Lần đầu dashboard đọc transcript ở nền ("Đang đọc conversation (12/63)…").
@@ -112,12 +116,13 @@ Conversation của mọi project trong một bảng, mở Claude Code đúng th�
 
 ### Switch account: một account cho cả máy (`claude-switch`)
 
-Tại một thời điểm **chỉ một account đang dùng**, áp dụng cho mọi terminal (PowerShell, cmd, Git Bash), VS Code, mọi session mới, tới lần switch sau. Không còn mỗi cửa sổ một account.
+Tại một thời điểm **một account dùng cho cả máy**, áp dụng cho mọi terminal (PowerShell, cmd, Git Bash), VS Code, mọi session mới, tới lần switch sau. Riêng terminal mở từ một project có thể chọn account khác (xem Projects).
 
 - **Cơ chế:** mọi session dùng chung **một** config `~/.claude` + `~/.claude.json` (không đặt `CLAUDE_CONFIG_DIR`). Switch chỉ **chuyển token**: token của account đang dùng → kho `~/.claude-<id>` của nó; token của account đích → `~/.claude`. Kèm hồ sơ (`oauthAccount`) và vài cache theo account trong `~/.claude.json`. Mỗi token chỉ nằm **một chỗ** (Claude xoay vòng refresh token, 2 bản copy sẽ làm 1 bản mất hiệu lực).
 - Lịch sử, memory, trust thư mục, MCP, settings, skills **dùng chung**, nên switch xong `claude --continue` vẫn thấy đủ conversation. Không copy conversation qua lại nữa.
 - **Account đang dùng không lưu ở đâu cả**: là account có `accountUuid` đang đăng nhập trong `~/.claude`. Dashboard và CLI luôn khớp nhau.
 - Switch **đóng mọi tiến trình Claude Code**, không ngoại lệ (quyết định của chủ máy): session tương tác, chạy nền, VS Code, `claude -p`, cầu nối Claude in Chrome (Chrome tự mở lại khi cần), và cả session mà dashboard/CLI đang chạy bên trong (session đó được đóng riêng, không kèm cây con, để tiến trình đang switch sống tiếp). Không đụng app Claude Desktop. Transcript ghi liên tục nên `claude --continue` mở lại được.
+  - Terminal còn lại dùng được ngay: trước khi đóng, dashboard trả bàn phím, chuột và chế độ nhập của nó về bình thường (Claude bị đóng cứng nên không tự làm được).
   - Danh sách lấy từ tiến trình hệ điều hành, mô tả thêm bằng `claude agents --json` (lệnh chính thức của Claude Code: tên session, thư mục, trạng thái).
   - **Khoá chung** `<data>/account-switch.lock` cho dashboard và CLI: trong lúc switch không chạy `claude -p` (hạn mức, Bắt đầu phiên), đăng nhập hay đăng xuất.
   - **Tất cả hoặc không**: mọi file bị đụng được chụp lại trước; ghi lỗi giữa chừng hoặc kiểm tra sau khi ghi không khớp → khôi phục nguyên trạng từng byte.
@@ -158,12 +163,13 @@ Mặc định auto memory của Claude Code nằm trong thư mục config của 
 Add-on cho chính Claude Code (mọi project), không chạy trong dashboard. Cài / gỡ:
 
 ```powershell
-node scripts/cache-guard/install-cache-guard.mjs              # thêm statusLine + hook UserPromptSubmit vào ~/.claude/settings.json (sao lưu settings.json.before-cache-guard)
+node scripts/cache-guard/install-cache-guard.mjs              # thêm statusLine + hook UserPromptSubmit, SessionStart vào ~/.claude/settings.json (sao lưu settings.json.before-cache-guard)
 node scripts/cache-guard/install-cache-guard.mjs --uninstall  # gỡ đúng phần của nó
 ```
 
 - **Thanh trạng thái**: `● cache ấm · còn 42 phút · 690K` / `◐ cache sắp nguội` / `○ cache nguội · lượt tới ghi lại 664K` (số liệu `prompt_cache` của Claude Code).
 - **Chặn**: cache nguội và lượt tới phải ghi lại ≥ 100K token → prompt không được gửi (không tốn usage), kèm lựa chọn `/clear` + handoff, `/compact`. Vẫn muốn gửi: gửi lại đúng prompt trong 3 phút. Lệnh `/…` luôn qua.
+- **Đổi account** (switch, `/login`, hoặc mở bằng account khác): cache của account kia không dùng lại được, nên guard coi là nguội dù chưa hết hạn; thanh trạng thái ghi `khác account`. Kể cả bản sao Claude Code tạo khi chuyển account.
 - Chưa có dữ liệu (session mở trước khi cài, VS Code, `-p`) → không chặn. Đã có `statusLine` khác → installer giữ nguyên nó và báo (hook khi đó luôn cho qua).
 - Tuỳ chỉnh: `CACHE_GUARD_MIN_TOKENS` (ngưỡng), `CACHE_GUARD_OFF=1` (tắt). Vì sao cần: `learning/case-studies/2026-10-25-sample-app-continue.html`.
 

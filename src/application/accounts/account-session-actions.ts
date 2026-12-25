@@ -9,6 +9,7 @@ import type { MachineLockPort } from '../ports/machine-lock.ts';
 import type { TerminalLaunch, TerminalLauncher, TerminalMode } from '../ports/terminal-launcher.ts';
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import type { AccountEntry, AccountReader } from './account-reader.ts';
+import type { RunningAccounts } from './running-accounts.ts';
 
 const TERMINAL_ACTIONS: Readonly<Record<TerminalMode, AccountAction>> = {
   run: 'openTerminal',
@@ -36,6 +37,8 @@ export interface AccountSessionDeps {
   readonly cli: Pick<ClaudeCli, 'logout'>;
   readonly terminal: TerminalLauncher;
   readonly events: EventPublisher;
+  /** Refuses to log out an account whose own terminals are running (plans/16). */
+  readonly running: Pick<RunningAccounts, 'assertIdle'>;
   /** A terminal starts a token-using claude: not while a switch holds the lock (rule 1). */
   readonly lock: Pick<MachineLockPort, 'holder'>;
 }
@@ -72,6 +75,7 @@ export class AccountSessionActions {
   async logout(accountId: string): Promise<string> {
     const entry = this.#deps.reader.entry(accountId);
     assertAllowed(entry.state, 'logout');
+    await this.#deps.running.assertIdle(accountId);
     const message = await this.#deps.cli.logout(entry.location);
     this.#deps.events.publish({ type: 'AccountLoggedOut', accountId });
     return message;

@@ -26,6 +26,7 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
   composition/
     app-services.ts               Nơi DUY NHẤT tạo và nối use case + adapter (DI thủ công), dùng chung cho server và CLI
     startup.ts                    Lúc khởi động: migrate dữ liệu (D3) → chuyển JSON vào app.db (một lần) → khôi phục switch bị dừng giữa chừng → dọn lịch sử /usage cũ
+    conversation-services.ts, project-services.ts, parallel-account-services.ts  Nối dây từng khu vực (tách khỏi app-services vì giới hạn 200 dòng)
   domain/                         Thuần, không I/O
     account/                      Account (entity, snapshot hồ sơ), account-state (draft/active/ready/disconnected/mismatch, tính chứ không lưu), account-policy (thao tác nào được phép ở trạng thái nào)
     shared/                       error-codes (mã lỗi + kiểu tham số), domain-error, text (stripDiacritics)
@@ -41,6 +42,7 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
       account-session-actions.ts  Đăng nhập web, đăng xuất, mở terminal
       account-usage.ts            Hạn mức (/usage, mỗi lần đọc thành công được lưu lịch sử), số /usage lần trước, token usage (chỉ account đang dùng)
       remove-account.ts           Xoá: policy → dữ liệu cũ chưa gộp → Windows Hello "delete:<id>" → xoá
+      running-accounts.ts         Số conversation đang chạy của mỗi account; từ chối đăng xuất / xoá account đang có terminal (plan 16)
       start-usage-window.ts       "Bắt đầu phiên" (một lần chạy mỗi account)
       switch/                     SwitchAccount (tương thích → khoá → đóng session đã xác nhận → gộp dữ liệu cũ → chuyển token), điều kiện trước (planSwitch), các bước saga (token-move), RecoverPendingSwitch
     operations/saga-runner.ts     Chạy saga: từng bước ghi journal, lỗi thì bù trừ ngược
@@ -50,6 +52,7 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
     conversations/                Conversation của project (plan 05): ConversationIndexer (đọc transcript vào index ở nền, tăng dần, theo dõi /cd, xoá theo Claude Code), ConversationQueries (danh sách: project sâu nhất, giống /resume, tìm không dấu, ★ / ẩn / đang chạy; read = một trang lượt), MarkConversation, conversation-view (kiểu API)
     projects/                     Lối tắt tới thư mục dự án: ProjectQueries (danh sách, gợi ý, kiểm tra thư mục, session đang chạy), Add/Update/RemoveProject, LaunchProject (mở Claude Code: mới / Tiếp tục / Bản sao conversation chủ máy chọn, ở thư mục Claude Code cất nó; không đoán "mới nhất"), PickProjectFolder (hộp thoại chọn thư mục, một cái mỗi lúc), BrowseProject (tab Cấu trúc: một tầng thư mục, xem file chỉ đọc, mở VS Code / Explorer; bỏ mục bị lọc + bị .gitignore)
     projects/launch-turn-branch.ts  Phần rẽ nhánh của LaunchProject (plan 09): kiểm điểm rẽ, gọi TurnBrancher, ghi mọi lần thử (turn_branches + event + console)
+    projects/launch-account.ts    Account nào mở project (của máy, hoặc account khác chạy song song) + chuẩn bị kho của nó (plan 16)
   i18n/                           Câu cho người, tiếng Anh và tiếng Việt: lỗi (thiếu mã ở một ngôn ngữ = lỗi biên dịch), kiểm tra tương thích, khôi phục switch, chuyển JSON → app.db; ASCII cho CLI
   infrastructure/                 Tầng duy nhất được đụng fs / child_process / os
     claude-code/                  Lớp cách ly Claude Code (ACL): MỌI hiểu biết về file/lệnh/định dạng của Claude Code
@@ -78,8 +81,10 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
       claude-terminal-launcher.ts Cửa sổ PowerShell chạy `claude --dangerously-skip-permissions`
       claude-installed-check.ts   Trước khi mở terminal: `claude` có trên PATH không (không → CLAUDE_NOT_FOUND)
       vault-onboarding.ts         Đánh dấu onboarding trong kho sau `claude auth login`
-    os/                           Danh sách tiến trình (Windows CIM / POSIX ps), cây tiến trình, kế hoạch đóng, taskkill, cửa sổ console, windows-folder-picker (hộp thoại chọn thư mục kiểu Explorer qua PowerShell, nổi trên trình duyệt), open-in-apps (mở file trong VS Code qua link vscode://, hiện trong Explorer; không qua shell)
+      account-workspace/          Kho của account dùng chung thiết lập với ~/.claude (plan 16): shared-folder-links (junction, gộp / giữ lại cái cũ), shared-config-files (CLAUDE.md, settings, trust, MCP), shared-config-entries.json (DANH SÁCH dùng chung)
+    os/                           Danh sách tiến trình (Windows CIM / POSIX ps), cây tiến trình, kế hoạch đóng, taskkill, cửa sổ console, windows-folder-picker (hộp thoại chọn thư mục kiểu Explorer qua PowerShell, nổi trên trình duyệt), open-in-apps (mở file trong VS Code qua link vscode://, hiện trong Explorer; không qua shell), restore-console-modes (trả terminal về bình thường trước khi đóng cứng chương trình trong nó: quyết định 89)
     project-files/                fs-project-files (đọc thư mục/file của project, chặn đường dẫn thật ra ngoài gốc, hỏi git check-ignore), excluded-entries.json (DANH SÁCH LỌC: file nhạy cảm + rác, không bao giờ hiện)
+    cache-guard/                  cache-guard-files: bản sao / nhánh mang theo trạng thái cache của bản gốc (định dạng của scripts/cache-guard)
     auth/                         SessionStore, PasskeyCredentialStore, PasskeyService (WebAuthn tiêm vào)
     persistence/                  json-file (atomic), app-data-file, file-snapshot, legacy-app-data-migration, json-operation-journal (journal switch: cố ý vẫn là file), vault-paths
       sqlite/                     app.db: sqlite-database (nơi DUY NHẤT import node:sqlite: PRAGMA, migration, transaction), migrations (schema theo version), Sqlite* repository (account, activation, usage-limit-history, audit-log, memory-share-registry, app-settings, project, launch-log, conversation-index (cache transcript), conversation-marks (★ / ẩn)), json-to-sqlite-import + legacy-json-state (chuyển JSON cũ một lần)
@@ -106,16 +111,17 @@ web/                              Code giao diện MỌI trang: TypeScript + Lit
     components/                   accounts-view (lớp nền của mọi component account: store, lệnh, trạng thái bận), limit-views (hạn mức chính, vì sao không có số), command-button, <reset-countdown>, <compatibility-banner> (chỉ khi switch bị khoá), 3 popup: kết nối, xoá, chuyển
   projects/                       Project: state, dữ liệu, form
     projects-store.ts, projects-data.ts  State (projects, gợi ý, account của máy, session đang chạy, nút đang bận); nạp + tải lại khi focus
-    components/                   <account-chip> (account terminal sẽ dùng + % lần đo gần nhất) · <project-form-dialog> + project-form-parts (thêm / sửa / bỏ: chọn thư mục trước, rồi tên gợi nhớ / màu / ghim) · folder-suggestion-list (thư mục Claude Code từng mở: một dòng gọn mỗi thư mục, cột thẳng hàng, "Xem thêm") · <settings-dialog> (popup "Cài đặt" của mọi trang quản lý: terminal mở Claude Code)
+    components/                   <account-chip> (account terminal sẽ dùng + % lần đo gần nhất) · <project-form-dialog> + project-form-parts (thêm / sửa / bỏ: chọn thư mục trước, rồi tên gợi nhớ / màu / ghim) · folder-suggestion-list (thư mục Claude Code từng mở: một dòng gọn mỗi thư mục, cột thẳng hàng, "Xem thêm") · <settings-dialog> (popup "Cài đặt" của mọi trang quản lý: terminal mở Claude Code) · <launch-dialog> (chọn account trước khi mở; luật ở launch-view.ts, plan 16)
   project-detail/                 Trang của một project (/manage/projects/detail/?id=&tab=, mockup v4): main, page-tabs (tab trong URL: thuần, có test), detail-store (MỘT store của trang: tab, thư mục / file, conversation) / detail-data, tree-rows (thuần, có test); components/ <project-side-head> (tên, + Mới, tab) · <project-tree> · <file-view>; conversations/ conversations-data (danh sách, lượt, mở terminal), conversation-row-view (nhóm ngày, dòng thông tin: thuần, có test), turn-view (dòng tool: thuần, có test), markdown/ (markdown-blocks + markdown-inline: Markdown câu trả lời của Claude → cây dữ liệu, thuần, có test; markdown-cache: instance do pane giữ, parse mỗi câu một lần), components <conversation-list> · <conversation-pane> · conversation-turns · markdown-view (cây Markdown → template Lit) · <running-dialog> (đang chạy ở terminal khác / chạy nền); harness/ harness-rows (thuần, có test), components <harness-list>
     turn-branch-launch.ts, conversations/turn-branch-data.ts, conversations/components/turn-branch-dialog.ts  "⑂ Rẽ nhánh từ đây" (plan 09): nối popup, hỏi → POST launch turn-branch → chọn nhánh mới; chữ của popup / dòng nguồn gốc ở turn-view.ts
-  admin/                          Trang quản lý (plan 11, 12): scene/ (cảnh hải đăng WebGL: shader, bảng màu theo giờ, timeline, scenery-look = màu của gói cảnh, trộn hai cảnh, <lighthouse-scene>), main (4 trang, đổi tại chỗ: page-host), project-page (trang project), admin-store / admin-data (conversation mọi project, lịch sử hạn mức), tab-memory, admin-keys (phím 1-4, /, ↑ ↓), menu-fold, admin-urls, admin-icons;
+    conversation-launch.ts        Mở terminal từ trang project: chọn account → mở, trả lời "đang chạy nơi khác"
+  admin/                          Trang quản lý (plan 11, 12): scene/ (cảnh hải đăng WebGL: shader, bảng màu theo giờ, timeline, scenery-look = màu của gói cảnh, trộn hai cảnh, <lighthouse-scene>), main (4 trang, đổi tại chỗ: page-host), project-page (trang project), admin-store / admin-data (conversation mọi project, lịch sử hạn mức), tab-memory, admin-keys (phím 1-4, /, ↑ ↓), menu-fold, admin-urls, admin-icons, project-launches (mở project từ các bảng);
                                   luật thuần có test: attention-view ("Cần chú ý"), sessions-view (lọc, sắp xếp, nhóm, project yên ắng: plan 14), projects-view-memory (danh sách / thẻ + project gập, nhớ theo trình duyệt), limit-chart-view (biểu đồ, ngắt qua reset); pages/ (overview, accounts, projects, usage), components/ (admin-side, bảng, khối hạn mức, cặp account khi chuyển)
 scripts/claude-switch.mjs         Điểm vào CLI: cùng đồ thị use case với server (cùng khoá, cùng journal), xem src/interfaces/cli
 scripts/claude-switch.ps1         Lệnh PowerShell claude-switch <email>: switch cả máy + mở Claude (skip permissions)
 scripts/write-erd-sql.mjs         `npm run db:erd`: sinh database/erd.sql từ migrations
 scripts/cache-guard/              Add-on chạy BÊN TRONG Claude Code (plan 07): status line ghi trạng thái cache (prompt_cache) + hook UserPromptSubmit
-                                  chặn prompt khi cache nguội và session lớn; install-cache-guard.mjs cài/gỡ vào ~/.claude (chỉ entry của mình)
+                                  chặn prompt khi cache nguội (hết hạn hoặc khác account) và session lớn, hook SessionStart nối bản sao với bản gốc; install-cache-guard.mjs cài/gỡ vào ~/.claude (chỉ entry của mình)
 scripts/autostart/                Tự chạy khi đăng nhập Windows (docs/deployment-guide.md): install-autostart.ps1 (cài/gỡ scheduled task), start-dashboard-hidden.ps1 (npm start không cửa sổ qua conhost --headless, log ra <data>/logs, mở Brave), stop-dashboard.ps1
 test/                             node:test: logic thuần, filesystem trên home tạm, tiến trình OS thật (không Claude)
 test/unit/                        Unit test cho src/ (TypeScript), xếp theo khu vực

@@ -118,6 +118,7 @@ test('cards: the choice is remembered, a quiet project is small, search and filt
 
     const before = opened.length;
     await sample.locator('[data-cmd="resume"]').first().click();
+    await page.locator('#launch-dialog[open] #la-open').click(); // several accounts: asked first (plans/16)
     await page.locator('#toast').filter({ hasText: 'sample-app' }).waitFor();
     assert.equal(opened.length, before + 1);
     await sample.locator('li a').first().click();

@@ -137,9 +137,12 @@ test('projects: search on the server, filters, sort, fold, more rows, and a row 
 test('projects: "Mới", "Tiếp tục" and VS Code do what they say', () =>
   on('/manage/projects/', 'projects-launch', async (ui) => {
     const sample = ui.page.locator(`tbody[data-project="${ids['sample-app']}"]`);
+    const withMachineAccount = () => ui.page.locator('#launch-dialog[open] #la-open').click(); // several accounts: asked first (plans/16)
     await sample.locator('[data-cmd="new"]').click();
+    await withMachineAccount();
     await toast(ui, 'Session mới · sample-app');
     await sample.locator(`[data-session="${S(1)}"] [data-cmd="resume"]`).click();
+    await withMachineAccount();
     await toast(ui, 'Tiếp tục conversation · sample-app');
     assert.equal(opened.length, 2);
     assert.ok(JSON.stringify(opened[1]).includes(S(1)), 'the conversation of that row');

@@ -79,7 +79,7 @@ for (const [name, url] of Object.entries(PAGES)) {
   });
 }
 
-test('popups in English: switch, connect, delete, project form, Ctrl K, settings', async () => {
+test('popups in English: switch, connect, delete, project form, Ctrl K, settings, account of a launch', async () => {
   const popups = {
     switch: ['/manage/accounts/?id=b', async (p) => (await p.locator('.sets .btn-switch').click(), p.locator('#sw-sessions li').first().waitFor())],
     connect: ['/manage/accounts/', async (p) => p.locator('#connect').click()],
@@ -87,6 +87,13 @@ test('popups in English: switch, connect, delete, project form, Ctrl K, settings
     'project-add': ['/manage/projects/', async (p) => p.locator('#add-project').click()],
     command: ['/manage/', async (p) => (await p.locator('#quick-open').click(), p.locator('.ql-item').first().waitFor())],
     settings: ['/manage/usage/', async (p) => p.locator('#settings').click()],
+    launch: [
+      '/manage/projects/',
+      async (p) => {
+        await p.locator('[data-session] [data-cmd="resume"], [data-cmd="new"]').first().click();
+        await p.locator('#launch-dialog[open] .la-row').nth(1).click();
+      },
+    ],
   };
   const results = await Promise.allSettled(
     Object.entries(popups).map(async ([name, [url, act]]) => {

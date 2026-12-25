@@ -97,6 +97,7 @@ export const session = (pid: number): ClaudeSession => ({
   cwd: `C:/p${pid}`,
   status: null,
   isAncestor: false,
+  account: null,
   commandLine: 'claude',
 });
 

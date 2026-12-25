@@ -92,15 +92,18 @@ test('switch popup: readable kind, session name, folder; the session the dashboa
     cwd: 'C:\\work',
     status: null,
     isAncestor: false,
+    account: null,
     commandLine: 'claude',
   };
   assert.deepEqual(
     sessionRows([
       s,
+      { ...s, pid: 3, account: { id: 'b', email: 'b@example.com' } }, // its own terminal, next to the machine's account
       { ...s, pid: 2, kind: 'chrome-bridge', name: null, cwd: null, commandLine: 'claude --chrome-native-host', isAncestor: true },
     ]),
     [
       { title: 'Session · proj-1', where: 'C:\\work', isAncestor: false },
+      { title: 'Session · proj-1 · b@example.com', where: 'C:\\work', isAncestor: false },
       { title: 'Cầu nối Claude in Chrome', where: 'claude --chrome-native-host', isAncestor: true },
     ],
   );

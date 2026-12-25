@@ -48,6 +48,8 @@ export interface TurnBranchQuestion {
 export interface RunningQuestion {
   readonly sessionId: string;
   readonly background: boolean;
+  /** The account already chosen for this launch (null = the machine's): the answer keeps it. */
+  readonly accountId: string | null;
 }
 
 export interface ConversationsState {

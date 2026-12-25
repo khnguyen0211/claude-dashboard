@@ -37,13 +37,14 @@ export class TurnBranchData {
   }
 
   /** Makes and opens the branch; resolves with what was opened, rejects with the server's error (popup closed either way). */
-  async confirm(q: TurnBranchQuestion): Promise<LaunchResult> {
+  async confirm(q: TurnBranchQuestion, accountId: string | null): Promise<LaunchResult> {
     this.#set({ branching: null, busy: new Set([...this.#store.state.conversations.busy, q.sessionId]) });
     try {
       const r = await this.#api.launchProject(this.#store.state.projectId, {
         mode: 'turn-branch',
         sessionId: q.sessionId,
         branchPoint: q.point,
+        accountId,
       });
       void this.#choose(r.sessionId);
       return r;

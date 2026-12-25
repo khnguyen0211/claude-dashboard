@@ -10,6 +10,8 @@ export interface ClaudeSession {
   readonly sessionId: string | null;
   readonly cwd: string | null;
   readonly status: string | null;
+  /** Another account than the machine's, in a terminal of its own (plans/16); null = the machine's account, or unknown. */
+  readonly account: { readonly id: string; readonly email: string } | null;
   /** The session the calling process (dashboard / CLI) runs inside. */
   readonly isAncestor: boolean;
   readonly commandLine: string;

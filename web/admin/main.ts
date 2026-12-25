@@ -1,10 +1,8 @@
 // Entry of the pages of "Hải đăng" that show tables (plan 11): overview, accounts, projects, usage (dashboard/admin/; a project's
 // page: web/admin/project-page.ts). One document and one wiring for the four: <body data-page> says which one it was opened at,
 // the menu then changes it in place (page-host.ts). Account commands and popups: web/dashboard/.
-import { ApiClient, ApiError } from '../shared/api-client.ts';
-import type { ConversationView, ProjectView } from '../shared/api-types.ts';
+import { ApiClient } from '../shared/api-client.ts';
 import { wireTopbar } from '../shared/page-topbar.ts';
-import { launchedMessage } from '../shared/project-format.ts';
 import { QuickLauncher } from '../shared/quick-launcher.ts';
 import { createToast, errorMessage } from '../shared/toast.ts';
 import { wireAccountActions } from '../dashboard/account-actions-wiring.ts';
@@ -13,14 +11,15 @@ import { DashboardData } from '../dashboard/dashboard-data.ts';
 import { createDashboardStore } from '../dashboard/dashboard-store.ts';
 import { LastKnownFiguresCache } from '../dashboard/last-known-figures.ts';
 import { AccountChip } from '../projects/components/account-chip.ts';
+import { LaunchDialog } from '../projects/components/launch-dialog.ts';
 import { ProjectFormDialog } from '../projects/components/project-form-dialog.ts';
 import { SettingsDialog } from '../projects/components/settings-dialog.ts';
 import { ProjectsData } from '../projects/projects-data.ts';
 import { createProjectsStore } from '../projects/projects-store.ts';
 import { AdminData, loadKnownFigures } from './admin-data.ts';
 import { wireKeys } from './admin-keys.ts';
-import { createAdminStore, toggled } from './admin-store.ts';
-import { PAGES, accountUrl, sessionUrl, type AdminPage } from './admin-urls.ts';
+import { createAdminStore } from './admin-store.ts';
+import { PAGES, accountUrl, type AdminPage } from './admin-urls.ts';
 import { AdminSide } from './components/admin-side.ts';
 import { FiguresTime } from './components/figures-time.ts';
 import { switchPair } from './components/switch-pair.ts';
@@ -29,6 +28,7 @@ import { AdminOverview } from './pages/overview-page.ts';
 import { AdminProjects } from './pages/projects-page.ts';
 import { AdminUsage } from './pages/usage-page.ts';
 import { PageHost } from './page-host.ts';
+import { wireProjectLaunches } from './project-launches.ts';
 import { recallProjectsView } from './projects-view-memory.ts';
 import { endTabMemory, recallTab, rememberTab } from './tab-memory.ts';
 import { tr } from '../shared/i18n.ts';
@@ -61,6 +61,7 @@ const projectsData = new ProjectsData(api, projects);
 const adminData = new AdminData(api, admin, projects);
 const toast = createToast(element('#toast', HTMLElement));
 const launcher = element('quick-launcher', QuickLauncher);
+const launching = element('launch-dialog', LaunchDialog);
 const settings = element('settings-dialog', SettingsDialog);
 
 // ---- loading: the pages about limits read `/usage`; Projects only shows the last known figures in the menu ----
@@ -74,37 +75,13 @@ async function loadProjects(): Promise<void> {
 }
 
 // ---- actions ----
-async function opening(key: string, work: () => Promise<void>): Promise<void> {
-  if (admin.state.opening.has(key)) return;
-  admin.update((s) => ({ opening: toggled(s.opening, key, true) }));
-  try {
-    await work();
-  } finally {
-    admin.update((s) => ({ opening: toggled(s.opening, key, false) }));
-  }
-}
-
-const launchNew = (p: ProjectView) =>
-  opening(`new:${p.id}`, async () => {
-    try {
-      toast(launchedMessage(p, await api.launchProject(p.id, { mode: 'new' })));
-      void loadProjects();
-    } catch (err) {
-      toast(tr(`Could not open ${p.name}: ${errorMessage(err)}`, `Không mở được ${p.name}: ${errorMessage(err)}`));
-    }
-  });
-
-/** "Tiếp tục": one that runs elsewhere needs the owner's answer (decision 38), asked on the conversation's own page. */
-const resume = (p: ProjectView, c: ConversationView) =>
-  opening(c.sessionId, async () => {
-    try {
-      toast(launchedMessage(p, await api.launchProject(p.id, { mode: 'resume', sessionId: c.sessionId, ifRunning: null })));
-      void loadProjects();
-    } catch (err) {
-      if (err instanceof ApiError && err.body?.code?.startsWith('CONVERSATION_RUNNING')) location.assign(sessionUrl(p, c));
-      else toast(tr(`Could not open it: ${errorMessage(err)}`, `Không mở được: ${errorMessage(err)}`));
-    }
-  });
+const { launchNew, resume } = wireProjectLaunches({
+  api,
+  admin,
+  pickAccount: launching.pick,
+  toast,
+  launched: () => void loadProjects(),
+});
 
 const actions = wireAccountActions({
   api,
@@ -129,7 +106,8 @@ element('account-chip', AccountChip).init({ store: projects });
 element('figures-time', FiguresTime).init({ store: accounts, refresh: () => loadAccounts({ fresh: true }) });
 element('compatibility-banner', CompatibilityBanner).init({ store: accounts });
 settings.init({ api, store: projects, toast });
-launcher.init({ api, toast, onLaunched: () => void loadProjects() });
+launching.init({ api });
+launcher.init({ api, toast, pickAccount: launching.pick, onLaunched: () => void loadProjects() });
 wireTopbar({ api, toast, launcher, settings, locked: endTabMemory });
 
 // ---- the pages ----
@@ -184,7 +162,7 @@ function openAskedForm(): void {
 }
 
 const autoLoad = () => {
-  if (actions.busy() || launcher.isOpen() || settings.isOpen() || form.isOpen()) return;
+  if (actions.busy() || launcher.isOpen() || launching.isOpen() || settings.isOpen() || form.isOpen()) return;
   void loadAccounts();
   void loadProjects();
   void projectsData.loadAccount();

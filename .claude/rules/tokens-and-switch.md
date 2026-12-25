@@ -11,9 +11,12 @@ paths:
 
 # Tokens, vaults and the switch (where a mistake loses an account)
 
-- **Single active account:** every session uses the one live config `~/.claude` + `~/.claude.json` (never
-  set `CLAUDE_CONFIG_DIR` for interactive work). Other accounts only park their token in `~/.claude-<id>`.
-  The active account is DERIVED (the `accountUuid` logged in to `~/.claude`), never stored.
+- **One account for the machine, others side by side only through `LaunchProject`** (decision 87, plans/16): the machine's
+  account uses the live config `~/.claude` + `~/.claude.json`. Another connected account may run a project's terminal in its
+  own vault `~/.claude-<id>` (`CLAUDE_CONFIG_DIR`): its token stays there, and `AccountWorkspaces` first links / copies the
+  owner's setup into the vault (what is shared = data, `shared-config-entries.json`; never the token, the profile, `sessions/`).
+  Nothing else sets `CLAUDE_CONFIG_DIR` for interactive work. The active account is DERIVED (the `accountUuid` logged in to
+  `~/.claude`), never stored. An account with a running terminal is not logged out or removed (`RunningAccounts`).
 - **A token is moved, never copied** (Claude rotates refresh tokens: two copies = one dies). Only
   `TokenVault` moves tokens; it never returns a token, only facts and SHA-256 fingerprints.
 - **Multi-file changes are sagas** (`runSaga` + `OperationJournal`): each step idempotent with a

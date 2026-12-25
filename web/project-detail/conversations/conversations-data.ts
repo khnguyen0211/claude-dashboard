@@ -139,14 +139,18 @@ export class ConversationsData {
    * Opens the conversation in a terminal. Resolves with what was opened, or null when the server answered that it
    * runs elsewhere (the popup then asks the owner, who answers with `ifRunning`); rejects with other errors.
    */
-  async launch(sessionId: string, mode: 'resume' | 'fork', ifRunning: IfRunning | null = null): Promise<LaunchResult | null> {
+  async launch(
+    sessionId: string,
+    mode: 'resume' | 'fork',
+    { ifRunning, accountId }: { ifRunning: IfRunning | null; accountId: string | null },
+  ): Promise<LaunchResult | null> {
     this.#set({ busy: new Set([...this.#state.busy, sessionId]), asking: null });
     try {
-      return await this.#api.launchProject(this.#store.state.projectId, { mode, sessionId, ifRunning });
+      return await this.#api.launchProject(this.#store.state.projectId, { mode, sessionId, ifRunning, accountId });
     } catch (err) {
       const code = err instanceof ApiError ? err.body?.code : undefined;
       if (code !== 'CONVERSATION_RUNNING' && code !== 'CONVERSATION_RUNNING_BACKGROUND') throw err;
-      this.#set({ asking: { sessionId, background: code === 'CONVERSATION_RUNNING_BACKGROUND' } });
+      this.#set({ asking: { sessionId, background: code === 'CONVERSATION_RUNNING_BACKGROUND', accountId } });
       return null;
     } finally {
       this.#set({ busy: new Set([...this.#state.busy].filter((s) => s !== sessionId)) });

@@ -38,11 +38,12 @@ _Cập nhật: 25/12/2026._
 | 25/12/2026 | **Plan 14 — Trang Projects: danh sách hoặc thẻ** (quyết định 84), chờ chủ dự án review: 5 dòng mỗi project, project lâu không dùng gập sẵn, đầu nhóm dính khi cuộn |
 | 25/12/2026 | **Plan 15 — Nhạc nền theo cảnh** (quyết định 85), chờ chủ dự án nghe: 9 mùa / lễ + tiếng biển, tắt sẵn, trình duyệt tự tạo |
 | 25/12/2026 | **Bốn skill dùng lại được** (quyết định 86): ý tưởng, cảnh WebGL, gói theme, nhạc trình duyệt tự tạo; bài học: `docs/signature-experience.md` |
+| 25/12/2026 | **Plan 16 — Mỗi terminal một account** (quyết định 87–90), chờ chủ dự án dùng thử: popup chọn account khi mở project, chạy song song; terminal sạch sau switch; cache guard biết account đã đổi. Kiểm bằng Claude Code 2.1.358 với hai account thật |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 | Việc | Ghi chú |
 |---|---|
-| **Cache guard — Phase 2** | Switch account ghi mốc → hook coi session cũ là nguội (cache tách theo account); Harness hiện đã cài chưa. Chờ duyệt (`plans/07-cache-guard.md` §4) |
+| **Cache guard — phần còn lại của Phase 2** | Đã làm: guard biết account đã đổi (plan 16). Còn: nhắc khi hạn mức phiên ≥ 85%, hộp thoại switch hiện số token mỗi session phải ghi lại (`plans/07-cache-guard.md` §7: 1a, 2b). Chờ duyệt |
 | **Sao lưu** | Chưa có remote ngoài máy |
 | **Conversations — review Phase 2** | Chủ dự án review (`plans/05-conversations-implementation.md` §12 "Phase 2 xong"; review sâu vòng 2 ngày 24/10 sửa 2 lỗi); còn chờ quyết định: số conversation trên thẻ project (chưa có trên mockup) |
 | **Claude Code trong trang** (terminal thật trong trình duyệt) | `plans/06-web-terminal.md`, mockup chat-v1 (đã gỡ 22/11/2026, còn trong git), quyết định 57–58. **Chờ chủ dự án review plan vòng cuối**, rồi Phase 0 (kiểm K9–K16, thử gõ tiếng Việt) |

@@ -10,7 +10,7 @@ const KIND_LABELS: Readonly<Record<string, string>> = {
 };
 
 export interface SessionRow {
-  /** "Session · proj-1", "Cầu nối Claude in Chrome"… */
+  /** "Session · proj-1", "Session · proj-1 · b@example.com" (an account in a terminal of its own), "Cầu nối Claude in Chrome"… */
   readonly title: string;
   /** Folder, else the command line. */
   readonly where: string;
@@ -21,6 +21,6 @@ export interface SessionRow {
 export function sessionRows(sessions: readonly ClaudeSession[]): SessionRow[] {
   return sessions.map((s) => {
     const kind = KIND_LABELS[s.kind] ?? s.kind;
-    return { title: s.name ? `${kind} · ${s.name}` : kind, where: s.cwd || s.commandLine, isAncestor: s.isAncestor };
+    return { title: [kind, s.name, s.account?.email].filter(Boolean).join(' · '), where: s.cwd || s.commandLine, isAncestor: s.isAncestor };
   });
 }

@@ -1,6 +1,6 @@
 // Environment for running the `claude` CLI as a specific account.
 // Active account: CLAUDE_CONFIG_DIR unset (the live ~/.claude). Others: their vault dir
-// (only for background `claude -p` / `claude auth login`, never for interactive work).
+// (background `claude -p` / `claude auth login`, and a project opened with that account side by side: plans/16).
 // Variables Claude Code sets for its own child processes are dropped: when the dashboard itself
 // was started from inside Claude Code, they would make every launched `claude` think it is nested.
 // PATH entries `...\node_modules\.bin` are dropped too: `npm start` / `npm run dev` put one per parent

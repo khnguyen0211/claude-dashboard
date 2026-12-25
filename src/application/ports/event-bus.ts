@@ -13,7 +13,13 @@ export type DomainEvent =
   | { readonly type: 'ProjectUpdated'; readonly projectId: string }
   | { readonly type: 'ProjectRemoved'; readonly projectId: string }
   /** Not audited: the launches table already records every launch. */
-  | { readonly type: 'ProjectLaunched'; readonly projectId: string; readonly sessionId: string; readonly mode: string }
+  | {
+      readonly type: 'ProjectLaunched';
+      readonly projectId: string;
+      readonly sessionId: string;
+      readonly mode: string;
+      /** The conversation it was copied from, whole or up to a turn. */ readonly copyOf: string | null;
+    }
   /** Audited (plans/09 §4.4b): a turn branch was made (its terminal may still fail: turn_branches has the end). */
   | {
       readonly type: 'ConversationTurnBranched';

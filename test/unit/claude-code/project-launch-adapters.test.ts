@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { ClaudeConfigLayout } from '../../../src/infrastructure/claude-code/claude-config-layout.ts';
 import { projectSlug } from '../../../src/infrastructure/claude-code/claude-project-dirs.ts';
-import { claudeCommand, safeTitle } from '../../../src/infrastructure/claude-code/claude-session-opener.ts';
+import { claudeCommand, safeTitle, sessionScript } from '../../../src/infrastructure/claude-code/claude-session-opener.ts';
 import { FsProjectFolders } from '../../../src/infrastructure/claude-code/fs-project-folders.ts';
 import { windowsTerminalArgs } from '../../../src/infrastructure/os/open-windows-terminal.ts';
 import { readGitHead } from '../../../src/infrastructure/system/git-head.ts';
@@ -33,6 +33,17 @@ test('claude command: fixed flags + checked UUIDs, always skipping permission pr
     assert.throws(() => claudeCommand({ kind: 'new', sessionId: bad }), { code: 'SESSION_ID_INVALID' }, bad);
     assert.throws(() => claudeCommand({ kind: 'fork', sessionId: UUID, copyId: bad }), { code: 'SESSION_ID_INVALID' }, bad);
   }
+});
+
+test('the account is chosen in the command: its own config folder, or none (also when the terminal had one set)', () => {
+  const session = { kind: 'new', sessionId: UUID } as const;
+  const claude = claudeCommand(session);
+  assert.equal(sessionScript(session, 'C:\\Users\\o\\.claude-b'), `$env:CLAUDE_CONFIG_DIR = 'C:\\Users\\o\\.claude-b'; ${claude}`);
+  assert.equal(
+    sessionScript(session, "C:\\Users\\O'Neil\\.claude-b"),
+    `$env:CLAUDE_CONFIG_DIR = 'C:\\Users\\O''Neil\\.claude-b'; ${claude}`,
+  );
+  assert.equal(sessionScript(session, null), `Remove-Item Env:CLAUDE_CONFIG_DIR -ErrorAction SilentlyContinue; ${claude}`);
 });
 
 test('window title: ASCII, nothing a shell would interpret, bounded', () => {

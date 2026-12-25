@@ -1,4 +1,4 @@
-// <account-chip>: which account every terminal opened from this page uses (the machine's account) and its last
+// <account-chip>: the machine's account, which a terminal opened from this page uses unless another one is chosen, and its last
 // real /usage figures, so a launch never surprises (e.g. an account at 95% of its week). Links to Accounts,
 // where the account is switched. Loading: a faded chip; no account: a warning chip.
 import { html, nothing, type TemplateResult } from 'lit';
@@ -20,8 +20,8 @@ function title(a: MachineAccount): string {
       ? tr('no /usage figures yet', 'chưa có số /usage')
       : tr(`Session ${a.session ?? '—'}% · Week ${a.week ?? '—'}%`, `Phiên ${a.session ?? '—'}% · Tuần ${a.week ?? '—'}%`);
   return tr(
-    `Terminals opened from this page use ${a.email} (the account in use on this machine) · ${figures}. Click to go to Accounts.`,
-    `Terminal mở từ trang này dùng ${a.email} (account đang dùng cho cả máy) · ${figures}. Bấm để sang Accounts.`,
+    `Terminals opened from this page use ${a.email} (the account in use on this machine) unless you choose another · ${figures}. Click to go to Accounts.`,
+    `Terminal mở từ trang này dùng ${a.email} (account đang dùng cho cả máy) nếu bạn không chọn account khác · ${figures}. Bấm để sang Accounts.`,
   );
 }
 

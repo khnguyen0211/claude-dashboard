@@ -182,8 +182,9 @@ test('Ctrl+K: type without diacritics, Shift+Enter opens a new one, Enter the pr
   }
 });
 
-test('no account on the machine: opening is refused with the reason, nothing is opened', async () => {
+test('no account on the machine: opening with it is refused with the reason; a connected one opens side by side (plans/16)', async () => {
   sandbox.seed([{ id: 'b', uuid: 'uuid-b', email: 'waiting@x.com' }]);
+  sandbox.writeFile(path.join(sandbox.vault('b').dir, '.merged-into-live.json'), {});
   await app.post('/api/projects', { path: folder('alone'), name: 'Alone' });
   const ui = await openPage(browser, { width: 1366, height: 900, allowHttpErrors: ['/launch'] });
   try {
@@ -191,8 +192,15 @@ test('no account on the machine: opening is refused with the reason, nothing is 
     await ui.page.locator('.now.is-warn').waitFor();
     const before = opened.length;
     await card(ui, 'Alone').locator('[data-cmd="new"]').click();
+    await ui.page.locator('#launch-dialog[open]').waitFor();
+    await ui.page.keyboard.press('Enter');
     await toast(ui, 'Không mở được Alone');
     assert.equal(opened.length, before);
+    await card(ui, 'Alone').locator('[data-cmd="new"]').click();
+    await ui.page.locator('#launch-dialog[open] [data-account="b"]').click();
+    await ui.page.locator('#la-open').click();
+    await toast(ui, 'waiting@x.com');
+    assert.equal(opened.at(-1).target.id, 'b');
   } finally {
     await ui.close();
   }

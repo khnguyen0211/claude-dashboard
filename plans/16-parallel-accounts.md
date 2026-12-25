@@ -59,7 +59,7 @@ Chỉ đụng console đang ở chế độ raw. Lỗi ở bước này không b
 | | `claude-agents-reader.ts`, `claude-session-inventory.ts`, `claude-session-manager.ts` | Hỏi cả config của account khác; session có `account` |
 | infrastructure/os | `restore-console-modes.ts` | Phần B |
 | interfaces | `account-routes.ts`, `project-routes.ts` | `accountId` khi mở; `GET /api/accounts/running` |
-| web | `web/shared/launch-dialog.ts`, `web/shared/launch-view.ts` | Popup + luật hiển thị thuần |
+| web | `web/projects/components/launch-dialog.ts`, `web/projects/launch-view.ts` | Popup + luật hiển thị thuần |
 | add-on | `scripts/cache-guard/` | Nhớ account của phản hồi cuối, so với account đang đăng nhập |
 | | `src/infrastructure/cache-guard/cache-guard-files.ts` | Bản sao / nhánh mang theo trạng thái cache của bản gốc |
 
@@ -97,10 +97,12 @@ và so account thì đúng cả khi `/login` tay. Trạng thái nằm cạnh scr
 | 10 | API: `accountId`, `/api/accounts/running`, lỗi | characterization | `test/characterization/parallel-accounts.test.js` |
 | 11 | Popup: thứ tự, chọn sẵn, số %, câu nhắc cache, khi nào bỏ qua | unit | `test/unit/web/launch-view.test.ts` |
 | 12 | Popup 4 khổ × sáng / tối, Enter mở, Esc không mở gì | UI | `test/ui/launch-account.ui.js` |
+| 12b | Máy không có account chính: mở bằng nó bị từ chối, account khác vẫn mở được | UI | `test/ui/projects-actions.ui.js` |
 | 13 | Danh sách switch ghi account của terminal | unit | `test/unit/web/account-row-view.test.ts` |
 | 14 | Console raw được trả về; console bình thường không bị đụng; lỗi không cản việc đóng | unit (OS thật) | `test/unit/os/restore-console-modes.test.ts` |
 | 15 | Claude thật bị switch đóng → bàn phím, paste, console như trước khi mở | Claude thật | `test/real-claude/terminal-after-switch.real.js` |
 | 16 | Guard: khác account → chặn dù còn hạn; cùng account → qua; nhỏ → qua; không rõ account → như cũ; phản hồi mới → account mới | unit + entry | `test/unit/cache-guard/cache-guard-account.test.ts` |
+| 16b | Bản sao Claude Code tạo khi chuyển account bị chặn như bản gốc; `/branch`, `/clear`, tiến trình khác không bị đoán | entry | như trên |
 | 17 | Bản sao / nhánh mang trạng thái cache | unit | `test/unit/cache-guard/cache-guard-files.test.ts` |
 | 18 | Hai account thật chạy cùng lúc, resume chéo, guard chặn | Claude thật | `test/real-claude/parallel-accounts.real.js` |
 
@@ -108,5 +110,19 @@ và so account thì đúng cả khi `/login` tay. Trạng thái nằm cạnh scr
 1. B: khôi phục console (dòng 14, 15). 2. C: cache guard (16, 17). 3. A backend (1–10). 4. A giao diện (11–13).
 5. Claude thật (18), docs, cài lại cache guard, tự review.
 
-## 6. Kết quả kiểm
-Điền sau mỗi bước (mục 6 cuối file).
+## 6. Kết quả kiểm (25/12/2026, Claude Code 2.1.358)
+| Dòng | Kết quả |
+|---|---|
+| 15 | Đỏ trước khi sửa (kitty 5, paste bật, console `0x208`), xanh sau khi sửa, ở cả Windows Terminal và PowerShell |
+| 16 | 5/6 test đỏ trên guard cũ |
+| 18 | Hai account thật trả lời cùng lúc; terminal account thứ hai không hỏi gì, nạp `CLAUDE.md` và skills; danh sách session ghi đúng account; guard chặn trước khi gửi (0 lượt, $0) |
+| Bấm tay | Terminal thật: resume → hộp thoại của Claude Code → "Copy to … and continue" → prompt đầu bị guard đã cài chặn, thanh trạng thái `khác account` |
+
+**Khác dự kiến** (đã sửa plan / code):
+1. Claude Code **tự hỏi** khi conversation thuộc account khác ("This session belongs to another account": Exit / Change login / Copy to … and continue; `-p` thì
+   dừng, cần `--allow-account-switch`). Dashboard không tắt hộp thoại đó (quyết định 88), popup nói trước.
+2. Bản sao đó có **id mới** nên guard nhớ theo id sẽ lọt → thêm hook `SessionStart` (`context_tokens`, `source: fork`) và nối bản sao với bản gốc
+   qua `CLAUDE_PID` (có tài liệu). Claude Code báo `prompt_cache_likely_expired: false` dù đã đổi account: không dựa vào trường đó được.
+3. `Windows Terminal` 1.25 có chuyển env của bên gọi, nhưng tài liệu của Microsoft không hứa; vẫn đặt biến trong câu lệnh.
+
+**Chưa kiểm**: MCP cần OAuth trên account thứ hai; terminal trong VS Code sau switch; Windows Terminal bản cũ hơn.

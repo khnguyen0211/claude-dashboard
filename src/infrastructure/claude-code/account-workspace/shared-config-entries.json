@@ -1,0 +1,29 @@
+{
+  "$comment": "What a terminal of another account shares with ~/.claude (plans/16-parallel-accounts.md §3.1). links: folders linked to ~/.claude (merge = conversation data already in the account's own folder is merged first). copies: files copied one way, ~/.claude wins. state: keys of the state file, ~/.claude wins; projectFlags = accepted in either place counts. NEVER list the token file, the account profile, sessions/, daemon/ or jobs/ (one per account). Folder names: code.claude.com/docs/en/claude-directory; state keys are not documented.",
+  "checkedAt": "2026-12-25",
+  "claudeCodeVersion": "2.1.358",
+  "links": [
+    { "name": "projects", "merge": true },
+    { "name": "file-history", "merge": true },
+    { "name": "session-env", "merge": true },
+    { "name": "paste-cache", "merge": true },
+    { "name": "plans", "merge": true },
+    { "name": "tasks", "merge": true },
+    { "name": "agent-memory", "merge": true },
+    { "name": "skills" },
+    { "name": "plugins" },
+    { "name": "agents" },
+    { "name": "commands" },
+    { "name": "rules" },
+    { "name": "output-styles" },
+    { "name": "workflows" },
+    { "name": "themes" },
+    { "name": "hooks" }
+  ],
+  "copies": ["settings.json", "keybindings.json"],
+  "state": {
+    "values": ["mcpServers"],
+    "projectValues": ["allowedTools", "mcpContextUris", "mcpServers", "enabledMcpjsonServers", "disabledMcpjsonServers"],
+    "projectFlags": ["hasTrustDialogAccepted", "hasClaudeMdExternalIncludesApproved", "hasClaudeMdExternalIncludesWarningShown"]
+  }
+}

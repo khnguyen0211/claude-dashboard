@@ -116,6 +116,8 @@ Cấu hình: `CACHE_GUARD_MIN_TOKENS` (mặc định 100000), `CACHE_GUARD_OFF=1
 
 ---
 
+> **25/12/2026**: phần "sau switch account" (1c-b, 2c) đã làm theo cách khác ở `plans/16-parallel-accounts.md` §3.2: so account thay vì mốc switch.
+
 # PHASE 2 — PLAN CHI TIẾT (để implement sáng 26/10 sau khi chủ dự án duyệt)
 
 ## 7. Phạm vi phase 2

@@ -48,6 +48,14 @@ Luồng request: `request-guard` (chặn Host/Origin lạ, POST phải JSON) →
 Tiến trình chết giữa chừng: `RecoverPendingSwitch` (lúc khởi động server và CLI) nhìn fingerprint token trên
 đĩa để hoàn tất hoặc trả lại; không rõ thì giữ journal và cảnh báo.
 
+### 3.1 Account chạy song song (plan 16, quyết định 87)
+`LaunchProject` nhận `accountId` (vắng mặt = account của máy). `LaunchAccounts.resolve` kiểm `AccountPolicy` (`openProject`) → `prepare` giữ
+`SwitchLock` và gọi port `AccountWorkspaces` → `claude-code/account-workspace/`: junction tới các thư mục của `~/.claude`, `CLAUDE.md` import, chép
+settings + trust + MCP một chiều (danh sách là dữ liệu: `shared-config-entries.json`), không đụng token → `claude-session-opener.ts` đặt
+biến chọn config **ngay trong câu lệnh** (Windows Terminal có thể không nhận env của bên gọi). Session: `claude agents --json` chỉ thấy config đang trỏ, nên
+`claude-session-inventory.ts` hỏi thêm từng kho có file session; mỗi session mang `account`. `RunningAccounts` đếm và chặn đăng xuất / xoá.
+Trước khi đóng tiến trình, `os/restore-console-modes.ts` trả console về bình thường (quyết định 89).
+
 ## 4. Lớp cách ly Claude Code (ACL)
 `src/infrastructure/claude-code/` là nơi DUY NHẤT biết tên file, khoá JSON, cờ dòng lệnh và định dạng output
 của Claude Code: `ClaudeConfigLayout`, `CredentialsFile`, `StateFile`, `AccountScopedKeyPolicy` (dữ liệu
@@ -124,6 +132,7 @@ Không chỗ nào đoán "conversation mới nhất" (quyết định 53): chưa
   `web/dashboard/account-actions-wiring.ts`, dùng chung với trang chủ. `tab-memory.ts` giữ danh sách trong `sessionStorage` khi sang document khác
   (xoá khi khoá / hết phiên) để không nháy khung trống.
 - **Memory dùng chung** còn use case, API `/api/memory-shares/*` và test, **không còn màn hình** (quyết định 79).
+- **Chọn account khi mở** (`web/projects/components/launch-dialog.ts`, luật thuần `web/projects/launch-view.ts`): mọi chỗ mở terminal của project gọi `pick()` trước rồi mới gọi API.
 - Lịch sử hạn mức: `GET /api/accounts/:id/limits/history` = `UsageLimitHistory.since` 7 ngày (chỉ đọc app.db, không gọi Claude).
 
 ## 7. Kiểm chứng

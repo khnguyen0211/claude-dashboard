@@ -34,6 +34,7 @@ function setup() {
   };
   const connect = new ConnectAccount({ ...t, vaults, logins });
   let unmerged = false;
+  let inUse = false;
   let stepUpFails = false;
   const remove = new RemoveAccount({
     ...t,
@@ -46,6 +47,11 @@ function setup() {
       },
     },
     legacy: { hasUnmergedData: () => unmerged },
+    running: {
+      assertIdle: async () => {
+        if (inUse) throw new DomainError('ACCOUNT_IN_USE', { count: 1 });
+      },
+    },
     stepUp: {
       verify: async (_assertion, purpose) => {
         trace.push(`step-up ${purpose}`);
@@ -53,7 +59,11 @@ function setup() {
       },
     },
   });
-  const control = { unmerged: (v: boolean) => (unmerged = v), stepUpFails: (v: boolean) => (stepUpFails = v) };
+  const control = {
+    inUse: (v: boolean) => (inUse = v),
+    unmerged: (v: boolean) => (unmerged = v),
+    stepUpFails: (v: boolean) => (stepUpFails = v),
+  };
   return { ...t, vaults, trace, connect, remove, control };
 }
 
@@ -129,4 +139,12 @@ test('deleting a vault with unmerged pre-vault data is refused before Windows He
   assert.deepEqual(t.trace, []);
   await t.remove.execute('b', { deleteDir: false, assertion: {} }); // keeping the folder loses nothing
   assert.equal(t.vaults.exists('/home/.claude-b'), true);
+});
+
+test('remove: an account with a terminal of its own running is refused before Windows Hello, nothing changes (plans/16)', async () => {
+  const t = setup();
+  t.control.inUse(true);
+  await assert.rejects(t.remove.execute('b', { deleteDir: true, assertion: { ok: true } }), { code: 'ACCOUNT_IN_USE' });
+  assert.deepEqual(t.trace, []);
+  assert.ok(t.accounts.findById('b'));
 });

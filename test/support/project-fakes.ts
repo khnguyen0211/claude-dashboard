@@ -2,6 +2,8 @@
 import type { Launch, LaunchLog } from '../../src/application/ports/launch-log.ts';
 import type { FolderInfo, GitInfo, ProjectFolders } from '../../src/application/ports/project-folders.ts';
 import type { ProjectRepository } from '../../src/application/ports/project-repository.ts';
+import type { ConfigOwner } from '../../src/application/ports/project-memory.ts';
+import { LaunchAccounts } from '../../src/application/projects/launch-account.ts';
 import type { OpenRequest } from '../../src/application/ports/terminal-launcher.ts';
 import type { Project } from '../../src/domain/project/project.ts';
 import { DomainError } from '../../src/domain/shared/domain-error.ts';
@@ -78,6 +80,20 @@ export class MemoryLaunches implements LaunchLog {
     for (const l of this.items) if (sessionIds.includes(l.sessionId)) last.set(l.sessionId, l);
     return last;
   }
+}
+
+/** LaunchAccounts of a test that only opens projects with the machine's account: anything else is a mistake. */
+export function machineAccountOnly(owner: () => ConfigOwner): LaunchAccounts {
+  const unexpected = () => {
+    throw new Error('only the machine account here');
+  };
+  return new LaunchAccounts({
+    owner,
+    reader: { entry: unexpected },
+    legacy: { hasUnmergedData: unexpected },
+    workspaces: { prepare: unexpected },
+    lock: { acquire: unexpected },
+  });
 }
 
 export class RecordingLauncher {

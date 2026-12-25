@@ -14,19 +14,26 @@ import { restoreConsoleModes } from '../os/restore-console-modes.ts';
 import { planTermination, type TerminationStep } from '../os/termination-plan.ts';
 import { isSandboxedHome } from '../system/home-dir.ts';
 import { ClaudeCliRunner } from './claude-cli-runner.ts';
-import { buildSessionInventory, listClaudeCodeSessions } from './claude-session-inventory.ts';
+import { buildSessionInventory, listClaudeCodeSessions, type OtherAccountConfig } from './claude-session-inventory.ts';
 
 export class OsClaudeSessionManager implements ClaudeSessionManager {
   readonly #cli: ClaudeCliRunner;
   readonly #selfPid: number;
+  readonly #others: () => readonly OtherAccountConfig[];
 
-  constructor({ cli = new ClaudeCliRunner(), selfPid = process.pid }: { cli?: ClaudeCliRunner; selfPid?: number } = {}) {
+  /** `others`: the accounts that may run in terminals of their own (their sessions are named too). */
+  constructor({
+    cli = new ClaudeCliRunner(),
+    selfPid = process.pid,
+    others = () => [],
+  }: { cli?: ClaudeCliRunner; selfPid?: number; others?: () => readonly OtherAccountConfig[] } = {}) {
     this.#cli = cli;
+    this.#others = others;
     this.#selfPid = selfPid;
   }
 
   async list(): Promise<ClaudeSession[]> {
-    return (await listClaudeCodeSessions(this.#cli, { selfPid: this.#selfPid })).sessions;
+    return (await listClaudeCodeSessions(this.#cli, { selfPid: this.#selfPid, others: this.#others() })).sessions;
   }
 
   async stop(sessions: readonly ClaudeSession[]): Promise<void> {
@@ -76,9 +83,13 @@ class FixtureClaudeSessionManager implements ClaudeSessionManager {
 }
 
 /** The real OS, or the CLI test fixture (sandbox only). */
-export function defaultClaudeSessionManager(env: NodeJS.ProcessEnv = process.env, cli?: ClaudeCliRunner): ClaudeSessionManager {
+export function defaultClaudeSessionManager(
+  env: NodeJS.ProcessEnv = process.env,
+  cli?: ClaudeCliRunner,
+  others?: () => readonly OtherAccountConfig[],
+): ClaudeSessionManager {
   const fixture = env.CAD_PROCESS_FIXTURE;
-  if (!fixture) return new OsClaudeSessionManager(cli ? { cli } : {});
+  if (!fixture) return new OsClaudeSessionManager({ ...(cli ? { cli } : {}), ...(others ? { others } : {}) });
   if (!isSandboxedHome()) throw new Error('CAD_PROCESS_FIXTURE requires a sandboxed CAD_HOME');
   return new FixtureClaudeSessionManager(fixture);
 }

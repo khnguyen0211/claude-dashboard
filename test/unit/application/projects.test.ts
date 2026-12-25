@@ -11,7 +11,7 @@ import type { ClaudeSession } from '../../../src/application/ports/claude-sessio
 import { DomainError } from '../../../src/domain/shared/domain-error.ts';
 import { MemoryAccounts, RecordingEvents, account } from '../../support/account-fakes.ts';
 import { FakeTurnBrancher, MemoryTurnBranchLog } from '../../support/conversation-fakes.ts';
-import { FakeFolders, MemoryLaunches, MemoryProjects, RecordingLauncher } from '../../support/project-fakes.ts';
+import { FakeFolders, MemoryLaunches, MemoryProjects, RecordingLauncher, machineAccountOnly } from '../../support/project-fakes.ts';
 import { DEFAULT_SETTINGS } from '../../../src/domain/settings/app-settings.ts';
 
 const UUID = '11111111-2222-4333-8444-555555555555';
@@ -47,7 +47,7 @@ function setup() {
       launches,
       events,
       launcher,
-      owner: () => owner,
+      accounts: machineAccountOnly(() => owner), // other accounts: test/unit/application/launch-account.test.ts
       lock: { holder: () => lockHolder },
       // Resuming / copying a chosen conversation: test/unit/application/conversations.test.ts
       conversations: { get: () => Promise.reject(new DomainError('CONVERSATION_NOT_FOUND')) },

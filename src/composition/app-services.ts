@@ -12,15 +12,7 @@ import { RecoverPendingSwitch } from '../application/accounts/switch/recover-pen
 import { SwitchAccount } from '../application/accounts/switch/switch-account.ts';
 import { InProcessEventBus } from '../application/events/in-process-event-bus.ts';
 import { ProjectMemory } from '../application/memory/project-memory.ts';
-import { AddProject } from '../application/projects/add-project.ts';
-import { ProjectQueries } from '../application/projects/project-queries.ts';
-import { RemoveProject } from '../application/projects/remove-project.ts';
-import { PickProjectFolder } from '../application/projects/pick-project-folder.ts';
-import { BrowseProject } from '../application/projects/browse-project.ts';
-import { EntryFilter } from '../domain/project/entry-filter.ts';
-import { fsProjectFiles, loadExcludedEntries } from '../infrastructure/project-files/fs-project-files.ts';
 import { windowsFileOpener } from '../infrastructure/os/open-in-apps.ts';
-import { UpdateProject } from '../application/projects/update-project.ts';
 import { ManageSettings } from '../application/settings/manage-settings.ts';
 import type { ClaudeSessionManager } from '../application/ports/claude-session-manager.ts';
 import type { StepUpVerifier } from '../application/ports/step-up.ts';
@@ -60,6 +52,8 @@ import { SqliteMemoryShareRegistry } from '../infrastructure/persistence/sqlite/
 import { SqliteUsageLimitHistory } from '../infrastructure/persistence/sqlite/sqlite-usage-limit-history.ts';
 import type { AppPaths } from '../infrastructure/system/app-paths.ts';
 import { composeConversationServices } from './conversation-services.ts';
+import { composeParallelAccounts, otherAccountConfigs } from './parallel-account-services.ts';
+import { composeProjectServices } from './project-services.ts';
 import { SwitchLock } from '../infrastructure/system/switch-lock.ts';
 
 /** How long `/usage` readings are kept (decision 36). */
@@ -98,7 +92,6 @@ export function composeAppServices({
   const lock = new SwitchLock(paths.dataDir);
   // Any `claude` that may refresh a token is refused while a switch holds the lock (B1)
   const cli = new ClaudeCliRunner({ beforeTokenUse: () => lock.assertFree() });
-  const claudeSessions = sessionManager ?? defaultClaudeSessionManager(process.env, cli);
   const describeError = (err: unknown) => formatError(err, settings.all().language);
   const logins = new ClaudeLoginSessions({
     cli,
@@ -111,6 +104,7 @@ export function composeAppServices({
   const transcripts = new TranscriptUsageReader(); // caches parsed files by (mtime, size)
   const events = new InProcessEventBus();
   const reader = new AccountReader({ accounts, configs, activations });
+  const claudeSessions = sessionManager ?? defaultClaudeSessionManager(process.env, cli, () => otherAccountConfigs(reader));
   const owner = () => reader.configOwner();
   const legacy = new FsLegacyConfigMerge({ live: () => configs.live() });
   const vault = new FileTokenVault({ live: () => configs.live() });
@@ -125,14 +119,27 @@ export function composeAppServices({
   const NOT_AUDITED = new Set(['UsageWindowStarted', 'ProjectLaunched']); // frequent; launches has its own table
   events.subscribeAll((e) => (NOT_AUDITED.has(e.type) ? undefined : audit.record(e)));
   const turnBrancher = new SdkTurnBrancher(); // turn branches (plans/09): one instance, its probe runs at warm-up
-  const projectArea = { db, projects, folders, launches, accounts, settings, events, owner }; // shared by the project wiring
+  const { runningAccounts, launchAccounts } = composeParallelAccounts({ reader, configs, claudeSessions, legacy, lock, events });
+  const projectArea = { db, projects, folders, launches, accounts, settings, events, launchAccounts }; // shared by the project wiring
 
   return {
     queries: new AccountQueries({ reader, accounts }),
     connect: new ConnectAccount({ accounts, reader, configs, vaults, logins, events }),
-    sessions: new AccountSessionActions({ reader, logins, cli: commands, terminal, events, lock }),
+    sessions: new AccountSessionActions({ reader, logins, cli: commands, terminal, events, lock, running: runningAccounts }),
     usage: new AccountUsage({ reader, limits, transcripts, history }),
-    remove: new RemoveAccount({ reader, accounts, activations, vaults, logins, cli: commands, legacy, stepUp, events }),
+    remove: new RemoveAccount({
+      reader,
+      accounts,
+      activations,
+      vaults,
+      logins,
+      cli: commands,
+      running: runningAccounts,
+      legacy,
+      stepUp,
+      events,
+    }),
+    runningAccounts,
     startUsageWindow: new StartUsageWindow({ reader, cli: commands, activations, events }),
     switching: new SwitchAccount({
       reader,
@@ -160,18 +167,7 @@ export function composeAppServices({
       turnBranching: () => turnBrancher.available(),
     }),
     settings: new ManageSettings({ settings }),
-    projectQueries: new ProjectQueries({ projects, folders, launches, accounts, sessions: claudeSessions }),
-    addProject: new AddProject({ projects, folders, events }),
-    updateProject: new UpdateProject({ projects, folders, events }),
-    removeProject: new RemoveProject({ projects, folders, events }),
-    pickProjectFolder: new PickProjectFolder({ picker: folderPicker, folders }),
-    browseProject: new BrowseProject({
-      projects,
-      folders,
-      files: fsProjectFiles,
-      opener: fileOpener,
-      filter: new EntryFilter(loadExcludedEntries()),
-    }),
+    ...composeProjectServices({ ...projectArea, claudeSessions, folderPicker, fileOpener }),
     // Conversations + launching Claude Code for a project (new / resume / fork)
     ...composeConversationServices({ ...projectArea, claudeSessions, configs, lock, terminal, turnBrancher }),
     /** Startup, before anything reads state: accounts.json & co. move into app.db once (plan 04 T0.9). */
@@ -180,10 +176,7 @@ export function composeAppServices({
     pruneUsageHistory: () => history.prune(new Date(Date.now() - USAGE_HISTORY_DAYS * 24 * 3600 * 1000)),
     /** Releases app.db (tests; Windows keeps an open file locked). */
     dispose: () => db.close(),
-    /**
-     * Startup, in the background: parse the session logs once (~2s for 500 MB) so the first page load
-     * gets token usage from the cache instead of waiting. Read-only; failures only mean no warm cache.
-     */
+    /** Startup, in the background: parse the session logs once (~2s for 500 MB) for the first page load; a failure = no warm cache. */
     warmUpTokenUsage: (): Promise<void> =>
       transcripts.read(configs.live().projectsDir).then(
         () => undefined,

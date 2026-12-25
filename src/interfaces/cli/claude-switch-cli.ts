@@ -46,7 +46,7 @@ function list(app: ClaudeSwitchApp, io: CliIo): number {
 function printSessions(sessions: readonly ClaudeSession[], io: CliIo): void {
   io.say(`This closes ${sessions.length} Claude Code process(es):`);
   for (const s of sessions) {
-    const label = [s.kind, s.name].filter(Boolean).join(' ');
+    const label = [s.kind, s.name, s.account?.email].filter(Boolean).join(' ');
     io.say(`  - pid ${s.pid}  ${label}${s.isAncestor ? '  (this terminal runs inside it)' : ''}`);
     io.say(`      ${s.cwd || s.commandLine}`);
   }
