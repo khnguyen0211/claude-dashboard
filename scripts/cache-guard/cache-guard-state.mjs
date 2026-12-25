@@ -62,6 +62,22 @@ export function writeState(sessionId, state, env = process.env) {
   fs.renameSync(temp, file); // the hook never reads half a file
 }
 
+/**
+ * Which session a Claude Code process works on: how a copy finds its original. Claude Code tells its hooks its own process
+ * id (CLAUDE_PID, documented in env-vars); without it a copy simply starts without a state.
+ */
+const processFile = (env) => (/^\d+$/.test(env.CLAUDE_PID ?? '') ? `process-${env.CLAUDE_PID}` : null);
+
+export function linkProcess(sessionId, env = process.env) {
+  const file = processFile(env);
+  if (file) writeState(file, { session: sessionId }, env);
+}
+
+export function linkedSession(env = process.env) {
+  const file = processFile(env);
+  return file ? (readState(file, env).session ?? null) : null;
+}
+
 export function pruneOldStates(env = process.env, nowMs = Date.now()) {
   const dir = stateDir(env);
   let names;

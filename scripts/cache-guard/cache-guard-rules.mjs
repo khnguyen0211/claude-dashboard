@@ -31,6 +31,15 @@ export function withAccount(snapshot, saved, account) {
   return { ...snapshot, account: (responded ? account : (saved?.account ?? account)) ?? null };
 }
 
+/**
+ * What is known when a conversation starts again (SessionStart input): the last snapshot, with the size Claude Code now
+ * reports for the next prompt. Nothing known, or neither a resume nor a copy = null (nothing to write).
+ */
+export function snapshotAtStart(snapshot, input) {
+  if (!snapshot || (input?.source !== 'resume' && input?.source !== 'fork')) return null;
+  return typeof input.context_tokens === 'number' ? { ...snapshot, recacheTokens: input.context_tokens } : snapshot;
+}
+
 /** The cache belongs to another account: caches are never shared between organizations (prompt-caching docs). */
 export const isOtherAccount = (snapshot, account) => Boolean(snapshot.account && account && snapshot.account !== account);
 

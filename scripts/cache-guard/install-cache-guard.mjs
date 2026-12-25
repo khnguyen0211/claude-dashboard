@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Installs the cache guard into Claude Code at user level, so it works in every project:
 //   copies the scripts to <claude dir>/hooks/cache-guard/ and adds two documented settings to <claude dir>/settings.json:
-//   "statusLine" (only when none is set: someone else's status line is never overwritten) and one
-//   hooks.UserPromptSubmit entry. Everything else in settings.json is kept as is; a backup is written first.
+//   "statusLine" (only when none is set: someone else's status line is never overwritten), one hooks.UserPromptSubmit
+//   and one hooks.SessionStart entry. Everything else in settings.json is kept as is; a backup is written first.
 //
 //   node scripts/cache-guard/install-cache-guard.mjs [--uninstall] [--dry-run] [--claude-dir <dir>]
 //
@@ -11,7 +11,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { claudeDir } from './cache-guard-state.mjs';
 
-const FILES = ['cache-guard-rules.mjs', 'cache-guard-state.mjs', 'cache-guard-statusline.mjs', 'cache-guard-prompt-hook.mjs'];
+const FILES = ['cache-guard-rules.mjs', 'cache-guard-state.mjs', 'cache-guard-statusline.mjs', 'cache-guard-prompt-hook.mjs', 'cache-guard-session-start.mjs'];
+const HOOKS = { UserPromptSubmit: 'cache-guard-prompt-hook.mjs', SessionStart: 'cache-guard-session-start.mjs' };
 const MARK = 'cache-guard'; // our commands all point into hooks/cache-guard/
 const REFRESH_SECONDS = 60; // keeps the "còn N phút" countdown current while idle
 
@@ -35,15 +36,16 @@ function readSettings() {
 function withoutOurs(settings) {
   const next = structuredClone(settings);
   if (isOurs(next.statusLine?.command)) delete next.statusLine;
-  const groups = next.hooks?.UserPromptSubmit;
-  if (Array.isArray(groups)) {
+  for (const event of Object.keys(HOOKS)) {
+    const groups = next.hooks?.[event];
+    if (!Array.isArray(groups)) continue;
     const kept = groups
       .map((g) => ({ ...g, hooks: (g.hooks ?? []).filter((h) => !isOurs(h.command)) }))
       .filter((g) => g.hooks.length);
-    if (kept.length) next.hooks.UserPromptSubmit = kept;
-    else delete next.hooks.UserPromptSubmit;
-    if (!Object.keys(next.hooks).length) delete next.hooks;
+    if (kept.length) next.hooks[event] = kept;
+    else delete next.hooks[event];
   }
+  if (next.hooks && !Object.keys(next.hooks).length) delete next.hooks;
   return next;
 }
 
@@ -56,10 +58,8 @@ function withOurs(settings, notes) {
     next.statusLine = { type: 'command', command: command('cache-guard-statusline.mjs'), refreshInterval: REFRESH_SECONDS };
   }
   next.hooks ??= {};
-  next.hooks.UserPromptSubmit = [
-    ...(next.hooks.UserPromptSubmit ?? []),
-    { hooks: [{ type: 'command', command: command('cache-guard-prompt-hook.mjs') }] },
-  ];
+  for (const [event, file] of Object.entries(HOOKS))
+    next.hooks[event] = [...(next.hooks[event] ?? []), { hooks: [{ type: 'command', command: command(file) }] }];
   return next;
 }
 

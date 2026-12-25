@@ -26,8 +26,13 @@ function sandbox(t: TestContext) {
   };
   signIn('a', { accountUuid: 'u-a', organizationUuid: 'org-a' });
   signIn('b', { accountUuid: 'u-b', organizationUuid: 'org-b' });
-  const run = (config: string, script: string, input: unknown) => {
-    const env = { ...process.env, CLAUDE_CONFIG_DIR: path.join(root, config), CACHE_GUARD_STATE_DIR: path.join(root, 'state') };
+  const run = (config: string, script: string, input: unknown, pid = '') => {
+    const env = {
+      ...process.env,
+      CLAUDE_PID: pid,
+      CLAUDE_CONFIG_DIR: path.join(root, config),
+      CACHE_GUARD_STATE_DIR: path.join(root, 'state'),
+    };
     const r = spawnSync(process.execPath, [path.join(DIR, script)], {
       input: JSON.stringify(input),
       encoding: 'utf8',
@@ -39,7 +44,8 @@ function sandbox(t: TestContext) {
   return {
     signIn,
     line: (config: string, input: unknown) => run(config, 'cache-guard-statusline.mjs', input),
-    send: (config: string, text?: string) => run(config, 'cache-guard-prompt-hook.mjs', prompt(text)),
+    send: (config: string, text?: string, sid = SID) => run(config, 'cache-guard-prompt-hook.mjs', { ...prompt(text), session_id: sid }),
+    start: (config: string, pid: string, input: unknown) => run(config, 'cache-guard-session-start.mjs', input, pid),
     stateText: () => fs.readFileSync(path.join(root, 'state', `${SID}.json`), 'utf8'),
   };
 }
@@ -94,4 +100,50 @@ test('what is stored is a hash, never the account id', (t) => {
   s.line('a', status(now() + 3000));
   assert.doesNotMatch(s.stateText(), /org-a|u-a/);
   assert.match(s.stateText(), /"account":"[0-9a-f]{16}"/);
+});
+
+// What Claude Code 2.1.358 sent when a conversation of account A was resumed on B and the owner chose "Copy to … and
+// continue" (recorded 25/12/2026, ids replaced): the original's id first, then a new one from the same process.
+const COPY = '99999999-2222-3333-4444-555555555555';
+const atStart = (session_id: string, source: string, context_tokens = 412_000) => ({
+  session_id,
+  hook_event_name: 'SessionStart',
+  source,
+  seconds_since_last_response: 3,
+  context_tokens,
+  prompt_cache_likely_expired: false,
+});
+
+test('the copy Claude Code makes for another account is blocked like the original, with the size it reports', (t) => {
+  const s = sandbox(t);
+  s.line('a', status(now() + 3000));
+  assert.equal(s.start('b', '4100', atStart(SID, 'resume')), '', 'nothing goes into the context of Claude');
+  s.start('b', '4100', atStart(COPY, 'fork'));
+  const blocked = JSON.parse(s.send('b', 'continue', COPY));
+  assert.equal(blocked.decision, 'block');
+  assert.match(blocked.reason, /account khác/);
+  assert.match(blocked.reason, /~412K token/);
+  assert.equal(s.send('b', 'continue', COPY), '', 're-sent: confirmed');
+});
+
+test('a copy on the same account stays warm; a copy of another process, or of a conversation never measured, is not guessed', (t) => {
+  const s = sandbox(t);
+  s.line('a', status(now() + 3000));
+  s.start('a', '4100', atStart(SID, 'resume'));
+  s.start('a', '4100', atStart(COPY, 'fork')); // /branch
+  assert.equal(s.send('a', 'go on', COPY), '');
+
+  const other = '88888888-2222-3333-4444-555555555555';
+  s.start('b', '4200', atStart(other, 'fork'));
+  assert.equal(s.send('b', 'go on', other), '');
+  s.start('b', '', atStart(other, 'fork')); // no process id
+  assert.equal(s.send('b', 'go on', other), '');
+});
+
+test('a new conversation in the same process (/clear) starts without the old one’s state', (t) => {
+  const s = sandbox(t);
+  s.line('a', status(now() - 3600));
+  s.start('a', '4100', atStart(SID, 'resume'));
+  s.start('a', '4100', { session_id: COPY, source: 'clear' });
+  assert.equal(s.send('a', 'go on', COPY), '');
 });

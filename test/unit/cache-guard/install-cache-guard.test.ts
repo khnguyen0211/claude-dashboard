@@ -27,8 +27,9 @@ const OWNER = {
   permissions: { allow: ['Bash(npm test)'] },
   hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'node guard.mjs' }] }] },
 };
-const ourHooks = (settings: { hooks?: { UserPromptSubmit?: { hooks: { command: string }[] }[] } }) =>
-  (settings.hooks?.UserPromptSubmit ?? []).flatMap((g) => g.hooks).filter((h) => h.command.includes('cache-guard/'));
+type Event = 'UserPromptSubmit' | 'SessionStart';
+const ourHooks = (settings: { hooks?: { [E in Event]?: { hooks: { command: string }[] }[] } }, event: Event = 'UserPromptSubmit') =>
+  (settings.hooks?.[event] ?? []).flatMap((g) => g.hooks).filter((h) => h.command.includes('cache-guard/'));
 
 test('install: copies the scripts, adds statusLine + one UserPromptSubmit hook, keeps every other setting, backs up', () => {
   const s = sandbox(OWNER);
@@ -41,6 +42,7 @@ test('install: copies the scripts, adds statusLine + one UserPromptSubmit hook, 
     assert.match(settings.statusLine.command, /^node ".*\/hooks\/cache-guard\/cache-guard-statusline\.mjs"$/);
     assert.equal(settings.statusLine.refreshInterval, 60);
     assert.equal(ourHooks(settings).length, 1);
+    assert.match(ourHooks(settings, 'SessionStart')[0]?.command ?? '', /cache-guard-session-start\.mjs/);
     for (const f of ['cache-guard-rules.mjs', 'cache-guard-state.mjs', 'cache-guard-statusline.mjs', 'cache-guard-prompt-hook.mjs']) {
       assert.ok(fs.existsSync(path.join(s.dir, 'hooks', 'cache-guard', f)), f);
     }
@@ -56,6 +58,7 @@ test('install twice: still one hook (idempotent); works without an existing sett
     s.run();
     s.run();
     assert.equal(ourHooks(s.read()).length, 1);
+    assert.equal(ourHooks(s.read(), 'SessionStart').length, 1);
   } finally {
     s.done();
   }
