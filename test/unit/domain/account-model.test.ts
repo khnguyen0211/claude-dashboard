@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Account, sameProfile, type ProfileSnapshot } from '../../../src/domain/account/account.ts';
 import { deriveAccountState, type AccountState } from '../../../src/domain/account/account-state.ts';
 import { allowedActions, assertAllowed, isAllowed, type AccountAction } from '../../../src/domain/account/account-policy.ts';
-import { formatErrorVi } from '../../../src/i18n/format-error.ts';
+import { formatError } from '../../../src/i18n/format-error.ts';
 
 const profile = (uuid: string): ProfileSnapshot => ({
   accountUuid: uuid,
@@ -78,6 +78,6 @@ test('refusals are the specific domain errors the UI already explains', () => {
   try {
     assertAllowed('draft', 'remove');
   } catch (err) {
-    assert.equal(formatErrorVi(err), 'Không thể xoá khi account còn là nháp.');
+    assert.equal(formatError(err, 'vi'), 'Không thể xoá khi account còn là nháp.');
   }
 });

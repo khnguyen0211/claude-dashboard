@@ -84,14 +84,14 @@ function guardShellCommand(rawCommand, env) {
     return deny(
       'AGENTS.md rule 8: starting the server by hand needs a sandbox — set CAD_HOME, CAD_DATA_DIR, ' +
         'CAD_ACCOUNTS_FILE to a temp folder and PORT to something other than 4317 in the same command ' +
-        '(recipe: docs/deployment-guide.md § "Chạy tay an toàn"). Tests (`npm test`, `npm run test:ui`) already sandbox themselves.',
+        '(recipe: docs/deployment-guide.md, the section on running by hand safely). Tests (`npm test`, `npm run test:ui`) already sandbox themselves.',
     );
   }
   if (runsCli && !sandboxed(command, env, SANDBOX_VARS)) {
     return deny(
       'AGENTS.md rule 8: `claude-switch` (even `doctor`) acts on the real ~/.claude unless CAD_HOME, CAD_DATA_DIR ' +
         "and CAD_ACCOUNTS_FILE point to a temp sandbox — on 10/10/2026 an unsandboxed `doctor` moved the owner's real data. " +
-        'Set them in the same command (docs/deployment-guide.md § "Chạy tay an toàn").',
+        'Set them in the same command (docs/deployment-guide.md, the section on running by hand safely).',
     );
   }
   if (touchesRealTokenFile(command)) return deny(tokenReason());

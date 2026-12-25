@@ -70,7 +70,7 @@ export function createDashboardStore(lastKnown: LastKnownFigures = { limits: {},
   });
 }
 
-/** The working folder field of the active account's panel ("Mở Claude" opens a terminal there; account-hero.ts). */
+/** The working folder field of the active account's panel ("Open Claude" opens a terminal there; account-hero.ts). */
 export const workDir = {
   load: (): string => browserPrefs.get(CWD_KEY, ''),
   save: (value: string): void => browserPrefs.set(CWD_KEY, value),

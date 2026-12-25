@@ -19,7 +19,7 @@ export interface AccountActionsPage {
   readonly reload: (options?: { fresh?: boolean }) => Promise<void>;
   readonly refreshFigures: (account: AccountView) => Promise<void>;
   readonly onSwitched: () => void;
-  /** After "Lưu" in the connect popup (e.g. choose the new account). */
+  /** After "Save" in the connect popup (e.g. choose the new account). */
   readonly onConnected?: (id: string) => void;
   /** Shown under the title of the switch popup. */
   readonly switchNote?: SwitchDialogDeps['note'];

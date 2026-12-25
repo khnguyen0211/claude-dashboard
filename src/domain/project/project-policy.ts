@@ -1,6 +1,6 @@
 // What may be done with a project in its state (like AccountPolicy): the API returns `allowedActions` with
 // every project, the UI renders from them, and every use case asserts its action here. browseFiles = the
-// "Cấu trúc" tab (folder tree, read-only file view, open in VS Code / Explorer).
+// "Source" tab (folder tree, read-only file view, open in VS Code / Explorer).
 //   ready   = its folder exists
 //   missing = the folder was moved or deleted: only fixing the path or removing the shortcut make sense
 import { DomainError } from '../shared/domain-error.ts';

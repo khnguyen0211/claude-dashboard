@@ -1,4 +1,4 @@
-// In the switch popup of "Hải đăng" (plan 11): the account in use now and the one that takes over, with their limits, so the
+// In the switch popup of "Lighthouse" (plan 11): the account in use now and the one that takes over, with their limits, so the
 // owner sees what they are switching to before every Claude Code process is closed.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { AccountView } from '../../shared/api-types.ts';

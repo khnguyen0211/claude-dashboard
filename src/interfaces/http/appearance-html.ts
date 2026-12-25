@@ -1,7 +1,7 @@
 // Puts the owner's colour mode (plan 08) and language (plan 12) into every page before it leaves the server, so the first paint is
 // already right:
 //   <html lang="en" data-mode="dark" data-scenery="auto">  — language, colour mode, scenery (web/shared/i18n.ts, appearance.ts)
-//   {{Search|Tìm}}                      — fixed texts of the HTML files, English | Vietnamese
+//   {{English|Vietnamese}}                      — fixed texts of the HTML files, English | Vietnamese
 // Pure: tested without a server.
 import { settingOrDefault, type Settings } from '../../domain/settings/app-settings.ts';
 

@@ -151,7 +151,7 @@ test('K5: cache guard, warm on one account: through there, blocked on the other 
   });
   const args = ['--resume', sid, '--settings', settings, '--allow-account-switch'];
   const blocked = await ask(B, 'Reply with ok only.', args);
-  assert.match(blocked.result, /account khác/);
+  assert.match(blocked.result, /another account/);
   assert.deepEqual([blocked.num_turns, blocked.total_cost_usd], [0, 0], 'nothing was sent');
   const through = await ask(A, 'Reply with ok only, please.', args);
   assert.equal(through.is_error, false);

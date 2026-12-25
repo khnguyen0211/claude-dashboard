@@ -2,7 +2,7 @@
 
 Entry point for every coding agent (Claude Code imports this file from `CLAUDE.md`; Codex, Cursor,
 Copilot… read it directly). Keep it under 200 lines: details live in `docs/`, read them when the task
-touches their topic. Code and comments in English; docs in Vietnamese; UI and errors in BOTH English (default) and Vietnamese (decision 74).
+touches their topic. Code, comments, console, scripts, CLI in English only (decision 91); docs in Vietnamese; pages in BOTH English (default) and Vietnamese (decision 74).
 
 ## What this is
 A local, single-owner web app (Windows, Node 24) to run several Claude Code accounts on one machine:

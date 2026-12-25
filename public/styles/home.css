@@ -1,5 +1,5 @@
-/* The home page of "Hải đăng" (plan 12, approved mockup admin-refresh-v1/v4): the sea fills the page, the clock is written on the
-   sky, what you work with lies in front like a quay. Locked: a bigger clock and the lamp-yellow "Mở khoá" key. Tokens, buttons,
+/* The home page of "Lighthouse" (plan 12, approved mockup admin-refresh-v1/v4): the sea fills the page, the clock is written on the
+   sky, what you work with lies in front like a quay. Locked: a bigger clock and the lamp-yellow "Unlock" key. Tokens, buttons,
    figures, popups: the other files here. */
 .hm { position: relative; display: grid; grid-template-rows: 64px minmax(220px, 1fr) auto; min-height: 100vh; min-height: 100dvh; } .hm :is(.top, .sky, .quay) { position: relative; z-index: 2; min-width: 0; }
 .hm lighthouse-scene { position: fixed; z-index: 0; inset: 0; }

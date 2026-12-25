@@ -1,5 +1,5 @@
-// <admin-side>: the side menu of every page of "Hải đăng" (plans 11, 12) — logo (home page), the pages, at the bottom the account
-// the whole machine uses with its two main limits and "Thu gọn menu". A number beside "Tổng quan" = how many things need attention. Under
+// <admin-side>: the side menu of every page of "Lighthouse" (plans 11, 12) — logo (home page), the pages, at the bottom the account
+// the whole machine uses with its two main limits and "Fold menu". A number beside "Overview" = how many things need attention. Under
 // 1100px the menu is icons only, on phones a bar at the bottom (CSS).
 import { html, nothing, type TemplateResult } from 'lit';
 import type { AccountView } from '../../shared/api-types.ts';

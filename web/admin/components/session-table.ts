@@ -1,5 +1,5 @@
-// The conversations table of "Hải đăng" (plan 11): a flat list (overview) or one foldable group per project (Projects). A row
-// opens the conversation on its project's page; "Tiếp tục" opens it in a terminal. Buttons come from allowedActions only.
+// The conversations table of "Lighthouse" (plan 11): a flat list (overview) or one foldable group per project (Projects). A row
+// opens the conversation on its project's page; "Resume" opens it in a terminal. Buttons come from allowedActions only.
 // Narrow screens drop columns (visibleColumns): the table never scrolls sideways.
 import { html, nothing, type TemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';

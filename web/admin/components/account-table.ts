@@ -1,4 +1,4 @@
-// The accounts that can be used next, as a table (overview of "Hải đăng", plan 11): who, session, week, and the one thing to do
+// The accounts that can be used next, as a table (overview of "Lighthouse", plan 11): who, session, week, and the one thing to do
 // with each (use it, or reconnect it). A row opens the account on the Accounts page.
 import { html, type TemplateResult } from 'lit';
 import type { AccountView } from '../../shared/api-types.ts';
@@ -16,7 +16,7 @@ export const SWITCH_TITLE = tr(
   'Dùng account này cho cả máy (mọi terminal, mọi session) tới lần chuyển sau',
 );
 
-/** "Dùng" / "Kết nối lại": the account's main action, from allowedActions. */
+/** "Use" / "Reconnect": the account's main action, from allowedActions. */
 export function mainAction(ctx: AccountRowContext, a: AccountView, cls = ''): TemplateResult {
   if (can(a, 'login')) return html`<a class="btn ${cls}" href=${accountUrl(a.id)}>${tr('Reconnect', 'Kết nối lại')}</a>`;
   return html`${commandButton(ctx, a, 'switch', html`${icon('swap')}${tr('Use', 'Dùng')}`, `btn-switch ${cls}`, SWITCH_TITLE)}`;

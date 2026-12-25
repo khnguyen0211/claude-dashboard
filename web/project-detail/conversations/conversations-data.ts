@@ -1,5 +1,5 @@
 // Loads the Conversations tab into the page store: the list with the owner's filters (search debounced 200 ms,
-// ★ / ● toggles), polling while the server is still reading transcripts for the first time ("Đang đọc…"), quiet
+// ★ / ● toggles), polling while the server is still reading transcripts for the first time ("Reading…"), quiet
 // refreshes (back to the browser tab, every 30 s) that keep the rows on screen, ★ / hidden marks; the chosen
 // conversation's turns (read again quietly when Claude Code wrote more, older pages on demand); opening one in a
 // terminal (resume / fork), where the server's "it runs elsewhere" answer becomes the owner's question.
@@ -114,7 +114,7 @@ export class ConversationsData {
     }
   }
 
-  /** "Xem cũ hơn": the page before the oldest turn shown, put on top. */
+  /** "Show earlier turns": the page before the oldest turn shown, put on top. */
   async older(): Promise<void> {
     const t = this.#state.turns;
     if (t?.status !== 'ok' || !t.hasMore || t.older) return;
@@ -154,7 +154,7 @@ export class ConversationsData {
       return null;
     } finally {
       this.#set({ busy: new Set([...this.#state.busy].filter((s) => s !== sessionId)) });
-      void this.load(true); // "Mở từ dashboard lần cuối", running marks
+      void this.load(true); // "Last opened from the dashboard", running marks
     }
   }
 

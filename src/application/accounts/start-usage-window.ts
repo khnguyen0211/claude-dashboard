@@ -1,4 +1,4 @@
-// Use case "⚡ Bắt đầu phiên": start a waiting account's usage window now (so the owner can rotate
+// Use case "⚡ Start session": start a waiting account's usage window now (so the owner can rotate
 // accounts) and remember when it was done. Only for a ready account (the active one's window runs
 // anyway); one run per account at a time.
 import { assertAllowed } from '../../domain/account/account-policy.ts';

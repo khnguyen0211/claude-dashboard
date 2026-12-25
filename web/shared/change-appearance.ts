@@ -8,7 +8,7 @@ import { tr } from './i18n.ts';
 
 const LEAVE_MS = 200;
 
-/** Sáng / Tối / Theo máy: on screen at once, then saved; a refused save puts the previous mode back. */
+/** Light / Dark / System: on screen at once, then saved; a refused save puts the previous mode back. */
 export async function changeMode(api: ApiClient, toast: Toast, mode: ColorMode): Promise<void> {
   const previous = currentMode();
   applyMode(mode);

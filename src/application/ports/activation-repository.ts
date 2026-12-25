@@ -1,5 +1,5 @@
-// Last successful "Bắt đầu phiên" of each account: a fact the dashboard records itself.
-// Nothing is inferred from it (no reset time: see README "Độ chính xác dữ liệu").
+// Last successful "Start session" of each account: a fact the dashboard records itself.
+// Nothing is inferred from it (no reset time: see README "data accuracy").
 
 export interface Activation {
   /** ISO time the usage window was started. */

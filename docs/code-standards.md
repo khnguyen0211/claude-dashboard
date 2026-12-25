@@ -12,7 +12,7 @@ Mục nào có ✔ được máy kiểm trong `npm run check`.
 - Tên file kebab-case, mô tả đầy đủ (`claude-login-sessions.ts`); mỗi file một trách nhiệm, **< 200 dòng** ✔.
 - Mỗi file mở đầu bằng comment: file làm gì, ràng buộc quan trọng, vì sao (nếu không hiển nhiên).
 - Code, comment, commit: tiếng Anh. Tài liệu: tiếng Việt có dấu. Chữ người dùng thấy (UI, lỗi): **cả tiếng Anh (mặc định) lẫn tiếng Việt** (quyết định 74): `tr(en, vi)` trong `web/`, `{{en|vi}}` trong HTML ✔
-  (CLI in ASCII vì console PowerShell 5.1).
+  Console, script, CLI, cache guard: **chỉ tiếng Anh** ✔ (quyết định 91); CLI in ASCII vì console PowerShell 5.1.
 
 ## 2. OOP / SOLID ở dự án này
 | Nguyên tắc | Ở đây là gì | Ví dụ |

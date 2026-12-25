@@ -1,7 +1,7 @@
 // Error -> text for people, in the owner's language (setting `language`, plan 12). DomainErrors get their message
 // (error-messages-en.ts / error-messages-vi.ts); anything else is a bug: a generic message, details stay in the server log.
-// The server console and the CLI speak Vietnamese; the CLI prints ASCII (Windows PowerShell 5.1 consoles mangle UTF-8
-// diacritics).
+// The server console and the CLI always speak English (decision 91); the CLI prints ASCII (Windows PowerShell 5.1 consoles
+// mangle UTF-8, e.g. a name in a message).
 import type { Language } from '../domain/settings/app-settings.ts';
 import { DomainError } from '../domain/shared/domain-error.ts';
 import type { ErrorCode, ErrorParams } from '../domain/shared/error-codes.ts';
@@ -14,8 +14,6 @@ const INTERNAL_ERROR: { readonly [L in Language]: string } = {
   en: "Internal error of the dashboard. See the server's console for the details.",
   vi: 'Lỗi nội bộ của dashboard. Xem console của server để biết chi tiết.',
 };
-
-export const INTERNAL_ERROR_VI = INTERNAL_ERROR.vi;
 
 function messageOf<C extends ErrorCode>(err: DomainError<C>, language: Language): string {
   const format = MESSAGES[language][err.code] as (params: ErrorParams[C], cause: string | null) => string;
@@ -34,10 +32,10 @@ export function formatError(err: unknown, language: Language): string {
   return DomainError.is(err) ? messageOf(err, language) : INTERNAL_ERROR[language];
 }
 
-/** Vietnamese message (server console, CLI). */
-export const formatErrorVi = (err: unknown): string => formatError(err, 'vi');
+/** Message for the server console and the CLI: English, whatever the pages speak. */
+export const formatErrorForConsole = (err: unknown): string => formatError(err, 'en');
 
 /** ASCII message for the CLI. */
 export function formatErrorAscii(err: unknown): string {
-  return stripDiacritics(formatErrorVi(err));
+  return stripDiacritics(formatErrorForConsole(err));
 }

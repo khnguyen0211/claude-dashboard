@@ -1,6 +1,6 @@
 // <conversation-list>: left column of the Conversations tab (removed mockup project-detail-v4) — one quiet search field
-// (no diacritics needed; "ẩn:" lists the hidden ones) with the ★ / ● toggles at its end, then the conversations
-// grouped by day: title, one line of facts, "Đang chạy" / ★ / source at the side. Rows that cannot be opened are
+// (no diacritics needed; "hidden:" lists the hidden ones) with the ★ / ● toggles at its end, then the conversations
+// grouped by day: title, one line of facts, "Running" / ★ / source at the side. Rows that cannot be opened are
 // faded. States: first load (faded rows, never fake titles), still reading transcripts, nothing, no match, error.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ConversationView } from '../../../shared/api-types.ts';
@@ -72,7 +72,7 @@ export class ConversationList extends WiredElement<ConversationListDeps> {
           ${tr('Reading conversations (', 'Đang đọc conversation (')}${load.indexing.done}/${load.indexing.total})…
         </div>`
       : nothing;
-    // No conversation at all: the pane says it (with "▶ Mở Claude"); the list stays empty
+    // No conversation at all: the pane says it (with "▶ Open Claude"); the list stays empty
     if (!load.items.length)
       return html`${reading}${filtered ? html`<div class="conv-note">${tr('No conversation matches.', 'Không có conversation nào khớp.')}</div>` : nothing}`;
     return html`${dayGroups(load.items).map(

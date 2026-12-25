@@ -1,4 +1,4 @@
-// Entry of the pages of "Hải đăng" that show tables (plan 11): overview, accounts, projects, usage (dashboard/admin/; a project's
+// Entry of the pages of "Lighthouse" that show tables (plan 11): overview, accounts, projects, usage (dashboard/admin/; a project's
 // page: web/admin/project-page.ts). One document and one wiring for the four: <body data-page> says which one it was opened at,
 // the menu then changes it in place (page-host.ts). Account commands and popups: web/dashboard/.
 import { ApiClient } from '../shared/api-client.ts';

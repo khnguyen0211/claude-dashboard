@@ -19,7 +19,7 @@ export interface ProjectsState {
   readonly account: MachineAccount | null | undefined;
   readonly suggestions: readonly FolderSuggestion[];
   readonly settings: Settings | null;
-  /** "<projectId>:<mode>" of launches in flight (their buttons show "Đang mở…"). */
+  /** "<projectId>:<mode>" of launches in flight (their buttons show "Opening…"). */
   readonly busy: ReadonlySet<string>;
 }
 

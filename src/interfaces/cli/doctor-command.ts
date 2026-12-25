@@ -2,7 +2,7 @@
 // which ~/.claude.json keys are not classified yet (B5)? Read-only. Exit code 1 when the switch is
 // locked. Lines are printed as given; the CLI turns them into ASCII.
 import type { ClaudeCompatibility } from '../../application/ports/claude-compatibility.ts';
-import { describeCompatibilityIssue } from '../../i18n/compatibility-messages-vi.ts';
+import { describeCompatibilityIssueEn } from '../../i18n/compatibility-messages-en.ts';
 
 export interface KeyPolicyReport {
   readonly checkedAt: string;
@@ -22,7 +22,7 @@ export async function runDoctor({ compatibility, keyPolicy, print }: DoctorDeps)
   const report = await compatibility.report();
   print(`Claude Code: ${report.claudeVersion ?? '?'} (switch verified up to ${report.verifiedUpTo})`);
   print(`Switch: ${report.switchAllowed ? 'allowed' : 'LOCKED'}`);
-  for (const issue of report.issues) print(`  ${issue.blocking ? '!!' : ' !'} ${describeCompatibilityIssue(issue, report.verifiedUpTo)}`);
+  for (const issue of report.issues) print(`  ${issue.blocking ? '!!' : ' !'} ${describeCompatibilityIssueEn(issue, report.verifiedUpTo)}`);
 
   const keys = keyPolicy();
   print(`Account-scoped keys: list checked ${keys.checkedAt} against Claude Code ${keys.claudeCodeVersion}`);

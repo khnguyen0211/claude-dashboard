@@ -1,4 +1,4 @@
-// Opening a terminal from the project page: a new conversation, ▶ Tiếp tục / ⑂ Bản sao of the chosen one, and which account
+// Opening a terminal from the project page: a new conversation, ▶ Resume / ⑂ Copy of the chosen one, and which account
 // works there (plans/16). Kept out of main.ts (size).
 import type { ApiClient } from '../shared/api-client.ts';
 import type { IfRunning, ProjectView } from '../shared/api-types.ts';
@@ -19,7 +19,7 @@ export interface ConversationLaunchDeps {
   readonly project: () => ProjectView | undefined;
   readonly pickAccount: PickAccount;
   readonly toast: Toast;
-  /** After every try (the project's "Lần cuối" may have changed). */
+  /** After every try (the project's "Last activity" may have changed). */
   readonly launched: () => void;
 }
 
@@ -73,7 +73,7 @@ export function wireConversationLaunch(d: ConversationLaunchDeps) {
   return {
     launchNew,
     pickFor,
-    /** ▶ Tiếp tục / ⑂ Bản sao: the account first; when it runs elsewhere <running-dialog> asks (decision 38). */
+    /** ▶ Resume / ⑂ Copy: the account first; when it runs elsewhere <running-dialog> asks (decision 38). */
     launch: (sessionId: string, mode: 'resume' | 'fork') => open(sessionId, mode, () => pickFor(sessionId, mode), null),
     /** The answer to that question, with the account chosen before. A background session can only be copied. */
     answerRunning: (q: RunningQuestion, ifRunning: IfRunning) =>

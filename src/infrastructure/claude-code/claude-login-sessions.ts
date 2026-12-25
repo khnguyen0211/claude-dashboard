@@ -4,7 +4,7 @@
 // into the account's vault. A re-login must end on the same Claude account (`protectVault`).
 import type { ChildProcess } from 'node:child_process';
 import { DomainError } from '../../domain/shared/domain-error.ts';
-import { formatErrorVi } from '../../i18n/format-error.ts';
+import { formatErrorForConsole } from '../../i18n/format-error.ts';
 import { killProcessTree } from '../os/kill-process-tree.ts';
 import type { ClaudeLogins, LoginStatus, LoginTarget, LoginView } from '../../application/ports/claude-logins.ts';
 import type { ClaudeRunTarget } from './claude-cli-env.ts';
@@ -31,7 +31,7 @@ export interface ClaudeLoginSessionsOptions {
   readonly protectVault: (account: LoginTarget) => VaultProtection | null;
   /** After a verified login (e.g. mark onboarding complete in the vault). */
   readonly afterLogin: (account: LoginTarget) => void;
-  /** An error in the owner's language (default: Vietnamese). */
+  /** An error in the owner's language (default: English). */
   readonly describeError?: (err: unknown) => string;
 }
 
@@ -54,7 +54,7 @@ export class ClaudeLoginSessions implements ClaudeLogins {
 
   constructor(options: ClaudeLoginSessionsOptions) {
     this.#options = options;
-    this.#describe = options.describeError ?? formatErrorVi;
+    this.#describe = options.describeError ?? formatErrorForConsole;
   }
 
   start(account: LoginTarget, email?: string): LoginView {

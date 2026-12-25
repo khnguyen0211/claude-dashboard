@@ -1,4 +1,4 @@
-// Protects a saved account's vault during "Kết nối lại": `claude auth login` writes whatever Claude
+// Protects a saved account's vault during "Reconnect": `claude auth login` writes whatever Claude
 // account the user picks in the browser. If it is not the account this vault belongs to, the vault
 // is put back exactly as it was (snapshot), so one dashboard entry can never silently become
 // another Claude account (two entries with the same uuid would break "which account is active").

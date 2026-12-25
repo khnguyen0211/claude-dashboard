@@ -1,4 +1,4 @@
-// A usage limit in "Hải đăng" (plan 11): a bar + percent (tables, side menu) and a full block (name, percent, bar, reset). The
+// A usage limit in "Lighthouse" (plan 11): a bar + percent (tables, side menu) and a full block (name, percent, bar, reset). The
 // figures are Claude's (`/usage`); an account that was not read yet shows empty shapes, never a number.
 import { html, nothing, type TemplateResult } from 'lit';
 import { limitLabel, limitLevel, progressLabel, resetLabel } from '../../shared/account-format.ts';

@@ -1,4 +1,4 @@
-// <admin-overview>: the first page of "Hải đăng" (plans 11, 12), what to know before starting to work: the account in use with its
+// <admin-overview>: the first page of "Lighthouse" (plans 11, 12), what to know before starting to work: the account in use with its
 // limits beside the lighthouse, what needs attention, the accounts to use next, the latest conversations of every project.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { AccountView, ConversationView, ProjectView } from '../../shared/api-types.ts';

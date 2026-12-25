@@ -1,6 +1,6 @@
 // <connect-account-dialog>: an account only enters the dashboard after it has connected to Claude AND
-// the owner presses "Lưu". Login needs a config dir, so a hidden *draft* is created when login starts;
-// closing the popup discards it (the server deletes the draft dir), "Lưu" commits it.
+// the owner presses "Save". Login needs a config dir, so a hidden *draft* is created when login starts;
+// closing the popup discards it (the server deletes the draft dir), "Save" commits it.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ApiClient } from '../../shared/api-client.ts';
 import type { AccountView } from '../../shared/api-types.ts';
@@ -132,7 +132,7 @@ export class ConnectAccountDialog extends WiredElement<ConnectDialogDeps> {
     this.deps.onSaved(s.id);
   }
 
-  /** Esc, Hủy, or close after saving: a draft still here is discarded. */
+  /** Esc, Cancel, or close after saving: a draft still here is discarded. */
   async #discard(): Promise<void> {
     const id = this.#draftId;
     if (!id) return;

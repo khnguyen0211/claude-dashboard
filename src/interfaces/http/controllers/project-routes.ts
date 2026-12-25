@@ -59,7 +59,7 @@ export function registerProjectRoutes(router: Router, d: ProjectRouteDeps): void
       d.removeProject.execute(ctx.params.id as string);
       return ok({ ok: true });
     })
-    // The "Cấu trúc" tab: one folder level, one file (read-only), open an entry in VS Code / Explorer
+    // The "Source" tab: one folder level, one file (read-only), open an entry in VS Code / Explorer
     .get('/api/projects/:id/tree', async (ctx) => ok(await d.browseProject.tree(ctx.params.id as string, ctx.query.get('dir') ?? '')))
     .get('/api/projects/:id/file', async (ctx) => ok(await d.browseProject.file(ctx.params.id as string, ctx.query.get('path') ?? '')))
     .post('/api/projects/:id/open', async (ctx) => {

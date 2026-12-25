@@ -10,7 +10,7 @@ const KIND_LABELS: Readonly<Record<string, string>> = {
 };
 
 export interface SessionRow {
-  /** "Session · proj-1", "Session · proj-1 · b@example.com" (an account in a terminal of its own), "Cầu nối Claude in Chrome"… */
+  /** "Session · proj-1", "Session · proj-1 · b@example.com" (an account in a terminal of its own), "Claude in Chrome bridge"… */
   readonly title: string;
   /** Folder, else the command line. */
   readonly where: string;

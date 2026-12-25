@@ -1,5 +1,5 @@
 // <project-side-head>: head of the left column of a project's page (removed mockup project-detail-v4) — the
-// project's name (its folder in the title), ★ when pinned, "+ Mới" (a new conversation in a terminal, from
+// project's name (its folder in the title), ★ when pinned, "+ New" (a new conversation in a terminal, from
 // allowedActions, on every tab), then the text tabs Conversations · Source · Harness (the open one underlined,
 // its URL in the href so a middle click / Back / F5 work). Loading: a faded line; a project no longer in the
 // list: a short notice with the way back.

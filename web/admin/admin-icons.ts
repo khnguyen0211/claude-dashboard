@@ -1,4 +1,4 @@
-// Icons of "Hải đăng" (plan 11), one stroke set (from the approved mockup): icon('home'). Decorative: the label is in the text
+// Icons of "Lighthouse" (plan 11), one stroke set (from the approved mockup): icon('home'). Decorative: the label is in the text
 // or the button's aria-label.
 import { html, svg, type SVGTemplateResult, type TemplateResult } from 'lit';
 

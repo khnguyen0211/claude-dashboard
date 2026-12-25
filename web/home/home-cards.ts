@@ -38,7 +38,7 @@ const ghostLines = (n: number): TemplateResult =>
     ${Array.from({ length: n }, () => html`<li class="is-ghost"><span class="sk ghost-line"></span></li>`)}
   </ul>`;
 
-/** The account the whole machine uses, its two main limits, "Mở Claude", then the pages. */
+/** The account the whole machine uses, its two main limits, "Open Claude", then the pages. */
 export function inUseCard(ctx: AccountRowContext): TemplateResult {
   const { accounts, limits, stale, listError } = ctx.state;
   const a = accounts?.find((x) => x.state === 'active');

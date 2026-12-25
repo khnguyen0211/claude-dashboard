@@ -30,7 +30,7 @@ export function badgeOf(a: Pick<AccountView, 'state'>): Badge {
   return a.state === 'draft' ? BADGES.disconnected : BADGES[a.state];
 }
 
-/** "Trạng thái" in the delete popup. */
+/** "State" in the delete popup. */
 export function stateText(a: Pick<AccountView, 'state'>): string {
   return a.state === 'active' || a.state === 'ready' ? tr('Connecting', 'Đang kết nối') : badgeOf(a).text;
 }
@@ -47,7 +47,7 @@ export function subtitle(a: Pick<AccountView, 'email' | 'organizationName'>): st
 /** A "label: value" line of the account details (profile block, delete popup). */
 export type ProfileRow = readonly [label: string, value: string];
 
-/** Tooltip of "⚡ Bắt đầu phiên" (deliberately not "Activate": that reads as "make it the active account"). */
+/** Tooltip of "⚡ Start session" (deliberately not "Activate": that reads as "make it the active account"). */
 export function startWindowTitle(a: Pick<AccountView, 'lastActivation'>): string {
   const last = activationLabel(a.lastActivation);
   return tr(

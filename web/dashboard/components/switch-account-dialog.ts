@@ -1,4 +1,4 @@
-// <switch-account-dialog>: "Dùng account này" shows every Claude Code process the switch will close
+// <switch-account-dialog>: "Use this account" shows every Claude Code process the switch will close
 // (owner's decision: a switch closes all of them), then switches with exactly that confirmed list.
 // If a new session appeared meanwhile the server answers 409 with the fresh list: shown again.
 import { html, nothing, type TemplateResult } from 'lit';

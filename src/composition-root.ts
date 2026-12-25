@@ -101,7 +101,7 @@ export function composeServer({
       if (devReload) {
         watchFrontendFiles({ dashboard: paths.dashboardDir, public: paths.publicDir }, (areas) => {
           for (const area of areas) devReload.notifyChanged(area);
-          log(`[dev] file thay đổi (${areas.join(', ')}) → cập nhật trang đang mở`);
+          log(`[dev] files changed (${areas.join(', ')}) → updating the open pages`);
         });
       }
     },

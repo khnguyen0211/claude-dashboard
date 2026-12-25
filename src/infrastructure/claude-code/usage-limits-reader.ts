@@ -3,7 +3,7 @@
 // so page refreshes don't spawn claude, and concurrent requests share one run. Errors are NOT
 // cached (e.g. "switch in progress" must clear at once) and are returned as data for the UI.
 import { DomainError } from '../../domain/shared/domain-error.ts';
-import { formatErrorVi } from '../../i18n/format-error.ts';
+import { formatErrorForConsole } from '../../i18n/format-error.ts';
 import type { LimitsTarget, UsageLimitsReport, UsageLimitsSource } from '../../application/ports/usage-sources.ts';
 import { parseUsageContributors } from './usage-contributors-parser.ts';
 import { parseUsageLimits } from './usage-text-parser.ts';
@@ -19,7 +19,7 @@ export interface UsageLimitsReaderOptions {
   readonly cacheMs?: number;
   /** Receives errors that are bugs (not a Claude answer, timeout or switch in progress). */
   readonly logUnexpected?: (err: unknown) => void;
-  /** An error in the owner's language (default: Vietnamese). */
+  /** An error in the owner's language (default: English). */
   readonly describeError?: (err: unknown) => string;
 }
 
@@ -37,7 +37,7 @@ export class UsageLimitsReader implements UsageLimitsSource {
     now = Date.now,
     cacheMs = CACHE_MS,
     logUnexpected = (err) => console.error('[usage limits]', err),
-    describeError = formatErrorVi,
+    describeError = formatErrorForConsole,
   }: UsageLimitsReaderOptions) {
     this.#readUsageText = readUsageText;
     this.#now = now;

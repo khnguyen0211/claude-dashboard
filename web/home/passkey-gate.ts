@@ -1,5 +1,5 @@
 // The passkey gate of the home page: an app tile opens its protected page; without a session it asks Windows Hello first, or
-// registers the first passkey with the setup code the server printed in its console. A page may host it (GateHost, the home page of "Hải đăng", plan 12): it shows the waiting itself and
+// registers the first passkey with the setup code the server printed in its console. A page may host it (GateHost, the home page of "Lighthouse", plan 12): it shows the waiting itself and
 // decides what happens once unlocked; the dialog then only opens for what needs words (an error, the setup code).
 import type { ApiClient } from '../shared/api-client.ts';
 import { webauthn } from '../shared/webauthn-browser.ts';
@@ -11,7 +11,7 @@ const HELLO_HINT = tr(
   'The Windows Security window may be behind the browser: look at the taskbar.',
   'Hộp thoại Windows Security có thể nằm sau cửa sổ trình duyệt — xem thanh taskbar.',
 );
-const OPEN_DELAY_MS = 350; // let "Đã xác thực" show before leaving
+const OPEN_DELAY_MS = 350; // let "Verified" show before leaving
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 

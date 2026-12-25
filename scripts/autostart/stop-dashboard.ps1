@@ -4,6 +4,6 @@
 # Keep this file ASCII: PS 5.1 reads BOM-less files as ANSI.
 $port = if ($env:PORT) { [int]$env:PORT } else { 4317 }
 $pids = @(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique)
-if ($pids.Count -eq 0) { Write-Host "Khong co server nao dang chay o port $port."; exit 0 }
+if ($pids.Count -eq 0) { Write-Host "No server is running on port $port."; exit 0 }
 foreach ($id in $pids) { taskkill.exe /PID $id /T /F | Out-Null }
-Write-Host "Da tat server o port $port."
+Write-Host "Stopped the server on port $port."

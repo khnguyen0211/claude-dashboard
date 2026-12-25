@@ -1,5 +1,5 @@
-// <admin-projects>: the Projects page of "Hải đăng" (plans 11, 14): every project's conversations in one table, a foldable group per
-// project, or a grid with a card per project (its page, VS Code, a new conversation, edit), a filter ("ẩn:" = the hidden ones), running / starred, sortable
+// <admin-projects>: the Projects page of "Lighthouse" (plans 11, 14): every project's conversations in one table, a foldable group per
+// project, or a grid with a card per project (its page, VS Code, a new conversation, edit), a filter ("hidden:" = the hidden ones), running / starred, sortable
 // columns. First visit: the folders Claude Code opened, one click to add.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ConversationView, ProjectView } from '../../shared/api-types.ts';

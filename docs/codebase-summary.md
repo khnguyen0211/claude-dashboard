@@ -18,7 +18,7 @@ mockups/                          Mockup giao diện (HTML tĩnh, dữ liệu m�
                                   ("TTY", quyết định 69), index.html = trang review, shared/ = dữ liệu mẫu, thời gian, logo (brand/);
                                   review-log.md = nhận xét + điều cần tránh; luật vòng mockup: mockups/CLAUDE.md (quyết định 67)
 plans/                            Plan chi tiết từng đợt (02 = lịch sử refactor; 01 SQLite cần viết lại)
-server.js                         Kiểm Node ≥ 24, đọc dòng lệnh, gọi composition root, listen (lỗi khởi động → lý do tiếng Việt, thoát 1)
+server.js                         Kiểm Node ≥ 24, đọc dòng lệnh, gọi composition root, listen (lỗi khởi động → in lý do, thoát 1)
 .gitattributes / .npmrc           Xuống dòng cố định (LF; .bat/.cmd CRLF) / chặn npm install trên Node < 24
 restart.bat                       Bấm đúp: tắt server đang chạy ở port (stop-dashboard.ps1) rồi npm start trong cửa sổ đó
 src/                              Kiến trúc Ports & Adapters (plan 02 §3): TypeScript chạy thẳng bằng Node 24
@@ -53,7 +53,7 @@ src/                              Kiến trúc Ports & Adapters (plan 02 §3): T
     projects/                     Lối tắt tới thư mục dự án: ProjectQueries (danh sách, gợi ý, kiểm tra thư mục, session đang chạy), Add/Update/RemoveProject, LaunchProject (mở Claude Code: mới / Tiếp tục / Bản sao conversation chủ máy chọn, ở thư mục Claude Code cất nó; không đoán "mới nhất"), PickProjectFolder (hộp thoại chọn thư mục, một cái mỗi lúc), BrowseProject (tab Cấu trúc: một tầng thư mục, xem file chỉ đọc, mở VS Code / Explorer; bỏ mục bị lọc + bị .gitignore)
     projects/launch-turn-branch.ts  Phần rẽ nhánh của LaunchProject (plan 09): kiểm điểm rẽ, gọi TurnBrancher, ghi mọi lần thử (turn_branches + event + console)
     projects/launch-account.ts    Account nào mở project (của máy, hoặc account khác chạy song song) + chuẩn bị kho của nó (plan 16)
-  i18n/                           Câu cho người, tiếng Anh và tiếng Việt: lỗi (thiếu mã ở một ngôn ngữ = lỗi biên dịch), kiểm tra tương thích, khôi phục switch, chuyển JSON → app.db; ASCII cho CLI
+  i18n/                           Câu cho người (trang web: tiếng Anh và tiếng Việt; console, CLI: chỉ tiếng Anh): lỗi (thiếu mã ở một ngôn ngữ = lỗi biên dịch), kiểm tra tương thích, khôi phục switch, chuyển JSON → app.db; ASCII cho CLI
   infrastructure/                 Tầng duy nhất được đụng fs / child_process / os
     claude-code/                  Lớp cách ly Claude Code (ACL): MỌI hiểu biết về file/lệnh/định dạng của Claude Code
       claude-config-layout.ts     Tên file: ~/.claude + ~/.claude.json (live) và kho CLAUDE_CONFIG_DIR; thư mục nào được xoá

@@ -1,4 +1,4 @@
-// Wiring of "⑂ Rẽ nhánh từ đây" on the project page (plans/09 §4.6), kept out of main.ts (size): a turn chosen in the
+// Wiring of "⑂ Branch from here" on the project page (plans/09 §4.6), kept out of main.ts (size): a turn chosen in the
 // pane -> the popup asks -> which account (plans/16) -> the branch opens in a terminal -> a toast says what opened and with which account.
 import type { ApiClient } from '../shared/api-client.ts';
 import type { ProjectView, TurnView } from '../shared/api-types.ts';
@@ -19,7 +19,7 @@ export interface TurnBranchWiring {
   /** The account to open the branch with: null = the machine's, undefined = cancelled. */
   readonly pickAccount: (sessionId: string) => Promise<string | null | undefined>;
   readonly toast: (text: string) => void;
-  /** After a launch (the project's "Lần cuối" changed). */
+  /** After a launch (the project's "Last activity" changed). */
   readonly launched: () => void;
 }
 

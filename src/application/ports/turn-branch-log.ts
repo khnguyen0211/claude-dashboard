@@ -22,7 +22,7 @@ export interface TurnBranchAttempt {
   readonly createdAt: string;
 }
 
-/** What a branch says about where it came from ("⑂ Rẽ nhánh từ … · lượt N"). */
+/** What a branch says about where it came from ("⑂ Branched from … · turn N"). */
 export interface TurnBranchOrigin {
   readonly sourceSessionId: string;
   readonly sourceTurn: number;

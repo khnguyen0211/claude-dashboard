@@ -1,4 +1,4 @@
-// The "Cấu trúc" tab's tree as rows to render, decided from what the server listed (one folder level per answer)
+// The "Source" tab's tree as rows to render, decided from what the server listed (one folder level per answer)
 // and which folders the owner opened. Pure: no DOM, no Lit, unit-tested in Node (test/unit/web/tree-rows.test.ts).
 import type { ProjectEntryView } from '../shared/api-types.ts';
 import { tr } from '../shared/i18n.ts';

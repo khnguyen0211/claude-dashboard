@@ -75,7 +75,7 @@ export function foldFacts(summary: ConversationSummary, facts: Iterable<Transcri
 /** The form both sides of a search are compared in: lower case, without diacritics, single spaces. */
 export const normalizeSearch = (text: string): string => stripDiacritics(text.toLowerCase()).replace(/\s+/g, ' ').trim();
 
-/** What "tìm" matches: the title candidates and both prompts. */
+/** What the search matches: the title candidates and both prompts. */
 export function searchText(s: ConversationSummary): string {
   return normalizeSearch([s.customTitle, s.aiTitle, s.legacySummary, s.firstPrompt, s.lastPrompt].filter(Boolean).join(' '));
 }

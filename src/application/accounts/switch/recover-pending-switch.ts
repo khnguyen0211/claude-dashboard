@@ -5,7 +5,7 @@
 //   live token = previous  -> undo it: drop the copy parked in the previous account's vault
 //   anything else          -> left alone and reported (the journal stays for a manual check)
 // Never runs while another process holds the switch lock (that switch is alive, not crashed).
-// Returns what happened; wording for people is the caller's (src/i18n/recovery-messages-vi.ts).
+// Returns what happened; wording for people is the caller's (src/i18n/recovery-messages.ts).
 import type { ClaudeConfigs } from '../../ports/claude-configs.ts';
 import type { MachineLockPort } from '../../ports/machine-lock.ts';
 import { isSwitchRecord, type OperationJournal, type SwitchRecord } from '../../ports/operation-journal.ts';

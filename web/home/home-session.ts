@@ -1,4 +1,4 @@
-// What the home page of "Hải đăng" knows about the session (plan 12): it decides what is on the page. Nothing about an account is
+// What the home page of "Lighthouse" knows about the session (plan 12): it decides what is on the page. Nothing about an account is
 // asked for or shown before `open`.
 import { Store } from '../shared/store.ts';
 

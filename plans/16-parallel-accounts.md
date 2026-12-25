@@ -116,7 +116,7 @@ và so account thì đúng cả khi `/login` tay. Trạng thái nằm cạnh scr
 | 15 | Đỏ trước khi sửa (kitty 5, paste bật, console `0x208`), xanh sau khi sửa, ở cả Windows Terminal và PowerShell |
 | 16 | 5/6 test đỏ trên guard cũ |
 | 18 | Hai account thật trả lời cùng lúc; terminal account thứ hai không hỏi gì, nạp `CLAUDE.md` và skills; danh sách session ghi đúng account; guard chặn trước khi gửi (0 lượt, $0) |
-| Bấm tay | Terminal thật: resume → hộp thoại của Claude Code → "Copy to … and continue" → prompt đầu bị guard đã cài chặn, thanh trạng thái `khác account` |
+| Bấm tay | Terminal thật: resume → hộp thoại của Claude Code → "Copy to … and continue" → prompt đầu bị guard đã cài chặn, thanh trạng thái `other account` |
 
 **Khác dự kiến** (đã sửa plan / code):
 1. Claude Code **tự hỏi** khi conversation thuộc account khác ("This session belongs to another account": Exit / Change login / Copy to … and continue; `-p` thì

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { RecoverPendingSwitch } from '../../../src/application/accounts/switch/recover-pending-switch.ts';
-import { describeRecoveryVi } from '../../../src/i18n/recovery-messages-vi.ts';
+import { describeRecovery } from '../../../src/i18n/recovery-messages.ts';
 import { TOKEN_MOVE_STEPS, type TokenMoveContext } from '../../../src/application/accounts/switch/token-move.ts';
 import { Account } from '../../../src/domain/account/account.ts';
 import { AclClaudeConfigs } from '../../../src/infrastructure/claude-code/acl-claude-configs.ts';
@@ -139,7 +139,7 @@ test('never touches anything while another process holds the switch lock; unknow
       ['h-1', 'op-1'],
       'kept for a manual check; other operation types are left to their own recovery',
     );
-    assert.match(describeRecoveryVi(reports[0]!), /không tự khôi phục được.*kho /);
+    assert.match(describeRecovery(reports[0]!), /could not be recovered automatically.*the vault /);
   } finally {
     t.cleanup();
   }

@@ -2,7 +2,7 @@
 // account (live ~/.claude, CLAUDE_CONFIG_DIR unset); login = an account's vault dir, only to log it in.
 // EVERY mode starts Claude with --dangerously-skip-permissions (owner's rule, see claude-launch-flags.ts).
 // Commands are fixed per mode (no user text is interpolated) to avoid injection.
-// Hints are ASCII-only: Windows PowerShell 5.1 consoles often mis-render UTF-8 diacritics.
+// Hints are ASCII-only: Windows PowerShell 5.1 consoles often mis-render UTF-8.
 import fs from 'node:fs';
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import { openConsoleWindow } from '../os/open-console-window.ts';
@@ -24,9 +24,9 @@ export type { TerminalMode };
  * CLI reference + plans/05 §2.1, 2.1.304). Nothing here guesses "the latest".
  */
 export const MODES: Readonly<Record<TerminalMode, { readonly cmd: string; readonly hint: string }>> = {
-  login: { cmd: CLAUDE, hint: 'Go /login trong Claude Code de dang nhap account nay.' },
+  login: { cmd: CLAUDE, hint: 'Type /login in Claude Code to log in to this account.' },
   run: { cmd: CLAUDE, hint: '' },
-  continue: { cmd: `${CLAUDE} --resume`, hint: 'Chon conversation de tiep tuc.' },
+  continue: { cmd: `${CLAUDE} --resume`, hint: 'Choose the conversation to resume.' },
 };
 
 const isMode = (mode: unknown): mode is TerminalMode => typeof mode === 'string' && Object.hasOwn(MODES, mode);

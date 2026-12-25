@@ -32,7 +32,7 @@ export function claudeCommand(session: ClaudeSessionSpec): string {
   return `${base} --resume ${session.sessionId} --fork-session --session-id ${session.copyId}`;
 }
 
-/** "Dự án · CRM" -> "Claude - Du an - CRM": ASCII, nothing a shell would interpret, bounded. */
+/** "Café · CRM" -> "Claude - Cafe - CRM": ASCII, nothing a shell would interpret, bounded. */
 export function safeTitle(text: string): string {
   const ascii = stripDiacritics(text).replace(/[·]/g, '-').replace(TITLE_UNSAFE, '').replace(/\s+/g, ' ').trim();
   return `Claude - ${ascii}`.slice(0, MAX_TITLE).trim();

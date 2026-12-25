@@ -1,4 +1,4 @@
-// <figures-time>: in the bar of the pages of "Hải đăng" that show limits (plan 11) — when Claude reported the figures of the
+// <figures-time>: in the bar of the pages of "Lighthouse" that show limits (plan 11) — when Claude reported the figures of the
 // account in use, and ↻ to read them again past the server's short cache.
 import { html, nothing, type TemplateResult } from 'lit';
 import { clockTime } from '../../shared/account-format.ts';

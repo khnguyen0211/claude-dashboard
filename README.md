@@ -63,7 +63,7 @@ Chế độ phát triển, chạy thử an toàn trên sandbox, xử lý sự c�
 
 - App có **một giao diện**, "Hải đăng" (Lighthouse). Trên thanh của mọi trang có ☀ / ☾ (đổi ngay) và **EN / VI** (trang tải lại): **English** là mặc định. Các tab khác của app đang mở đổi theo.
 - Chưa chọn thì sáng / tối theo Windows. Lựa chọn lưu trên server (`app.db`): mọi trang, mọi trình duyệt dùng chung, không nháy màu khi mở trang. Trang chủ đang khoá vẫn đổi được; lựa chọn được lưu khi bạn mở khoá.
-- Chữ của Claude Code (gợi ý `/usage`), CLI `claude-switch` và cửa sổ console không đổi theo ngôn ngữ.
+- Chữ của Claude Code (gợi ý `/usage`), CLI `claude-switch`, script, cửa sổ console và cache guard luôn là tiếng Anh.
 
 ### Các trang quản lý
 
@@ -167,9 +167,9 @@ node scripts/cache-guard/install-cache-guard.mjs              # thêm statusLine
 node scripts/cache-guard/install-cache-guard.mjs --uninstall  # gỡ đúng phần của nó
 ```
 
-- **Thanh trạng thái**: `● cache ấm · còn 42 phút · 690K` / `◐ cache sắp nguội` / `○ cache nguội · lượt tới ghi lại 664K` (số liệu `prompt_cache` của Claude Code).
+- **Thanh trạng thái**: `● cache warm · 42 min left · 690K` / `◐ cache expires in 3 min` / `○ cache cold · next turn rewrites 664K` (số liệu `prompt_cache` của Claude Code).
 - **Chặn**: cache nguội và lượt tới phải ghi lại ≥ 100K token → prompt không được gửi (không tốn usage), kèm lựa chọn `/clear` + handoff, `/compact`. Vẫn muốn gửi: gửi lại đúng prompt trong 3 phút. Lệnh `/…` luôn qua.
-- **Đổi account** (switch, `/login`, hoặc mở bằng account khác): cache của account kia không dùng lại được, nên guard coi là nguội dù chưa hết hạn; thanh trạng thái ghi `khác account`. Kể cả bản sao Claude Code tạo khi chuyển account.
+- **Đổi account** (switch, `/login`, hoặc mở bằng account khác): cache của account kia không dùng lại được, nên guard coi là nguội dù chưa hết hạn; thanh trạng thái ghi `other account`. Kể cả bản sao Claude Code tạo khi chuyển account.
 - Chưa có dữ liệu (session mở trước khi cài, VS Code, `-p`) → không chặn. Đã có `statusLine` khác → installer giữ nguyên nó và báo (hook khi đó luôn cho qua).
 - Tuỳ chỉnh: `CACHE_GUARD_MIN_TOKENS` (ngưỡng), `CACHE_GUARD_OFF=1` (tắt). Vì sao cần: `learning/case-studies/2026-10-25-sample-app-continue.html`.
 

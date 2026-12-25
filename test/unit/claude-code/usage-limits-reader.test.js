@@ -39,7 +39,7 @@ test('caches a successful read, `fresh` bypasses the cache, expiry re-reads', as
 test('errors are returned but NOT cached (a "switch in progress" must not stick for 90s)', async () => {
   const t = reader({ results: [new DomainError('SWITCH_IN_PROGRESS'), USAGE] });
   const failed = await t.r.read(account);
-  assert.deepEqual([failed.error, failed.code, failed.limits], ['Đang chuyển account, thử lại sau vài giây.', 'SWITCH_IN_PROGRESS', []]);
+  assert.deepEqual([failed.error, failed.code, failed.limits], ['Accounts are being switched, try again in a few seconds.', 'SWITCH_IN_PROGRESS', []]);
   assert.deepEqual(t.unexpected, [], 'an expected failure is not logged as a bug');
   const ok = await t.r.read(account);
   assert.equal(ok.limits.length, 1);
@@ -61,6 +61,6 @@ test("Claude's own error text is shown as is; a bug shows the generic message an
   const t = reader({ results: [new DomainError('CLAUDE_FAILED', { detail: 'Invalid API key · Please run /login' }), bug] });
   assert.equal((await t.r.read(account)).error, 'Invalid API key · Please run /login');
   const failed = await t.r.read(account);
-  assert.deepEqual([failed.code, failed.error.startsWith('Lỗi nội bộ')], ['INTERNAL', true]);
+  assert.deepEqual([failed.code, failed.error.startsWith('Internal error')], ['INTERNAL', true]);
   assert.deepEqual(t.unexpected, [bug]);
 });

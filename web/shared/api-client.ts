@@ -132,7 +132,7 @@ export class ApiClient {
     this.request<ConversationListView>(
       `/api/projects/${id}/conversations?q=${encodeURIComponent(q)}${starred ? '&starred=1' : ''}${running ? '&running=1' : ''}`,
     );
-  /** A page of its turns: the latest ones, or those before turn `before` ("Xem cũ hơn"). */
+  /** A page of its turns: the latest ones, or those before turn `before` ("Show earlier turns"). */
   projectConversation = (id: string, sessionId: string, before: number | null = null) =>
     this.request<TurnPageView>(`/api/projects/${id}/conversations/${sessionId}${before === null ? '' : `?before=${before}`}`);
   markConversation = (id: string, sessionId: string, change: MarkChange) =>

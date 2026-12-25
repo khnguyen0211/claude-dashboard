@@ -1,6 +1,6 @@
-// <running-dialog>: "Tiếp tục" a conversation that Claude Code is already running (the server answered
-// CONVERSATION_RUNNING / CONVERSATION_RUNNING_BACKGROUND; decision 38). In a terminal: Huỷ / Vẫn mở / ⑂ Mở bản sao
-// (two windows writing one conversation interleave their messages). In the background: Huỷ / ⑂ Mở bản sao only (Claude
+// <running-dialog>: "Resume" a conversation that Claude Code is already running (the server answered
+// CONVERSATION_RUNNING / CONVERSATION_RUNNING_BACKGROUND; decision 38). In a terminal: Cancel / Open anyway / ⑂ Open a copy
+// (two windows writing one conversation interleave their messages). In the background: Cancel / ⑂ Open a copy only (Claude
 // Code refuses to resume a running background session). Opens from the page store's `asking`, closes when it clears.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { IfRunning } from '../../../shared/api-types.ts';

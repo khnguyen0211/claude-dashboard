@@ -1,8 +1,8 @@
 // <conversation-pane>: right side of the Conversations tab (removed mockup project-detail-v4) — the chosen
-// conversation: its title, one line of facts ("Đang chạy" · time · turns · branch · sub-folder · source; the
-// dashboard's last launch in its tooltip), the buttons its allowedActions give (▶ Tiếp tục, ⑂ Bản sao, Ẩn, ★) and its
-// latest turns (newest at the bottom, "Xem cũ hơn" on top). Nothing in the project yet: Claude Code never ran here,
-// "▶ Mở Claude" opens a first conversation.
+// conversation: its title, one line of facts ("Running" · time · turns · branch · sub-folder · source; the
+// dashboard's last launch in its tooltip), the buttons its allowedActions give (▶ Resume, ⑂ Copy, Hide, ★) and its
+// latest turns (newest at the bottom, "Show earlier turns" on top). Nothing in the project yet: Claude Code never ran here,
+// "▶ Open Claude" opens a first conversation.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ConversationView, ProjectView, TurnView } from '../../../shared/api-types.ts';
 import { WiredElement } from '../../../shared/light-element.ts';
@@ -24,9 +24,9 @@ export interface ConversationPaneDeps {
   readonly data: ConversationsData;
   readonly projects: ProjectsStore;
   readonly launchNew: (p: ProjectView) => void;
-  /** ▶ Tiếp tục / ⑂ Bản sao of the chosen conversation. */
+  /** ▶ Resume / ⑂ Copy of the chosen conversation. */
   readonly launch: (c: ConversationView, mode: 'resume' | 'fork') => void;
-  /** "⑂ Rẽ nhánh từ đây" on a turn (the popup asks next). */
+  /** "⑂ Branch from here" on a turn (the popup asks next). */
   readonly branch: (sessionId: string, t: TurnView) => void;
   readonly toast: (message: string) => void;
 }

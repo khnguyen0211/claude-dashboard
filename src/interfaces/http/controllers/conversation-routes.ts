@@ -13,7 +13,7 @@ export interface ConversationRouteDeps {
 
 export function registerConversationRoutes(router: Router, d: ConversationRouteDeps): void {
   router
-    // The list (newest first) + "still reading" progress; q = search ("ẩn:" = hidden ones), starred=1, running=1
+    // The list (newest first) + "still reading" progress; q = search ("hidden:" = hidden ones), starred=1, running=1
     .get('/api/projects/:id/conversations', async (ctx) =>
       ok(
         await d.conversationQueries.list(ctx.params.id as string, {

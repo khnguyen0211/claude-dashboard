@@ -1,5 +1,5 @@
 // The last limits and token usage this browser received, kept in localStorage so the next visit shows
-// them at once (dimmed, "đang cập nhật…") while fresh ones load: `claude -p /usage` takes seconds.
+// them at once (dimmed, "updating…") while fresh ones load: `claude -p /usage` takes seconds.
 // Only real figures Claude reported (with the time they were read), never made-up ones; errors are not
 // kept. Per browser, non-secret (percentages, token counts), dropped after a week.
 import type { TokenUsageSummary, UsageLimitsReport } from '../shared/api-types.ts';

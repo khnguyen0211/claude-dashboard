@@ -23,7 +23,14 @@ test('row 1: a warm cache lets the prompt through', () => {
 test('row 2: cold and big blocks, and the warning says how long, which TTL, how much, and the ways out', () => {
   const d = decide({});
   assert.equal(d.action, 'block');
-  for (const part of ['nghỉ 4 giờ', 'TTL 1h', '~664K token', '/clear', '/compact', 'gửi lại đúng prompt này trong 3 phút']) {
+  for (const part of [
+    'idle for 4 h',
+    'lifetime (1h)',
+    '~664K tokens',
+    '/clear',
+    '/compact',
+    'send exactly this prompt again within 3 minutes',
+  ]) {
     assert.ok(d.message.includes(part), `warning mentions "${part}":\n${d.message}`);
   }
   assert.deepEqual(d.block, { promptHash: rules.hashPrompt('continue'), at: NOW });
@@ -69,17 +76,17 @@ test('snapshot: only the documented prompt_cache fields, null when Claude Code h
 test('row 7: the status line says warm with minutes left, near expiry, cold with the re-cache size, or no data', () => {
   const ESC = String.fromCharCode(27); // ANSI colour codes are stripped to compare the words
   const plain = (s: string) => s.replace(new RegExp(`${ESC}\\[\\d+m`, 'g'), '');
-  assert.equal(plain(rules.cacheSegment(warm, NOW)), '● cache ấm · còn 42 phút · 690K');
-  assert.equal(plain(rules.cacheSegment({ ...warm, expiresAt: NOW + 200 }, NOW)), '◐ cache sắp nguội · còn 3 phút · 690K');
-  assert.equal(plain(rules.cacheSegment(cold, NOW)), '○ cache nguội · lượt tới ghi lại 664K');
-  assert.equal(plain(rules.cacheSegment(null, NOW)), '· cache: chưa có dữ liệu');
+  assert.equal(plain(rules.cacheSegment(warm, NOW)), '● cache warm · 42 min left · 690K');
+  assert.equal(plain(rules.cacheSegment({ ...warm, expiresAt: NOW + 200 }, NOW)), '◐ cache expires in 3 min · 690K');
+  assert.equal(plain(rules.cacheSegment(cold, NOW)), '○ cache cold · next turn rewrites 664K');
+  assert.equal(plain(rules.cacheSegment(null, NOW)), '· cache: no data yet');
   const line = plain(rules.statusLine({ model: { display_name: 'Opus' }, workspace: { current_dir: 'C:\\work\\sample-app' } }, warm, NOW));
-  assert.equal(line, 'Opus · sample-app · ● cache ấm · còn 42 phút · 690K');
+  assert.equal(line, 'Opus · sample-app · ● cache warm · 42 min left · 690K');
 });
 
-test('durations read naturally in Vietnamese', () => {
-  assert.equal(rules.formatDuration(30), 'dưới 1 phút');
-  assert.equal(rules.formatDuration(45 * 60), '45 phút');
-  assert.equal(rules.formatDuration(2 * HOUR), '2 giờ');
-  assert.equal(rules.formatDuration(3 * HOUR + 12 * 60 + 59), '3 giờ 12 phút');
+test('durations read naturally', () => {
+  assert.equal(rules.formatDuration(30), 'under 1 min');
+  assert.equal(rules.formatDuration(45 * 60), '45 min');
+  assert.equal(rules.formatDuration(2 * HOUR), '2 h');
+  assert.equal(rules.formatDuration(3 * HOUR + 12 * 60 + 59), '3 h 12 min');
 });

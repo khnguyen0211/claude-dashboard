@@ -41,7 +41,7 @@ export function wireProjectLaunches({ api, admin, pickAccount, toast, launched }
       }
     });
 
-  /** "Tiếp tục": one that runs elsewhere needs the owner's answer (decision 38), asked on the conversation's own page. */
+  /** "Resume": one that runs elsewhere needs the owner's answer (decision 38), asked on the conversation's own page. */
   const resume = (p: ProjectView, c: ConversationView) =>
     opening(c.sessionId, async () => {
       try {

@@ -1,4 +1,4 @@
-// <admin-accounts>: the Accounts page of "Hải đăng" (plan 11), read like a settings page — the list at the left, the chosen account
+// <admin-accounts>: the Accounts page of "Lighthouse" (plan 11), read like a settings page — the list at the left, the chosen account
 // at the right in titled sections, the dangerous ones last. ?id=<account> chooses one (links from the overview).
 import { html, nothing, type TemplateResult } from 'lit';
 import type { AccountView } from '../../shared/api-types.ts';

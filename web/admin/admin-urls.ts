@@ -1,4 +1,4 @@
-// Addresses of the pages of "Hải đăng" (plan 11), in one place. The server opens the matching file (ui-pages.ts).
+// Addresses of the pages of "Lighthouse" (plan 11), in one place. The server opens the matching file (ui-pages.ts).
 import type { ConversationView, ProjectView } from '../shared/api-types.ts';
 import { projectPageUrl } from '../shared/project-format.ts';
 import { tr } from '../shared/i18n.ts';

@@ -82,7 +82,7 @@ export class FileTokenVault implements TokenVault {
     const live = this.#live();
     this.#io.writeJson(vault.credentialsFile, readJsonOrNull(live.credentialsFile));
     const vaultState = stateOf(vault);
-    vaultState.hasCompletedOnboarding = true; // lets `claude -p` (usage, "Bắt đầu phiên") run in the vault
+    vaultState.hasCompletedOnboarding = true; // lets `claude -p` (usage, "Start session") run in the vault
     this.#io.writeJson(vault.stateFile, this.#policy.carry(stateOf(live), vaultState));
   }
 

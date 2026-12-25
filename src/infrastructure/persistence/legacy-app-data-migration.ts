@@ -80,7 +80,8 @@ export function ensureStateMigrated(
   if (paths.overridden) return;
   const result = migrateLegacyAppData(legacy, paths);
   if (result.skippedReason === 'switch-in-progress')
-    log(`[data] Chưa chuyển dữ liệu cũ (${legacy.dataDir}): đang có một lần switch dở dang.`);
-  if (result.moved.length) log(`[data] Đã chuyển ${result.moved.length} file dữ liệu sang ${paths.dataDir}`);
-  for (const file of result.conflicts) log(`[data] CẢNH BÁO: ${file} khác với bản ở ${paths.dataDir}, giữ cả hai, hãy kiểm tra bằng tay.`);
+    log(`[data] The old data was not moved (${legacy.dataDir}): a switch is unfinished there.`);
+  if (result.moved.length) log(`[data] Moved ${result.moved.length} data file(s) to ${paths.dataDir}`);
+  for (const file of result.conflicts)
+    log(`[data] WARNING: ${file} differs from the one in ${paths.dataDir}; both are kept, please check them.`);
 }

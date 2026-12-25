@@ -1,5 +1,5 @@
-// One project in the table of the Projects page of "Hải đăng" (plans 11, 14): its head (fold, name = its page, ★, how many, folder, VS
-// Code, "Mới", "⋯"), which stays in sight while its rows scroll, and its conversations, the first ones until the owner asks
+// One project in the table of the Projects page of "Lighthouse" (plans 11, 14): its head (fold, name = its page, ★, how many, folder, VS
+// Code, "New", "⋯"), which stays in sight while its rows scroll, and its conversations, the first ones until the owner asks
 // for all. A project not used for two weeks starts folded. Buttons from allowedActions only.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ProjectView } from '../../shared/api-types.ts';
@@ -10,7 +10,7 @@ import { firstRows, isQuiet, lastWorkedAt, type SessionGroup } from '../sessions
 import { ghostRows, sessionRows, type SessionTableOptions } from './session-table.ts';
 import { plural, tr } from '../../shared/i18n.ts';
 
-/** Rows of a group before "Xem thêm": a project can hold hundreds. More while a search or a filter narrows the list. */
+/** Rows of a group before "Show more": a project can hold hundreds. More while a search or a filter narrows the list. */
 const ROWS = 5;
 const ROWS_NARROWED = 10;
 

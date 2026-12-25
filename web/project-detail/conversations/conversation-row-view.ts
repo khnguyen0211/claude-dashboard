@@ -1,6 +1,6 @@
 // How the Conversations tab shows a conversation, decided from the API's ConversationView only (title by Claude
-// Code's rule, state / allowedActions, real times). Groups by the day of the last activity: Hôm nay / Hôm qua /
-// Tuần này / Cũ hơn (removed mockup project-detail-v4). Pure: no DOM, no Lit, unit-tested in Node
+// Code's rule, state / allowedActions, real times). Groups by the day of the last activity: Today / Yesterday /
+// This week / Older (removed mockup project-detail-v4). Pure: no DOM, no Lit, unit-tested in Node
 // (test/unit/web/conversation-row-view.test.ts).
 import type { ConversationView } from '../../shared/api-types.ts';
 import { lastUsedLabel } from '../../shared/project-format.ts';
@@ -59,7 +59,7 @@ export function conversationLabel(c: Pick<ConversationView, 'title' | 'state'>):
     : tr('(no prompt)', '(không có prompt)');
 }
 
-/** One line under the title: time · N lượt · ⎇ branch · sub-folder (only the facts there are). */
+/** One line under the title: time · N turns · ⎇ branch · sub-folder (only the facts there are). */
 export function rowMeta(c: ConversationView, now = new Date()): string {
   const parts = [rowTime(c.lastActivityAt, now)];
   if (c.state === 'no-reply') parts.push(tr('no reply yet', 'chưa có trả lời'));

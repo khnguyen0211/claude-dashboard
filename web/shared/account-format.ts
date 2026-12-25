@@ -32,7 +32,7 @@ export function formatDateTime(ts: number | string | Date): string {
   return `${clockTime(new Date(ts))} ${formatDate(ts)}`;
 }
 
-/** "08:57 hôm nay" / "08:57 · 05/10" for the last "Bắt đầu phiên". */
+/** "08:57 today" / "08:57 · 05/10" for the last "Start session". */
 export function activationLabel(act: Pick<Activation, 'at'> | null | undefined, now = new Date()): string {
   if (!act?.at) return '';
   const d = new Date(act.at);
@@ -40,7 +40,7 @@ export function activationLabel(act: Pick<Activation, 'at'> | null | undefined, 
   return `${clockTime(d)} · ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
 }
 
-/** Reset instant -> "13:29 hôm nay" / "08:59 mai" / "08:59 · 07/10". */
+/** Reset instant -> "13:29 today" / "08:59 tomorrow" / "08:59 · 07/10". */
 export function resetLabel(iso: string | null | undefined, now = new Date()): string {
   if (!iso) return '';
   const d = new Date(iso);
@@ -49,7 +49,7 @@ export function resetLabel(iso: string | null | undefined, now = new Date()): st
   return `${clockTime(d)} · ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
 }
 
-/** Live countdown to a reset Claude reported: "03:11:59", "3 ngày 21:59:59"; "" once it is reached. */
+/** Live countdown to a reset Claude reported: "03:11:59", "3d 21:59:59"; "" once it is reached. */
 export function countdownLabel(iso: string | null | undefined, now = new Date()): string {
   if (!iso) return '';
   let s = Math.round((new Date(iso).getTime() - now.getTime()) / 1000);
@@ -60,7 +60,7 @@ export function countdownLabel(iso: string | null | undefined, now = new Date())
   return days ? tr(`${days}d ${clock}`, `${days} ngày ${clock}`) : clock;
 }
 
-/** "Phiên hiện tại", "Tuần · mọi model", "Tuần · Opus"… (unknown labels stay as Claude wrote them). */
+/** "Current session", "Week · all models", "Week · Opus"… (unknown labels stay as Claude wrote them). */
 export function limitLabel(l: Pick<UsageLimit, 'kind' | 'scope' | 'label'>): string {
   const scope = l.scope && (/^all models$/i.test(l.scope) ? tr('all models', 'mọi model') : l.scope);
   if (l.kind === 'session') return tr('Current session', 'Phiên hiện tại');
@@ -68,7 +68,7 @@ export function limitLabel(l: Pick<UsageLimit, 'kind' | 'scope' | 'label'>): str
   return l.label;
 }
 
-/** How far the window was when Claude reported it: "đã qua 0h11 / 5h", "ngày 7/7"; "" when not reported. */
+/** How far the window was when Claude reported it: "0h11 of 5h", "day 7/7"; "" when not reported. */
 export function progressLabel(p: WindowProgress | undefined): string {
   if (!p) return '';
   if (p.unit === 'day') return tr(`day ${p.elapsed}/${p.total}`, `ngày ${p.elapsed}/${p.total}`);

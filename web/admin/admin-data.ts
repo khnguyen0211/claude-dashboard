@@ -1,4 +1,4 @@
-// Loads what only "Hải đăng" shows (plan 11): the conversations of every project (a few projects at a time; asked again
+// Loads what only "Lighthouse" shows (plan 11): the conversations of every project (a few projects at a time; asked again
 // while the server still reads transcripts for the first time), an account's limit history, and — for the pages that do not
 // run `/usage` themselves — the accounts with their last known figures for the side menu. A project that fails never
 // blanks the others; rows stay on screen while they are asked again.

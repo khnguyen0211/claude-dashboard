@@ -19,7 +19,7 @@ export type ConversationsLoad =
   | ({ readonly status: 'ok' } & ConversationListView);
 
 /**
- * The chosen conversation's turns (the latest page first, older pages prepended by "Xem cũ hơn"). `seen` = what the
+ * The chosen conversation's turns (the latest page first, older pages prepended by "Show earlier turns"). `seen` = what the
  * list said about its content when they were asked for: when it changes (Claude Code wrote more), they are read again.
  */
 export type TurnsLoad = { readonly sessionId: string; readonly seen: string } & (
@@ -34,7 +34,7 @@ export type TurnsLoad = { readonly sessionId: string; readonly seen: string } & 
     }
 );
 
-/** "⑂ Rẽ nhánh từ đây" asks first (plans/09 §4.6): which conversation, after which turn (0 = the first) of how many. */
+/** "⑂ Branch from here" asks first (plans/09 §4.6): which conversation, after which turn (0 = the first) of how many. */
 export interface TurnBranchQuestion {
   readonly sessionId: string;
   readonly point: string;
@@ -44,7 +44,7 @@ export interface TurnBranchQuestion {
   readonly compacted: boolean;
 }
 
-/** "Tiếp tục" answered CONVERSATION_RUNNING (a terminal has it open) or CONVERSATION_RUNNING_BACKGROUND. */
+/** "Resume" answered CONVERSATION_RUNNING (a terminal has it open) or CONVERSATION_RUNNING_BACKGROUND. */
 export interface RunningQuestion {
   readonly sessionId: string;
   readonly background: boolean;
@@ -54,7 +54,7 @@ export interface RunningQuestion {
 
 export interface ConversationsState {
   readonly load: ConversationsLoad;
-  /** What the owner typed ("ẩn:" first = the hidden ones) and the ★ / ● toggles. */
+  /** What the owner typed ("hidden:" first = the hidden ones) and the ★ / ● toggles. */
   readonly query: string;
   readonly starred: boolean;
   readonly running: boolean;

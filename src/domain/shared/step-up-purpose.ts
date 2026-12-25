@@ -1,6 +1,6 @@
 // The sensitive actions that need a fresh Windows Hello assertion, and how one is bound to a target:
 // "<action>:<id>". One list for the use cases that verify it and the HTTP route that issues options,
-// so a new sensitive action is registered here once (README "Thao tác nguy hiểm mới").
+// so a new sensitive action is registered here once (README "a new sensitive action").
 export const STEP_UP_ACTIONS = ['delete', 'memory-enable', 'memory-disable', 'add-passkey'] as const;
 
 export type StepUpAction = (typeof STEP_UP_ACTIONS)[number];

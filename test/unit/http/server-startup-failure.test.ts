@@ -1,4 +1,4 @@
-// When the server cannot start, the console says why in Vietnamese (busy port, corrupt data file, newer app.db)
+// When the server cannot start, the console says why (busy port, corrupt data file, newer app.db)
 // instead of a raw stack trace; only a real bug keeps its stack (that is what the owner needs to report it).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,15 +9,15 @@ test('a busy port: which port, and what to do (no stack trace)', () => {
   const err = Object.assign(new Error('listen EADDRINUSE: address already in use 127.0.0.1:4317'), { code: 'EADDRINUSE' });
   const text = describeStartupFailure(err, 4317);
   assert.match(text, /4317/);
-  assert.match(text, /đang được dùng/);
+  assert.match(text, /is in use/);
   assert.doesNotMatch(text, /\bat \S+:\d+/);
 });
 
-test('an expected failure (DomainError): its Vietnamese message, the low-level cause as a detail line', () => {
+test('an expected failure (DomainError): its message, the low-level cause as a detail line', () => {
   const cause = new Error('file is not a database');
   const err = new DomainError('APP_DB_UNAVAILABLE', { file: 'C:\\data\\app.db', problem: 'cannot-open' }, { cause });
   const text = describeStartupFailure(err, 4317);
-  assert.match(text, /Không mở được cơ sở dữ liệu/);
+  assert.match(text, /Could not open the dashboard's database/);
   assert.match(text, /file is not a database/);
   assert.doesNotMatch(text, /\bat \S+:\d+/);
 });

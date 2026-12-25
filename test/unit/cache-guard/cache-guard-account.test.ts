@@ -56,15 +56,15 @@ test('warm on account A, continued on account B: blocked, says why; the same pro
   assert.equal(s.send('a'), '', 'same account, still warm: through');
   const blocked = JSON.parse(s.send('b'));
   assert.equal(blocked.decision, 'block');
-  assert.match(blocked.reason, /account khác/);
-  assert.match(blocked.reason, /~379K token/);
+  assert.match(blocked.reason, /another account/);
+  assert.match(blocked.reason, /~379K tokens/);
   assert.equal(s.send('b'), '', 're-sent: confirmed');
 });
 
 test('the status line right after the switch (no response yet) says cold and why', (t) => {
   const s = sandbox(t);
   s.line('a', status(now() + 3000));
-  assert.match(s.line('b', { session_id: SID }), /cache nguội · khác account · lượt tới ghi lại 379K/);
+  assert.match(s.line('b', { session_id: SID }), /cache cold · other account · next turn rewrites 379K/);
 });
 
 test('signed in to another account inside the same session: the old response stays the old account’s', (t) => {
@@ -121,8 +121,8 @@ test('the copy Claude Code makes for another account is blocked like the origina
   s.start('b', '4100', atStart(COPY, 'fork'));
   const blocked = JSON.parse(s.send('b', 'continue', COPY));
   assert.equal(blocked.decision, 'block');
-  assert.match(blocked.reason, /account khác/);
-  assert.match(blocked.reason, /~412K token/);
+  assert.match(blocked.reason, /another account/);
+  assert.match(blocked.reason, /~412K tokens/);
   assert.equal(s.send('b', 'continue', COPY), '', 're-sent: confirmed');
 });
 

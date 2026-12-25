@@ -45,11 +45,11 @@ const prompt = (text: string) => ({ hook_event_name: 'UserPromptSubmit', session
 test('row 8: the status line records the snapshot and prints the cache state; without prompt_cache it records nothing', () => {
   const s = sandbox();
   try {
-    assert.match(s.run('cache-guard-statusline.mjs', { session_id: SID, model: { display_name: 'Opus' } }), /chưa có dữ liệu/);
+    assert.match(s.run('cache-guard-statusline.mjs', { session_id: SID, model: { display_name: 'Opus' } }), /no data yet/);
     assert.equal(fs.existsSync(s.statePath), false);
     const out = s.run('cache-guard-statusline.mjs', statusInput(now() + 1800));
     assert.match(out, /Opus/);
-    assert.match(out, /cache ấm · còn (29|30) phút · 664K/);
+    assert.match(out, /cache warm · (29|30) min left · 664K/);
     assert.equal(s.readState().snapshot.recacheTokens, 663_960);
   } finally {
     s.done();
@@ -60,7 +60,7 @@ test('row 8: right after a resume (no prompt_cache yet) the status line shows wh
   const s = sandbox();
   try {
     s.run('cache-guard-statusline.mjs', statusInput(now() - 3 * 3600));
-    assert.match(s.run('cache-guard-statusline.mjs', { session_id: SID }), /cache nguội · lượt tới ghi lại 664K/);
+    assert.match(s.run('cache-guard-statusline.mjs', { session_id: SID }), /cache cold · next turn rewrites 664K/);
   } finally {
     s.done();
   }
@@ -72,7 +72,7 @@ test('rows 6 + 8: cold and big blocks; a status line refresh keeps the mark; the
     s.run('cache-guard-statusline.mjs', statusInput(now() - 3 * 3600));
     const blocked = JSON.parse(s.run('cache-guard-prompt-hook.mjs', prompt('continue')));
     assert.equal(blocked.decision, 'block');
-    assert.match(blocked.reason, /Cache đã nguội: nghỉ 4 giờ/);
+    assert.match(blocked.reason, /The cache is cold: idle for 4 h/);
 
     s.run('cache-guard-statusline.mjs', statusInput(now() - 3 * 3600)); // refresh while the owner reads the warning
     assert.ok(s.readState().lastBlock, 'the pending confirmation survives a refresh');
@@ -103,7 +103,7 @@ test('row 9: warm cache, unknown session, broken stdin or CACHE_GUARD_OFF=1: no 
 test('row 9: the status line survives garbage on stdin', () => {
   const s = sandbox();
   try {
-    assert.match(s.run('cache-guard-statusline.mjs', 'garbage'), /chưa có dữ liệu/);
+    assert.match(s.run('cache-guard-statusline.mjs', 'garbage'), /no data yet/);
   } finally {
     s.done();
   }

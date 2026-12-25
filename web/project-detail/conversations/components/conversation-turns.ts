@@ -1,6 +1,6 @@
-// The chosen conversation's turns (removed mockup project-detail-v4): "Xem cũ hơn" on top, then each turn — the owner's
+// The chosen conversation's turns (removed mockup project-detail-v4): "Show earlier turns" on top, then each turn — the owner's
 // prompt as typed (Claude Code shows it verbatim), Claude's text as the Markdown it is (markdown-view.ts, decision 55),
-// one quiet line of the tools used, a note when text was cut or the conversation was summarized; "⑂ Rẽ nhánh từ đây" under
+// one quiet line of the tools used, a note when text was cut or the conversation was summarized; "⑂ Branch from here" under
 // a turn the server gave a branch point (plans/09: every turn but the last, when the conversation allows it), and where a
 // branch the dashboard made came from. Never tool output or thinking (the API never returns them).
 import { html, nothing, type TemplateResult } from 'lit';
@@ -14,7 +14,7 @@ import { tr } from '../../../shared/i18n.ts';
 export interface TurnsOptions {
   readonly older: () => void;
   readonly md: MarkdownCache;
-  /** "⑂ Rẽ nhánh từ đây" on turn `t`; null = the conversation cannot be branched. */
+  /** "⑂ Branch from here" on turn `t`; null = the conversation cannot be branched. */
   readonly branch: ((t: TurnView) => void) | null;
   readonly busy: boolean;
   readonly origin: ConversationView['branchedFrom'];

@@ -1,4 +1,4 @@
-// Keyboard of the pages of "Hải đăng" (plan 11): 1-4 the pages, "/" the filter, ↑ ↓ from row to row (Enter opens: rows are
+// Keyboard of the pages of "Lighthouse" (plan 11): 1-4 the pages, "/" the filter, ↑ ↓ from row to row (Enter opens: rows are
 // links). Never while typing, with a modifier key, or while a popup is open.
 import { PAGES } from './admin-urls.ts';
 

@@ -1,4 +1,4 @@
-// The chosen account on the Accounts page of "Hải đăng" (plan 11): who it is and what can be done with it now, then titled sections
+// The chosen account on the Accounts page of "Lighthouse" (plan 11): who it is and what can be done with it now, then titled sections
 // — limits, how they filled up, working folder, token vault, and the dangerous ones last. Every button is a registered account
 // command, shown only when the API allows it.
 import { html, nothing, type TemplateResult } from 'lit';
@@ -34,7 +34,7 @@ const NOTES: Partial<Record<AccountView['state'], string>> = {
   ),
 };
 
-/** "● Đang dùng": the state of an account, a dot and a word. */
+/** "● In use": the state of an account, a dot and a word. */
 export const stateMark = (a: AccountView): TemplateResult => {
   const text = {
     active: tr('In use', 'Đang dùng'),

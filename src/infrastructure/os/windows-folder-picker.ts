@@ -117,7 +117,7 @@ export const windowsFolderPicker: FolderPicker = {
     return new Promise((resolve, reject) => {
       if (process.platform !== 'win32') return reject(new Error('the folder dialog exists on Windows only'));
       const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-STA', '-EncodedCommand', encoded(SCRIPT)], {
-        env: { ...process.env, CAD_PICK_START: start ?? '', CAD_PICK_TITLE: 'Chọn thư mục project' },
+        env: { ...process.env, CAD_PICK_START: start ?? '', CAD_PICK_TITLE: 'Choose the project folder' },
         stdio: ['ignore', 'pipe', 'pipe'],
         windowsHide: true,
       });

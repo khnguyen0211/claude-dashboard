@@ -6,4 +6,4 @@ import { bootAppearance } from './shared/appearance.ts';
 
 bootAppearance();
 dressPage(); // the colours of the season or the festival
-restoreMenu(); // "Hải đăng": a folded menu never opens for a moment on every page
+restoreMenu(); // "Lighthouse": a folded menu never opens for a moment on every page

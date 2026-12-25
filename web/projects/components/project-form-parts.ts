@@ -34,7 +34,7 @@ export interface FolderFieldView {
   readonly input: (value: string) => void;
 }
 
-/** Nothing chosen: one big "Chọn thư mục…"; chosen: the folder (name + where) with "Đổi"; pasting: a path input. */
+/** Nothing chosen: one big "Choose a folder…"; chosen: the folder (name + where) with "Change"; pasting: a path input. */
 export function folderField(v: FolderFieldView): TemplateResult {
   const chosen = v.path.trim();
   const { name, parent } = splitFolder(chosen);
@@ -135,7 +135,7 @@ export const detailsFields = (v: DetailsView): TemplateResult =>
 
 export interface FormActionsView {
   readonly editing: boolean;
-  /** "Bỏ khỏi danh sách" was clicked once: the next click removes. */
+  /** "Remove from the list" was clicked once: the next click removes. */
   readonly confirmRemove: boolean;
   readonly busy: boolean;
   readonly canSave: boolean;

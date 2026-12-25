@@ -1,5 +1,5 @@
 // Entry of a project's page (/manage/projects/detail/?id=<project id>&tab=…), removed mockup project-detail-v4: the
-// left column's head (name, "+ Mới", tabs) and three tabs — Conversations (Claude Code's conversations of the
+// left column's head (name, "+ New", tabs) and three tabs — Conversations (Claude Code's conversations of the
 // folder), Source (folder tree + read-only file view), Harness (what Claude Code reads; same file view). The tab is
 // in the URL (Back / F5). Coming back to the browser tab re-lists what is shown (files change in the editor, Claude
 // Code writes conversations); the Conversations tab also refreshes every 30 s; never while a popup is open.

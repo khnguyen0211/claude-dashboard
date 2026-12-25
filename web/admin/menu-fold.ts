@@ -1,4 +1,4 @@
-// The side menu of "Hải đăng" folded to icons (plan 11): remembered per browser, on <html data-menu="folded"> so the CSS
+// The side menu of "Lighthouse" folded to icons (plan 11): remembered per browser, on <html data-menu="folded"> so the CSS
 // lays the page out before the first paint (called from web/appearance-boot.ts). No import: it runs in every page's <head>.
 const KEY = 'adminMenuFolded';
 

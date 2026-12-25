@@ -1,12 +1,12 @@
 // Cache guard rules (pure, no I/O): turn Claude Code's documented `prompt_cache` status-line data into a snapshot,
-// decide whether a submitted prompt goes through, and word the status line and the warning (Vietnamese, owner-facing).
+// decide whether a submitted prompt goes through, and word the status line and the warning (English).
 // Plan: plans/07-cache-guard.md. Only documented data decides (rule 11 tier A): no snapshot = allow.
 // Source: code.claude.com/docs/en/statusline "Prompt cache fields" (Claude Code >= 2.1.251, checked with 2.1.310).
 import { createHash } from 'node:crypto';
 
 export const DEFAULT_MIN_TOKENS = 100_000; // smaller sessions re-cache cheaply: never worth a block
 export const CONFIRM_WINDOW_SEC = 180; // re-submitting the same prompt within this window sends it anyway
-export const NEAR_EXPIRY_SEC = 300; // the status line turns "sắp nguội" in the last 5 minutes
+export const NEAR_EXPIRY_SEC = 300; // the status line says "expires in" for the last 5 minutes
 
 const TTL_SECONDS = { '5m': 300, '1h': 3600 };
 
@@ -66,34 +66,34 @@ export function decidePrompt({ snapshot, lastBlock, prompt, nowSec, minTokens = 
   return { action: 'block', message: warningText(snapshot, nowSec, account), block: { promptHash, at: nowSec } };
 }
 
-/** "3 giờ 12 phút", "45 phút", "dưới 1 phút". */
+/** "3 h 12 min", "45 min", "under 1 min". */
 export function formatDuration(seconds) {
   const minutes = Math.floor(Math.max(0, seconds) / 60);
-  if (minutes < 1) return 'dưới 1 phút';
+  if (minutes < 1) return 'under 1 min';
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  if (!h) return `${m} phút`;
-  return m ? `${h} giờ ${m} phút` : `${h} giờ`;
+  if (!h) return `${m} min`;
+  return m ? `${h} h ${m} min` : `${h} h`;
 }
 
 export const formatTokens = (tokens) => (tokens >= 1000 ? `${Math.round(tokens / 1000).toLocaleString('en-US')}K` : `${tokens}`);
 
 function coldText(snapshot, nowSec, account) {
   if (isOtherAccount(snapshot, account))
-    return 'Terminal này dùng account khác với lượt trước của conversation: cache của account kia không dùng lại được.';
+    return 'This terminal uses another account than the last turn of the conversation: the cache of that account cannot be reused.';
   const ttlSec = TTL_SECONDS[snapshot.ttl];
-  if (!ttlSec || snapshot.expiresAt === null) return 'Cache đã nguội.';
-  return `Cache đã nguội: nghỉ ${formatDuration(nowSec - (snapshot.expiresAt - ttlSec))}, quá TTL ${snapshot.ttl}.`;
+  if (!ttlSec || snapshot.expiresAt === null) return 'The cache is cold.';
+  return `The cache is cold: idle for ${formatDuration(nowSec - (snapshot.expiresAt - ttlSec))}, longer than its lifetime (${snapshot.ttl}).`;
 }
 
 export function warningText(snapshot, nowSec, account = null) {
   return [
     `⚠ ${coldText(snapshot, nowSec, account)}`,
-    `Gửi prompt này sẽ ghi lại ~${formatTokens(snapshot.recacheTokens)} token vào cache (một lượt như vậy từng ăn 14% hạn mức phiên).`,
-    'Chọn một:',
-    '  • /clear rồi bảo Claude đọc handoff: rẻ nhất nếu đã có handoff',
-    '  • /compact: tóm tắt trước, các lượt sau nhẹ hơn',
-    `  • Vẫn gửi: gửi lại đúng prompt này trong ${CONFIRM_WINDOW_SEC / 60} phút (phím ↑ rồi Enter)`,
+    `Sending this prompt writes ~${formatTokens(snapshot.recacheTokens)} tokens to the cache again (one such turn once took 14% of a session limit).`,
+    'Choose one:',
+    '  • /clear, then ask Claude to read the handoff: cheapest, if there is one',
+    '  • /compact: summarize first, the next turns get lighter',
+    `  • Send anyway: send exactly this prompt again within ${CONFIRM_WINDOW_SEC / 60} minutes (↑ then Enter)`,
   ].join('\n');
 }
 
@@ -102,17 +102,17 @@ const paint = (color, text) => `${ANSI[color]}${text}${ANSI.reset}`;
 
 /** The cache part of the status line. */
 export function cacheSegment(snapshot, nowSec, minTokens = DEFAULT_MIN_TOKENS, account = null) {
-  if (!snapshot) return paint('dim', '· cache: chưa có dữ liệu');
+  if (!snapshot) return paint('dim', '· cache: no data yet');
   const size = snapshot.recacheTokens === null ? '' : ` · ${formatTokens(snapshot.recacheTokens)}`;
   if (isCold(snapshot, nowSec, account)) {
-    const why = isOtherAccount(snapshot, account) ? ' · khác account' : '';
-    if (snapshot.recacheTokens === null) return paint('dim', `○ cache nguội${why}`);
+    const why = isOtherAccount(snapshot, account) ? ' · other account' : '';
+    if (snapshot.recacheTokens === null) return paint('dim', `○ cache cold${why}`);
     const color = snapshot.recacheTokens >= minTokens ? 'red' : 'dim';
-    return paint(color, `○ cache nguội${why} · lượt tới ghi lại ${formatTokens(snapshot.recacheTokens)}`);
+    return paint(color, `○ cache cold${why} · next turn rewrites ${formatTokens(snapshot.recacheTokens)}`);
   }
   const left = snapshot.expiresAt - nowSec;
-  if (left <= NEAR_EXPIRY_SEC) return paint('yellow', `◐ cache sắp nguội · còn ${formatDuration(left)}${size}`);
-  return paint('green', `● cache ấm · còn ${formatDuration(left)}${size}`);
+  if (left <= NEAR_EXPIRY_SEC) return paint('yellow', `◐ cache expires in ${formatDuration(left)}${size}`);
+  return paint('green', `● cache warm · ${formatDuration(left)} left${size}`);
 }
 
 /** Whole status line: model · folder · cache. */

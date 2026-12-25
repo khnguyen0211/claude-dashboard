@@ -11,7 +11,7 @@ export interface ConversationView {
   /** Claude Code's title rule (decision 48); null = nothing to name it by. */
   readonly title: string | null;
   readonly lastActivityAt: string | null;
-  /** Prompts the owner sent ("N lượt"). */
+  /** Prompts the owner sent ("N turns"). */
   readonly turns: number;
   readonly branch: string | null;
   /** Sub-folder it was started in, relative to the project ("" = the project folder itself). */
@@ -32,18 +32,18 @@ export interface ConversationView {
   readonly branchedFrom: { readonly sessionId: string; readonly title: string | null; readonly turn: number } | null;
 }
 
-/** A turn as the API returns it: `branchPoint` is what "⑂ Rẽ nhánh từ đây" sends; null = no branch after this turn. */
+/** A turn as the API returns it: `branchPoint` is what "⑂ Branch from here" sends; null = no branch after this turn. */
 export type TurnView = Turn & { readonly branchPoint: string | null };
 
 export interface ConversationListView {
   readonly items: readonly ConversationView[];
-  /** Transcripts are still being read for the first time (the list grows): "Đang đọc…". */
+  /** Transcripts are still being read for the first time (the list grows): "Reading…". */
   readonly indexing: IndexProgress | null;
 }
 
 /** A page of a conversation's turns (its active branch: rewound branches are not the conversation). */
 export interface TurnPageView {
-  /** Oldest first; `turns[0].index` is what "Xem cũ hơn" sends as `before`. */
+  /** Oldest first; `turns[0].index` is what "Show earlier turns" sends as `before`. */
   readonly turns: readonly TurnView[];
   /** Turns on the branch. */
   readonly total: number;
@@ -52,7 +52,7 @@ export interface TurnPageView {
 }
 
 export interface ConversationFilter {
-  /** Free text; starting with "ẩn:" (or "an:") lists the hidden conversations instead (decision 51). */
+  /** Free text; starting with "hidden:" lists the hidden conversations instead (decision 51). */
   readonly q?: string;
   readonly starred?: boolean;
   readonly running?: boolean;

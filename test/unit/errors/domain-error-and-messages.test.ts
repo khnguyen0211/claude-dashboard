@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DomainError } from '../../../src/domain/shared/domain-error.ts';
 import { ERROR_MESSAGES_VI } from '../../../src/i18n/error-messages-vi.ts';
-import { formatErrorVi, formatErrorAscii, INTERNAL_ERROR_VI } from '../../../src/i18n/format-error.ts';
+import { formatError, formatErrorAscii, formatErrorForConsole } from '../../../src/i18n/format-error.ts';
 import { stripDiacritics } from '../../../src/domain/shared/text.ts';
 import { HTTP_STATUS, toErrorResponse } from '../../../src/interfaces/http/http-error-mapper.ts';
 
@@ -24,27 +24,30 @@ test('DomainError.is narrows by code', () => {
   assert.equal(DomainError.is(new Error('ACCOUNT_ALREADY_SAVED')), false);
 });
 
+const INTERNAL_VI = 'Lỗi nội bộ của dashboard. Xem console của server để biết chi tiết.';
+
 test('Vietnamese messages, with the cause formatted for codes that explain another failure', () => {
-  assert.equal(formatErrorVi(new DomainError('DUPLICATE_ACCOUNT', { email: 'b@x.com' })), 'Account b@x.com đã có trong dashboard.');
+  assert.equal(formatError(new DomainError('DUPLICATE_ACCOUNT', { email: 'b@x.com' }), 'vi'), 'Account b@x.com đã có trong dashboard.');
   const mismatch = new DomainError('SWITCH_RESULT_MISMATCH', { check: 'current-token-not-parked', email: 'a@x.com' });
   assert.equal(
-    formatErrorVi(new DomainError('SWITCH_FAILED_RESTORED', {}, { cause: mismatch })),
+    formatError(new DomainError('SWITCH_FAILED_RESTORED', {}, { cause: mismatch }), 'vi'),
     'Switch thất bại, đã khôi phục nguyên trạng: token của a@x.com không có trong kho của nó',
   );
   const eperm = Object.assign(new Error('EPERM: operation not permitted, rename'), { code: 'EPERM' });
-  assert.match(formatErrorVi(new DomainError('SWITCH_FAILED_RESTORED', {}, { cause: eperm })), /: EPERM: operation not permitted/);
+  assert.match(formatError(new DomainError('SWITCH_FAILED_RESTORED', {}, { cause: eperm }), 'vi'), /: EPERM: operation not permitted/);
 });
 
 test('anything that is not a DomainError gets the generic message (no internals leak)', () => {
-  assert.equal(formatErrorVi(new Error('ENOENT C:\\secret\\path')), INTERNAL_ERROR_VI);
-  assert.equal(formatErrorVi('boom'), INTERNAL_ERROR_VI);
+  assert.equal(formatError(new Error('ENOENT C:\\secret\\path'), 'vi'), INTERNAL_VI);
+  assert.equal(formatError('boom', 'vi'), INTERNAL_VI);
 });
 
-test('ASCII for the CLI: diacritics and đ removed, punctuation kept', () => {
+test('the console and the CLI speak English; ASCII for the CLI: diacritics and đ removed, punctuation kept', () => {
+  assert.equal(formatErrorForConsole(new DomainError('NOT_A_DRAFT')), 'Only a draft account can be discarded');
   assert.equal(stripDiacritics('Không có account "x". Đã huỷ — ổn'), 'Khong co account "x". Da huy — on');
   assert.equal(
     formatErrorAscii(new DomainError('ACCOUNT_QUERY_AMBIGUOUS', { query: 'pnk', known: 'a, b' })),
-    '"pnk" khop nhieu account: a, b',
+    '"pnk" matches several accounts: a, b',
   );
 });
 
@@ -70,11 +73,11 @@ test('toErrorResponse: status + message + code + details; unexpected errors -> 5
   const forged = toErrorResponse(new DomainError('NOT_A_DRAFT', {}, { details: { error: 'x', code: 'y' } }), 'vi', log);
   assert.deepEqual(
     [forged.body.error, forged.body.code],
-    [formatErrorVi(new DomainError('NOT_A_DRAFT')), 'NOT_A_DRAFT'],
+    [formatError(new DomainError('NOT_A_DRAFT'), 'vi'), 'NOT_A_DRAFT'],
     'details cannot override error/code',
   );
 
   const bug = new TypeError("Cannot read properties of undefined (reading 'x')");
-  assert.deepEqual(toErrorResponse(bug, 'vi', log), { status: 500, body: { error: INTERNAL_ERROR_VI, code: 'INTERNAL' } });
+  assert.deepEqual(toErrorResponse(bug, 'vi', log), { status: 500, body: { error: INTERNAL_VI, code: 'INTERNAL' } });
   assert.deepEqual(logged, [bug]);
 });

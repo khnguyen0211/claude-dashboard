@@ -1,5 +1,5 @@
 // ConversationIndex in app.db (table `conversations`): one row per Claude Code transcript, a rebuildable
-// cache. search_text is stored so "tìm" is a LIKE over a few hundred rows (no full-text index needed).
+// cache. search_text is stored so the search is a LIKE over a few hundred rows (no full-text index needed).
 import type { ConversationIndex, IndexedConversation } from '../../../application/ports/conversation-index.ts';
 import type { ConversationSummary } from '../../../domain/conversation/conversation-summary.ts';
 import { searchText } from '../../../domain/conversation/fold-facts.ts';

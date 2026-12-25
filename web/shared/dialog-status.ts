@@ -1,4 +1,4 @@
-// The status line of a popup ("Đang chuyển…", an error, a success note).
+// The status line of a popup ("Switching…", an error, a success note).
 import { html, type TemplateResult } from 'lit';
 
 export interface DialogStatus {

@@ -149,7 +149,7 @@ export class PasskeyService {
   #rotateSetupCode(): void {
     this.#setupCode = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
     this.#setupAttempts = 0;
-    this.#announce(`\n[passkey] Chưa có passkey. Mã setup để đăng ký lần đầu: ${this.#setupCode}\n`);
+    this.#announce(`\n[passkey] No passkey yet. Setup code for the first registration: ${this.#setupCode}\n`);
   }
 
   #checkSetupCode(input: string | undefined): boolean {

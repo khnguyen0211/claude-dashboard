@@ -11,7 +11,7 @@ $user = "$env:USERDOMAIN\$env:USERNAME"
 
 if ($Remove) {
   Unregister-ScheduledTask -TaskName $taskName -Confirm:$false -ErrorAction SilentlyContinue
-  Write-Host "Da go tu chay khi dang nhap ('$taskName'). Server dang chay (neu co) khong bi tat: dung stop-dashboard.ps1."
+  Write-Host "Removed the start at sign-in ('$taskName'). A server that is running keeps running: stop it with stop-dashboard.ps1."
   exit 0
 }
 
@@ -26,5 +26,5 @@ $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoi
 $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
 
 Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal `
-  -Description 'Chay ngam claude-account-dashboard (npm start) khi dang nhap Windows va mo http://localhost:4317 bang Brave.' -Force | Out-Null
-Write-Host "Da cai: '$taskName' chay ngam khi dang nhap Windows. Chay ngay: Start-ScheduledTask '$taskName'"
+  -Description 'Runs claude-account-dashboard (npm start) in the background at Windows sign-in and opens http://localhost:4317 in Brave.' -Force | Out-Null
+Write-Host "Installed: '$taskName' runs in the background at Windows sign-in. Run it now: Start-ScheduledTask '$taskName'"

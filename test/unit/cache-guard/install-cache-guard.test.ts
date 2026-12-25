@@ -67,7 +67,7 @@ test('install twice: still one hook (idempotent); works without an existing sett
 test("someone else's status line is kept, and the owner is told", () => {
   const s = sandbox({ statusLine: { type: 'command', command: 'my-line.sh' } });
   try {
-    assert.match(s.run(), /Đã có statusLine khác/);
+    assert.match(s.run(), /Another statusLine is set/);
     assert.equal(s.read().statusLine.command, 'my-line.sh');
     assert.equal(ourHooks(s.read()).length, 1);
   } finally {

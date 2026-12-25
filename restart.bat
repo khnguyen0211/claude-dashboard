@@ -18,7 +18,7 @@ powershell -NoProfile -Command "if (Get-NetTCPConnection -LocalPort %PORT% -Stat
 if errorlevel 1 (
   set /a tries+=1
   if %tries% geq 20 (
-    echo Port %PORT% van dang bi giu sau 10 giay. Tat tien trinh do roi chay lai.
+    echo Port %PORT% is still in use after 20 seconds. Close the program that uses it, then run this again.
     pause
     exit /b 1
   )
@@ -26,8 +26,8 @@ if errorlevel 1 (
   goto wait_port
 )
 
-echo Dang build va chay server o http://localhost:%PORT% ...
+echo Building and starting the server at http://localhost:%PORT% ...
 call npm start
 echo.
-echo Server da dung.
+echo The server has stopped.
 pause

@@ -76,8 +76,8 @@ test('ambiguous or unknown account -> exit 1, ASCII message listing the accounts
   sandbox.seed([A, B]);
   const ambiguous = cli(['switch', 'pnk']);
   assert.equal(ambiguous.code, 1);
-  assert.equal(ambiguous.err.trim(), '"pnk" khop nhieu account: pnk.a@x.com, pnk.b@x.com');
-  assert.equal(cli(['switch', 'zzz']).err.trim(), 'Khong co account "zzz". Co: pnk.a@x.com, pnk.b@x.com');
+  assert.equal(ambiguous.err.trim(), '"pnk" matches several accounts: pnk.a@x.com, pnk.b@x.com');
+  assert.equal(cli(['switch', 'zzz']).err.trim(), 'There is no account "zzz". Known: pnk.a@x.com, pnk.b@x.com');
 });
 
 test('usage on a bad command; "pick" (guessing the latest conversation) is gone: Claude Code\'s /resume picker chooses (decision 53)', () => {
@@ -105,5 +105,5 @@ test('doctor: version + switch status + unclassified state keys; exit 1 when the
   sandbox.writeFile(sandbox.vault('b').credentialsFile, { oauthV2: {} });
   const locked = cli(['doctor']);
   assert.equal(locked.code, 1);
-  assert.match(locked.out, /Switch: LOCKED\n {2}!! File token .* khong con dung dinh dang/);
+  assert.match(locked.out, /Switch: LOCKED\n {2}!! The token file .* no longer has the format/);
 });

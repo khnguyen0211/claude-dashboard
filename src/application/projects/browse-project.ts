@@ -1,4 +1,4 @@
-// Use case: the "Cấu trúc" tab — a project's folder one level at a time, a read-only view of one file, opening an
+// Use case: the "Source" tab — a project's folder one level at a time, a read-only view of one file, opening an
 // entry in VS Code / Explorer. Never shown, read or opened: entries of the EntryFilter (sensitive files, noise)
 // and what git ignores; asking for one is "not found" (its existence is not revealed either).
 // Every entry is a real fact of the disk (name, kind, size, last change).

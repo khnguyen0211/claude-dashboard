@@ -1,7 +1,7 @@
 // Folders Claude Code has opened, compact (owner's review 20/10): one short line each — folder name, where it is,
-// when — in one block whose columns line up; the first few shown, the rest revealed by "Xem thêm" (a <details>
+// when — in one block whose columns line up; the first few shown, the rest revealed by "Show more" (a <details>
 // toggle, CSS shows the extra rows of the same list: no state to keep).
-// Used by the first-visit state ("Thêm") and the add form ("Chọn").
+// Used by the first-visit state ("Add") and the add form ("Choose").
 import { html, nothing, type TemplateResult } from 'lit';
 import type { FolderSuggestion } from '../../shared/api-types.ts';
 import { lastUsedLabel, splitFolder } from '../../shared/project-format.ts';
@@ -11,7 +11,7 @@ const SHOWN = 3;
 const MAX = 12;
 
 export interface SuggestionListOptions {
-  /** Word on the right of each row: "Thêm" / "Chọn". */
+  /** Word on the right of each row: "Add" / "Choose". */
   readonly action: string;
   readonly choose: (path: string) => void;
 }

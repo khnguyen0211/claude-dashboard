@@ -117,7 +117,7 @@ export interface ErrorParams {
   TURN_BRANCH_POINT_NOT_FOUND: None;
   /** The branch could not be made (timeout, crash, an unexpected answer): the original is untouched. */
   TURN_BRANCH_FAILED: { reason: string };
-  /** The branch was made but its terminal did not open: it is listed, Tiếp tục opens it. */
+  /** The branch was made but its terminal did not open: it is listed, Resume opens it. */
   TURN_BRANCH_OPEN_FAILED: None;
 
   // Passkey (Windows Hello)

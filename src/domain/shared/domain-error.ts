@@ -1,5 +1,5 @@
 // An expected failure with a stable code (see error-codes.ts). It carries data, not wording:
-// interfaces turn it into Vietnamese text (src/i18n) and an HTTP status or CLI exit.
+// interfaces turn it into text (src/i18n) and an HTTP status or CLI exit.
 // Anything thrown that is NOT a DomainError is a bug and is reported as an internal error.
 import type { ErrorCode, ErrorParams } from './error-codes.ts';
 

@@ -81,7 +81,7 @@ test('ensureStateMigrated: skipped for overridden locations (tests, copies); log
     assert.equal(fs.existsSync(t.legacy.accountsFile), true);
     ensureStateMigrated({ ...t.target, overridden: false }, t.legacy, (l) => lines.push(l));
     assert.equal(lines.length, 1);
-    assert.match(lines[0] ?? '', /Đã chuyển 3 file/);
+    assert.match(lines[0] ?? '', /Moved 3 data file/);
   } finally {
     t.cleanup();
   }

@@ -1,4 +1,4 @@
-// One panel of a page of "Hải đăng" (plan 11): a head (title, a short note, something at the right) and a body. `i` = its turn
+// One panel of a page of "Lighthouse" (plan 11): a head (title, a short note, something at the right) and a body. `i` = its turn
 // when the page opens (panels come in one after another).
 import { html, nothing, type TemplateResult } from 'lit';
 

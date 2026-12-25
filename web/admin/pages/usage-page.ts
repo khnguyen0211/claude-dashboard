@@ -1,4 +1,4 @@
-// <admin-usage>: the Usage page of "Hải đăng" (plan 11): token usage of this machine (today, 7 and 30 days, 14 days as bars, per
+// <admin-usage>: the Usage page of "Lighthouse" (plan 11): token usage of this machine (today, 7 and 30 days, 14 days as bars, per
 // model, what today is made of) and what uses the limits, in Claude's own words. Sums of what the API reported and
 // Claude's `/usage`; only for the account in use (Claude Code does not record which account sent a message).
 import { html, nothing, type TemplateResult } from 'lit';

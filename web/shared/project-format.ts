@@ -6,7 +6,7 @@ import { tr } from './i18n.ts';
 
 export const canProject = (p: Pick<ProjectView, 'allowedActions'>, action: ProjectAction): boolean => p.allowedActions.includes(action);
 
-/** "CRM · web" -> "CW", "landing-2026" -> "L2", "Dự án" -> "DA" (first letters of the first two words). */
+/** "CRM · web" -> "CW", "landing-2026" -> "L2", "Café Noir" -> "CN" (first letters of the first two words). */
 export function initials(name: string): string {
   const words = name
     .normalize('NFD')
@@ -21,7 +21,7 @@ export function initials(name: string): string {
 const pad = (n: number) => String(n).padStart(2, '0');
 const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 
-/** "Lần cuối" of a card: "16:05" today, "Hôm qua 22:40", "15/10" this year, "15/10/2025" before; null = never. */
+/** "Last activity" of a card: "16:05" today, "Yesterday 22:40", "15/10" this year, "15/10/2025" before; null = never. */
 export function lastUsedLabel(iso: string | null, now = new Date()): string | null {
   if (!iso) return null;
   const d = new Date(iso);
@@ -32,7 +32,7 @@ export function lastUsedLabel(iso: string | null, now = new Date()): string | nu
   return d.getFullYear() === now.getFullYear() ? day : `${day}/${d.getFullYear()}`;
 }
 
-/** Lower case without diacritics: "Dự Án" and "du an" match. */
+/** Lower case without diacritics: "Café" and "cafe" match. */
 export const searchKey = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase();
 
 /** Projects matching the quick-launcher query: name start > name contains > folder contains; ready ones only. */

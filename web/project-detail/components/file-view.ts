@@ -1,4 +1,4 @@
-// <file-view>: right panel of the "Cấu trúc" tab — one file, read-only: breadcrumb, size, last change, open in
+// <file-view>: right panel of the "Source" tab — one file, read-only: breadcrumb, size, last change, open in
 // VS Code / Explorer (computer only), copy the full path; the text with line numbers. A file over 200 KB or not
 // text is named, not shown (VS Code opens it). Nothing chosen: a one-line hint.
 import { html, nothing, type TemplateResult } from 'lit';

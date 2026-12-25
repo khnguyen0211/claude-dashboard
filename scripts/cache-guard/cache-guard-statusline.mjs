@@ -26,5 +26,5 @@ try {
   }
   process.stdout.write(statusLine(status, snapshot, nowSec, minTokens, account));
 } catch {
-  process.stdout.write('cache guard: lỗi status line');
+  process.stdout.write('cache guard: status line error');
 }

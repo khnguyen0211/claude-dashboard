@@ -1,4 +1,4 @@
-// What the previous page of "Hải đăng" showed, kept for the next one in this browser tab (plan 11): its pages are separate
+// What the previous page of "Lighthouse" showed, kept for the next one in this browser tab (plan 11): its pages are separate
 // documents, so without it every click in the menu would flash empty shapes. What the server said last, replaced as soon as
 // it answers; the server re-checks every action anyway. Never a token (the API never returns one). Forgotten on lock and
 // when the session ends.

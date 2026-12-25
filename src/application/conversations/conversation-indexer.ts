@@ -6,7 +6,7 @@
 //   - a transcript Claude Code deleted takes its row and the owner's marks with it (decision 49)
 // Runs are single-flight: refreshing a project while the same one (or every project) is being refreshed
 // shares that run; refreshing every project starts after the single-project runs already going.
-// Progress { done, total } is what the list shows as "Đang đọc…".
+// Progress { done, total } is what the list shows as "Reading…".
 import { emptySummary } from '../../domain/conversation/conversation-summary.ts';
 import { foldFacts } from '../../domain/conversation/fold-facts.ts';
 import type { Project } from '../../domain/project/project.ts';

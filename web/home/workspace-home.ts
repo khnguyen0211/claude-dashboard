@@ -1,4 +1,4 @@
-// <workspace-home>: the home page of "Hải đăng" (plan 12). Locked: the clock, "Mở khoá bằng Windows Hello" and the pages it can
+// <workspace-home>: the home page of "Lighthouse" (plan 12). Locked: the clock, "Unlock with Windows Hello" and the pages it can
 // open, nothing about an account. Unlocked: the lamp of the lighthouse is lit and the cards of the day lie in front of the sea.
 import { html, nothing, type TemplateResult } from 'lit';
 import { tr } from '../shared/i18n.ts';

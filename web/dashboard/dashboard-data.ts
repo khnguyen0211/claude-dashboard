@@ -38,7 +38,7 @@ export class DashboardData {
       limits: new Map([...limits].filter(([id]) => ids.has(id))),
       // Machine-wide numbers: never keep them for an account that is no longer the active one (B6)
       usage: new Map([...usage].filter(([id]) => usageIds.has(id))),
-      // "Làm mới": the figures on screen stay, dimmed, until Claude answers again
+      // "Refresh": the figures on screen stay, dimmed, until Claude answers again
       stale: fresh ? new Set([...stale, ...[...limits.keys()].map((id) => staleKey('limits', id))]) : stale,
     }));
     await Promise.all([
@@ -49,7 +49,7 @@ export class DashboardData {
 
   /**
    * The ↻ of the active account: limits read again past the server's 90s cache, token usage read again
-   * (both shown dimmed with "đang cập nhật…" meanwhile). Only what `allowedActions` permits.
+   * (both shown dimmed with "updating…" meanwhile). Only what `allowedActions` permits.
    */
   async refreshFigures(account: AccountView): Promise<void> {
     const limits = can(account, 'readLimits');

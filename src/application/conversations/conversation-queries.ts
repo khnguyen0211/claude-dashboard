@@ -33,13 +33,13 @@ export interface ConversationQueriesDeps {
   readonly accounts: Pick<AccountRepository, 'findById'>;
   readonly indexer: Pick<ConversationIndexer, 'refresh' | 'progress'>;
   readonly transcripts: Pick<TranscriptStore, 'readPage' | 'exists'>;
-  /** Turn branches the dashboard made (plans/09 §4.4): "⑂ Rẽ nhánh từ …". */
+  /** Turn branches the dashboard made (plans/09 §4.4): "⑂ Branched from …". */
   readonly branches: Pick<TurnBranchLog, 'originsOf'>;
   /** False when what makes turn branches is unavailable: no turnBranch action, no branch point. */
   readonly turnBranching: () => boolean;
 }
 
-/** "hidden:" / "ẩn:" typed in the search box lists hidden conversations (with or without the diacritic). */
+/** "hidden:" (or its Vietnamese word) typed in the search box lists hidden conversations (with or without the diacritic). */
 const HIDDEN_PREFIX = /^\s*(hidden|ẩn|an):\s*/i;
 
 export class ConversationQueries {

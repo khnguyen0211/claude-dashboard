@@ -71,7 +71,7 @@ export function registerAccountRoutes(router: Router, d: AccountRouteDeps): void
       return ok(await d.switching.execute(ctx.params.id as string, { confirmedPids }));
     })
 
-    // "Bắt đầu phiên" and terminals
+    // "Start session" and terminals
     .post('/api/accounts/:id/activate', async (ctx) => ok(await d.startUsageWindow.execute(ctx.params.id as string)))
     .post('/api/accounts/:id/terminal', async (ctx) => {
       const body = await ctx.body();

@@ -1,4 +1,4 @@
-// "Cần chú ý" of "Hải đăng" (plan 11): what the owner should act on, straight from states the API reports — a limit at
+// "Needs attention" of "Lighthouse" (plan 11): what the owner should act on, straight from states the API reports — a limit at
 // 80% or more, an account without a working token, a project whose folder is gone. Each item leads to where it is fixed.
 // Pure: no DOM, no Lit, unit-tested in Node (test/unit/web/admin-attention-view.test.ts).
 import { WARN_AT, CRITICAL_AT, limitLabel, resetLabel } from '../shared/account-format.ts';

@@ -9,7 +9,7 @@ import type { TranscriptFact } from './transcript-fact.ts';
 
 /** Characters kept of one prompt or one reply paragraph (plans/05 §5.6). */
 export const TURN_TEXT_CHARS = 20_000;
-/** Turns per page ("Xem cũ hơn" asks for the previous page). */
+/** Turns per page ("Show earlier turns" asks for the previous page). */
 export const TURN_PAGE_SIZE = 20;
 
 export interface ToolUse {

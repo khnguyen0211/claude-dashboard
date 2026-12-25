@@ -4,8 +4,8 @@
 //   3. finish or undo a switch whose process died mid-way (journal, still a file)
 //   4. drop `/usage` readings older than the kept period
 import type { RecoverPendingSwitch } from '../application/accounts/switch/recover-pending-switch.ts';
-import { describeImportVi } from '../i18n/import-messages-vi.ts';
-import { describeRecoveryVi } from '../i18n/recovery-messages-vi.ts';
+import { describeImport } from '../i18n/import-messages.ts';
+import { describeRecovery } from '../i18n/recovery-messages.ts';
 import { ensureStateMigrated } from '../infrastructure/persistence/legacy-app-data-migration.ts';
 import type { ImportReport } from '../infrastructure/persistence/sqlite/json-to-sqlite-import.ts';
 import { legacyStateLocations, type AppPaths } from '../infrastructure/system/app-paths.ts';
@@ -18,7 +18,7 @@ export interface StartupServices {
 
 export function startupRecovery(paths: AppPaths, app: StartupServices, log: (line: string) => void): void {
   ensureStateMigrated(paths, legacyStateLocations(paths.appRoot), log);
-  for (const line of describeImportVi(app.importJsonState())) log(line);
-  for (const report of app.recoverSwitch.execute()) log(describeRecoveryVi(report));
+  for (const line of describeImport(app.importJsonState())) log(line);
+  for (const report of app.recoverSwitch.execute()) log(describeRecovery(report));
   app.pruneUsageHistory();
 }

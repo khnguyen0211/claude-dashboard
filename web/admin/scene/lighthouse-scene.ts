@@ -1,4 +1,4 @@
-// <lighthouse-scene>: the picture of "Hải đăng" (plan 12), behind the home page (view="page") and beside the account in use on the
+// <lighthouse-scene>: the picture of "Lighthouse" (plan 12), behind the home page (view="page") and beside the account in use on the
 // overview (view="band"). The sky and the sea are those of the real hour, the island
 // wears the scenery of the season or the festival (scenery-look.ts) and turns slowly into another one. `lit` = the workspace is unlocked: setting it lights
 // the lamp and the beam goes round once; `account` = who uses the machine: another one, or a new minute, is one more slow

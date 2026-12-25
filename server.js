@@ -7,7 +7,7 @@
 // is written here because src/i18n cannot be loaded on such a Node.
 const NODE_MAJOR = Number(process.versions.node.split('.')[0]);
 if (NODE_MAJOR < 24) {
-  console.error(`Cần Node.js 24 trở lên (máy đang chạy ${process.version}). Cài Node.js 24 LTS từ https://nodejs.org rồi chạy lại: npm install, npm start`);
+  console.error(`Node.js 24 or newer is needed (this machine runs ${process.version}). Install Node.js 24 LTS from https://nodejs.org, then run: npm install, npm start`);
   process.exit(1);
 }
 
@@ -19,9 +19,9 @@ const PORT = Number(process.env.PORT) || 4317;
 // `npm run dev`: node --watch restarts on server code changes; pages live-reload on frontend changes
 const DEV = process.argv.includes('--dev');
 
-/** Cannot start (corrupt data file, newer app.db, busy port…): say why in Vietnamese, exit 1 (no raw stack). */
+/** Cannot start (corrupt data file, newer app.db, busy port…): say why, exit 1 (no raw stack). */
 function failStartup(err) {
-  console.error(`\nDashboard không khởi động được.\n${describeStartupFailure(err, PORT)}\n`);
+  console.error(`\nThe dashboard could not start.\n${describeStartupFailure(err, PORT)}\n`);
   process.exit(1);
 }
 
@@ -43,7 +43,7 @@ http
     } catch (err) {
       failStartup(err);
     }
-    console.log(`Claude account dashboard: http://localhost:${PORT}${DEV ? '  [dev: tự restart + tự tải lại trang]' : ''}`);
+    console.log(`Claude account dashboard: http://localhost:${PORT}${DEV ? '  [dev: restarts and reloads pages by itself]' : ''}`);
     console.log(`[data] ${app.paths.dataDir}`);
     // Browsers may resolve "localhost" to ::1 first — also listen on IPv6 loopback (optional)
     http.createServer(app.handleRequest).on('error', () => {}).listen(PORT, '::1');

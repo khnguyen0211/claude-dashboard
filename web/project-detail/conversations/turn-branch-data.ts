@@ -1,4 +1,4 @@
-// "⑂ Rẽ nhánh từ đây" (plans/09 §4.6) in the page store: the owner's choice of a turn becomes the popup's question; the
+// "⑂ Branch from here" (plans/09 §4.6) in the page store: the owner's choice of a turn becomes the popup's question; the
 // answer opens a NEW conversation cut after that turn (POST …/launch mode 'turn-branch'), which is then chosen in the list.
 // The conversation changed meanwhile (TURN_BRANCH_POINT_NOT_FOUND): its turns are read again for a new choice.
 import { ApiError, type ApiClient } from '../../shared/api-client.ts';

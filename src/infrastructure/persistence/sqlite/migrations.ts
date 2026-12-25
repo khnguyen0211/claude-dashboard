@@ -139,7 +139,7 @@ ALTER TABLE conversations RENAME COLUMN entrypoint TO started_from;
 ALTER TABLE conversations ADD COLUMN reader_version INTEGER NOT NULL DEFAULT 0;
 `;
 
-// Every turn branch the dashboard made or tried (plans/09 §4.4): tracking + "Rẽ nhánh từ …". The dashboard's own history,
+// Every turn branch the dashboard made or tried (plans/09 §4.4): tracking + "Branched from …". The dashboard's own history,
 // like `launches`: never deleted with a transcript, never holds a prompt or a reply (decision 47).
 const V5_TURN_BRANCHES = `
 CREATE TABLE turn_branches (

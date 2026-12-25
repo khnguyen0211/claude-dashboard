@@ -1,4 +1,4 @@
-// The sea, the island and the lighthouse of "Hải đăng" (plan 12), ray-marched in one fragment shader (approved mockup
+// The sea, the island and the lighthouse of "Lighthouse" (plan 12), ray-marched in one fragment shader (approved mockup
 // admin-refresh-v1/v4). It draws ONE picture from a few values (lighthouse-scene.ts): the hour's colours, how lit the
 // lamp is, where the beam points. Normals and shading have one call site each: the D3D compiler inlines every call, and
 // more of them made the first picture wait for seconds. The water can be drawn alone (uPart): it moves, the rest stands still.

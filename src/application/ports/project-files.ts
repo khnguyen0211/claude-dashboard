@@ -1,4 +1,4 @@
-// Reading a project's folder for the "Cấu trúc" tab, and opening an entry in the computer's apps. Paths are
+// Reading a project's folder for the "Source" tab, and opening an entry in the computer's apps. Paths are
 // given as the project root + segments (already checked against the EntryFilter); the adapter joins them and
 // refuses anything whose real location is outside the root (links, junctions).
 

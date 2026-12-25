@@ -14,7 +14,7 @@ import { claudeDir } from './cache-guard-state.mjs';
 const FILES = ['cache-guard-rules.mjs', 'cache-guard-state.mjs', 'cache-guard-statusline.mjs', 'cache-guard-prompt-hook.mjs', 'cache-guard-session-start.mjs'];
 const HOOKS = { UserPromptSubmit: 'cache-guard-prompt-hook.mjs', SessionStart: 'cache-guard-session-start.mjs' };
 const MARK = 'cache-guard'; // our commands all point into hooks/cache-guard/
-const REFRESH_SECONDS = 60; // keeps the "còn N phút" countdown current while idle
+const REFRESH_SECONDS = 60; // keeps the "N min left" countdown current while idle
 
 const args = process.argv.slice(2);
 const uninstall = args.includes('--uninstall');
@@ -52,8 +52,8 @@ function withoutOurs(settings) {
 function withOurs(settings, notes) {
   const next = withoutOurs(settings);
   if (next.statusLine) {
-    notes.push(`Đã có statusLine khác ("${next.statusLine.command}"): giữ nguyên, không cài thanh trạng thái.`);
-    notes.push('Hook vẫn cần dữ liệu từ thanh trạng thái của cache guard: thiếu nó thì hook luôn cho qua.');
+    notes.push(`Another statusLine is set ("${next.statusLine.command}"): kept as it is, the cache guard line is not installed.`);
+    notes.push('The hooks need the data the cache guard line records: without it every prompt goes through.');
   } else {
     next.statusLine = { type: 'command', command: command('cache-guard-statusline.mjs'), refreshInterval: REFRESH_SECONDS };
   }
@@ -69,7 +69,7 @@ const after = uninstall ? withoutOurs(before) : withOurs(before, notes);
 const changed = JSON.stringify(before) !== JSON.stringify(after);
 
 if (dryRun) {
-  console.log(`[dry-run] ${uninstall ? 'Gỡ' : 'Cài'} cache guard tại ${root}`);
+  console.log(`[dry-run] ${uninstall ? 'Uninstall' : 'Install'} the cache guard in ${root}`);
   console.log(JSON.stringify(after, null, 2));
 } else {
   if (uninstall) {
@@ -83,7 +83,7 @@ if (dryRun) {
     if (fs.existsSync(settingsFile)) fs.copyFileSync(settingsFile, `${settingsFile}.before-cache-guard`);
     fs.writeFileSync(settingsFile, `${JSON.stringify(after, null, 2)}\n`);
   }
-  console.log(`${uninstall ? 'Đã gỡ' : 'Đã cài'} cache guard tại ${root}${changed ? '' : ' (settings.json không đổi)'}.`);
-  if (!uninstall) console.log('Mở session Claude Code mới (hoặc gõ /hooks để kiểm tra) để bắt đầu dùng.');
+  console.log(`${uninstall ? 'Uninstalled' : 'Installed'} the cache guard in ${root}${changed ? '' : ' (settings.json unchanged)'}.`);
+  if (!uninstall) console.log('Open a new Claude Code session to use it (/hooks shows what is installed).');
 }
-for (const note of notes) console.log(`Lưu ý: ${note}`);
+for (const note of notes) console.log(`Note: ${note}`);

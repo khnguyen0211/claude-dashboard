@@ -1,4 +1,4 @@
-// <turn-branch-dialog>: "⑂ Rẽ nhánh từ đây" asks first (plans/09 §4.6): which turns the new conversation keeps and which
+// <turn-branch-dialog>: "⑂ Branch from here" asks first (plans/09 §4.6): which turns the new conversation keeps and which
 // it leaves out, that the original stays as it is, and what a branch does NOT do (the code on disk does not go back, the
 // project's memory is shared, its first prompt re-reads the context). Opens from the page store's `branching`.
 import { html, type TemplateResult } from 'lit';

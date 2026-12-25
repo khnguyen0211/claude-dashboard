@@ -1,4 +1,4 @@
-// The bar's keys, wired the same way on every managed page: Ctrl K opens the project launcher, the sliders open "Cài đặt", the lock
+// The bar's keys, wired the same way on every managed page: Ctrl K opens the project launcher, the sliders open "Settings", the lock
 // ends the session, EN | VI and the sun / moon change the look (web/shared/look-keys.ts), the last sign the scenery (web/scenery/). The account chip is a component
 // of its own (<account-chip>, web/projects/components/account-chip.ts).
 import type { ApiClient } from './api-client.ts';
@@ -19,7 +19,7 @@ export interface TopbarDeps {
   readonly toast: Toast;
   /** Ctrl K (web/shared/quick-launcher.ts). */
   readonly launcher: Opens;
-  /** "Cài đặt" (web/projects/components/settings-dialog.ts). */
+  /** "Settings" (web/projects/components/settings-dialog.ts). */
   readonly settings: Opens;
   /** Before the page is left for the locked home page (forget what this tab kept). */
   readonly locked?: () => void;
