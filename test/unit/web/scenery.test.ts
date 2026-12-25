@@ -15,7 +15,7 @@ const day = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12);
 const auto = (date: Date) => sceneryOf(AUTO, date)?.id;
 
 test('auto: the season of the month, a festival on its days', () => {
-  assert.deepEqual([day(2026, 2, 10), day(2026, 3, 1), day(2026, 6, 1), day(2026, 9, 1), day(2026, 12, 1)].map(auto), [
+  assert.deepEqual([day(2026, 2, 5), day(2026, 3, 1), day(2026, 6, 1), day(2026, 9, 1), day(2026, 12, 1)].map(auto), [
     'winter',
     'spring',
     'summer',
@@ -35,6 +35,24 @@ test('auto: the season of the month, a festival on its days', () => {
     'autumn',
     'mid-autumn',
   ]);
+});
+
+test('Tet by the lunar calendar, over Valentine when they share a day; Halloween', () => {
+  // the first day of the lunar year: 17/02/2026, 06/02/2027, 13/02/2029
+  assert.deepEqual([day(2026, 2, 14), day(2026, 2, 17), day(2026, 2, 21), day(2026, 2, 22)].map(auto), [
+    'valentine',
+    'tet',
+    'tet',
+    'winter',
+  ]);
+  assert.deepEqual([day(2027, 2, 1), day(2027, 2, 6), day(2027, 2, 14), day(2027, 2, 15)].map(auto), [
+    'winter',
+    'tet',
+    'valentine',
+    'winter',
+  ]);
+  assert.equal(auto(day(2029, 2, 14)), 'tet');
+  assert.deepEqual([day(2026, 10, 24), day(2026, 10, 31), day(2026, 11, 1)].map(auto), ['autumn', 'halloween', 'autumn']);
 });
 
 test('a choice wins over the date; "off" = none; one that no longer exists = auto', () => {

@@ -3,16 +3,20 @@
 import type { SceneryChoice } from '../shared/api-types.ts';
 import { autumn } from './packs/autumn.ts';
 import { christmas } from './packs/christmas.ts';
+import { halloween } from './packs/halloween.ts';
 import { midAutumn } from './packs/mid-autumn.ts';
 import { spring } from './packs/spring.ts';
 import { summer } from './packs/summer.ts';
+import { tet } from './packs/tet.ts';
+import { valentine } from './packs/valentine.ts';
 import { winter } from './packs/winter.ts';
 import type { Scenery } from './scenery.ts';
 
 export type { SceneryChoice };
 
 export const SEASONS: readonly Scenery[] = [spring, summer, autumn, winter];
-export const FESTIVALS: readonly Scenery[] = [midAutumn, christmas];
+/** In the order of the year; when two share a day the first one is on (Tet over Valentine). */
+export const FESTIVALS: readonly Scenery[] = [tet, valentine, midAutumn, halloween, christmas];
 const ALL: readonly Scenery[] = [...FESTIVALS, ...SEASONS];
 
 /** By today's date, or no scenery at all: the two choices that are not a pack. */

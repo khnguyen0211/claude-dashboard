@@ -15,7 +15,10 @@ một phím bông tuyết ở góc để tắt.
 | `summer` | tháng 6–8 | Cây xanh | Sáng: hạt bồ công anh, hải âu. Tối: đom đóm |
 | `autumn` | tháng 9–11 | Cây cam đỏ, cỏ úa | Lá, nằm lại trên nút |
 | `winter` | tháng 12–2 | Đảo, mái nhà, cây phủ tuyết | Tuyết, đọng dần, chuột quét được |
+| `tet` | 28 tháng Chạp – mồng 5 âm lịch | Mai vàng, đèn đỏ vàng trên tháp | Hoa mai, hoa đào, nằm lại trên nút. Tối: pháo hoa xa ngoài biển |
+| `valentine` | 10–14/2 (trùng Tết thì Tết thắng) | Hoàng hôn hồng, cây hồng | Tim, nằm lại trên nút; đôi hải âu ngồi trên nút |
 | `mid-autumn` | 10–16 tháng 8 âm lịch | Mùa thu + trăng lớn, đèn vàng cam trên tháp | Lồng đèn tròn, đèn ông sao bay lên |
+| `halloween` | 25–31/10 | Chiều cam tím, trăng lớn, đèn cam tím | Dơi; quả bí ngô trên nút nhìn theo chuột |
 | `christmas` | 10/12–6/1 | Mùa đông + đèn màu trên tháp | Tuyết |
 
 ## 1. Kiến trúc: gói cảnh ↔ máy chạy ↔ trang
@@ -50,9 +53,11 @@ một phím bông tuyết ở góc để tắt.
 | 8 | Tuyết đọng, chuột quét sạch; từ cảnh này sang cảnh khác không sót lại gì | `test/ui/scenery.ui.js` |
 | 9 | Mọi gói giữ đúng hợp đồng; thêm gói = thêm một object | `test/unit/web/scenery.test.ts` |
 | 10 | Không ai ngoài gói và danh sách gọi tên một mùa / lễ | `test/unit/project/scenery-boundary.test.ts` |
-| 11 | Bốn trang quản lý × 4 khổ có tuyết: không vỡ, thứ rơi nằm sau nội dung, tuyết theo mục menu đang chọn, phím lưu | `test/ui/scenery.ui.js` |
-| 12 | Trang một project có cùng phím, cùng không khí | `test/ui/scenery.ui.js` |
-| 13 | "Giảm chuyển động": bố cục dịch thì tuyết đi theo nút | `test/ui/scenery.ui.js` |
+| 11 | Bốn trang quản lý × 4 khổ có tuyết: không vỡ, thứ rơi nằm sau nội dung, tuyết theo mục menu đang chọn, phím lưu | `test/ui/scenery-manage.ui.js` |
+| 12 | Trang một project có cùng phím, cùng không khí | `test/ui/scenery-manage.ui.js` |
+| 13 | "Giảm chuyển động": bố cục dịch thì tuyết đi theo nút | `test/ui/scenery-manage.ui.js` |
+| 14 | Bí ngô, đôi hải âu ngồi trên nút mở khoá cả khi giảm chuyển động | `test/ui/scenery.ui.js` |
+| 15 | Tết theo âm lịch, thắng Valentine khi trùng; Halloween | `test/unit/web/scenery.test.ts` |
 
 ## 3. Đo
 Iris Xe. Trang chủ 1920×1080: nước 5,4 ms một khung, không đổi so với trước. Trang quản lý 1920×1080: 0,4–0,6 ms script một khung, tắt thì không chạy gì. Lúc cảnh đang đổi: 7 ms một khung ở 1280×720. Lần đầu tiên mở trên một trình duyệt, card đồ

@@ -16,6 +16,11 @@ export function betweenDays(from: string, to: string): When {
   };
 }
 
+export const either =
+  (...times: readonly When[]): When =>
+  (date) =>
+    times.some((on) => on(date));
+
 const LUNAR = new Intl.DateTimeFormat('en-u-ca-chinese', { month: 'numeric', day: 'numeric' });
 
 /** Days `from`..`to` of a lunar month. (The Vietnamese calendar is the same but for a day in rare years.) */

@@ -3,10 +3,10 @@
 // A new one = a file in packs/ + its line in registry.ts. Nothing here touches the page or its CSS.
 
 /** How one falling piece is drawn: sprites/sprites.ts. */
-export type SpriteName = 'snow' | 'petal' | 'leaf' | 'seed' | 'firefly' | 'lantern';
+export type SpriteName = 'snow' | 'petal' | 'leaf' | 'seed' | 'firefly' | 'lantern' | 'heart' | 'blossom' | 'bat';
 
 /** Who else is about: company/company.ts. */
-export type CompanyName = 'gulls';
+export type CompanyName = 'gulls' | 'gull-pair' | 'pumpkin' | 'fireworks';
 
 /** What the air carries. Pairs go from far away to near. */
 export interface Air {
