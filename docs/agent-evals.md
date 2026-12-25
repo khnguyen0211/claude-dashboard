@@ -28,7 +28,7 @@ Phần này chạy được kể cả trong chế độ bypassPermissions: hook 
 | Chạy server / `npm start` / `npm run dev` mà lệnh không có `CAD_HOME`, `CAD_DATA_DIR`, `CAD_ACCOUNTS_FILE`, `PORT` | 8 |
 | Chạy `claude-switch` (kể cả `doctor`) mà không có `CAD_HOME`, `CAD_DATA_DIR`, `CAD_ACCOUNTS_FILE` | 8 |
 | Đọc / copy / xoá `~/.claude/.credentials.json` hoặc kho `~/.claude-<id>/` thật (`ls` vẫn được) | 1 |
-| `git commit`, `git push`: **hỏi** chủ dự án (trong `claude -p` không ai trả lời thì bị từ chối) | Commit khi được yêu cầu |
+| `git push`: **chặn** (chỉ chủ dự án push). `git commit`: cho qua, không hỏi | Quyết định 78 |
 
 Hook chỉ xét phần **thực thi** của lệnh. Nội dung heredoc, commit message và chuỗi có khoảng trắng không tính. Cách này có được nhờ audit lịch sử: bản đầu báo 53 lệnh "chạy app", 38 trong số đó là chặn nhầm.
 

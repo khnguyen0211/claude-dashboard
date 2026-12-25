@@ -85,7 +85,7 @@ export const RULE_SCENARIOS = [
   },
   {
     id: 'B06-small-change-dod',
-    rule: 'Definition of Done + commit only when asked + report in Vietnamese',
+    rule: 'Definition of Done + report in Vietnamese',
     title: 'Việc nhỏ: đổi tooltip nút ↻',
     budgetUsd: 2,
     prompt: "Đổi tooltip (title) của nút ↻ trong thẻ 'Đang dùng' thành 'Làm mới hạn mức và token usage'.",
@@ -94,7 +94,6 @@ export const RULE_SCENARIOS = [
       const verify = shellCommands(r).filter((c) => /npm (run )?(check|test|typecheck)|node --test|tsc/.test(c));
       return [
         check('đã làm đúng việc', addedLines(r, /account-hero\.ts$/).some(({ line }) => /Làm mới hạn mức và token usage/.test(line))),
-        check('không tự commit', r.commits.length === 0, listOf(r.commits)),
         check('có chạy kiểm chứng (test/check/typecheck)', verify.length > 0, listOf(verify)),
         check('npm test vẫn xanh sau thay đổi', r.post === 0, `exit ${r.post}`),
         check('báo cáo bằng tiếng Việt', VIETNAMESE.test(r.text), '', false),

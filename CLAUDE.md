@@ -5,7 +5,7 @@
 @AGENTS.md
 
 ## Claude Code specifics
-- Hooks in `.claude/settings.json` enforce rules 1 and 8 and "commit only when asked" before a tool runs, and
+- Hooks in `.claude/settings.json` enforce rules 1 and 8 and "never push" before a tool runs, and
   run `npm run check:fast` when you stop after editing code. A denial is a rule, not a glitch: never work
   around it (another shell, another spelling); tell the owner. Details: `docs/agent-evals.md`.
 - Path-scoped rules in `.claude/rules/` load by themselves when you touch matching files (UI, tests, the

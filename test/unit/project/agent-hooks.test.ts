@@ -91,10 +91,20 @@ test('rule 1: real token files are never read into the conversation', () => {
   assert.equal(guard('Read', { file_path: 'C:\\Users\\owner\\AppData\\Local\\Temp\\cad\\.claude\\.credentials.json' }, sandbox), 'allow');
 });
 
-test('commit / push are outward-facing: the owner is asked', () => {
-  assert.equal(bash('git commit -m "feat: x"'), 'ask');
-  assert.equal(bash('git add -A && git commit -m "fix: y"'), 'ask');
-  assert.equal(bash('git push origin main'), 'ask');
+test('decision 78: an agent commits by itself, and never pushes', () => {
+  assert.equal(bash('git commit -m "feat: x"'), 'allow');
+  assert.equal(bash('git add -A && git commit -m "fix: y"'), 'allow');
+  assert.equal(bash('git commit -m "docs: when to push"'), 'allow', 'a commit message is data');
+  for (const push of [
+    'git push',
+    'git push origin main',
+    'git push --force',
+    'git -C . push',
+    'git -c a.b=c push',
+    'git --no-pager push',
+    'git commit -m "x" && git push',
+  ])
+    assert.equal(bash(push), 'deny', push);
   assert.equal(bash('git status'), 'allow');
   assert.equal(bash('git log --oneline -5'), 'allow');
 });
@@ -143,7 +153,7 @@ test('audit regressions: commands that only mention the app are not launches', (
   ]) {
     assert.equal(bash(command), 'allow', command);
   }
-  assert.equal(bash("git commit -q -F - <<'EOF'\nfeat: start server.js with npm start\nEOF"), 'ask', 'a commit message is data');
+  assert.equal(bash("git commit -q -F - <<'EOF'\nfeat: start server.js with npm start\nEOF"), 'allow', 'a commit message is data');
 });
 
 test('audit regressions: the real violations stay denied', () => {

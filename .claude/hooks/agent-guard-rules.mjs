@@ -2,8 +2,8 @@
 // agent could break with a single tool call, turned from prose into a deterministic check.
 //   - Rule 8: never run the app or `claude-switch` by hand on the owner's real state (sandbox env required)
 //   - Rule 1: never read, copy or delete a real token file (it would land in the transcript, or be lost)
-//   - "Ask before anything outward-facing / commit only when asked": `git commit` / `git push` ask the owner
-// Returns `{ decision: 'allow' | 'deny' | 'ask', reason? }`. Kept pure so `test/unit/project` can test it.
+//   - Decision 78: an agent commits its finished work by itself, but never pushes: `git push` is denied
+// Returns `{ decision: 'allow' | 'deny', reason? }`. Kept pure so `test/unit/project` can test it.
 
 const SANDBOX_VARS = ['CAD_HOME', 'CAD_DATA_DIR', 'CAD_ACCOUNTS_FILE'];
 
@@ -28,7 +28,7 @@ const CLI_LAUNCH = [
   at(String.raw`(?:&\s*|(?:powershell|pwsh)(?:\.exe)?\s+[^|;&\n]*-File\s+)?['"]?[^\s'"|;&]*claude-switch\.ps1\b`),
   at(String.raw`claude-switch(?:\s|$)`),
 ];
-const GIT_OUTWARD = at(String.raw`git(?:\.exe)?\s+(?:-C\s+\S+\s+)?(?:commit|push)\b`);
+const GIT_PUSH = at(String.raw`git(?:\.exe)?\s+(?:-{1,2}\w[\w-]*(?:=\S+)?\s+(?:(?!push\b)\S+\s+)?)*push\b`);
 
 /** A real token file: `<home>/.claude/.credentials.json` or a vault `<home>/.claude-<id>/.credentials.json`. */
 const HOME_PREFIX = String.raw`(~|\$HOME|\$\{HOME\}|\$env:USERPROFILE|%USERPROFILE%|\$USERPROFILE|[A-Za-z]:[\\/]+Users[\\/]+[^\\/\s'"]+|/[a-z]/Users/[^/\s'"]+)`;
@@ -95,12 +95,7 @@ function guardShellCommand(rawCommand, env) {
     );
   }
   if (touchesRealTokenFile(command)) return deny(tokenReason());
-  if (GIT_OUTWARD.test(command)) {
-    return {
-      decision: 'ask',
-      reason: 'AGENTS.md: commit only when the owner asked, and ask before pushing. Owner, confirm this git command.',
-    };
-  }
+  if (GIT_PUSH.test(command)) return deny('AGENTS.md (decision 78): agents commit, only the owner pushes. Leave the push to the owner.');
   return { decision: 'allow' };
 }
 
