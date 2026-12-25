@@ -3,12 +3,9 @@
 //   beat 0→1   one more slow turn: a new minute, or another account took the machine over
 //   hour       the time of day, when it jumps
 //   wear 0→1   from the look of the scenery before to that of the one now
-export interface SceneValues {
-  open: number;
-  beat: number;
-  hour: number;
-  wear: number;
-}
+import { glide, type SceneValues } from './scene-values.ts';
+
+export { glide, type SceneValues };
 
 interface Track {
   readonly key: keyof SceneValues;
@@ -17,9 +14,6 @@ interface Track {
   readonly start: number;
   readonly ms: number;
 }
-
-/** Slow start, slow end. */
-export const glide = (x: number): number => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 
 const SLOW_FRAME_MS = 34;
 const SLOW_FRAMES = 5;

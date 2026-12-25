@@ -50,7 +50,7 @@ Khi thiết kế mới, làm mockup trước, chủ dự án duyệt rồi mới
   Tối = biển đêm đậm màu, không xám. Token: `public/styles/tokens.css`; nút, ô nhập, popup, hạn mức,
   khung cảnh: `public/styles/` (dùng chung với trang chủ); khung và từng trang: `dashboard/styles/`. Chữ: Be Vietnam Pro, JetBrains Mono.
 - **Cảnh** (`web/admin/scene/`): một shader, biên dịch nền; trong lúc đợi hoặc không có WebGL thì hiện bức vẽ lần trước hoặc trời và biển bằng CSS **cùng màu với cảnh** (`first-picture.ts`),
-  không bao giờ một màu khác. Lúc nghỉ chỉ vẽ lại nước (~5 ms một khung ở 1920×1080 trên Iris Xe). Mỗi hàm nặng chỉ gọi một chỗ (trình biên dịch D3D chép
+  không bao giờ một màu khác. **Không vật nào bị mép khung cắt dở** (chóp hải đăng, trăng, bờ đảo) ở mọi khổ: `test/unit/web/lighthouse-frame.test.ts` tính từ chính hình trong shader; đổi camera thì tăng số trong `first-picture.ts`. Lúc nghỉ chỉ vẽ lại nước (~5 ms một khung ở 1920×1080 trên Iris Xe). Mỗi hàm nặng chỉ gọi một chỗ (trình biên dịch D3D chép
   mọi lời gọi: từng làm hình đầu tiên đợi hơn 10 giây). Màu theo giờ là bảng thuần có test (`lighthouse-palette.ts`).
 - **Hai ngôn ngữ**: chữ Việt thường dài hơn chữ Anh, bố cục phải đứng được với cả hai (`test/ui/english.ui.js` chạy lại mọi trang bằng tiếng Anh).
 - **Bảng trước, biểu đồ sau**: chỉ 2 biểu đồ (lịch sử hạn mức, token 14 ngày). Hàng của bảng là link; nút trên hàng làm đúng việc của nó.

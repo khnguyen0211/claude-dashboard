@@ -9,7 +9,8 @@
 // Node cannot attach to another console, hence a short-lived Windows PowerShell with the Win32 calls.
 import { execFile } from 'node:child_process';
 
-const TIMEOUT_MS = 10_000;
+/** Usually half a second; a busy machine has needed more than 10 s to start PowerShell (seen 26/12/2026). */
+const TIMEOUT_MS = 30_000;
 
 const ESC = '\x1b';
 /**

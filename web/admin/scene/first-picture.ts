@@ -19,7 +19,8 @@ interface Kept {
   readonly image: string;
 }
 
-const key = (view: string, theme: Theme): string => `scene.v1.${view}.${theme}`;
+/** Another number after a change of the camera: a kept picture with the old framing would jump. */
+const key = (view: string, theme: Theme): string => `scene.v2.${view}.${theme}`;
 
 /** The CSS background and the ink of the text on it. */
 export function firstPicture(moment: SceneMoment, scenery: string): { readonly background: string; readonly tone: Tone } {

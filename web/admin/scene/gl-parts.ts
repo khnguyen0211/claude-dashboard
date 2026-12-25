@@ -1,8 +1,9 @@
 // The few WebGL pieces the scene is built from (plan 12): a program compiled in the background, its uniforms, a texture drawn into.
+import type { Uniforms } from './uniforms.ts';
 const VERTEX = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 const POLL_MS = 30;
 
-export type Uniforms = Readonly<Record<string, number | readonly number[]>>;
+export type { Uniforms };
 
 /** A fragment shader over the whole canvas. */
 export class Program {

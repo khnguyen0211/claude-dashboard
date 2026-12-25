@@ -39,6 +39,7 @@ _Cập nhật: 25/12/2026._
 | 25/12/2026 | **Plan 15 — Nhạc nền theo cảnh** (quyết định 85), chờ chủ dự án nghe: 9 mùa / lễ + tiếng biển, tắt sẵn, trình duyệt tự tạo |
 | 25/12/2026 | **Bốn skill dùng lại được** (quyết định 86): ý tưởng, cảnh WebGL, gói theme, nhạc trình duyệt tự tạo; bài học: `docs/signature-experience.md` |
 | 25/12/2026 | **Plan 16 — Mỗi terminal một account** (quyết định 87–90), chờ chủ dự án dùng thử: popup chọn account khi mở project, chạy song song; terminal sạch sau switch; cache guard biết account đã đổi. Kiểm bằng Claude Code 2.1.358 với hai account thật |
+| 26/12/2026 | Console, script, CLI, cache guard chỉ dùng tiếng Anh (quyết định 91); **Open Claude / Resume a session hỏi thư mục + account** (quyết định 92); hải đăng và trăng không còn bị mép khung cắt |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 | Việc | Ghi chú |
