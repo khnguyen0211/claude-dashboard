@@ -1,6 +1,7 @@
 // ClaudeSessionManager on the real OS: list = OS processes + `claude agents --json`
 // (claude-session-inventory.ts); stop = a termination plan on a FRESH process snapshot (a process
-// may have started children since the list) that never stops the calling process (termination-plan.ts).
+// may have started children since the list) that never stops the calling process (termination-plan.ts). Their
+// terminals are given back in a usable state first (restore-console-modes.ts): a killed Claude Code cannot do it.
 // Test seam for the `claude-switch` CLI, which tests can only drive as a child process:
 // CAD_PROCESS_FIXTURE=<file.json> ({ processes: [...], agents: [...] }) replaces the OS process list,
 // and stopping only records the planned steps in <file>.terminated.json. Honoured ONLY together with a
@@ -9,6 +10,7 @@ import fs from 'node:fs';
 import type { ClaudeSession, ClaudeSessionManager } from '../../application/ports/claude-session-manager.ts';
 import { listAllProcesses, type ProcessRecord } from '../os/process-list.ts';
 import { terminateProcesses } from '../os/process-terminator.ts';
+import { restoreConsoleModes } from '../os/restore-console-modes.ts';
 import { planTermination, type TerminationStep } from '../os/termination-plan.ts';
 import { isSandboxedHome } from '../system/home-dir.ts';
 import { ClaudeCliRunner } from './claude-cli-runner.ts';
@@ -35,6 +37,7 @@ export class OsClaudeSessionManager implements ClaudeSessionManager {
       sessions.map((s) => s.pid),
       this.#selfPid,
     );
+    await restoreConsoleModes(sessions.map((s) => s.pid));
     await terminateProcesses(steps);
   }
 }
