@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme music · samples</title>
+<link rel="icon" href="../../public/icons/app.svg">
+<!-- Listening page of the round: three themes, music made by v1/music-engine.js from v1/scores.js. Opens with a double click, no server, no sound file. -->
+<style>
+  :root { --bg: #cfe4e3; --ink: #0e2b33; --mut: #47666b; --card: #fafdfb; --line: #aac8c5; color-scheme: light; font: 16px/1.5 'Be Vietnam Pro', 'Segoe UI', sans-serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; padding: 48px 24px; color: var(--ink); background: var(--bg); transition: background 1.2s; }
+  main { max-width: 780px; margin: auto; }
+  h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.25; }
+  p { margin: 0; color: var(--mut); }
+  ul { display: grid; gap: 14px; margin: 28px 0; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 18px; padding: 18px 22px; border-radius: 16px; background: var(--card); }
+  li b { display: block; font-size: 19px; }
+  li button { width: 64px; height: 64px; border: 0; border-radius: 50%; color: #fff; background: var(--c); cursor: pointer; }
+  li button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  svg { display: block; width: 28px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .on .off-sign, li:not(.on) .on-sign { display: none; }
+  i { display: block; height: 4px; margin-top: 12px; border-radius: 9px; background: color-mix(in srgb, var(--c) 18%, transparent); overflow: hidden; }
+  i::before { content: ''; display: block; width: calc(var(--at, 0) * 100%); height: 100%; background: var(--c); }
+  label { display: flex; align-items: center; gap: 14px; color: var(--mut); }
+  input { width: 220px; accent-color: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Music for each theme</h1>
+  <p>Silent until you press a speaker. One plays at a time; it goes round and changes a little each time.</p>
+  <ul></ul>
+  <label>Volume <input type="range" min="0" max="100" value="60"></label>
+</main>
+<script src="v1/music-engine.js"></script>
+<script src="v1/scores.js"></script>
+<script>
+  const FADE = 1.2;
+  const list = document.querySelector('ul');
+  const volume = document.querySelector('input');
+  let ctx = null;
+  let now = null;
+
+  const level = () => Math.pow(volume.value / 100, 1.6) * 1.6;
+  function stop() {
+    if (!now) return;
+    const { gain, row, timer } = now;
+    clearInterval(timer);
+    row.classList.remove('on');
+    row.querySelector('button').setAttribute('aria-pressed', 'false');
+    gain.gain.cancelScheduledValues(ctx.currentTime);
+    gain.gain.setTargetAtTime(0, ctx.currentTime, FADE / 4);
+    setTimeout(() => gain.disconnect(), FADE * 1500);
+    now = null;
+  }
+  async function play(score, row) {
+    ctx ??= new AudioContext();
+    await ctx.resume();
+    stop();
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(level(), ctx.currentTime + FADE);
+    gain.connect(ctx.destination);
+    const player = new ThemeMusic.Player(ctx, gain, score);
+    player.start();
+    const began = ctx.currentTime;
+    const work = () => {
+      player.fill(ctx.currentTime + 2.5);
+      row.style.setProperty('--at', (((ctx.currentTime - began) % player.seconds) / player.seconds).toFixed(3));
+    };
+    work();
+    now = { gain, row, score, timer: setInterval(work, 200) };
+    row.classList.add('on');
+    row.querySelector('button').setAttribute('aria-pressed', 'true');
+    document.body.style.background = score.colours[0];
+  }
+  for (const score of ThemeScores) {
+    const row = document.createElement('li');
+    row.style.setProperty('--c', score.colours[1]);
+    row.innerHTML = `<button type="button" aria-pressed="false" aria-label="Music: ${score.name}">
+      <svg class="off-sign" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></svg>
+      <svg class="on-sign" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></button>
+      <div><b>${score.name}</b><span>${score.about}</span><i></i></div>`;
+    row.querySelector('button').addEventListener('click', () => (now?.score === score ? stop() : play(score, row)));
+    list.append(row);
+  }
+  volume.addEventListener('input', () => now?.gain.gain.setTargetAtTime(level(), ctx.currentTime, 0.08));
+</script>
+</body>
+</html>
