@@ -33,6 +33,7 @@ import type {
   TurnPageView,
   UsageLimitsReport,
 } from './api-types.ts';
+import { tr } from './i18n.ts';
 
 /** Error answer of the server: `status` (HTTP) and `body` let callers react, e.g. to a 409. */
 export class ApiError extends Error {
@@ -79,7 +80,7 @@ export class ApiClient {
     const res = await this.#fetch(path, init);
     if (res.status === 401) {
       this.#onUnauthorized(); // session expired/locked -> back to the home page
-      throw new ApiError(401, { error: 'Phiên đã hết hạn' });
+      throw new ApiError(401, { error: tr('The session has ended', 'Phiên đã hết hạn') });
     }
     const data = (await res.json().catch(() => null)) as unknown;
     if (!res.ok) throw new ApiError(res.status, data as ApiErrorBody | null);
@@ -95,6 +96,7 @@ export class ApiClient {
   removeAccount = (id: string, body: { deleteDir: boolean; assertion: unknown }) =>
     this.request<unknown>(`/api/accounts/${id}/delete`, body);
   limits = (id: string, fresh: boolean) => this.request<UsageLimitsReport>(`/api/accounts/${id}/limits${fresh ? '?fresh=1' : ''}`);
+  limitHistory = (id: string) => this.request<LimitsReading[]>(`/api/accounts/${id}/limits/history`);
   tokenUsage = (id: string) => this.request<TokenUsageSummary>(`/api/accounts/${id}/usage`);
   switchPreview = (id: string) => this.request<SwitchPreview>(`/api/accounts/${id}/switch-preview`);
   switchTo = (id: string, confirmedPids: readonly number[]) => this.request<SwitchResult>(`/api/accounts/${id}/switch`, { confirmedPids });

@@ -1,4 +1,4 @@
-// Geometry of the analog limit gauge of the "Bàn điều khiển" UI (plan 08, mockups/redesign-v3.html): a 240° sweep
+// Geometry of the analog limit gauge of the "Bàn điều khiển" UI (plan 08, removed mockup redesign-v3): a 240° sweep
 // from -120° (0 %) to +120° (100 %), centre (100, 100) in a 200 × 158 viewBox, a tick every 10 % (long at 0 / 50 / 100),
 // an amber zone from the warning threshold and a red one from the critical threshold (the same thresholds as every
 // other limit view: account-format.ts limitLevel). Pure: unit-tested in Node.

@@ -2,7 +2,7 @@
 
 Entry point for every coding agent (Claude Code imports this file from `CLAUDE.md`; Codex, Cursor,
 Copilot… read it directly). Keep it under 200 lines: details live in `docs/`, read them when the task
-touches their topic. Code and comments in English; everything the owner sees (UI, errors, docs) in Vietnamese.
+touches their topic. Code and comments in English; docs in Vietnamese; UI and errors in BOTH English (default) and Vietnamese (decision 74).
 
 ## What this is
 A local, single-owner web app (Windows, Node 24) to run several Claude Code accounts on one machine:
@@ -29,8 +29,8 @@ Vision, users, non-goals: `docs/project-overview-pdr.md`.
    only infrastructure touches fs/child_process/os; `web/` imports server code type-only.
 8. **Never touch the owner's real state** when running things by hand: sandbox `CAD_HOME`,
    `CAD_DATA_DIR`, `CAD_ACCOUNTS_FILE`, another `PORT` (see `docs/deployment-guide.md`). Tests already do.
-9. **Errors for people** are `DomainError('<CODE>', params)` with a Vietnamese message in `src/i18n/`;
-   never throw Vietnamese text, never show internals.
+9. **Errors for people** are `DomainError('<CODE>', params)` with a message in both languages in `src/i18n/`;
+   never throw the text itself, never show internals.
 10. **Don't change behaviour silently.** A change of behaviour the owner did not ask for is proposed first;
    a decided behaviour is not "fixed back" (read `docs/decisions.md` before changing how something works).
 11. **Build on Claude Code's own mechanisms** (every Claude-related feature, Harness included; `docs/claude-code-integration.md`):
@@ -46,7 +46,7 @@ Vision, users, non-goals: `docs/project-overview-pdr.md`.
 - **Before planning**: read `README.md` (what the app does) and the doc for your area:
   | Task touches | Read first |
   |---|---|
-  | UI, pages, CSS, loading states | `docs/design-guidelines.md` + `mockups/account-management-v1.html` |
+  | UI, pages, CSS, loading states | `docs/design-guidelines.md` + `mockups/CLAUDE.md` (main UI "Hải đăng" / Lighthouse = `mockups/admin-refresh-v1/v4/`, decision 73) |
   | New feature, new account action, API | `docs/code-standards.md` (§ "Adding things") + `docs/system-architecture.md` |
   | Switch, tokens, vaults, Claude Code files | `docs/system-architecture.md` (§ switch, ACL) |
   | Anything that reads / shows / changes Claude Code things (Harness, conversations, settings…) | `docs/claude-code-integration.md` |
@@ -57,9 +57,11 @@ Vision, users, non-goals: `docs/project-overview-pdr.md`.
   | Agent rules, hooks, how compliance is tested | `docs/agent-evals.md` |
 - **Explore → plan → implement → verify.** For anything bigger than a one-line fix, say the plan first.
   Big or ambiguous work (a new page, a redesign): mockup or written plan, owner approves, then code.
-  **Every mockup the owner asks for = a BRAND-NEW self-contained file** `mockups/<feature>-v<N>.html` (e.g. `chat-v1.html`,
-  the next round `chat-v2.html`): one design per file; never add to an existing mockup, never put options or the old version
-  behind tabs / toggles in one file (decision 56). **The top bar (nav, account chip, buttons) is identical on every managed page and never
+  **Every mockup request = a NEW round folder** `mockups/<feature>-v<N>/` (next round `-v<N+1>/`; never edit an old round): one
+  complete, independent design per sub-folder `v1/`, `v2/`, `v3/`… + ONE review page `index.html` at the round's root that switches
+  versions, screens, light / dark, widths and holds each option's notes and ratings (decision 67, replaces 56; details in `mockups/CLAUDE.md`).
+  **Before any mockup read `mockups/review-log.md`**: the owner's verdicts so far and what to AVOID (safe SaaS layouts, warm/"AI" palettes, reskins of a liked option).
+  **The top bar (nav, account chip, buttons) is identical on every managed page and never
   moves**; a change to one page never changes the top bar, the `.page` frame or other pages (`docs/design-guidelines.md` §5).
 - **Test first for bugs**: reproduce with a failing test, then fix. Never weaken a test or a layout rule to get green.
 - **Small modules**: < 200 lines per file (checked), one responsibility, kebab-case descriptive names.
@@ -99,5 +101,5 @@ Runtime dependencies are deliberately few.
 ## Owner and communication
 One owner (Vietnamese). Explain in Vietnamese, concise, tables over walls of text, list open questions at
 the end. Ask before anything destructive or outward-facing (deleting data, pushing, publishing).
-**The owner runs every `git add` / `commit` / `push`**: agents never do, they only change files and say which ones changed
-(decision 65). Git messages: Conventional Commits, English. **Working branch: `develop`** (GitHub default; no feature branches).
+**Agents commit their finished, checked work by themselves, without asking; only the owner pushes** (decision 78; a hook
+denies `git push`). Git messages: Conventional Commits, English. **Working branch: `develop`** (GitHub default; no feature branches).

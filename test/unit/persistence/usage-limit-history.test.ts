@@ -52,6 +52,22 @@ test('the latest reading per account, a repeat of the same figures adds nothing'
   assert.deepEqual(latest.b?.limits[0], limit('session', 1));
 });
 
+test('since: one account, from a moment on, oldest first (plan 11 row 4)', (t) => {
+  const { history } = setup(t);
+  history.record('a', { fetchedAt: '2026-10-10T00:00:00.000Z', limits: [limit('session', 90)] }); // before the moment asked for
+  history.record('a', { fetchedAt: '2026-10-18T02:00:00.000Z', limits: [limit('session', 20), limit('week', 41)] });
+  history.record('a', { fetchedAt: '2026-10-18T03:00:00.000Z', limits: [limit('session', 35), limit('week', 42)] });
+  history.record('b', { fetchedAt: '2026-10-18T02:30:00.000Z', limits: [limit('session', 7)] });
+  assert.deepEqual(
+    history.since('a', new Date('2026-10-12T00:00:00.000Z')).map((r) => [r.fetchedAt, r.limits.map((l) => l.percent)]),
+    [
+      ['2026-10-18T02:00:00.000Z', [20, 41]],
+      ['2026-10-18T03:00:00.000Z', [35, 42]],
+    ],
+  );
+  assert.deepEqual(history.since('gone', new Date(0)), []);
+});
+
 test('removed with the account; old readings pruned; a failure never throws', (t) => {
   const { db, history } = setup(t);
   history.record('a', { fetchedAt: '2026-09-01T00:00:00.000Z', limits: [limit('session', 5)] });

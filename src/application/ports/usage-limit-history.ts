@@ -14,6 +14,8 @@ export interface UsageLimitHistory {
   record(accountId: string, reading: LimitsReading): void;
   /** The latest stored reading of every account that has one. */
   latest(): Record<string, LimitsReading>;
+  /** The account's readings from `from` on, oldest first. */
+  since(accountId: string, from: Date): LimitsReading[];
   /** Drops readings older than `before`; returns how many rows went. */
   prune(before: Date): number;
 }

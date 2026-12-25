@@ -9,6 +9,7 @@ import { StoreController } from '../../shared/store.ts';
 import type { ProjectsState, ProjectsStore } from '../projects-store.ts';
 import { folderSuggestionList } from './folder-suggestion-list.ts';
 import { ghostCard, projectCard, type CardHandlers } from './project-card.ts';
+import { tr } from '../../shared/i18n.ts';
 
 export interface ProjectListDeps extends CardHandlers {
   readonly store: ProjectsStore;
@@ -34,18 +35,22 @@ export class ProjectList extends WiredElement<ProjectListDeps> {
 
   #empty(suggestions: readonly FolderSuggestion[]): TemplateResult {
     return html`<section class="p-empty glass rise" style="--i:2">
-      <h2>Chưa có project nào</h2>
-      <p class="muted">Thêm thư mục dự án để mở Claude Code đúng chỗ bằng một cú bấm.</p>
-      <button class="btn primary" type="button" id="empty-add" @click=${() => this.deps.add()}>+ Thêm project</button>
-      ${folderSuggestionList(suggestions, { action: 'Thêm', choose: (path) => this.deps.add(path) })}
+      <h2>${tr('No project yet', 'Chưa có project nào')}</h2>
+      <p class="muted">
+        ${tr('Add a project folder to open Claude Code in the right place with one click.', 'Thêm thư mục dự án để mở Claude Code đúng chỗ bằng một cú bấm.')}
+      </p>
+      <button class="btn primary" type="button" id="empty-add" @click=${() => this.deps.add()}>
+        ${tr('+ Add project', '+ Thêm project')}
+      </button>
+      ${folderSuggestionList(suggestions, { action: tr('Add', 'Thêm'), choose: (path) => this.deps.add(path) })}
     </section>`;
   }
 
   #content(state: ProjectsState): TemplateResult {
     if (state.listError && !state.projects) {
       return html`<div class="p-error glass" role="alert">
-        <span>Không tải được danh sách: ${state.listError}</span>
-        <button class="btn sm" type="button" @click=${() => this.deps.retry()}>Thử lại</button>
+        <span>${tr('Could not load the list:', 'Không tải được danh sách:')} ${state.listError}</span>
+        <button class="btn sm" type="button" @click=${() => this.deps.retry()}>${tr('Try again', 'Thử lại')}</button>
       </div>`;
     }
     if (!state.projects) return html`<div class="p-grid">${[0, 1, 2].map((i) => ghostCard(i + 2))}</div>`;
@@ -61,7 +66,7 @@ export class ProjectList extends WiredElement<ProjectListDeps> {
     const count = state.projects?.length;
     return html`<div class="section-head rise" style="--i:1">
         <h2>Projects ${count ? html`<span class="count">${count}</span>` : nothing}</h2>
-        ${count ? html`<button class="btn primary sm" type="button" id="add-project" @click=${() => this.deps.add()}>+ Thêm project</button>` : nothing}
+        ${count ? html`<button class="btn primary sm" type="button" id="add-project" @click=${() => this.deps.add()}>${tr('+ Add project', '+ Thêm project')}</button>` : nothing}
       </div>
       ${this.#content(state)}`;
   }

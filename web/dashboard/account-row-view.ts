@@ -2,6 +2,7 @@
 // the UI never re-derives the rules ("connected and not active…"). Pure, unit-tested in Node.
 import { activationLabel } from '../shared/account-format.ts';
 import type { AccountAction, AccountState, AccountView } from '../shared/api-types.ts';
+import { tr } from '../shared/i18n.ts';
 
 export const can = (a: Pick<AccountView, 'allowedActions'>, action: AccountAction): boolean => a.allowedActions.includes(action);
 
@@ -12,13 +13,16 @@ export interface Badge {
 }
 
 const BADGES: { readonly [S in Exclude<AccountState, 'draft'>]: Badge } = {
-  active: { cls: 'active', text: '● ĐANG DÙNG' },
-  ready: { cls: 'ok', text: 'Sẵn sàng' },
-  disconnected: { cls: 'warn', text: 'Mất kết nối' },
+  active: { cls: 'active', text: tr('● IN USE', '● ĐANG DÙNG') },
+  ready: { cls: 'ok', text: tr('Ready', 'Sẵn sàng') },
+  disconnected: { cls: 'warn', text: tr('Signed out', 'Mất kết nối') },
   mismatch: {
     cls: 'warn',
-    text: 'Sai account',
-    title: 'Kho token đang đăng nhập một account Claude khác. Bấm Kết nối lại và chọn đúng account.',
+    text: tr('Wrong account', 'Sai account'),
+    title: tr(
+      'The token vault holds another Claude account. Press Reconnect and pick the right account.',
+      'Kho token đang đăng nhập một account Claude khác. Bấm Kết nối lại và chọn đúng account.',
+    ),
   },
 };
 
@@ -28,7 +32,7 @@ export function badgeOf(a: Pick<AccountView, 'state'>): Badge {
 
 /** "Trạng thái" in the delete popup. */
 export function stateText(a: Pick<AccountView, 'state'>): string {
-  return a.state === 'active' || a.state === 'ready' ? 'Đang kết nối' : badgeOf(a).text;
+  return a.state === 'active' || a.state === 'ready' ? tr('Connecting', 'Đang kết nối') : badgeOf(a).text;
 }
 
 /** Name shown everywhere: Claude display name, else email. */
@@ -53,5 +57,8 @@ export type ProfileRow = readonly [label: string, value: string];
 /** Tooltip of "⚡ Bắt đầu phiên" (deliberately not "Activate": that reads as "make it the active account"). */
 export function startWindowTitle(a: Pick<AccountView, 'lastActivation'>): string {
   const last = activationLabel(a.lastActivation);
-  return `Gửi "Hi" bằng account này để phiên usage 5 giờ của nó bắt đầu chạy ngay (KHÔNG đổi account đang dùng)${last ? `. Lần cuối: ${last}` : ''}`;
+  return tr(
+    `Send "Hi" with this account so its 5-hour usage session starts now (does NOT change the account in use)${last ? tr(`. Last time: ${last}`, `. Lần cuối: ${last}`) : ''}`,
+    `Gửi "Hi" bằng account này để phiên usage 5 giờ của nó bắt đầu chạy ngay (KHÔNG đổi account đang dùng)${last ? tr(`. Last time: ${last}`, `. Lần cuối: ${last}`) : ''}`,
+  );
 }

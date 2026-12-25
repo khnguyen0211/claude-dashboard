@@ -1,16 +1,20 @@
 // Parses the text printed by Claude Code's `/usage` into structured limits. Pure, no I/O.
 // Only reshapes what Claude reports (percent used + reset time); nothing is estimated.
-// Example input lines:
-//   Current session: 6% used · resets Oct 6, 1:29pm (Asia/Ho_Chi_Minh)
-//   Current week (all models): 94% used · resets Oct 7, 8:59am (Asia/Ho_Chi_Minh)
+// Example input lines (Claude Code 2.1.341–2.1.346, 12/12/2026; 2.1.290 had no middle part):
+//   Current session: 2% used · 11m of 5h · resets Dec 12, 8:40pm (Asia/Ho_Chi_Minh)
+//   Current week (all models): 93% used · day 7 of 7 · resets Dec 13, 7am (Asia/Ho_Chi_Minh)
+// After the percent come "·"-separated parts: how far the window is, when it resets; unknown ones are skipped.
 // Unknown lines are ignored; the raw text is always returned so the UI can fall back to it.
 
-const LIMIT_RE = /^([A-Z][^:]{2,80}?)\s*:\s*(\d+(?:\.\d+)?)%\s*used(?:\s*·\s*resets\s+(.+?))?\s*$/;
+const LIMIT_RE = /^([A-Z][^:]{2,80}?)\s*:\s*(\d+(?:\.\d+)?)%\s*used(?:\s*·\s*(.+?))?\s*$/;
+const RESETS_PART_RE = /^resets\s+(.+)$/;
+const TIME_PART_RE = /^(?:(\d+)h)?\s*(?:(\d+)m)?\s+of\s+(\d+)h$/;
+const DAY_PART_RE = /^day (\d+) of (\d+)$/;
 const RESET_RE = /^(?:([A-Z][a-z]{2})\w*\.? (\d{1,2}),?\s+)?(\d{1,2})(?::(\d{2}))?\s*([ap]m)\s*(?:\(([^)]+)\))?$/i;
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const DAY = 86_400_000;
 
-import type { UsageLimit, UsageLimitKind } from '../../application/ports/usage-sources.ts';
+import type { UsageLimit, UsageLimitKind, WindowProgress } from '../../application/ports/usage-sources.ts';
 
 export type { UsageLimit, UsageLimitKind };
 
@@ -83,6 +87,24 @@ export function parseResetTime(text: string, now = Date.now()): string | null {
   return new Date(best).toISOString();
 }
 
+/** "11m of 5h" -> 11 of 300 minutes, "day 7 of 7" -> day 7 of 7; null for any other part. */
+function parseProgress(part: string): WindowProgress | null {
+  const day = DAY_PART_RE.exec(part);
+  if (day) return { unit: 'day', elapsed: Number(day[1]), total: Number(day[2]) };
+  const time = TIME_PART_RE.exec(part);
+  if (!time || (time[1] === undefined && time[2] === undefined)) return null;
+  return { unit: 'minute', elapsed: Number(time[1] ?? 0) * 60 + Number(time[2] ?? 0), total: Number(time[3]) * 60 };
+}
+
+/** The parts after the percent: "11m of 5h · resets Dec 12, 8:40pm (…)". */
+function parseDetails(details: string): { resetsText: string | null; progress: WindowProgress | null } {
+  const parts = details.split('·').map((p) => p.trim());
+  return {
+    resetsText: parts.map((p) => RESETS_PART_RE.exec(p)?.[1]).find(Boolean) ?? null,
+    progress: parts.map(parseProgress).find(Boolean) ?? null,
+  };
+}
+
 /** "Current session" -> session, "Current week (all models)" -> week + scope "all models". */
 function classify(label: string): { kind: UsageLimitKind; scope: string | null } {
   const scope = /\(([^)]+)\)/.exec(label)?.[1] ?? null;
@@ -99,13 +121,15 @@ export function parseUsageLimits(text: string | null | undefined, now = Date.now
   for (const line of lines) {
     const m = LIMIT_RE.exec(line);
     if (!m) continue;
-    const [, label = '', percent = '0', resetsText = null] = m;
+    const [, label = '', percent = '0', details = ''] = m;
+    const { resetsText, progress } = parseDetails(details);
     limits.push({
       label,
       ...classify(label),
       percent: Number(percent),
       resetsText,
       resetsAt: resetsText ? parseResetTime(resetsText, now) : null,
+      ...(progress ? { progress } : {}),
     });
   }
   return { limits, note: lines.find((l) => l) ?? '' };

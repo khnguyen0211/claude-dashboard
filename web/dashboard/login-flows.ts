@@ -4,6 +4,7 @@ import type { ApiClient } from '../shared/api-client.ts';
 import { withEntry, withoutEntry } from '../shared/store.ts';
 import { errorMessage, type Toast } from '../shared/toast.ts';
 import type { DashboardStore } from './dashboard-store.ts';
+import { tr } from '../shared/i18n.ts';
 
 const POLL_MS = 2000;
 
@@ -40,7 +41,7 @@ export class LoginFlows {
 
   async submitCode(id: string, code: string): Promise<void> {
     await this.#deps.api.submitLoginCode(id, code);
-    this.#deps.toast('Đã gửi code, đang xác thực…');
+    this.#deps.toast(tr('Code sent, verifying…', 'Đã gửi code, đang xác thực…'));
   }
 
   async cancel(id: string): Promise<void> {
@@ -62,7 +63,7 @@ export class LoginFlows {
       const s = await this.#deps.api.loginStatus(id);
       if (s.status === 'success') {
         this.dismiss(id);
-        this.#deps.toast('Đăng nhập thành công');
+        this.#deps.toast(tr('Logged in', 'Đăng nhập thành công'));
         void this.#deps.onDone(id);
       } else if (s.status === 'waiting') {
         const url = s.url ?? null;

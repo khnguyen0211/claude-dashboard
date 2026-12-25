@@ -6,6 +6,7 @@ import type { AccountView } from '../shared/api-types.ts';
 import type { Toast } from '../shared/toast.ts';
 import { ActionRegistry } from './action-registry.ts';
 import type { LoginFlows } from './login-flows.ts';
+import { tr } from '../shared/i18n.ts';
 
 export interface AccountCommandDeps {
   readonly api: ApiClient;
@@ -26,20 +27,33 @@ export function createAccountCommands(d: AccountCommandDeps): ActionRegistry {
       .register('delete', { requires: 'remove', run: async (a) => d.openDelete(a) })
       .register('activate', {
         requires: 'startUsageWindow',
-        busyLabel: 'Đang gửi…',
+        busyLabel: tr('Sending…', 'Đang gửi…'),
         async run(a) {
-          d.toast(`Đang gửi "Hi" bằng ${a.email || 'account'}…`);
+          d.toast(tr(`Sending "Hi" with ${a.email || 'account'}…`, `Đang gửi "Hi" bằng ${a.email || 'account'}…`));
           const r = await d.api.startUsageWindow(a.id);
-          d.toast(`Đã bắt đầu phiên usage của ${a.email || ''} lúc ${activationLabel(r)} · Claude: ${r.reply}`);
+          d.toast(
+            tr(
+              `Started a usage session for ${a.email || ''} at ${activationLabel(r)} · Claude: ${r.reply}`,
+              `Đã bắt đầu phiên usage của ${a.email || ''} lúc ${activationLabel(r)} · Claude: ${r.reply}`,
+            ),
+          );
           await d.reload();
         },
       })
       .register('logout', {
         requires: 'logout',
         async run(a) {
-          if (!d.confirm('Đăng xuất account này? Account vẫn ở trong dashboard với trạng thái "Mất kết nối".')) return;
+          if (
+            !d.confirm(
+              tr(
+                'Sign out of this account? It stays in the dashboard as "Signed out".',
+                'Đăng xuất account này? Account vẫn ở trong dashboard với trạng thái "Mất kết nối".',
+              ),
+            )
+          )
+            return;
           await d.api.logout(a.id);
-          d.toast('Đã đăng xuất');
+          d.toast(tr('Signed out', 'Đã đăng xuất'));
           await d.reload();
         },
       })
@@ -47,14 +61,14 @@ export function createAccountCommands(d: AccountCommandDeps): ActionRegistry {
         requires: 'openTerminal',
         async run(a) {
           const r = await d.api.openTerminal(a.id, 'run', d.workDir());
-          d.toast(`Đã mở terminal tại ${r.cwd}`);
+          d.toast(tr(`Opened a terminal in ${r.cwd}`, `Đã mở terminal tại ${r.cwd}`));
         },
       })
       .register('continue', {
         requires: 'continueSession',
         async run(a) {
           const r = await d.api.openTerminal(a.id, 'continue', d.workDir());
-          d.toast(`Đã mở terminal tại ${r.cwd}`);
+          d.toast(tr(`Opened a terminal in ${r.cwd}`, `Đã mở terminal tại ${r.cwd}`));
         },
       })
       // Reconnect a previously connected account (credentials gone or another account in the vault)
@@ -63,7 +77,7 @@ export function createAccountCommands(d: AccountCommandDeps): ActionRegistry {
         requires: 'login',
         async run(a) {
           await d.api.openTerminal(a.id, 'login', d.workDir());
-          d.toast('Đã mở terminal — gõ /login rồi bấm Làm mới');
+          d.toast(tr('Opened a terminal: type /login, then press Refresh', 'Đã mở terminal — gõ /login rồi bấm Làm mới'));
         },
       })
   );

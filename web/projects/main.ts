@@ -14,6 +14,7 @@ import { ProjectList } from './components/project-list.ts';
 import { SettingsDialog } from './components/settings-dialog.ts';
 import { ProjectsData } from './projects-data.ts';
 import { createProjectsStore } from './projects-store.ts';
+import { tr } from '../shared/i18n.ts';
 
 const REFRESH_MS = 30_000;
 
@@ -38,7 +39,7 @@ async function launch(p: ProjectView): Promise<void> {
   try {
     toast(launchedMessage(p, await api.launchProject(p.id, { mode: 'new' })));
   } catch (err) {
-    toast(`Không mở được ${p.name}: ${errorMessage(err)}`);
+    toast(tr(`Could not open ${p.name}: ${errorMessage(err)}`, `Không mở được ${p.name}: ${errorMessage(err)}`));
   } finally {
     store.update((s) => ({ busy: new Set([...s.busy].filter((k) => k !== key)) }));
     void data.loadProjects(); // "Lần cuối" moves to now
@@ -66,7 +67,7 @@ form.init({
 settings.init({ api, store, toast });
 launcher.init({ api, toast, onLaunched: () => void data.loadProjects() });
 
-wireTopbar({ api, launcher, settings });
+wireTopbar({ api, toast, launcher, settings });
 
 const popupOpen = () => [form, settings, launcher].some((d) => d.isOpen());
 const autoLoad = () => {

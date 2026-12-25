@@ -1,4 +1,4 @@
-// Base of the two account components (<active-account>, <other-accounts>): same store, same commands,
+// Base of the account components (<active-account>, <other-accounts>, the pages of "Hải đăng"): same store, same commands,
 // same button handling (busy state, error toast), so the page can place them apart (token usage sits
 // between them). Each subclass only says what it renders.
 import { nothing, type TemplateResult } from 'lit';
@@ -10,6 +10,7 @@ import type { AccountCommandId, ActionRegistry } from '../action-registry.ts';
 import { setOpen, type DashboardState, type DashboardStore } from '../dashboard-store.ts';
 import type { AccountRowContext } from './account-row-context.ts';
 import type { LoginPanelActions } from './login-panel.ts';
+import { tr } from '../../shared/i18n.ts';
 
 export interface AccountsViewDeps {
   readonly store: DashboardStore;
@@ -20,10 +21,10 @@ export interface AccountsViewDeps {
   readonly refreshFigures: (account: AccountView) => Promise<void>;
 }
 
-export abstract class AccountsView extends WiredElement<AccountsViewDeps> {
+export abstract class AccountsView<D extends AccountsViewDeps = AccountsViewDeps> extends WiredElement<D> {
   #view: StoreController<DashboardState> | null = null;
 
-  protected override wire(deps: AccountsViewDeps): void {
+  protected override wire(deps: D): void {
     this.#view = new StoreController(this, deps.store);
   }
 
@@ -57,7 +58,7 @@ export abstract class AccountsView extends WiredElement<AccountsViewDeps> {
     try {
       await work();
     } catch (err) {
-      d.toast(`Lỗi: ${errorMessage(err)}`);
+      d.toast(tr(`Error: ${errorMessage(err)}`, `Lỗi: ${errorMessage(err)}`));
     } finally {
       d.store.update(({ busy }) => {
         const next = new Set(busy);
@@ -70,9 +71,9 @@ export abstract class AccountsView extends WiredElement<AccountsViewDeps> {
   async #copy(text: string): Promise<void> {
     try {
       await navigator.clipboard.writeText(text);
-      this.deps.toast('Đã copy đường dẫn');
+      this.deps.toast(tr('Path copied', 'Đã copy đường dẫn'));
     } catch {
-      this.deps.toast(`Không copy được, đường dẫn: ${text}`);
+      this.deps.toast(tr(`Could not copy, the path is: ${text}`, `Không copy được, đường dẫn: ${text}`));
     }
   }
 }

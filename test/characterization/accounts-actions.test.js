@@ -40,6 +40,19 @@ test('delete without deleteDir keeps the vault on disk', async () => {
   assert.equal(fs.existsSync(sandbox.vault('b').credentialsFile), true);
 });
 
+test('limit history: the stored /usage readings of that account; refused when its limits cannot be read (plan 11 row 4)', async () => {
+  sandbox.seed([A, { ...B, id: 'hist' }, { id: 'out', uuid: 'uuid-out', email: 'out@x.com', loggedIn: false }]);
+  assert.deepEqual((await app.get('/api/accounts/hist/limits/history')).body, [], 'nothing read yet');
+  process.env.FAKE_CLAUDE_USAGE = 'Current session: 12% used · resets 1:29pm (UTC)';
+  await app.get('/api/accounts/hist/limits');
+  const history = await app.get('/api/accounts/hist/limits/history');
+  assert.equal(history.status, 200);
+  assert.deepEqual(history.body.map((r) => r.limits.map((l) => [l.kind, l.percent])), [[['session', 12]]]);
+  assert.deepEqual((await app.get('/api/accounts/a/limits/history')).body, [], 'never another account\'s');
+  assert.equal((await app.get('/api/accounts/out/limits/history')).body.code, 'ACCOUNT_NOT_CONNECTED');
+  assert.equal((await app.get('/api/accounts/nope/limits/history')).body.code, 'ACCOUNT_NOT_FOUND');
+});
+
 test('limits: parsed from /usage, cached, ?fresh=1 re-reads, errors are returned as data', async () => {
   sandbox.seed([A, { ...B, id: 'lim' }]);
   process.env.FAKE_CLAUDE_USAGE = 'Current session: 6% used · resets 1:29pm (UTC)\nCurrent week (all models): 94% used · resets Oct 7, 8:59am (UTC)';
@@ -84,7 +97,7 @@ test('limits/latest: the last real /usage figures of each account, errors never 
 });
 
 test('settings: defaults, a valid change is saved, an invalid one is refused and saves nothing', async () => {
-  const appearance = { ui: 'sky', mode: 'system' }; // plan 08: the UI and colour mode are settings too
+  const appearance = { ui: 'admin', mode: 'system', language: 'vi' }; // plans 08, 12: the look is a setting too (the sandbox saves 'vi')
   assert.deepEqual((await app.get('/api/settings')).body, { terminal: 'powershell', ...appearance });
   assert.deepEqual((await app.post('/api/settings', { terminal: 'windows-terminal' })).body, { terminal: 'windows-terminal', ...appearance });
   const bad = await app.post('/api/settings', { terminal: 'powershell', colour: 'red' });

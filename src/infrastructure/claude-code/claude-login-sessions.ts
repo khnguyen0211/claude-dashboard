@@ -31,6 +31,8 @@ export interface ClaudeLoginSessionsOptions {
   readonly protectVault: (account: LoginTarget) => VaultProtection | null;
   /** After a verified login (e.g. mark onboarding complete in the vault). */
   readonly afterLogin: (account: LoginTarget) => void;
+  /** An error in the owner's language (default: Vietnamese). */
+  readonly describeError?: (err: unknown) => string;
 }
 
 interface LoginSession {
@@ -47,10 +49,12 @@ const view = (s: LoginSession | undefined): LoginView =>
 
 export class ClaudeLoginSessions implements ClaudeLogins {
   readonly #options: ClaudeLoginSessionsOptions;
+  readonly #describe: (err: unknown) => string;
   readonly #sessions = new Map<string, LoginSession>(); // accountId -> login in progress or finished
 
   constructor(options: ClaudeLoginSessionsOptions) {
     this.#options = options;
+    this.#describe = options.describeError ?? formatErrorVi;
   }
 
   start(account: LoginTarget, email?: string): LoginView {
@@ -70,7 +74,7 @@ export class ClaudeLoginSessions implements ClaudeLogins {
     proc.stdout?.on('data', onData);
     proc.stderr?.on('data', onData);
     const timer = setTimeout(() => {
-      s.error = formatErrorVi(new DomainError('LOGIN_TIMEOUT', { minutes: LOGIN_TIMEOUT_MINUTES }));
+      s.error = this.#describe(new DomainError('LOGIN_TIMEOUT', { minutes: LOGIN_TIMEOUT_MINUTES }));
       killProcessTree(proc);
     }, LOGIN_TIMEOUT_MINUTES * 60_000);
     proc.on('close', (code) => {
@@ -126,7 +130,7 @@ export class ClaudeLoginSessions implements ClaudeLogins {
       const identity = guard ? guard.verifyOrRestore() : { ok: true as const };
       if (!identity.ok) {
         s.status = 'failed';
-        s.error = formatErrorVi(identity.error);
+        s.error = this.#describe(identity.error);
         return;
       }
       this.#options.afterLogin(account); // else interactive `claude` asks to log in again

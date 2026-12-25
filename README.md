@@ -50,24 +50,37 @@ Chế độ phát triển, chạy thử an toàn trên sandbox, xử lý sự c�
 
 ### Trang chủ + khoá passkey
 
-- `/` là trang chủ công khai. Click **Claude Management** → Windows Hello (PIN) → `/manage/`.
-- Trang chủ có đồng hồ giờ:phút:giây (chữ số trượt khi đổi), lời chào + nền trời đổi màu theo giờ trong ngày (dùng chung với trang Accounts), hạt sáng phản ứng với chuột, ô ứng dụng nghiêng 3D. Tự tắt chuyển động khi Windows bật "giảm chuyển động".
+- `/` là trang chủ công khai: một ngọn hải đăng trên biển theo đúng giờ trong ngày, đồng hồ, ngày. Đang khoá thì **không hiện gì về account**.
+- **Mở khoá bằng Windows Hello** (PIN): đèn hải đăng sáng, trang chủ hiện account đang dùng + hạn mức, account khác (bấm **Dùng** để chuyển) và conversation gần đây. Bấm thẳng **Claude Management / Projects / Usage** khi đang khoá: mở khoá rồi vào trang đó.
+- Hai giao diện kia có trang chủ riêng: đồng hồ, nền trời đổi theo giờ, ô ứng dụng. Mọi chuyển động tự tắt khi Windows bật "giảm chuyển động".
 - **Lần đầu:** chưa có passkey → nhập **mã setup 6 số** in trong console khi `npm start` → Windows Hello tạo passkey. Sai 5 lần → mã đổi.
 - Session: cookie HttpOnly + SameSite=Strict, lưu trong RAM. Tự khoá khi idle 30 phút, tối đa 8 giờ, hoặc khi restart server. Nút **Khoá** để khoá ngay.
 - Mất passkey (vd cài lại Windows): xoá `<data>/passkeys.json`, restart → đăng ký lại bằng mã setup mới.
 
-### Giao diện: "Bầu trời" hoặc "Bàn điều khiển", Sáng / Tối
+### Giao diện, Sáng / Tối, ngôn ngữ
 
-- Hai giao diện hoàn chỉnh: **Bầu trời** (mặc định: kính mờ, trời đổi màu theo giờ) và **Bàn điều khiển** (nhôm / graphite như một bàn điều khiển: phím bấm, đèn LED, đồng hồ kim cho hạn mức, cột VU cho token). Mỗi giao diện có **Theo máy / Sáng / Tối**.
-- Chọn ở nút **Giao diện** (🎨) sát **góc trên bên phải màn hình**, cùng một chỗ trên **mọi trang** (trang chủ, Accounts, Projects, trang project; cả điện thoại). Đổi màu áp ngay; đổi giao diện thì trang tải lại. Các tab khác của app đang mở cũng đổi theo ngay.
-- Lưu trên server (`app.db`): mọi trang, mọi trình duyệt dùng chung một lựa chọn, không nháy màu khi mở trang. Trang chủ đang khoá: thấy lựa chọn nhưng phải **Mở khoá** (Windows Hello) mới đổi được.
+- Ba giao diện hoàn chỉnh: **Hải đăng** (mặc định: menu trái, bảng; mô tả bên dưới), **Bầu trời** (kính mờ, trời đổi màu theo giờ) và **Bàn điều khiển** (nhôm / graphite như một bàn điều khiển: phím bấm, đèn LED, đồng hồ kim cho hạn mức, cột VU cho token). Mỗi giao diện có **Theo máy / Sáng / Tối**.
+- **Ngôn ngữ**: **English** (mặc định) hoặc **Tiếng Việt**, cho mọi giao diện và mọi câu báo lỗi. Chữ của Claude Code (gợi ý `/usage`), CLI `claude-switch` và cửa sổ console không đổi theo.
+- Chọn ở nút **Giao diện** (🎨, "Appearance") phía trên bên phải, có trên **mọi trang**; "Hải đăng" có thêm phím **EN / VI** và ☀ / ☾ ngay trên thanh. Đổi màu áp ngay; đổi giao diện hoặc ngôn ngữ thì trang tải lại. Các tab khác của app đang mở cũng đổi theo.
+- Lưu trên server (`app.db`): mọi trang, mọi trình duyệt dùng chung một lựa chọn, không nháy màu khi mở trang. Trang chủ "Hải đăng" đang khoá vẫn đổi được ngôn ngữ và màu; lựa chọn được lưu khi bạn mở khoá.
+
+#### Giao diện "Hải đăng" (mặc định)
+
+Menu trái có 4 trang; phím `1`–`4` chuyển trang, `/` vào ô lọc, `↑` `↓` chọn hàng, `Enter` mở.
+- **Tổng quan** (`/manage/`): account đang dùng cạnh hải đăng → "Cần chú ý" (hạn mức ≥ 80%, account mất kết nối, thư mục project không còn) → account khác (bấm **Dùng** để chuyển) → conversation gần đây của mọi project.
+- **Accounts** (`/manage/accounts/`): danh sách bên trái; bên phải là hạn mức, biểu đồ 7 ngày (mỗi chấm là một lần đọc `/usage` thật), thư mục làm việc, kho token, đăng xuất / xoá.
+- **Projects** (`/manage/projects/`): conversation của mọi project trong một bảng: lọc, sắp xếp, gập từng project, **Tiếp tục** ngay trên hàng.
+- **Usage** (`/manage/usage/`): tổng token, 14 ngày, theo model, và thứ đang ngốn hạn mức.
+
+"Memory dùng chung" chỉ có ở hai giao diện kia. Phần mô tả bên dưới là của hai giao diện đó.
 
 ### Trang Accounts (`/manage/`)
 
-Thanh trên cùng giống hệt trang Projects (chip account, Ctrl K, Cài đặt, Khoá); nút Giao diện ở góc màn hình như mọi trang. Thứ tự: **Đang dùng → Token usage → Account khác → Memory dùng chung**. Giải thích, nguồn số liệu để trong ⓘ (rê chuột).
+Thanh trên cùng giống hệt trang Projects (chip account, Ctrl K, Cài đặt, Khoá); nút Giao diện ở góc màn hình như mọi trang. Thứ tự: **Đang dùng → Token usage → Đang ngốn hạn mức → Account khác → Memory dùng chung**. Giải thích, nguồn số liệu để trong ⓘ (rê chuột).
 
-- **Thẻ "Đang dùng cho cả máy"**: account có token trong `~/.claude`. Hai đồng hồ **Phiên / Tuần** từ `/usage` (vòng tròn ở "Bầu trời", kim ở "Bàn điều khiển") (≥80% vàng, ≥95% đỏ), đếm ngược tới giờ reset Claude báo, hạn mức khác (vd Opus) ở chân thẻ. Nút **Mở Claude** · **Tiếp tục session** (`claude --resume` không id: picker `/resume` của chính Claude Code, bạn tự chọn) · **Đăng xuất** (luôn `--dangerously-skip-permissions`); ô **Thư mục** ngay dưới các nút là nơi terminal mở (để trống = home, nhớ theo trình duyệt). Nút **↻** cạnh "Cập nhật HH:MM" lấy lại ngay hạn mức (bỏ qua cache) và token usage.
+- **Thẻ "Đang dùng cho cả máy"**: account có token trong `~/.claude`. Hai đồng hồ **Phiên / Tuần** từ `/usage` (vòng tròn ở "Bầu trời", kim ở "Bàn điều khiển") (≥80% vàng, ≥95% đỏ), đếm ngược tới giờ reset Claude báo, phiên / tuần đã qua bao lâu (lúc đọc số liệu), hạn mức khác (vd Opus) ở chân thẻ. Nút **Mở Claude** · **Tiếp tục session** (`claude --resume` không id: picker `/resume` của chính Claude Code, bạn tự chọn) · **Đăng xuất** (luôn `--dangerously-skip-permissions`); ô **Thư mục** ngay dưới các nút là nơi terminal mở (để trống = home, nhớ theo trình duyệt). Nút **↻** cạnh "Cập nhật HH:MM" lấy lại ngay hạn mức (bỏ qua cache) và token usage.
 - **Token usage** của account đang dùng: hôm nay / 7 ngày / 30 ngày, biểu đồ 14 ngày, tỷ lệ theo model.
+- **Đang ngốn hạn mức** (phần "What's contributing to your usage?" của `/usage`): 24 giờ và 7 ngày qua, số request / session, gợi ý của Claude (nguyên văn) kèm % usage liên quan, skill / subagent / MCP server dùng nhiều.
 - **Account khác** (lưới thẻ): trạng thái **Sẵn sàng / Mất kết nối / Sai account**, 2 thanh đo Phiên / Tuần.
   - **⇄ Dùng account này**: popup liệt kê **mọi tiến trình Claude Code** sẽ bị đóng → **Đóng hết & chuyển**. Có session mới trong lúc xem thì server từ chối (409) và hiện danh sách mới. Không cần Windows Hello.
   - **⚡ Bắt đầu phiên**: gửi `Hi` bằng `claude -p` (Haiku, không tool/MCP, không tạo transcript, chạy trong thư mục temp) để phiên usage 5 giờ của account bắt đầu ngay. Chỉ ghi lại giờ bấm; **không** suy ra giờ reset.
@@ -172,6 +185,7 @@ Nguyên tắc: chỉ hiển thị số liệu **lấy trực tiếp** từ Claud
 | Số lớn ở ô usage | Input + Output + Cache write (không tính Cache read) | Tổng dùng để hiển thị, **không phải** chỉ số hạn mức của Anthropic |
 | Conversation của project | Transcript `~/.claude/projects/<slug>/<id>.jsonl` (vị trí, tên file theo tài liệu Claude Code; nội dung dòng là định dạng nội bộ, đọc trong ACL, kiểm theo version) | Tiêu đề, prompt, số lượt, các lượt đọc lại: đúng như Claude Code ghi (chữ rất dài bị cắt, xem đủ trong Claude Code). Nhánh đang dùng theo cây `parentUuid` (kiểm trên 279 transcript thật: khớp lá của Claude Code 278/279). Định dạng đổi → dòng hiện "(Claude Code đổi định dạng)", vẫn Tiếp tục được. Claude Code xoá transcript (~30 ngày) → dashboard xoá theo |
 | Hạn mức phiên / tuần (% + giờ reset) | Lệnh `/usage` của Claude Code (`claude -p "/usage"`, 0 token) | Cao: số của Anthropic, gồm claude.ai + máy khác. Dashboard chỉ đổi định dạng (giờ địa phương, "còn X giờ"). Cache ~90s; nút **↻** đọc lại ngay |
+| Đang ngốn hạn mức | Cùng lệnh `/usage` | Ước tính của Claude Code, **chỉ session trên máy này**; các % chồng nhau, không cộng lại thành 100% |
 
 Hạn mức **chỉ** lấy từ `/usage`, không bao giờ suy ra từ log (log không thấy usage trên claude.ai hay máy khác). `/usage` trả về chữ, được tách thành số trong `src/infrastructure/claude-code/usage-text-parser.ts`; nếu Claude Code đổi định dạng, dashboard hiện nguyên văn thay vì số sai.
 

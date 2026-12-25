@@ -1,12 +1,13 @@
 // Home page clock: HH:MM:SS where each changed digit slides in, a seconds sweep bar, the time-of-day
 // greeting (time-of-day.ts, shared with every page) and day / week / year progress.
 import { PERIOD_NAMES, periodOf } from '../shared/time-of-day.ts';
+import { locale } from '../shared/i18n.ts';
 import { isoWeek, progressOf } from './calendar-progress.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** One clock group (HH, MM or SS): two digit slots; a changed digit slides up. */
-function makeGroup(el: HTMLElement): (value: string, animate: boolean) => void {
+/** One clock group (HH, MM or SS): two digit slots; a changed digit slides up. Also the clock of "Hải đăng" (web/admin-home/). */
+export function digitGroup(el: HTMLElement): (value: string, animate: boolean) => void {
   el.innerHTML = '<span class="digit"></span><span class="digit"></span>';
   const slots = [...el.children];
   return (value, animate) => {
@@ -29,7 +30,7 @@ function makeGroup(el: HTMLElement): (value: string, animate: boolean) => void {
 
 export function startClock({ reducedMotion }: { reducedMotion: boolean }): void {
   const $ = (id: string) => document.getElementById(id) as HTMLElement;
-  const groups = new Map([...document.querySelectorAll<HTMLElement>('.clock-group')].map((el) => [el.dataset['part'], makeGroup(el)]));
+  const groups = new Map([...document.querySelectorAll<HTMLElement>('.clock-group')].map((el) => [el.dataset['part'], digitGroup(el)]));
   const fill = $('second-fill');
   let first = true;
 
@@ -49,7 +50,7 @@ export function startClock({ reducedMotion }: { reducedMotion: boolean }): void 
     $('greeting').textContent = period.greeting;
     $('period-icon').textContent = period.icon;
     $('period-name').textContent = PERIOD_NAMES[period.key]; // shown only by the "Bàn điều khiển" sky window
-    $('date').textContent = now.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    $('date').textContent = now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
     const p = progressOf(now);
     $('day-bar').style.width = `${(p.day * 100).toFixed(1)}%`;

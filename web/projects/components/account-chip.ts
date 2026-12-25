@@ -5,14 +5,25 @@ import { html, nothing, type TemplateResult } from 'lit';
 import { limitLevel } from '../../shared/account-format.ts';
 import { WiredElement } from '../../shared/light-element.ts';
 import { StoreController } from '../../shared/store.ts';
+import { byUi } from '../../shared/theme-parts.ts';
 import type { MachineAccount, ProjectsState, ProjectsStore } from '../projects-store.ts';
+import { tr } from '../../shared/i18n.ts';
+
+/** Where the account is switched: "Hải đăng" opens on its overview, its accounts have a page of their own. */
+const ACCOUNTS_PAGE = byUi({ sky: '/manage/', console: '/manage/', admin: '/manage/accounts/' });
 
 const pct = (label: string, value: number | null): TemplateResult | typeof nothing =>
   value === null ? nothing : html`<span class="lbl">${label} </span><b class=${limitLevel(value).cls}>${Math.round(value)}%</b>`;
 
 function title(a: MachineAccount): string {
-  const figures = a.session === null && a.week === null ? 'chưa có số /usage' : `Phiên ${a.session ?? '—'}% · Tuần ${a.week ?? '—'}%`;
-  return `Terminal mở từ trang này dùng ${a.email} (account đang dùng cho cả máy) · ${figures}. Bấm để sang Accounts.`;
+  const figures =
+    a.session === null && a.week === null
+      ? tr('no /usage figures yet', 'chưa có số /usage')
+      : tr(`Session ${a.session ?? '—'}% · Week ${a.week ?? '—'}%`, `Phiên ${a.session ?? '—'}% · Tuần ${a.week ?? '—'}%`);
+  return tr(
+    `Terminals opened from this page use ${a.email} (the account in use on this machine) · ${figures}. Click to go to Accounts.`,
+    `Terminal mở từ trang này dùng ${a.email} (account đang dùng cho cả máy) · ${figures}. Bấm để sang Accounts.`,
+  );
 }
 
 export class AccountChip extends WiredElement<{ store: ProjectsStore }> {
@@ -30,19 +41,19 @@ export class AccountChip extends WiredElement<{ store: ProjectsStore }> {
     if (a === null) {
       return html`<a
         class="chip glass is-warn"
-        href="/manage/"
+        href=${ACCOUNTS_PAGE}
         id="account-chip"
-        title="~/.claude chưa đăng nhập account nào: chọn account ở trang Accounts"
+        title="${tr('~/.claude is not signed in: choose an account on the Accounts page', '~/.claude chưa đăng nhập account nào: chọn account ở trang Accounts')}"
       >
-        <span class="dot warn"></span><span class="chip-text">Chưa có account</span></a
+        <span class="dot warn"></span><span class="chip-text">${tr('No account', 'Chưa có account')}</span></a
       >`;
     }
     const sep = a.session !== null && a.week !== null ? html`<span class="sep">·</span>` : nothing;
     const figures = a.session !== null || a.week !== null;
-    return html`<a class="chip glass ${figures ? 'has-figures' : ''}" href="/manage/" id="account-chip" title=${title(a)}>
+    return html`<a class="chip glass ${figures ? 'has-figures' : ''}" href=${ACCOUNTS_PAGE} id="account-chip" title=${title(a)}>
       <span class="dot"></span><span class="email one-line">${a.email}</span
       ><span class="initial" aria-hidden="true">${a.email.charAt(0).toUpperCase()}</span>
-      <span class="pct">${pct('Phiên', a.session)}${sep}${pct('Tuần', a.week)}</span>
+      <span class="pct">${pct(tr('Session', 'Phiên'), a.session)}${sep}${pct(tr('Week', 'Tuần'), a.week)}</span>
     </a>`;
   }
 }

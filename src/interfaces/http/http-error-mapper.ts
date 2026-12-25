@@ -5,7 +5,8 @@
 // failed passkey checks inside a session are 403.
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import type { ErrorCode } from '../../domain/shared/error-codes.ts';
-import { formatErrorVi } from '../../i18n/format-error.ts';
+import type { Language } from '../../domain/settings/app-settings.ts';
+import { formatError } from '../../i18n/format-error.ts';
 
 const BAD_REQUEST = 400;
 const UNAUTHORIZED = 401;
@@ -116,11 +117,11 @@ export interface ErrorResponse {
   body: { error: string; code: ErrorCode | 'INTERNAL'; [detail: string]: unknown };
 }
 
-/** `log` receives unexpected errors only (expected ones are part of normal operation). */
-export function toErrorResponse(err: unknown, log: (err: unknown) => void = console.error): ErrorResponse {
+/** `language`: the owner's (setting). `log` receives unexpected errors only (expected ones are part of normal operation). */
+export function toErrorResponse(err: unknown, language: Language, log: (err: unknown) => void = console.error): ErrorResponse {
   if (DomainError.is(err)) {
-    return { status: HTTP_STATUS[err.code], body: { ...err.details, error: formatErrorVi(err), code: err.code } };
+    return { status: HTTP_STATUS[err.code], body: { ...err.details, error: formatError(err, language), code: err.code } };
   }
   log(err);
-  return { status: INTERNAL, body: { error: formatErrorVi(err), code: 'INTERNAL' } };
+  return { status: INTERNAL, body: { error: formatError(err, language), code: 'INTERNAL' } };
 }

@@ -1,5 +1,5 @@
-// <project-form-dialog>: add / edit a project. The folder is CHOSEN (computer's folder dialog, or a folder Claude Code
-// opened; pasting is the fallback), then checked (/inspect); the owner only types the alias. Remove asks twice.
+// <project-form-dialog>: add / edit a project. The folder is CHOSEN (folder dialog, or one Claude Code opened; pasting is the
+// fallback), then checked (/inspect); the owner only types the alias. Remove asks twice.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ApiClient } from '../../shared/api-client.ts';
 import type { PathInspection, ProjectView } from '../../shared/api-types.ts';
@@ -10,7 +10,8 @@ import { StoreController } from '../../shared/store.ts';
 import { errorMessage, type Toast } from '../../shared/toast.ts';
 import type { ProjectsState, ProjectsStore } from '../projects-store.ts';
 import { folderSuggestionList } from './folder-suggestion-list.ts';
-import { PROJECT_COLORS, detailsFields, folderField, formActions, gitHint, inspectionStatus } from './project-form-parts.ts';
+import { PROJECT_COLORS, detailsFields, folderField, formActions, gitHint, inspectionStatus, openingStatus } from './project-form-parts.ts';
+import { tr } from '../../shared/i18n.ts';
 
 export interface ProjectFormDeps {
   readonly api: ApiClient;
@@ -39,9 +40,7 @@ export class ProjectFormDialog extends WiredElement<ProjectFormDeps> {
     this.#view = new StoreController(this, deps.store);
   }
 
-  isOpen(): boolean {
-    return Boolean(this.querySelector('dialog')?.open);
-  }
+  readonly isOpen = (): boolean => Boolean(this.querySelector('dialog')?.open);
 
   /** Add (optionally with a folder already chosen) or edit `project`. */
   async open(project: ProjectView | null = null, path = ''): Promise<void> {
@@ -55,7 +54,7 @@ export class ProjectFormDialog extends WiredElement<ProjectFormDeps> {
     this.#inspection = null;
     this.#typing = !project && matchMedia('(max-width: 760px)').matches; // phone: the dialog would open on the computer
     this.#confirmRemove = false;
-    this.#status = { text: project?.state === 'missing' ? 'Thư mục đã bị dời hoặc xoá: chọn thư mục mới.' : '' };
+    this.#status = openingStatus(project);
     this.requestUpdate();
     await this.updateComplete;
     this.querySelector('dialog')?.showModal();
@@ -125,7 +124,7 @@ export class ProjectFormDialog extends WiredElement<ProjectFormDeps> {
     const input = { path: this.#path.trim(), name: this.#name.trim(), color: this.#color, pinned: this.#pinned };
     try {
       const p = this.#editing ? await this.deps.api.updateProject(this.#editing.id, input) : await this.deps.api.addProject(input);
-      this.deps.toast(this.#editing ? `Đã lưu ${p.name}` : `Đã thêm ${p.name}`);
+      this.deps.toast(this.#editing ? tr(`Saved ${p.name}`, `Đã lưu ${p.name}`) : tr(`Added ${p.name}`, `Đã thêm ${p.name}`));
       this.#close();
       this.deps.onDone();
     } catch (err) {
@@ -139,19 +138,20 @@ export class ProjectFormDialog extends WiredElement<ProjectFormDeps> {
   async #remove(): Promise<void> {
     const p = this.#editing;
     if (!p) return;
-    if (!this.#confirmRemove) {
-      this.#confirmRemove = true;
-      return this.requestUpdate();
-    }
+    if (!this.#confirmRemove) return ((this.#confirmRemove = true), this.requestUpdate());
     try {
       await this.deps.api.removeProject(p.id);
-      this.deps.toast(`Đã bỏ ${p.name} khỏi danh sách`);
+      this.deps.toast(tr(`Removed ${p.name} from the list`, `Đã bỏ ${p.name} khỏi danh sách`));
       this.#close();
       this.deps.onDone();
     } catch (err) {
-      this.#status = { text: errorMessage(err), kind: 'error' };
-      this.requestUpdate();
+      this.#failed(err);
     }
+  }
+
+  #failed(err: unknown): void {
+    this.#status = { text: errorMessage(err), kind: 'error' };
+    this.requestUpdate();
   }
 
   protected override render(): TemplateResult | typeof nothing {
@@ -161,7 +161,7 @@ export class ProjectFormDialog extends WiredElement<ProjectFormDeps> {
     const chosen = Boolean(this.#path.trim());
     const canSave = !this.#busy && chosen && Boolean(this.#name.trim()) && this.#status.kind !== 'error';
     return html`<dialog class="modal" id="project-form" aria-labelledby="pf-title" @close=${() => clearTimeout(this.#timer)}>
-      <h2 id="pf-title">${editing ? 'Sửa project' : 'Thêm project'}</h2>
+      <h2 id="pf-title">${editing ? tr('Edit project', 'Sửa project') : tr('Add project', 'Thêm project')}</h2>
       ${folderField({
         path: this.#path,
         browsing: this.#browsing,
@@ -181,7 +181,7 @@ export class ProjectFormDialog extends WiredElement<ProjectFormDeps> {
               recolor: (color) => ((this.#color = color), this.requestUpdate()),
               pin: (pinned) => (this.#pinned = pinned),
             })
-          : folderSuggestionList(state.suggestions, { action: 'Chọn', choose: (p) => this.#choose(p) })
+          : folderSuggestionList(state.suggestions, { action: tr('Choose', 'Chọn'), choose: (p) => this.#choose(p) })
       }
       ${formActions({
         editing: Boolean(editing),

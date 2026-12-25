@@ -1,4 +1,4 @@
-/* "Bàn điều khiển" UI (plan 08, mockups/redesign-v3.html): tokens, sky palettes, base. Light = Braun aluminium, dark =
+/* "Bàn điều khiển" UI (plan 08, removed mockup redesign-v3): tokens, sky palettes, base. Light = Braun aluminium, dark =
    graphite anodised; light / dark is data-theme on <html> (web/shared/appearance.ts). Loaded only when the owner chose this
    UI (the server drops the other UI's <link>s: src/interfaces/http/appearance-html.ts). Materials and controls:
    console-controls.css; pages: console-home.css, /manage/console/*.css. */

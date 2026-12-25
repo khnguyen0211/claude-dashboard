@@ -60,14 +60,14 @@ test('toErrorResponse: status + message + code + details; unexpected errors -> 5
   const logged: unknown[] = [];
   const log = (err: unknown) => logged.push(err);
   const sessions = [{ pid: 1 }];
-  const conflict = toErrorResponse(new DomainError('SESSIONS_CHANGED', {}, { details: { sessions } }), log);
+  const conflict = toErrorResponse(new DomainError('SESSIONS_CHANGED', {}, { details: { sessions } }), 'vi', log);
   assert.equal(conflict.status, 409);
   assert.equal(conflict.body.code, 'SESSIONS_CHANGED');
   assert.deepEqual(conflict.body.sessions, sessions);
   assert.match(conflict.body.error, /session Claude Code mới/);
   assert.deepEqual(logged, [], 'expected errors are not logged');
 
-  const forged = toErrorResponse(new DomainError('NOT_A_DRAFT', {}, { details: { error: 'x', code: 'y' } }), log);
+  const forged = toErrorResponse(new DomainError('NOT_A_DRAFT', {}, { details: { error: 'x', code: 'y' } }), 'vi', log);
   assert.deepEqual(
     [forged.body.error, forged.body.code],
     [formatErrorVi(new DomainError('NOT_A_DRAFT')), 'NOT_A_DRAFT'],
@@ -75,6 +75,6 @@ test('toErrorResponse: status + message + code + details; unexpected errors -> 5
   );
 
   const bug = new TypeError("Cannot read properties of undefined (reading 'x')");
-  assert.deepEqual(toErrorResponse(bug, log), { status: 500, body: { error: INTERNAL_ERROR_VI, code: 'INTERNAL' } });
+  assert.deepEqual(toErrorResponse(bug, 'vi', log), { status: 500, body: { error: INTERNAL_ERROR_VI, code: 'INTERNAL' } });
   assert.deepEqual(logged, [bug]);
 });

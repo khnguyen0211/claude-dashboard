@@ -8,6 +8,9 @@ import type { LimitsReading, UsageLimitHistory } from '../ports/usage-limit-hist
 import type { TokenUsageSource, UsageLimitsReport, UsageLimitsSource } from '../ports/usage-sources.ts';
 import type { AccountReader } from './account-reader.ts';
 
+/** How far back the limit chart goes: one weekly window. */
+const HISTORY_MS = 7 * 24 * 3600 * 1000;
+
 export interface AccountUsageDeps {
   readonly reader: AccountReader;
   readonly limits: UsageLimitsSource;
@@ -37,6 +40,13 @@ export class AccountUsage {
   /** The last real `/usage` figures of every account (shown dimmed until fresh ones arrive). */
   lastKnownLimits(): Record<string, LimitsReading> {
     return this.#deps.history.latest();
+  }
+
+  /** The account's `/usage` readings of the last 7 days, oldest first (a row only when a figure changed). */
+  limitHistory(accountId: string): LimitsReading[] {
+    const { account, state } = this.#deps.reader.entry(accountId);
+    assertAllowed(state, 'readLimits');
+    return this.#deps.history.since(account.id, new Date(this.#now() - HISTORY_MS));
   }
 
   async tokenUsage(accountId: string): Promise<TokenUsageSummary> {

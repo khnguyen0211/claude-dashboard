@@ -22,6 +22,9 @@ JOIN (SELECT account_id, MAX(read_at) AS read_at FROM usage_limit_readings GROUP
   ON newest.account_id = r.account_id AND newest.read_at = r.read_at
 ORDER BY r.id`;
 
+const SINCE = `
+SELECT * FROM usage_limit_readings WHERE account_id = $account AND read_at >= $from ORDER BY read_at, id`;
+
 const toLimit = (r: ReadingRow): UsageLimit => ({
   label: r.label,
   kind: r.kind as UsageLimitKind,
@@ -80,6 +83,16 @@ export class SqliteUsageLimitHistory implements UsageLimitHistory {
       reading.limits.push(toLimit(row));
     }
     return latest;
+  }
+
+  since(accountId: string, from: Date): LimitsReading[] {
+    const readings: { fetchedAt: string; limits: UsageLimit[] }[] = [];
+    for (const row of this.#db.all<ReadingRow>(SINCE, { account: accountId, from: from.toISOString() })) {
+      let reading = readings.at(-1);
+      if (reading?.fetchedAt !== row.read_at) readings.push((reading = { fetchedAt: row.read_at, limits: [] }));
+      reading.limits.push(toLimit(row));
+    }
+    return readings;
   }
 
   prune(before: Date): number {

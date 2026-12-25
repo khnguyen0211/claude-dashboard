@@ -1,4 +1,4 @@
-// The tabs of a project's page (mockups/project-detail-v4.html, decision 51): Conversations · Source · Harness.
+// The tabs of a project's page (removed mockup project-detail-v4, decision 51): Conversations · Source · Harness.
 // The open tab lives in the URL (?id=…&tab=…): Back returns to the previous tab, F5 stays on it. Default:
 // Conversations. Pure (no DOM): unit-tested in Node (test/unit/web/conversation-row-view.test.ts).
 

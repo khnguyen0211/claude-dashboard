@@ -2,6 +2,7 @@
 // API's ProjectView only (state / allowedActions, real dates).
 // Pure: no DOM, no Lit, unit-tested in Node (test/unit/web/project-format.test.ts).
 import type { LaunchResult, ProjectAction, ProjectView } from './api-types.ts';
+import { tr } from './i18n.ts';
 
 export const canProject = (p: Pick<ProjectView, 'allowedActions'>, action: ProjectAction): boolean => p.allowedActions.includes(action);
 
@@ -26,7 +27,7 @@ export function lastUsedLabel(iso: string | null, now = new Date()): string | nu
   const d = new Date(iso);
   const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
   if (sameDay(d, now)) return time;
-  if (sameDay(d, new Date(now.getTime() - 86_400_000))) return `Hôm qua ${time}`;
+  if (sameDay(d, new Date(now.getTime() - 86_400_000))) return tr(`Yesterday ${time}`, `Hôm qua ${time}`);
   const day = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
   return d.getFullYear() === now.getFullYear() ? day : `${day}/${d.getFullYear()}`;
 }
@@ -65,11 +66,11 @@ export function splitFolder(path: string): { name: string; parent: string } {
 export const projectPageUrl = (p: Pick<ProjectView, 'id'>): string => `/manage/projects/detail/?id=${encodeURIComponent(p.id)}`;
 
 const LAUNCHED: Readonly<Record<LaunchResult['mode'], string>> = {
-  new: 'Session mới',
-  resume: 'Tiếp tục conversation',
-  fork: 'Bản sao conversation',
-  'turn-branch': 'Nhánh rẽ từ một lượt',
-  continue: 'Tiếp tục conversation', // launches recorded before decision 53
+  new: tr('New session', 'Session mới'),
+  resume: tr('Resuming the conversation', 'Tiếp tục conversation'),
+  fork: tr('Copy of the conversation', 'Bản sao conversation'),
+  'turn-branch': tr('Branched from a turn', 'Nhánh rẽ từ một lượt'),
+  continue: tr('Resuming the conversation', 'Tiếp tục conversation'), // launches recorded before decision 53
 };
 
 /** Toast after opening a terminal: what was opened, with which account. */

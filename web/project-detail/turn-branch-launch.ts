@@ -8,6 +8,7 @@ import type { TurnBranchDialog } from './conversations/components/turn-branch-di
 import type { ConversationsData } from './conversations/conversations-data.ts';
 import { TurnBranchData } from './conversations/turn-branch-data.ts';
 import type { DetailStore } from './detail-store.ts';
+import { tr } from '../shared/i18n.ts';
 
 export interface TurnBranchWiring {
   readonly api: ApiClient;
@@ -33,7 +34,7 @@ export function wireTurnBranch(w: TurnBranchWiring): (sessionId: string, t: Turn
           const p = w.project();
           if (p) w.toast(launchedMessage(p, r));
         })
-        .catch((err: unknown) => w.toast(`Không rẽ nhánh được: ${errorMessage(err)}`))
+        .catch((err: unknown) => w.toast(tr(`Could not branch: ${errorMessage(err)}`, `Không rẽ nhánh được: ${errorMessage(err)}`)))
         .finally(w.launched),
   });
   return (sessionId, t) => branches.ask(sessionId, t);

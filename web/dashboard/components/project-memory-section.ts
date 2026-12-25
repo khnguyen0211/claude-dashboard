@@ -6,6 +6,7 @@ import type { ProjectMemoryOwnerView, ProjectMemoryStatus } from '../../shared/a
 import { WiredElement } from '../../shared/light-element.ts';
 import { StoreController } from '../../shared/store.ts';
 import type { DashboardState, DashboardStore } from '../dashboard-store.ts';
+import { tr } from '../../shared/i18n.ts';
 
 const FOLDER_ICON = html`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
   <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
@@ -21,9 +22,11 @@ export interface ProjectMemorySectionDeps {
 export function trustChips(accounts: readonly ProjectMemoryOwnerView[]): TemplateResult {
   return html`${accounts.map((a) =>
     a.trusted
-      ? html`<span class="chip ok" title="Đã trust thư mục này">✓ ${a.email || a.id}</span>`
-      : html`<span class="chip warn" title="Lần đầu mở claude ở dự án này bằng account này sẽ hỏi trust — chọn Yes"
-          >! ${a.email || a.id}: chưa trust</span
+      ? html`<span class="chip ok" title="${tr('This folder is trusted', 'Đã trust thư mục này')}">✓ ${a.email || a.id}</span>`
+      : html`<span
+          class="chip warn"
+          title="${tr('The first time claude opens this project with this account it asks for trust: choose Yes', 'Lần đầu mở claude ở dự án này bằng account này sẽ hỏi trust — chọn Yes')}"
+          >! ${a.email || a.id}${tr(': not trusted yet', ': chưa trust')}</span
         >`,
   )}`;
 }
@@ -45,7 +48,7 @@ export class ProjectMemorySection extends WiredElement<ProjectMemorySectionDeps>
       </div>
       <span class="pm-side"
         >${p.sharedMemoryFiles} memory
-        <button class="btn sm" data-pm-disable=${p.root} @click=${() => this.deps.onDisable(p.root)}>Tắt</button></span
+        <button class="btn sm" data-pm-disable=${p.root} @click=${() => this.deps.onDisable(p.root)}>${tr('Turn off', 'Tắt')}</button></span
       >
     </div>`;
   }
@@ -54,19 +57,24 @@ export class ProjectMemorySection extends WiredElement<ProjectMemorySectionDeps>
     const state = this.#view?.state;
     if (!state) return nothing;
     let list: TemplateResult = html`<div class="sk" style="height:56px;margin:8px"></div>`;
-    if (state.projectsError) list = html`<p class="empty">Lỗi: ${state.projectsError}</p>`;
+    if (state.projectsError) list = html`<p class="empty">${tr('Error:', 'Lỗi:')} ${state.projectsError}</p>`;
     else if (state.projects?.enabled.length) list = html`${state.projects.enabled.map((p) => this.#row(p))}`;
-    else if (state.projects) list = html`<p class="empty">Chưa có dự án nào. Mỗi account đang dùng memory riêng.</p>`;
+    else if (state.projects)
+      list = html`<p class="empty">
+        ${tr('No project yet. Each account uses its own memory.', 'Chưa có dự án nào. Mỗi account đang dùng memory riêng.')}
+      </p>`;
     return html`<div class="section-head rise" style="--i:7">
         <h2>
-          Memory dùng chung theo dự án
+          ${tr('Memory shared by project', 'Memory dùng chung theo dự án')}
           <span
             class="info muted"
-            title="Mọi account dùng chung <dự án>/.claude/memory (cmd, PowerShell, VS Code…) thay vì memory riêng từng account."
+            title="${tr('Every account shares', 'Mọi account dùng chung')} <${tr('project', 'dự án')}>${tr('/.claude/memory (cmd, PowerShell, VS Code…) instead of its own memory.', '/.claude/memory (cmd, PowerShell, VS Code…) thay vì memory riêng từng account.')}"
             >ⓘ</span
           >
         </h2>
-        <button id="pm-add" class="btn sm" type="button" @click=${() => this.deps.onEnable()}>＋ Bật cho dự án</button>
+        <button id="pm-add" class="btn sm" type="button" @click=${() => this.deps.onEnable()}>
+          ${tr('＋ Turn on for a project', '＋ Bật cho dự án')}
+        </button>
       </div>
       <section id="pm-list" class="projects glass rise" style="--i:8">${list}</section>`;
   }

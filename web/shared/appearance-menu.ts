@@ -1,13 +1,14 @@
 // <appearance-menu>: the "Giao diện" key and the popup under it, the SAME on every page and at the SAME place (decision 63):
-// fixed in the top right corner of the screen (mockups/theme-switch-home-v1.html; wired on the managed pages by
+// fixed in the top right corner of the screen (removed mockup theme-switch-home-v1; wired on the managed pages by
 // web/shared/page-topbar.ts). The choices: web/shared/appearance-picker.ts.
 // Saving needs the passkey session (POST /api/settings): while the page is locked the choices show but are disabled, and
 // "Mở khoá" opens the Windows Hello gate, which comes back here.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ApiClient } from './api-client.ts';
 import { APPEARANCE_CHANGED } from './appearance.ts';
-import { appearancePicker, changeMode, changeUi } from './appearance-picker.ts';
+import { appearancePicker, changeLanguage, changeMode, changeUi } from './appearance-picker.ts';
 import { WiredElement } from './light-element.ts';
+import { tr } from './i18n.ts';
 
 const PALETTE = html`<svg
   viewBox="0 0 24 24"
@@ -107,23 +108,24 @@ export class AppearanceMenu extends WiredElement<AppearanceMenuDeps> {
         aria-haspopup="dialog"
         aria-expanded=${String(this.#open)}
         aria-controls="appearance-pop"
-        title="Giao diện: Bầu trời / Bàn điều khiển, Sáng / Tối"
-        aria-label="Giao diện"
+        title="${tr('Appearance: interface, light / dark, language', 'Giao diện: Hải đăng / Bầu trời / Bàn điều khiển, sáng / tối, ngôn ngữ')}"
+        aria-label="${tr('Appearance', 'Giao diện')}"
       >
-        ${PALETTE}<span class="uis-txt">Giao diện</span>
+        ${PALETTE}<span class="uis-txt">${tr('Appearance', 'Giao diện')}</span>
       </button>
       <div
         class="uis-pop"
         id="appearance-pop"
         popover="auto"
         role="dialog"
-        aria-label="Chọn giao diện"
+        aria-label="${tr('Choose the appearance', 'Chọn giao diện')}"
         @beforetoggle=${this.#beforeToggle}
         @toggle=${this.#toggled}
       >
         ${appearancePicker({
           disabled: this.#unlocked !== true,
           onUi: (ui) => void changeUi(api, this.#say, ui),
+          onLanguage: (language) => void changeLanguage(api, this.#say, language),
           onMode: (mode) => {
             void changeMode(api, this.#say, mode).then(() => this.requestUpdate());
             this.requestUpdate();
@@ -132,10 +134,14 @@ export class AppearanceMenu extends WiredElement<AppearanceMenuDeps> {
         ${
           this.#unlocked === false
             ? html`<p class="ap-locked">
-                <span>Mở khoá để đổi giao diện</span
-                ><button class="btn primary sm" id="appearance-unlock" type="button" @click=${() => unlock('/')}>Mở khoá</button>
+                <span>${tr('Unlock to change the appearance', 'Mở khoá để đổi giao diện')}</span
+                ><button class="btn primary sm" id="appearance-unlock" type="button" @click=${() => unlock('/')}>
+                  ${tr('Unlock', 'Mở khoá')}
+                </button>
               </p>`
-            : html`<p class="ap-saved">${this.#status || 'Tự lưu · dùng cho mọi trang, mọi lần mở sau'}</p>`
+            : html`<p class="ap-saved">
+                ${this.#status || tr('Saved · for every page, from now on', 'Tự lưu · dùng cho mọi trang, mọi lần mở sau')}
+              </p>`
         }
       </div>
     </div>`;

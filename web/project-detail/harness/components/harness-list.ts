@@ -1,4 +1,4 @@
-// <harness-list>: left column of the Harness tab (mockups/project-detail-v4.html) — what Claude Code reads in the
+// <harness-list>: left column of the Harness tab (removed mockup project-detail-v4) — what Claude Code reads in the
 // project, read-only: the guides (CLAUDE.md, AGENTS.md…), the .claude folder's parts with their counts (empty ones
 // faded), the settings files. A file opens in the file view on the right (the same one as Source); a folder opens
 // in place and in the Source tree. Built from data the tree API already returned (harness-rows.ts).
@@ -9,6 +9,7 @@ import { FILE_ICON, FOLDER_ICON } from '../../components/detail-icons.ts';
 import type { DetailData } from '../../detail-data.ts';
 import type { DetailState, DetailStore } from '../../detail-store.ts';
 import { claudeDir, harnessRows, type HarnessRow } from '../harness-rows.ts';
+import { tr } from '../../../shared/i18n.ts';
 
 export interface HarnessListDeps {
   readonly store: DetailStore;
@@ -69,7 +70,12 @@ export class HarnessList extends WiredElement<HarnessListDeps> {
         : root.status === 'error'
           ? html`<div class="conv-note is-error" role="alert">${root.message}</div>`
           : harnessRows(state.claude, state.dirs, state.expanded).map((r) => this.#row(r, state.file?.path ?? null));
-    return html`<div class="hlist thin-scroll" aria-label="Claude Code đọc gì trong project">${body}</div>`;
+    return html`<div
+      class="hlist thin-scroll"
+      aria-label="${tr('What Claude Code reads in this project', 'Claude Code đọc gì trong project')}"
+    >
+      ${body}
+    </div>`;
   }
 }
 

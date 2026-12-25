@@ -1,4 +1,4 @@
-/* "Bàn điều khiển" (plan 08): every popup of the managed pages, as in mockups/console-theme-dialogs-v1.html — a raised panel
+/* "Bàn điều khiển" (plan 08): every popup of the managed pages, as in removed mockup console-theme-dialogs-v1 — a raised panel
    over a dimmed, blurred chassis; the title is the head rail, .modal-actions the foot rail (both stay put while the body
    scrolls), wells for fields and lists, keys for buttons, LEDs for states. Same markup as "Bầu trời" (accounts-dialogs.css,
    the popup parts of projects.css / page-frame.css). Materials, keys, the appearance choices (.ap*): console-controls.css.

@@ -18,7 +18,7 @@ export interface AccountRouteDeps {
     AccountSessionActions,
     'startLogin' | 'submitLoginCode' | 'loginStatus' | 'cancelLogin' | 'logout' | 'openTerminal'
   >;
-  readonly usage: Pick<AccountUsage, 'limits' | 'tokenUsage' | 'lastKnownLimits'>;
+  readonly usage: Pick<AccountUsage, 'limits' | 'tokenUsage' | 'lastKnownLimits' | 'limitHistory'>;
   readonly remove: Pick<RemoveAccount, 'execute'>;
   readonly startUsageWindow: Pick<StartUsageWindow, 'execute'>;
   readonly switching: Pick<SwitchAccount, 'preview' | 'execute'>;
@@ -55,6 +55,8 @@ export function registerAccountRoutes(router: Router, d: AccountRouteDeps): void
     .get('/api/accounts/:id/limits', async (ctx) =>
       ok(await d.usage.limits(ctx.params.id as string, { fresh: ctx.query.get('fresh') === '1' })),
     )
+    // Its past readings, 7 days (the chart of "Hải đăng", plan 11)
+    .get('/api/accounts/:id/limits/history', (ctx) => ok(d.usage.limitHistory(ctx.params.id as string)))
     .get('/api/accounts/:id/usage', async (ctx) => ok(await d.usage.tokenUsage(ctx.params.id as string)))
 
     // Switch: preview the Claude Code sessions it closes, then switch with the confirmed list

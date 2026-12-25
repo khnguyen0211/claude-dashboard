@@ -1,5 +1,5 @@
 /* "Bầu trời": the "Giao diện" key + popup, the same on every page (web/shared/appearance-menu.ts, decision 63;
-   mockups/theme-switch-home-v1.html), and its choices (web/shared/appearance-picker.ts). The managed pages' top bar leaves
+   removed mockup theme-switch-home-v1), and its choices (web/shared/appearance-picker.ts). The managed pages' top bar leaves
    it room where the column reaches the corner (page-frame.css). Pictures: appearance-previews.css. */
 /* The corner key's size and place, defined ONCE: read by the key below and by the managed pages' top bar, which leaves it
    room (page-frame.css). Change the key here and the bar follows. --corner-scrollbar: 100vw counts a classic scrollbar,

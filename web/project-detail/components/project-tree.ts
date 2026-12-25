@@ -1,4 +1,4 @@
-// <project-tree>: left column of the Source tab (mockups/project-detail-v3.html, v4) — one tool line naming the
+// <project-tree>: left column of the Source tab (removed mockup project-detail-v3, v4) — one tool line naming the
 // project's folder (the tree's root; full path in its title) with "open in Explorer" (computer only) and "collapse
 // all", then the folder tree, one level loaded per click. Folders first; what Claude Code reads is tagged in the
 // tree itself. Entries the server hides (secrets, noise, git-ignored) never reach the page. Loading: faded rows.
@@ -11,6 +11,7 @@ import type { DetailData } from '../detail-data.ts';
 import type { DetailState, DetailStore } from '../detail-store.ts';
 import { formatSize, treeRows, type TreeRow } from '../tree-rows.ts';
 import { COLLAPSE_ICON, FILE_ICON, FOLDER_ICON, OPEN_OUTSIDE_ICON } from './detail-icons.ts';
+import { tr } from '../../shared/i18n.ts';
 
 export interface ProjectTreeDeps {
   readonly store: DetailStore;
@@ -37,7 +38,13 @@ export class ProjectTree extends WiredElement<ProjectTreeDeps> {
     if (r.kind === 'note') return html`<div class="tree-note ${r.error ? 'is-error' : ''}" style="--d:${r.depth}">${r.text}</div>`;
     const { entry: e, path } = r;
     const dir = e.kind === 'dir';
-    const meta = dir ? (r.loading ? 'đang tải…' : r.count !== null ? `${r.count} mục` : '') : formatSize(e.size ?? 0);
+    const meta = dir
+      ? r.loading
+        ? tr('loading…', 'đang tải…')
+        : r.count !== null
+          ? tr(`${r.count} items`, `${r.count} mục`)
+          : ''
+      : formatSize(e.size ?? 0);
     return html`<button
       class="node ${dir ? 'is-dir' : 'is-file'} ${e.ai ? 'is-ai' : ''}"
       type="button"
@@ -70,8 +77,8 @@ export class ProjectTree extends WiredElement<ProjectTreeDeps> {
               class="btn ghost icon pd-tool on-pc"
               type="button"
               data-cmd="explorer"
-              title="Mở thư mục trong Explorer"
-              aria-label="Mở thư mục trong Explorer"
+              title="${tr('Open the folder in Explorer', 'Mở thư mục trong Explorer')}"
+              aria-label="${tr('Open the folder in Explorer', 'Mở thư mục trong Explorer')}"
               @click=${() => this.deps.openFolder()}
             >
               ${OPEN_OUTSIDE_ICON}
@@ -82,8 +89,8 @@ export class ProjectTree extends WiredElement<ProjectTreeDeps> {
         class="btn ghost icon pd-tool"
         type="button"
         id="collapse-all"
-        title="Thu gọn tất cả"
-        aria-label="Thu gọn tất cả"
+        title="${tr('Fold everything', 'Thu gọn tất cả')}"
+        aria-label="${tr('Fold everything', 'Thu gọn tất cả')}"
         @click=${() => this.deps.data.collapseAll()}
       >
         ${COLLAPSE_ICON}
@@ -102,7 +109,12 @@ export class ProjectTree extends WiredElement<ProjectTreeDeps> {
         : rows.map((r) => this.#row(r, state.file?.path ?? null));
     return html`<section class="pd-tree">
       ${this.#tools()}
-      <div class="tree thin-scroll" role="tree" aria-label="Cấu trúc thư mục" aria-busy=${String(!root || root.status === 'loading')}>
+      <div
+        class="tree thin-scroll"
+        role="tree"
+        aria-label="${tr('Folder tree', 'Cấu trúc thư mục')}"
+        aria-busy=${String(!root || root.status === 'loading')}
+      >
         ${body}
       </div>
     </section>`;

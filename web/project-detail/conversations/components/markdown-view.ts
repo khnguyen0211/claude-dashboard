@@ -5,6 +5,7 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import type { Block, ListItem } from '../markdown/markdown-blocks.ts';
 import type { Inline } from '../markdown/markdown-inline.ts';
+import { tr } from '../../../shared/i18n.ts';
 
 function inline(nodes: readonly Inline[]): TemplateResult {
   return html`${nodes.map((n) => {
@@ -34,7 +35,7 @@ function heading(level: number, content: TemplateResult): TemplateResult {
 
 const item = (it: ListItem): TemplateResult =>
   html`<li class=${it.checked === null ? '' : 'md-task'}>
-    ${it.checked === null ? nothing : html`<input type="checkbox" disabled .checked=${it.checked} aria-label=${it.checked ? 'Đã xong' : 'Chưa xong'} />`}
+    ${it.checked === null ? nothing : html`<input type="checkbox" disabled .checked=${it.checked} aria-label=${it.checked ? tr('Done', 'Đã xong') : tr('Not done', 'Chưa xong')} />`}
     ${blocks(it.blocks)}
   </li>`;
 

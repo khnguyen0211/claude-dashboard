@@ -5,6 +5,7 @@ import { html, nothing, type TemplateResult } from 'lit';
 import { WiredElement } from '../../shared/light-element.ts';
 import { StoreController } from '../../shared/store.ts';
 import type { DashboardState, DashboardStore } from '../dashboard-store.ts';
+import { tr } from '../../shared/i18n.ts';
 
 export class CompatibilityBanner extends WiredElement<{ readonly store: DashboardStore }> {
   #view: StoreController<DashboardState> | null = null;
@@ -20,7 +21,7 @@ export class CompatibilityBanner extends WiredElement<{ readonly store: Dashboar
     return html`<div id="compat-banner" class="compat-banner glass rise is-blocked" style="--i:1" role="status">
       <span aria-hidden="true">⚠</span>
       <div>
-        <strong>Switch đang bị khoá để tránh mất token</strong>
+        <strong>${tr('Switching is locked so that no token is lost', 'Switch đang bị khoá để tránh mất token')}</strong>
         <ul>
           ${blocking.map((i) => html`<li>${i.message}</li>`)}
         </ul>

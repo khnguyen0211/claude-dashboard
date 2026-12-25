@@ -13,14 +13,21 @@ export type { ClaudeSession } from '../../src/application/ports/claude-session-m
 export type { LoginView } from '../../src/application/ports/claude-logins.ts';
 export type { ProjectMemoryEnabled, ProjectMemoryOwnerView, ProjectMemoryStatus } from '../../src/application/ports/project-memory.ts';
 export type { TerminalLaunch, TerminalMode } from '../../src/application/ports/terminal-launcher.ts';
-export type { UsageLimit, UsageLimitsReport } from '../../src/application/ports/usage-sources.ts';
+export type {
+  UsageContributors,
+  UsageLimit,
+  UsageLimitsReport,
+  UsagePeriod,
+  UsageShareGroup,
+  WindowProgress,
+} from '../../src/application/ports/usage-sources.ts';
 export type { TokenUsageSummary, TokenUsageTotals } from '../../src/domain/usage/usage-summary.ts';
 export type { FolderSuggestion, PathInspection, ProjectView } from '../../src/application/projects/project-queries.ts';
 export type { LaunchRequest, LaunchResult } from '../../src/application/projects/launch-project.ts';
 export type { ClaudeSetup, ProjectDirView, ProjectEntryView, ProjectFileView } from '../../src/application/projects/browse-project.ts';
 export type { FileContent, OpenApp } from '../../src/application/ports/project-files.ts';
 export type { LimitsReading } from '../../src/application/ports/usage-limit-history.ts';
-export type { ColorMode, Settings, TerminalApp, UiTheme } from '../../src/domain/settings/app-settings.ts';
+export type { ColorMode, Language, Settings, TerminalApp, UiTheme } from '../../src/domain/settings/app-settings.ts';
 export type { ProjectAction, ProjectState } from '../../src/domain/project/project-policy.ts';
 export type {
   ConversationFilter,

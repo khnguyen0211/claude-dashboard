@@ -6,6 +6,7 @@ import { WiredElement } from '../../../shared/light-element.ts';
 import { StoreController } from '../../../shared/store.ts';
 import type { DetailState, DetailStore, TurnBranchQuestion } from '../../detail-store.ts';
 import { turnBranchSummary } from '../turn-view.ts';
+import { tr } from '../../../shared/i18n.ts';
 
 export interface TurnBranchDialogDeps {
   readonly store: DetailStore;
@@ -38,16 +39,19 @@ export class TurnBranchDialog extends WiredElement<TurnBranchDialogDeps> {
       <h2 id="tb-title">${s?.title ?? ''}</h2>
       <p>${s?.keeps ?? ''}</p>
       <ul class="muted tb-notes">
-        <li>Code trên máy <b>không</b> quay lại lượt này; memory của project dùng chung.</li>
         <li>
-          Prompt đầu trong nhánh phải đọc lại context${q?.compacted ? ' (bản tóm tắt của Claude Code)' : ''}: cache guard có thể chặn một
-          lần.
+          ${tr('The code on this machine does', 'Code trên máy')}
+          <b>${tr('not', 'không')}</b>
+          ${tr("go back to this turn; the project's memory is shared.", 'quay lại lượt này; memory của project dùng chung.')}
+        </li>
+        <li>
+          ${tr('The first prompt in the branch has to read the context again', 'Prompt đầu trong nhánh phải đọc lại context')}${q?.compacted ? tr(" (Claude Code's summary)", ' (bản tóm tắt của Claude Code)') : ''}${tr(': cache guard may stop it once.', ': cache guard có thể chặn một lần.')}
         </li>
       </ul>
       <div class="modal-actions">
-        <button class="btn ghost" type="button" data-cmd="cancel" @click=${() => this.deps.dismiss()}>Huỷ</button>
+        <button class="btn ghost" type="button" data-cmd="cancel" @click=${() => this.deps.dismiss()}>${tr('Cancel', 'Huỷ')}</button>
         <button class="btn primary" type="button" data-cmd="turn-branch-confirm" @click=${() => q && this.deps.confirm(q)}>
-          ⑂ Rẽ nhánh và mở
+          ${tr('⑂ Branch and open', '⑂ Rẽ nhánh và mở')}
         </button>
       </div>
     </dialog>`;

@@ -1,13 +1,14 @@
 // The appearance choice (plan 08), ONE template and ONE way to apply it, used by the "Giao diện" popup of every page
-// (web/shared/appearance-menu.ts, decision 63): two radio groups — Giao diện (Bầu trời / Bàn điều khiển) and Màu
-// (Theo máy / Sáng / Tối). A colour mode applies at once; another UI is saved, the page fades out and reloads (each UI
+// (web/shared/appearance-menu.ts, decision 63): three radio groups — Giao diện (Hải đăng / Bầu trời / Bàn điều
+// khiển), Màu (Theo máy / Sáng / Tối), Ngôn ngữ (English / Tiếng Việt, plan 12). A colour mode applies at once; another UI is saved, the page fades out and reloads (each UI
 // loads only its own stylesheets). Saved on the server (POST /api/settings), so every browser and page follows; the other
 // open tabs follow at once.
 import { html, type TemplateResult } from 'lit';
 import type { ApiClient } from './api-client.ts';
-import { announceAppearance, applyMode, currentMode, currentUi } from './appearance.ts';
-import { COLOR_MODES, UI_THEMES, uiName, type ColorMode, type UiTheme } from './appearance-modes.ts';
+import { announceAppearance, applyMode, currentMode, currentUi, type AppearanceChange } from './appearance.ts';
+import { COLOR_MODES, LANGUAGES, UI_THEMES, uiName, type ColorMode, type Language, type UiTheme } from './appearance-modes.ts';
 import { errorMessage, type Toast } from './toast.ts';
+import { language, tr } from './i18n.ts';
 
 const LEAVE_MS = 200;
 
@@ -16,13 +17,14 @@ export interface AppearancePickerOptions {
   readonly disabled?: boolean;
   readonly onUi: (ui: UiTheme) => void;
   readonly onMode: (mode: ColorMode) => void;
+  readonly onLanguage: (language: Language) => void;
 }
 
-export function appearancePicker({ disabled = false, onUi, onMode }: AppearancePickerOptions): TemplateResult {
+export function appearancePicker({ disabled = false, onUi, onMode, onLanguage }: AppearancePickerOptions): TemplateResult {
   const ui = currentUi();
   const mode = currentMode();
   return html`<div class="ap">
-    <div class="ap-label" id="ap-ui-title">Giao diện</div>
+    <div class="ap-label" id="ap-ui-title">${tr('Appearance', 'Giao diện')}</div>
     <div class="ap-uis" role="radiogroup" aria-labelledby="ap-ui-title">
       ${UI_THEMES.map(
         (t) =>
@@ -40,7 +42,7 @@ export function appearancePicker({ disabled = false, onUi, onMode }: AppearanceP
           </button>`,
       )}
     </div>
-    <div class="ap-label" id="ap-mode-title">Màu</div>
+    <div class="ap-label" id="ap-mode-title">${tr('Colour', 'Màu')}</div>
     <div class="ap-modes" role="radiogroup" aria-labelledby="ap-mode-title">
       ${COLOR_MODES.map(
         (m) =>
@@ -57,6 +59,24 @@ export function appearancePicker({ disabled = false, onUi, onMode }: AppearanceP
           </button>`,
       )}
     </div>
+    <div class="ap-label" id="ap-language-title">${tr('Language', 'Ngôn ngữ')}</div>
+    <div class="ap-modes" role="radiogroup" aria-labelledby="ap-language-title">
+      ${LANGUAGES.map(
+        (l) =>
+          html`<button
+            type="button"
+            class="ap-mode"
+            role="radio"
+            lang=${l.value}
+            data-language=${l.value}
+            aria-checked=${String(l.value === language)}
+            ?disabled=${disabled}
+            @click=${() => l.value !== language && onLanguage(l.value)}
+          >
+            ${l.name}
+          </button>`,
+      )}
+    </div>
   </div>`;
 }
 
@@ -68,7 +88,7 @@ export async function changeMode(api: ApiClient, toast: Toast, mode: ColorMode):
     await api.updateSettings({ mode });
   } catch (err) {
     applyMode(previous);
-    toast(`Không lưu được màu: ${errorMessage(err)}`);
+    toast(tr(`Could not save the colour: ${errorMessage(err)}`, `Không lưu được màu: ${errorMessage(err)}`));
     return;
   }
   announceAppearance({ mode });
@@ -79,11 +99,27 @@ export async function changeUi(api: ApiClient, toast: Toast, ui: UiTheme): Promi
   try {
     await api.updateSettings({ ui });
   } catch (err) {
-    toast(`Không đổi được giao diện ${uiName(ui)}: ${errorMessage(err)}`);
+    toast(tr(`Could not change to ${uiName(ui)}: ${errorMessage(err)}`, `Không đổi được giao diện ${uiName(ui)}: ${errorMessage(err)}`));
     return;
   }
+  reloadInto({ ui });
+}
+
+/** Another language: saved first, then the page comes back in it (the server writes every fixed text, web/shared/i18n.ts). */
+export async function changeLanguage(api: ApiClient, toast: Toast, next: Language): Promise<void> {
+  try {
+    await api.updateSettings({ language: next });
+  } catch (err) {
+    toast(tr(`Could not change the language: ${errorMessage(err)}`, `Không đổi được ngôn ngữ: ${errorMessage(err)}`));
+    return;
+  }
+  reloadInto({ language: next });
+}
+
+/** The page fades out and reloads in the saved choice; the other open tabs follow. */
+function reloadInto(change: AppearanceChange): void {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.documentElement.classList.add('ui-leaving'); // before announcing: this page reloads on its own timing
-  announceAppearance({ ui });
+  announceAppearance(change);
   setTimeout(() => location.reload(), still ? 0 : LEAVE_MS);
 }

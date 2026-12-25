@@ -9,12 +9,15 @@ paths:
 # Frontend rules (pages, components, CSS)
 
 Read `docs/design-guidelines.md` before changing what the owner sees, and run its §7 UI/UX checklist before
-showing anything (mockup or code) to the owner; the approved look is
-`mockups/account-management-v1.html`.
+showing anything (mockup or code) to the owner. The main UI is "Hải đăng" / Lighthouse
+(`mockups/admin-refresh-v1/v4/`, decision 73; code `web/admin/`, `web/admin-home/`, `dashboard/admin/`, `public/admin/`): new UI work follows it. Mockups follow `mockups/CLAUDE.md` (decision 67).
 
 - **Lit, light DOM.** Components extend `LightElement` / `WiredElement` (`web/shared/light-element.ts`),
   render into themselves, host `display: contents`. Templates escape everything: never `unsafeHTML` with
   API data, never HTML built as strings from data.
+- **Two languages, English is the default** (decision 74): every text the owner reads is `tr('English', 'Tiếng Việt')`
+  (`web/shared/i18n.ts`), in HTML files `{{English|Tiếng Việt}}`, on the server a code with both sentences in `src/i18n/`.
+  `ui-languages.test.ts` fails on a Vietnamese text without its English one. Check the layout in both.
 - **Render from the API's `state` / `allowedActions` only.** A button = a command registered in
   `web/dashboard/account-commands.ts` naming the policy action it needs; it shows only when allowed.
   Never re-derive a rule from other fields (`connected` exists only for the connect popup's draft).

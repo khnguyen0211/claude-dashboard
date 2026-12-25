@@ -1,4 +1,4 @@
-/* "Bàn điều khiển" home page (plan 08, mockups/redesign-v3.html HOME + mockups/theme-switch-home-v1.html): the markup of
+/* "Bàn điều khiển" home page (plan 08, removed mockup redesign-v3 HOME + removed mockup theme-switch-home-v1): the markup of
    public/home.html (shared with "Bầu trời", whose home.css is not loaded here) dressed as one raised unit — a sky window
    with the greeting chip, a recessed clock well, a recessed dials well (Ngày / Tuần / Năm), physical-key app tiles with an
    LED status — plus the "Giao diện" key + popup (web/home/appearance-menu.ts) and the passkey gate (web/home/passkey-gate.ts).

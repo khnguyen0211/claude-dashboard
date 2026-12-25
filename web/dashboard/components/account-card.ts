@@ -11,13 +11,18 @@ import { commandButton } from './command-button.ts';
 import { cardMeters, otherLimits } from './limit-views.ts';
 import { loginPanel } from './login-panel.ts';
 import { ghostCardMeters } from './loading-ghosts.ts';
+import { tr } from '../../shared/i18n.ts';
 
 export type { AccountRowContext };
 
-const SWITCH_TITLE = 'Dùng account này cho cả máy (mọi terminal, mọi session) tới lần switch sau';
+const SWITCH_TITLE = tr(
+  'Use this account for the whole machine (every terminal, every session) until the next switch',
+  'Dùng account này cho cả máy (mọi terminal, mọi session) tới lần switch sau',
+);
 const NOTES: Partial<Record<AccountView['state'], TemplateResult>> = {
-  disconnected: html`Token đã hết hạn hoặc đã đăng xuất. Kết nối lại để dùng tiếp.`,
-  mismatch: html`Kho token đang đăng nhập một account Claude <b>khác</b>. Kết nối lại và chọn đúng account.`,
+  disconnected: html`${tr('The token expired or was signed out. Reconnect to use it again.', 'Token đã hết hạn hoặc đã đăng xuất. Kết nối lại để dùng tiếp.')}`,
+  mismatch: html`${tr('The token vault holds', 'Kho token đang đăng nhập một account Claude')}
+    <b>${tr('another', 'khác')}</b>${tr('Claude account. Reconnect and pick the right account.', '. Kết nối lại và chọn đúng account.')}`,
 };
 
 const chevron = html`<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -28,23 +33,29 @@ function details(ctx: AccountRowContext, a: AccountView): TemplateResult {
   const last = activationLabel(a.lastActivation);
   return html`<div class="card-details">
     <dl class="kv">
-      <dt>Kho token</dt>
+      <dt>${tr('Token vault', 'Kho token')}</dt>
       <dd class="path">
         <code>${a.vaultDir}</code
-        ><button class="copy" type="button" title="Copy đường dẫn" aria-label="Copy đường dẫn" @click=${() => ctx.copy(a.vaultDir)}>
+        ><button
+          class="copy"
+          type="button"
+          title="${tr('Copy path', 'Copy đường dẫn')}"
+          aria-label="${tr('Copy path', 'Copy đường dẫn')}"
+          @click=${() => ctx.copy(a.vaultDir)}
+        >
           ⧉
         </button>
       </dd>
       ${
         last
-          ? html`<dt>Bắt đầu phiên lần cuối</dt>
+          ? html`<dt>${tr('Last session started', 'Bắt đầu phiên lần cuối')}</dt>
               <dd>${last}</dd>`
           : nothing
       }
     </dl>
     ${can(a, 'readLimits') ? otherLimits(ctx.state.limits.get(a.id)) : nothing}
     <div class="danger-row">
-      ${commandButton(ctx, a, 'logout', 'Đăng xuất', 'sm ghost')}${commandButton(ctx, a, 'delete', 'Xóa', 'sm danger-ghost')}
+      ${commandButton(ctx, a, 'logout', tr('Sign out', 'Đăng xuất'), 'sm ghost')}${commandButton(ctx, a, 'delete', tr('Remove', 'Xóa'), 'sm danger-ghost')}
     </div>
   </div>`;
 }
@@ -71,11 +82,12 @@ export function accountCard(ctx: AccountRowContext, a: AccountView, index: numbe
     ${note ? html`<div class="card-note">${note}</div>` : nothing}
     ${can(a, 'readLimits') ? cardMeters(ctx.state.limits.get(a.id), ctx.state.stale.has(staleKey('limits', a.id))) : nothing}
     <div class="card-actions">
-      ${commandButton(ctx, a, 'switch', '⇄ Dùng account này', 'sm primary btn-switch', SWITCH_TITLE)}
-      ${commandButton(ctx, a, 'activate', '⚡ Bắt đầu phiên', 'sm btn-activate', startWindowTitle(a))}
-      ${commandButton(ctx, a, 'login-web', 'Kết nối lại', 'sm primary')} ${commandButton(ctx, a, 'login-terminal', 'Qua terminal', 'sm')}
+      ${commandButton(ctx, a, 'switch', tr('⇄ Use this account', '⇄ Dùng account này'), 'sm primary btn-switch', SWITCH_TITLE)}
+      ${commandButton(ctx, a, 'activate', tr('⚡ Start session', '⚡ Bắt đầu phiên'), 'sm btn-activate', startWindowTitle(a))}
+      ${commandButton(ctx, a, 'login-web', tr('Reconnect', 'Kết nối lại'), 'sm primary')}
+      ${commandButton(ctx, a, 'login-terminal', tr('In a terminal', 'Qua terminal'), 'sm')}
       <button class="more" type="button" aria-expanded=${open ? 'true' : 'false'} @click=${() => ctx.toggled(a.id, !open)}>
-        Chi tiết ${chevron}
+        ${tr('Details', 'Chi tiết')} ${chevron}
       </button>
     </div>
     ${loginPanel(a.id, ctx.state.logins.get(a.id), ctx.login)} ${open ? details(ctx, a) : nothing}

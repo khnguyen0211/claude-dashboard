@@ -8,6 +8,7 @@ import type { ProjectView } from './api-types.ts';
 import { WiredElement } from './light-element.ts';
 import { findProjects, initials, lastUsedLabel, launchedMessage, projectPageUrl } from './project-format.ts';
 import { errorMessage, type Toast } from './toast.ts';
+import { tr } from './i18n.ts';
 
 export interface QuickLauncherDeps {
   readonly api: ApiClient;
@@ -69,7 +70,7 @@ export class QuickLauncher extends WiredElement<QuickLauncherDeps> {
       this.deps.toast(launchedMessage(p, r));
       this.deps.onLaunched?.();
     } catch (err) {
-      this.deps.toast(`Không mở được ${p.name}: ${errorMessage(err)}`);
+      this.deps.toast(tr(`Could not open ${p.name}: ${errorMessage(err)}`, `Không mở được ${p.name}: ${errorMessage(err)}`));
     }
   }
 
@@ -90,12 +91,12 @@ export class QuickLauncher extends WiredElement<QuickLauncherDeps> {
 
   #results(): TemplateResult {
     if (this.#error) return html`<p class="ql-empty">${this.#error}</p>`;
-    if (!this.#projects) return html`<p class="ql-empty">Đang tải…</p>`;
+    if (!this.#projects) return html`<p class="ql-empty">${tr('Loading…', 'Đang tải…')}</p>`;
     const list = this.#matches();
     if (!list.length) {
       return html`<p class="ql-empty">
-        ${this.#projects.length ? 'Không có project nào khớp.' : 'Chưa có project nào.'}
-        <a href="/manage/projects/">Quản lý projects</a>
+        ${this.#projects.length ? tr('No project matches.', 'Không có project nào khớp.') : tr('No project yet.', 'Chưa có project nào.')}
+        <a href="/manage/projects/">${tr('Manage projects', 'Quản lý projects')}</a>
       </p>`;
     }
     return html`<ul class="ql-list" role="listbox" aria-label="Projects">
@@ -123,12 +124,12 @@ export class QuickLauncher extends WiredElement<QuickLauncherDeps> {
 
   protected override render(): TemplateResult | typeof nothing {
     if (!this.wired) return nothing;
-    return html`<dialog class="modal ql" id="quick-launcher" aria-label="Mở nhanh project">
+    return html`<dialog class="modal ql" id="quick-launcher" aria-label="${tr('Open a project', 'Mở nhanh project')}">
       <input
         id="ql-input"
         class="ql-input"
         type="text"
-        placeholder="Mở project…"
+        placeholder="${tr('Open a project…', 'Mở project…')}"
         autocomplete="off"
         spellcheck="false"
         .value=${this.#query}
@@ -141,7 +142,8 @@ export class QuickLauncher extends WiredElement<QuickLauncherDeps> {
       />
       ${this.#results()}
       <div class="ql-foot">
-        <span><kbd>Enter</kbd> Mở project</span><span><kbd>Shift Enter</kbd> Mới</span><span><kbd>Esc</kbd> Đóng</span>
+        <span><kbd>Enter</kbd> ${tr('Open a project', 'Mở project')}</span><span><kbd>Shift Enter</kbd> ${tr('New', 'Mới')}</span
+        ><span><kbd>Esc</kbd> ${tr('Close', 'Đóng')}</span>
       </div>
     </dialog>`;
   }

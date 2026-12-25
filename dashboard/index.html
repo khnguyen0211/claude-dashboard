@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Claude Accounts</title>
-  <link rel="icon" type="image/svg+xml" href="/icons/claude-management.svg">
+  <link rel="icon" type="image/svg+xml" href="/icons/app.svg">
   <link rel="stylesheet" href="/theme.css" data-ui="sky">
   <link rel="stylesheet" href="/ambient-sky.css" data-ui="sky">
   <link rel="stylesheet" href="/appearance-picker.css" data-ui="sky">
   <link rel="stylesheet" href="page-frame.css" data-ui="sky">
   <link rel="stylesheet" href="accounts-cards.css" data-ui="sky">
   <link rel="stylesheet" href="accounts-usage.css" data-ui="sky">
+  <link rel="stylesheet" href="accounts-usage-contributors.css" data-ui="sky">
   <link rel="stylesheet" href="accounts-dialogs.css" data-ui="sky">
   <link rel="stylesheet" href="/console/console-fonts.css" data-ui="console">
   <link rel="stylesheet" href="/console/console-tokens.css" data-ui="console">
@@ -19,6 +20,7 @@
   <link rel="stylesheet" href="console/console-dialogs.css" data-ui="console">
   <link rel="stylesheet" href="console/console-project-and-settings-dialogs.css" data-ui="console">
   <link rel="stylesheet" href="console/console-accounts.css" data-ui="console">
+  <link rel="stylesheet" href="console/console-usage-contributors.css" data-ui="console">
   <link rel="stylesheet" href="/appearance-previews.css">
   <!-- Light / dark before the first paint (plan 08); the server already put data-ui / data-mode on <html> -->
   <script src="/dist/appearance-boot.js"></script>
@@ -35,20 +37,20 @@
   <appearance-menu></appearance-menu>
   <div class="page">
     <header class="topbar rise" style="--i:0" data-one-row>
-      <a class="home-link" href="/" title="Về trang chủ">
-        <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9l3 2.5L7 14M12.5 14H17"/></svg></span>
-        <span class="home-text">← Trang chủ</span>
+      <a class="home-link" href="/" title="{{To the homepage|Về trang chủ}}">
+        <img class="logo" src="/icons/app.svg" alt="" width="32" height="32">
+        <span class="home-text">{{← Homepage|← Trang chủ}}</span>
       </a>
-      <nav class="nav glass" aria-label="Trang quản lý"><a href="/manage/" aria-current="page">Accounts</a><a href="/manage/projects/">Projects</a></nav>
+      <nav class="nav glass" aria-label="{{Pages|Trang quản lý}}"><a href="/manage/" aria-current="page">Accounts</a><a href="/manage/projects/">Projects</a></nav>
       <span class="topbar-spacer"></span>
       <account-chip></account-chip>
-      <button id="quick-open" class="icon-btn" type="button" title="Mở nhanh project (Ctrl K)" aria-label="Mở nhanh project">
+      <button id="quick-open" class="icon-btn" type="button" title="{{Open a project (Ctrl K)|Mở nhanh project (Ctrl K)}}" aria-label="{{Open a project|Mở nhanh project}}">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       </button>
-      <button id="settings" class="icon-btn" type="button" title="Cài đặt: Claude Code mở bằng terminal nào" aria-label="Cài đặt">
+      <button id="settings" class="icon-btn" type="button" title="{{Settings: which terminal opens Claude Code|Cài đặt: Claude Code mở bằng terminal nào}}" aria-label="{{Settings|Cài đặt}}">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
       </button>
-      <button id="lock" class="icon-btn" type="button" title="Khoá và về trang chủ" aria-label="Khoá">
+      <button id="lock" class="icon-btn" type="button" title="{{Lock and go to the homepage|Khoá và về trang chủ}}" aria-label="{{Lock|Khoá}}">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
       </button>
     </header>
@@ -58,9 +60,10 @@
 
     <compatibility-banner></compatibility-banner>
 
-    <!-- The account the whole machine uses, its token usage, then every other account -->
+    <!-- The account the whole machine uses, its token usage, what uses its limits, then every other account -->
     <active-account></active-account>
     <token-usage-section></token-usage-section>
+    <usage-contributors-section></usage-contributors-section>
     <other-accounts></other-accounts>
 
     <project-memory-section></project-memory-section>

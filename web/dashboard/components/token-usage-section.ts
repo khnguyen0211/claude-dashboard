@@ -7,9 +7,12 @@ import { can } from '../account-row-view.ts';
 import { staleKey, type DashboardState, type DashboardStore } from '../dashboard-store.ts';
 import { ghostTokenUsage } from './loading-ghosts.ts';
 import { dataRange, tokenUsage } from './token-usage.ts';
+import { tr } from '../../shared/i18n.ts';
 
-const INFO =
-  'Token API trả về, đọc từ log Claude Code trên máy này (không gồm claude.ai). Số lớn = Input + Output + Cache write (không tính Cache read). Di chuột vào từng ô / cột để xem chi tiết.';
+const INFO = tr(
+  "Tokens the API returned, read from Claude Code's logs on this machine (claude.ai not included). Big number = Input + Output + Cache write (without Cache read). Point at a cell or a bar for the details.",
+  'Token API trả về, đọc từ log Claude Code trên máy này (không gồm claude.ai). Số lớn = Input + Output + Cache write (không tính Cache read). Di chuột vào từng ô / cột để xem chi tiết.',
+);
 
 export class TokenUsageSection extends WiredElement<{ readonly store: DashboardStore }> {
   #view: StoreController<DashboardState> | null = null;
@@ -28,7 +31,7 @@ export class TokenUsageSection extends WiredElement<{ readonly store: DashboardS
     return html`<div class="section-head rise" style="--i:3">
         <h2>
           Token usage <span class="info muted" title="${INFO}${range}">ⓘ</span>
-          ${stale ? html`<span class="updating"><span class="updating-dot"></span>đang cập nhật…</span>` : nothing}
+          ${stale ? html`<span class="updating"><span class="updating-dot"></span>${tr('updating…', 'đang cập nhật…')}</span>` : nothing}
         </h2>
       </div>
       <section class="usage glass rise ${stale ? 'is-stale' : ''}" style="--i:4" id=${`usage-${active.id}`}>

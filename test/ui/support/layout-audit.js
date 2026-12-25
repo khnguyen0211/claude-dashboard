@@ -8,7 +8,8 @@
 //      Only exception: a block marked data-wide (a project page's work area, decision 51) may be wider than the
 //      column, but at most 1200px, at least 48px from both screen edges, and centred on the column
 //   4. children of a flex/grid row never overlap each other (crowded rows at narrow widths), counting the
-//      text a child paints outside its box (a 0px grid column still draws its text over the neighbour)
+//      text a child paints outside its box (a 0px grid column still draws its text over the neighbour); a component
+//      host with display: contents is looked through
 //   5. text never spills out of its own box (overflow visible + content wider than the box)
 //   6. a box that clips (overflow hidden, e.g. rounded lists) never cuts off a child: only a text
 //      ellipsis or a scrolling box may hide content on purpose
@@ -124,7 +125,8 @@ export function auditLayout() {
     const d = getComputedStyle(el).display;
     if (!d.includes('flex') && !d.includes('grid')) continue;
     if (!isVisible(el)) continue;
-    const kids = [...el.children].filter((k) => (isVisible(k) || paintsText(k)) && !isOverlay(k));
+    // Through component hosts (display: contents), as in rules 3 and 12: panels squeezed onto each other inside one were missed (plan 11)
+    const kids = unwrap([...el.children]).filter((k) => (isVisible(k) || paintsText(k)) && !isOverlay(k));
     for (let i = 0; i < kids.length; i++) {
       const a = paintedBox(kids[i]);
       for (let j = i + 1; j < kids.length; j++) {

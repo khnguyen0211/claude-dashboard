@@ -1,4 +1,4 @@
-// State of a project's page (/manage/projects/detail/?id=), one store for the page (mockups/project-detail-v4.html):
+// State of a project's page (/manage/projects/detail/?id=), one store for the page (removed mockup project-detail-v4):
 // the open tab; Source (what the server listed, the folders the owner opened, the file being viewed — Harness shows
 // the same files); Conversations (the list the server returned, filters, the chosen one and its turns, the "running
 // elsewhere" question). Components render from it.

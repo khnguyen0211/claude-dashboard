@@ -1,15 +1,17 @@
 # Design guidelines ("vibe" của dự án)
 
-Mẫu đã duyệt: `mockups/account-management-v1.html` (mở trực tiếp bằng trình duyệt). Khi thiết kế mới,
-làm mockup trước, chủ dự án duyệt rồi mới code.
+Mẫu mặc định: **`mockups/admin-refresh-v1/v4/` = giao diện "Hải đăng"** (quyết định 73, thay da của "Quản trị" #71–72), đã chạy trong app
+(mục 3.1); icon của app: `public/icons/app.svg` (quyết định 77). "Bầu trời", "Bàn điều khiển" vẫn theo mục 3.
+Khi thiết kế mới, làm mockup trước, chủ dự án duyệt rồi mới code.
 
-**Mỗi lần chủ dự án yêu cầu mockup = một file HTML HOÀN TOÀN MỚI** (chủ dự án, 23/10/2026, quyết định 56, thay quy ước
-"một trang = một file" của #46): `mockups/<tính năng>-v<N>.html` (vd `mockups/chat-v1.html`; vòng sau `chat-v2.html`), tự chứa
-(CSS + JS trong file).
-- **Một file = một thiết kế.** Không nhét vào file mockup có sẵn; không gộp nhiều phương án hay bản cũ vào một file rồi chuyển
-  bằng tab / nút. Phương án khác = file khác (`-v2`…); phương án nhỏ thì chọn sẵn cái đề xuất và nêu trong báo cáo.
-- Thanh review nhỏ chỉ để đổi Sáng / Tối và các **trạng thái của chính thiết kế đó** (đang tải, trống, lỗi…).
-- Chụp 4 độ rộng, xem ảnh rồi mới đưa chủ dự án.
+**Mỗi lần chủ dự án yêu cầu mockup = một THƯ MỤC VÒNG mới** (chủ dự án, 22/11/2026, quyết định 67, thay #56):
+`mockups/<tính năng>-v<N>/` (vòng sau `-v<N+1>/`; không sửa vòng cũ). Chi tiết: `mockups/CLAUDE.md`.
+- **Mỗi phương án một thư mục con** `v1/`, `v2/`, `v3/`…: một thiết kế hoàn chỉnh, HTML + CSS + JS riêng, mở được bằng file://.
+  Dữ liệu mẫu / icon / script đồng bộ dùng chung của vòng đặt ở `shared/` để các phương án so trên cùng nội dung.
+- **Một trang review `index.html`** ở gốc vòng: chuyển phương án, màn hình, Sáng / Tối, trạng thái (đang tải…), độ rộng;
+  ghi chú từng phương án (ý tưởng, bố cục, màu, chữ, mạnh / yếu) + tab điểm chung và đề xuất cần chủ dự án quyết; chấm điểm,
+  sao chép nhận xét. Chủ dự án chỉ mở file này.
+- Chụp mọi màn × 4 độ rộng × Sáng / Tối, xem ảnh rồi mới đưa chủ dự án.
 
 ## Tinh thần
 **Yên tĩnh, ấm, đáng tin.** Một bầu trời đổi màu theo giờ phía sau, các khối kính mờ nổi trên đó, một tâm
@@ -30,15 +32,15 @@ bảng quản trị doanh nghiệp.
 - Thao tác chậm: nút bị khoá + nhãn đang chạy ("Đang gửi…", icon xoay), không bấm trùng được.
 
 ## 3. Ngôn ngữ hình ảnh
-**Hai giao diện** (plan 08, quyết định 61), chủ máy chọn ở nút "Giao diện" cố định sát góc trên phải màn hình, cùng một chỗ trên mọi trang (quyết định 63),
-mỗi giao diện có Theo máy / Sáng / Tối. Bảng dưới là **"Bầu trời"** (mặc định). **"Bàn điều khiển"** = `mockups/redesign-v3.html`:
+**Ba giao diện** (plan 08, 11; quyết định 61, 71; "Hải đăng": mục 3.1), chủ máy chọn ở nút "Giao diện" cố định sát góc trên phải màn hình, cùng một chỗ trên mọi trang (quyết định 63),
+mỗi giao diện có Theo máy / Sáng / Tối. Mặc định là "Hải đăng" (quyết định 73). Bảng dưới là **"Bầu trời"**. **"Bàn điều khiển"** (mockup gốc redesign-v3, đã gỡ 22/11/2026, còn trong git):
 khung nhôm Braun (sáng) / graphite (tối), `.panel` nổi + ốc vít, `.well` lõm, nút là phím vật lý có đế (nhấn lún 2px), đèn LED
 cho trạng thái, biển số `.plate`, đồng hồ kim analog cho hạn mức, cột VU cho token, font Space Grotesk / JetBrains Mono / Be
 Vietnam Pro (tự lưu, `public/fonts/console/`), trời chỉ trong cửa sổ trời trang chủ và dải mảnh dưới topbar. Token:
 `public/console/console-tokens.css`; vật liệu + nút: `console-controls.css`; trang: `public/console/console-home.css`,
 `dashboard/console/*.css`.
 - **Cùng markup, khác CSS.** Sửa class trong template = sửa cả hai bộ CSS; `npm run test:ui:console` chạy lại mọi kịch bản UI ở
-  "Bàn điều khiển". Chỗ markup khác thật đi qua `web/shared/theme-parts.ts` (`byUi({ sky, console })`).
+  "Bàn điều khiển". Chỗ markup khác thật đi qua `web/shared/theme-parts.ts` (`byUi({ sky, console, admin })`).
 - **Sáng / tối chỉ đọc `:root[data-theme="dark"]`**, không bao giờ `@media (prefers-color-scheme)` (nó bỏ qua lựa chọn của chủ máy).
 - Phần tử chỉ một giao diện dùng: `data-only="console"` / `data-only="sky"`; CSS của giao diện kia ẩn nó.
 - **Custom property chỉ được giải ở chỗ nó được khai báo**: `--cells: …var(--c)…` đặt trên `.bars` mà `--c` đặt trên `.bar`
@@ -60,8 +62,28 @@ Vietnam Pro (tự lưu, `public/fonts/console/`), trời chỉ trong cửa sổ 
 | Nhấn | Gradient accent cho nút chính, vòng đo, cột hôm nay. Accent dành cho hành động chính, không rải khắp nơi |
 | Trạng thái | Xanh `--ok` = đang dùng / sẵn sàng; vàng `--warn` = cần chú ý (≥80%, mất kết nối); đỏ = nguy hiểm (≥95%, xoá) |
 | Tâm điểm | Mỗi trang một: trang chủ là đồng hồ; trang Accounts là thẻ "Đang dùng cho cả máy" |
-| Chữ | Hệ thống (Segoe UI); số dùng `tabular-nums`; tiêu đề ngắn, tiếng Việt có dấu |
-| Icon | SVG nét, `stroke="currentColor"`; favicon riêng từng trang trong `public/icons/` (tự vẽ, không dùng logo Claude chính thức: quy định thương hiệu Anthropic) |
+| Chữ | Hệ thống (Segoe UI); số dùng `tabular-nums`; tiêu đề ngắn |
+| Icon | SVG nét, `stroke="currentColor"`; icon của app là **một file** `public/icons/app.svg` ("Pixel", quyết định 77) cho tab, menu và mọi giao diện, chỉ hiện ở 16 / 32 / 48 px (tự vẽ, không dùng logo Claude chính thức: quy định thương hiệu Anthropic) |
+
+### 3.1 "Hải đăng" (plan 11, 12)
+- **Một ý, một khoảnh khắc**: ngọn hải đăng = workspace. Khoá thì đèn tắt; mở khoá thì đèn sáng, tia đèn quét đúng một vòng (3,6 giây). Đổi
+  account hoặc sang phút mới: thêm một vòng chậm. Đổi Sáng / Tối: màu mới dâng lên như thuỷ triều. Còn lại chỉ **mặt nước gợn nhẹ** (quyết định 75), trời và đảo đứng yên. Không thêm hiệu ứng khác.
+- **Khung giống hệt trên mọi trang**: menu nằm trên nền xanh biển (logo, 4 trang, account đang dùng ở đáy, thu gọn) | **một tờ bo góc** gồm thanh trên và
+  trang. Trong tờ không có hộp: các mục ngăn nhau bằng kẻ mảnh. Trang cuộn, khung đứng yên; ≤ 1100px menu chỉ còn icon, điện thoại thành thanh dưới.
+  `test/ui/admin-layout.ui.js` so toạ độ khung trên mọi trang.
+- **Trang chủ** (`public/admin/home.html`, `web/admin-home/`): biển đầy màn hình, đồng hồ viết trên trời, thẻ nằm trước biển như bến tàu. Chữ trên cảnh đổi màu
+  theo độ sáng phía sau (`data-tone`, đo từ chính bức vẽ), không đặt cứng theo Sáng / Tối.
+- **Màu**: xanh biển = giao diện, đỏ tín hiệu = hải đăng và chỗ đang đứng (`--acc2`), vàng đèn = ánh sáng (nút chính ở Tối, phím mở khoá). Sáng = trời sớm trong;
+  Tối = biển đêm đậm màu, không xám. Token: `public/admin/admin-tokens.css`; nút, ô nhập, popup: `admin-controls.css`, `admin-dialogs.css`; hạn mức, dấu
+  trạng thái, khung cảnh: `admin-limits.css` (cùng thư mục, dùng chung với trang chủ); trang: `dashboard/admin/`. Chữ: Be Vietnam Pro, JetBrains Mono.
+- **Cảnh** (`web/admin/scene/`): một shader, biên dịch nền; trong lúc đợi hoặc không có WebGL thì hiện bức vẽ lần trước hoặc trời và biển bằng CSS **cùng màu với cảnh** (`first-picture.ts`),
+  không bao giờ một màu khác. Lúc nghỉ chỉ vẽ lại nước (~5 ms một khung ở 1920×1080 trên Iris Xe). Mỗi hàm nặng chỉ gọi một chỗ (trình biên dịch D3D chép
+  mọi lời gọi: từng làm hình đầu tiên đợi hơn 10 giây). Màu theo giờ là bảng thuần có test (`lighthouse-palette.ts`).
+- **Hai ngôn ngữ**: chữ Việt thường dài hơn chữ Anh, bố cục phải đứng được với cả hai (`test/ui/admin-english.ui.js` chạy lại mọi trang bằng tiếng Anh).
+- **Bảng trước, biểu đồ sau**: chỉ 2 biểu đồ (lịch sử hạn mức, token 14 ngày). Hàng của bảng là link; nút trên hàng làm đúng việc của nó.
+- **Chuyển động**: khối hiện lần lượt khi vào trang, hàng trượt về chỗ mới khi sắp xếp / lọc, thanh và cột mọc lên một lần, khung đứng yên khi
+  đổi trang (view transition). Không có gì chạy ở nền.
+- Component có host `display: contents` nằm trong cột flex: khối bên trong phải có `flex: none`, nếu không sẽ bị ép đè lên nhau (luật đo 4 đã soi xuyên host).
 
 ## 4. Chuyển động
 - Có mục đích: hiện dần khi mở trang, vòng đo chạy lên, số đồng hồ trượt, thẻ nghiêng nhẹ theo chuột,
@@ -81,7 +103,7 @@ Vietnam Pro (tự lưu, `public/fonts/console/`), trời chỉ trong cửa sổ 
   hẹp. Đổi trang hay đổi UI thì nav / header **không được nhảy chỗ**. Làm trang mới hay sửa một trang thì **không
   đổi** thanh này, khung `.page` hay bố cục của các trang khác; muốn đổi chung thì hỏi chủ dự án trước.
 - Chạy tốt ở 1920 / 1366 / 768 / 390 px; trên điện thoại các lưới thành một cột.
-- Thứ tự trang Accounts: Đang dùng → Token usage → Account khác → Memory dùng chung.
+- Thứ tự trang Accounts: Đang dùng → Token usage → Đang ngốn hạn mức → Account khác → Memory dùng chung.
 
 ## 6. Chữ cho người dùng
 Tiếng Việt, ngắn, nói việc cần làm ("Kết nối lại và chọn đúng account."). Lỗi nói rõ chuyện gì xảy ra và

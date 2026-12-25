@@ -11,7 +11,7 @@ Mục nào có ✔ được máy kiểm trong `npm run check`.
 - Prettier ✔ (2 space, single quote, có semicolon); ESLint ✔ (`eqeqeq`, `prefer-const`, không biến thừa).
 - Tên file kebab-case, mô tả đầy đủ (`claude-login-sessions.ts`); mỗi file một trách nhiệm, **< 200 dòng** ✔.
 - Mỗi file mở đầu bằng comment: file làm gì, ràng buộc quan trọng, vì sao (nếu không hiển nhiên).
-- Code, comment, commit: tiếng Anh. Chữ người dùng thấy (UI, lỗi, tài liệu): tiếng Việt có dấu
+- Code, comment, commit: tiếng Anh. Tài liệu: tiếng Việt có dấu. Chữ người dùng thấy (UI, lỗi): **cả tiếng Anh (mặc định) lẫn tiếng Việt** (quyết định 74): `tr(en, vi)` trong `web/`, `{{en|vi}}` trong HTML ✔
   (CLI in ASCII vì console PowerShell 5.1).
 
 ## 2. OOP / SOLID ở dự án này
@@ -34,7 +34,7 @@ Thêm:
 
 ## 3. Lỗi
 - Lỗi cho người dùng: `DomainError('<CODE>', params)`. Thêm mã ở `src/domain/shared/error-codes.ts` →
-  TypeScript bắt buộc thêm câu tiếng Việt (`src/i18n/error-messages-vi.ts`) và HTTP status
+  TypeScript bắt buộc thêm câu ở cả hai ngôn ngữ (`src/i18n/error-messages-en.ts`, `error-messages-vi.ts`) và HTTP status
   (`http-error-mapper.ts`) ✔. Không bao giờ `throw new Error('<câu tiếng Việt>')`.
 - Lỗi khác là bug: client nhận câu chung, chi tiết chỉ ở log server.
 - File dữ liệu của app hỏng → lỗi rõ ràng, không bao giờ coi là rỗng (sẽ bị ghi đè, mất dữ liệu).
@@ -73,7 +73,7 @@ Thêm:
 - **Mỗi feature:** plan có ma trận hành vi ↔ test, dùng đúng mẫu của từng việc, tự review trước khi báo xong: `docs/feature-workflow.md`.
 - **Khối giao diện mới:** theo `docs/design-guidelines.md`; component trong `web/<trang>/components/`, luật
   thuần trong `*-view.ts` có unit test; kịch bản trong `test/ui/`.
-- **Ô ứng dụng mới ở trang chủ:** `.app-tile data-target="<trang>"` trong `public/home.html` (cổng passkey tự áp dụng).
+- **Ô ứng dụng mới ở trang chủ:** `.app-tile data-target="<trang>"` trong `public/home.html` (hai giao diện cũ) và một dòng trong `APPS` của `web/admin-home/home-cards.ts` ("Hải đăng"); cổng passkey tự áp dụng.
 - **Trang mới có nền trời:** link `/ambient-sky.css`, khối `.bg`, `startAmbientSky(canvas, preset)`, đặt `--sky-strength`.
 
 ## 7. Git

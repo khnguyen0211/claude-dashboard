@@ -1,0 +1,22 @@
+/* "Bàn điều khiển": "Đang ngốn hạn mức" (what /usage says uses the limits), one well per period; window progress on a gauge's LCD.
+   Same markup as "Bầu trời" (accounts-usage-contributors.css); meters (.share): console-accounts.css. */
+.usage-contributors { padding: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.uc-period { min-width: 0; padding: 14px; display: flex; flex-direction: column; gap: 14px; border-radius: var(--r-well);
+  background: linear-gradient(180deg, var(--well-lo), var(--well)); box-shadow: var(--inset); }
+.uc-period .chart-head { justify-content: space-between; flex-wrap: wrap; margin-bottom: 0; }
+.uc-totals { font: 12px/1.4 var(--font-mono); color: var(--muted); white-space: nowrap; }
+.uc-tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.uc-tip { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 10px; align-items: start; }
+.uc-pct { font: 700 17px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; }
+.uc-tip-main { min-width: 0; display: grid; gap: 6px; }
+.uc-title { font: 13px/1.4 var(--font-ui); overflow-wrap: anywhere; }
+.uc-detail { font: 11.5px/1.4 var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+.uc-groups { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 14px; font: 12px/1.4 var(--font-mono); }
+.uc-groups dt { color: var(--muted); }
+.uc-groups dd { margin: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.uc-share { overflow-wrap: anywhere; }
+.gauge-progress { display: block; white-space: nowrap; }
+
+@media (max-width: 720px) {
+  .usage-contributors { grid-template-columns: minmax(0, 1fr); }
+}

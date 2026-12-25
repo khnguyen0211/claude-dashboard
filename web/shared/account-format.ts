@@ -2,7 +2,8 @@
 // dates and token counts. Pure functions (no DOM, no Lit) so they are unit-tested in Node.
 // Dates are formatted by hand: Intl vi-VN separators differ between Node and browsers, and "03-09"
 // would be ambiguous (3 Sep vs 9 Mar).
-import type { Activation, UsageLimit } from './api-types.ts';
+import type { Activation, UsageLimit, WindowProgress } from './api-types.ts';
+import { tr } from './i18n.ts';
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 const DAY_MS = 86_400_000;
@@ -35,7 +36,7 @@ export function formatDateTime(ts: number | string | Date): string {
 export function activationLabel(act: Pick<Activation, 'at'> | null | undefined, now = new Date()): string {
   if (!act?.at) return '';
   const d = new Date(act.at);
-  if (d.toDateString() === now.toDateString()) return `${clockTime(d)} hôm nay`;
+  if (d.toDateString() === now.toDateString()) return tr(`${clockTime(d)} today`, `${clockTime(d)} hôm nay`);
   return `${clockTime(d)} · ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
 }
 
@@ -43,8 +44,8 @@ export function activationLabel(act: Pick<Activation, 'at'> | null | undefined, 
 export function resetLabel(iso: string | null | undefined, now = new Date()): string {
   if (!iso) return '';
   const d = new Date(iso);
-  if (d.toDateString() === now.toDateString()) return `${clockTime(d)} hôm nay`;
-  if (d.toDateString() === new Date(now.getTime() + DAY_MS).toDateString()) return `${clockTime(d)} mai`;
+  if (d.toDateString() === now.toDateString()) return tr(`${clockTime(d)} today`, `${clockTime(d)} hôm nay`);
+  if (d.toDateString() === new Date(now.getTime() + DAY_MS).toDateString()) return tr(`${clockTime(d)} tomorrow`, `${clockTime(d)} mai`);
   return `${clockTime(d)} · ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
 }
 
@@ -56,15 +57,25 @@ export function countdownLabel(iso: string | null | undefined, now = new Date())
   const days = Math.floor(s / 86_400);
   s %= 86_400;
   const clock = `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
-  return days ? `${days} ngày ${clock}` : clock;
+  return days ? tr(`${days}d ${clock}`, `${days} ngày ${clock}`) : clock;
 }
 
 /** "Phiên hiện tại", "Tuần · mọi model", "Tuần · Opus"… (unknown labels stay as Claude wrote them). */
 export function limitLabel(l: Pick<UsageLimit, 'kind' | 'scope' | 'label'>): string {
-  const scope = l.scope && (/^all models$/i.test(l.scope) ? 'mọi model' : l.scope);
-  if (l.kind === 'session') return 'Phiên hiện tại';
-  if (l.kind === 'week') return scope ? `Tuần · ${scope}` : 'Tuần';
+  const scope = l.scope && (/^all models$/i.test(l.scope) ? tr('all models', 'mọi model') : l.scope);
+  if (l.kind === 'session') return tr('Current session', 'Phiên hiện tại');
+  if (l.kind === 'week') return scope ? tr(`Week · ${scope}`, `Tuần · ${scope}`) : tr('Week', 'Tuần');
   return l.label;
+}
+
+/** How far the window was when Claude reported it: "đã qua 0h11 / 5h", "ngày 7/7"; "" when not reported. */
+export function progressLabel(p: WindowProgress | undefined): string {
+  if (!p) return '';
+  if (p.unit === 'day') return tr(`day ${p.elapsed}/${p.total}`, `ngày ${p.elapsed}/${p.total}`);
+  return tr(
+    `${Math.floor(p.elapsed / 60)}h${pad(p.elapsed % 60)} of ${p.total / 60}h passed`,
+    `đã qua ${Math.floor(p.elapsed / 60)}h${pad(p.elapsed % 60)} / ${p.total / 60}h`,
+  );
 }
 
 export type LimitLevel = { readonly cls: '' | 'lv-warn' | 'lv-critical'; readonly icon: string; readonly text: string };
@@ -74,8 +85,8 @@ export const CRITICAL_AT = 95;
 
 /** How close a limit is to running out. */
 export function limitLevel(percent: number): LimitLevel {
-  if (percent >= CRITICAL_AT) return { cls: 'lv-critical', icon: '⛔', text: 'Sắp/đã hết' };
-  if (percent >= WARN_AT) return { cls: 'lv-warn', icon: '⚠', text: 'Gần hết' };
+  if (percent >= CRITICAL_AT) return { cls: 'lv-critical', icon: '⛔', text: tr('Nearly / already used up', 'Sắp/đã hết') };
+  if (percent >= WARN_AT) return { cls: 'lv-warn', icon: '⚠', text: tr('Nearly used up', 'Gần hết') };
   return { cls: '', icon: '', text: '' };
 }
 

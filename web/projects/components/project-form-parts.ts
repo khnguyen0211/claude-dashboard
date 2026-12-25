@@ -2,9 +2,10 @@
 // pasting a path as the fallback), colour swatches, the git-root hint. Templates only; the dialog owns the
 // state and passes callbacks.
 import { html, nothing, type TemplateResult } from 'lit';
-import type { PathInspection } from '../../shared/api-types.ts';
+import type { PathInspection, ProjectView } from '../../shared/api-types.ts';
 import type { DialogStatus } from '../../shared/dialog-status.ts';
 import { splitFolder } from '../../shared/project-format.ts';
+import { tr } from '../../shared/i18n.ts';
 
 /** The six colours of src/domain/project/project.ts (the server refuses any other). */
 export const PROJECT_COLORS = ['#c96442', '#3d6fd1', '#2f9e6e', '#8f5fd6', '#d6a12f', '#d64f7f'] as const;
@@ -45,7 +46,7 @@ export function folderField(v: FolderFieldView): TemplateResult {
         spellcheck="false"
         autocomplete="off"
         placeholder="C:\\work\\my-project"
-        aria-label="Đường dẫn thư mục"
+        aria-label="${tr('Folder path', 'Đường dẫn thư mục')}"
         .value=${v.path}
         @input=${(e: Event) => v.input((e.target as HTMLInputElement).value)}
       />`
@@ -56,24 +57,26 @@ export function folderField(v: FolderFieldView): TemplateResult {
             ><b class="one-line">${name}</b><span class="p-path one-line" title=${chosen}><bdi>${parent}</bdi></span></span
           >
           <button class="btn sm pf-browse" type="button" id="pf-browse" ?disabled=${v.browsing} @click=${v.browse}>
-            ${v.browsing ? 'Đang mở…' : 'Đổi'}
+            ${v.browsing ? tr('Opening…', 'Đang mở…') : tr('Change', 'Đổi')}
           </button>
         </div>`
       : html`<button class="pf-pick pf-browse" type="button" id="pf-browse" ?disabled=${v.browsing} @click=${v.browse}>
-          ${FOLDER_ICON}<span>${v.browsing ? 'Đang mở hộp thoại trên máy tính…' : 'Chọn thư mục…'}</span>
+          ${FOLDER_ICON}<span
+            >${v.browsing ? tr('A window is opening on the computer…', 'Đang mở hộp thoại trên máy tính…') : tr('Choose a folder…', 'Chọn thư mục…')}</span
+          >
         </button>`;
   return html`<div class="field">
     <span class="pf-label"
-      >Thư mục
-      ${v.typing ? nothing : html`<button class="link-btn" type="button" id="pf-type" @click=${v.startTyping}>Dán đường dẫn</button>`}</span
+      >${tr('Folder', 'Thư mục')}
+      ${v.typing ? nothing : html`<button class="link-btn" type="button" id="pf-type" @click=${v.startTyping}>${tr('Paste a path', 'Dán đường dẫn')}</button>`}</span
     >
     ${pick}
   </div>`;
 }
 
 const swatches = (selected: string, pick: (color: string) => void): TemplateResult =>
-  html`<div class="field" role="radiogroup" aria-label="Màu">
-    Màu
+  html`<div class="field" role="radiogroup" aria-label="${tr('Colour', 'Màu')}">
+    ${tr('Colour', 'Màu')}
     <div class="swatches">
       ${PROJECT_COLORS.map(
         (c) =>
@@ -83,7 +86,7 @@ const swatches = (selected: string, pick: (color: string) => void): TemplateResu
             role="radio"
             style="--pc:${c}"
             aria-checked=${String(c === selected)}
-            aria-label="Màu ${c}"
+            aria-label="${tr('Colour', 'Màu')} ${c}"
             @click=${() => pick(c)}
           ></button>`,
       )}
@@ -93,8 +96,8 @@ const swatches = (selected: string, pick: (color: string) => void): TemplateResu
 export const gitHint = (root: string | null | undefined, useRoot: (root: string) => void): TemplateResult | typeof nothing =>
   root
     ? html`<p class="pf-hint">
-        Nằm trong repo <code>${root}</code>
-        <button class="link-btn" type="button" @click=${() => useRoot(root)}>Dùng gốc repo</button>
+        ${tr('Inside the repo', 'Nằm trong repo')} <code>${root}</code>
+        <button class="link-btn" type="button" @click=${() => useRoot(root)}>${tr('Use the repo root', 'Dùng gốc repo')}</button>
       </p>`
     : nothing;
 
@@ -110,12 +113,12 @@ export interface DetailsView {
 /** Alias (what the card shows), colour, pin: shown once a folder is chosen (nothing to name before). */
 export const detailsFields = (v: DetailsView): TemplateResult =>
   html`<label class="field" for="pf-name"
-      >Tên gợi nhớ
+      >${tr('Name', 'Tên gợi nhớ')}
       <input
         id="pf-name"
         type="text"
         maxlength="60"
-        placeholder="Tên hiện trên thẻ"
+        placeholder="${tr('Name shown on the card', 'Tên hiện trên thẻ')}"
         .value=${v.name}
         @input=${(e: Event) => v.rename((e.target as HTMLInputElement).value)}
       />
@@ -127,7 +130,7 @@ export const detailsFields = (v: DetailsView): TemplateResult =>
         id="pf-pinned"
         .checked=${v.pinned}
         @change=${(e: Event) => v.pin((e.target as HTMLInputElement).checked)}
-      /><span>Ghim lên đầu</span></label
+      /><span>${tr('Pin to the top', 'Ghim lên đầu')}</span></label
     >`;
 
 export interface FormActionsView {
@@ -146,19 +149,31 @@ export const formActions = (v: FormActionsView): TemplateResult =>
       ${
         v.editing
           ? html`<button class="btn danger-ghost push-left" type="button" id="pf-remove" @click=${v.remove}>
-              ${v.confirmRemove ? 'Bấm lần nữa để bỏ' : 'Bỏ khỏi danh sách'}
+              ${v.confirmRemove ? tr('Press again to remove', 'Bấm lần nữa để bỏ') : tr('Remove from the list', 'Bỏ khỏi danh sách')}
             </button>`
           : nothing
       }
-      <button class="btn" type="button" id="pf-cancel" @click=${v.cancel}>Huỷ</button>
+      <button class="btn" type="button" id="pf-cancel" @click=${v.cancel}>${tr('Cancel', 'Huỷ')}</button>
       <button class="btn primary" type="button" id="pf-save" ?disabled=${!v.canSave} @click=${v.save}>
-        ${v.busy ? 'Đang lưu…' : v.editing ? 'Lưu' : 'Thêm'}
+        ${v.busy ? tr('Saving…', 'Đang lưu…') : v.editing ? tr('Save', 'Lưu') : tr('Add', 'Thêm')}
       </button>
     </div>
-    ${v.editing ? html`<p class="pf-note">Bỏ khỏi danh sách chỉ xoá shortcut. Thư mục, file và conversation không bị đụng.</p>` : nothing}`;
+    ${v.editing ? html`<p class="pf-note">${tr('Removing only deletes the shortcut. The folder, files and conversations are not touched.', 'Bỏ khỏi danh sách chỉ xoá shortcut. Thư mục, file và conversation không bị đụng.')}</p>` : nothing}`;
+
+/** What the form says when it opens: a project whose folder is gone needs a new one. */
+export const openingStatus = (project: Pick<ProjectView, 'state'> | null): DialogStatus => ({
+  text:
+    project?.state === 'missing'
+      ? tr('The folder was moved or deleted: choose the new one.', 'Thư mục đã bị dời hoặc xoá: chọn thư mục mới.')
+      : '',
+});
 
 /** Status line of a checked folder: usable, or already a project (another one than the one being edited). */
 export function inspectionStatus(r: PathInspection, editingId: string | null): DialogStatus {
-  if (r.alreadyAdded && r.alreadyAdded.id !== editingId) return { text: `Đã có trong danh sách: "${r.alreadyAdded.name}".`, kind: 'error' };
-  return { text: '✓ Thư mục dùng được', kind: 'ok' };
+  if (r.alreadyAdded && r.alreadyAdded.id !== editingId)
+    return {
+      text: tr(`Already in the list: "${r.alreadyAdded.name}".`, `Đã có trong danh sách: "${r.alreadyAdded.name}".`),
+      kind: 'error',
+    };
+  return { text: tr('✓ The folder can be used', '✓ Thư mục dùng được'), kind: 'ok' };
 }

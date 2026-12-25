@@ -39,8 +39,8 @@ export interface ConversationQueriesDeps {
   readonly turnBranching: () => boolean;
 }
 
-/** "ẩn:" typed in the search box lists hidden conversations (with or without the diacritic). */
-const HIDDEN_PREFIX = /^\s*(ẩn|an):\s*/i;
+/** "hidden:" / "ẩn:" typed in the search box lists hidden conversations (with or without the diacritic). */
+const HIDDEN_PREFIX = /^\s*(hidden|ẩn|an):\s*/i;
 
 export class ConversationQueries {
   readonly #deps: ConversationQueriesDeps;

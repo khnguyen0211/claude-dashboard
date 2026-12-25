@@ -175,6 +175,10 @@
 - Đọc `UsageLimitHistory.latest()` từ SQLite
 - Return `Record<accountId, LimitsReading>` — không gọi claude
 
+#### `GET /api/accounts/:id/limits/history`
+- `assertAllowed(state, 'readLimits')`, đọc `UsageLimitHistory.since()` 7 ngày từ SQLite (biểu đồ của "Quản trị")
+- Return `LimitsReading[]`, cũ trước — không gọi claude
+
 #### `GET /api/accounts/:id/usage`
 - **Step 1**: Xác định `projectsDir` = `~/.claude/projects/` (active account only — transcripts không có account tag)
 - **Step 2**: `assertAllowed(state, 'readTokenUsage')` — chỉ active account mới có transcripts

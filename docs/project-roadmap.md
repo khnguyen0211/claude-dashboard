@@ -3,7 +3,7 @@
 Trạng thái hiện tại và việc tiếp theo. Cập nhật khi một việc xong hoặc phát sinh (Definition of Done).
 Lịch sử chi tiết các phase refactor: `plans/02-clean-code-refactor.md`.
 
-_Cập nhật: 29/10/2026._
+_Cập nhật: 25/12/2026._
 
 ## Đã xong
 | Khi | Việc |
@@ -18,15 +18,21 @@ _Cập nhật: 29/10/2026._
 | 18/10/2026 | **Plan 04 Phase 0 (SQLite)**: `app.db` thay `accounts.json`, `session-activations.json`, `shared-memory-projects.json`, `audit.jsonl` (chuyển một lần, đã thử trên bản copy dữ liệu thật: 2/2 account, 2/2 activation, 13/13 audit khớp); lịch sử `/usage` (`GET /api/accounts/limits/latest`), cài đặt (`/api/settings`); UI giống hệt (so pixel) |
 | 20/10/2026 | **Plan 04 Phase 1 (Projects)**: bảng `projects`, `launches`; API `/api/projects*` (memory chuyển sang `/api/memory-shares/*`); trang `/manage/projects/`: thẻ project, Tiếp tục / Mới, thêm từ gợi ý, sửa / ghim / bỏ, Ctrl K, chọn PowerShell / Windows Terminal; test bấm thật + bố cục 4 độ rộng |
 | 20/10/2026 | **Chọn thư mục + tab Cấu trúc**: hộp thoại chọn thư mục Windows, gợi ý gọn, `restart.bat`; trang `/manage/projects/detail/?id=`: cây thư mục chỉ đọc, xem file, VS Code / Explorer, danh sách lọc (quyết định 43–45) |
-| 20/10/2026 | **Trang project v3** (mockup `mockups/project-detail-v3.html`): bỏ khung header, một dòng tên + một nút `▶ Tiếp tục`, cây + file cao hết màn hình, đầu cây là gốc thư mục (bỏ chip), thanh cuộn mảnh; topbar giống hệt trang Projects (thêm nút ⌨) + test vị trí topbar giữa các trang (quyết định 46) |
+| 20/10/2026 | **Trang project v3** (mockup project-detail-v3, đã gỡ 22/11/2026): bỏ khung header, một dòng tên + một nút `▶ Tiếp tục`, cây + file cao hết màn hình, đầu cây là gốc thư mục (bỏ chip), thanh cuộn mảnh; topbar giống hệt trang Projects (thêm nút ⌨) + test vị trí topbar giữa các trang (quyết định 46) |
 | 20/10/2026 | **Plan 05 Phase 1 — Xem (conversations)**: Claude Code thật 2.1.304 trả lời bảng K (test hợp đồng + fixture đã làm sạch); đọc transcript tăng dần vào index SQLite (v3), giống `/resume` (quyết định 47–51); API danh sách + ★/ẩn; trang project v4: tab Conversations / Source / Harness trong URL, khung 1200px (`[data-wide]`); probe định dạng transcript trong `doctor`; sửa bug: `claude` mở từ trong một session Claude Code không ghi transcript (biến môi trường kế thừa) |
 | 21/10/2026 | Luật 11–12 cho mọi feature (quyết định 52); plan 05 Phase 2 bỏ "Tiếp tục mới nhất" (quyết định 53) |
 | 23/10/2026 | **Plan 05 Phase 2 — Đọc và mở (conversations)**, chờ chủ dự án review: đọc lại các lượt (nhánh đang dùng, nhánh tool song song, qua mốc compact; quyết định 54, đo trên 279 transcript thật), Xem cũ hơn; ▶ Tiếp tục / ⑂ Bản sao conversation đã chọn ở thư mục Claude Code cất nó; popup đang chạy (terminal / nền); gỡ mọi chỗ đoán "mới nhất" (thẻ, Ctrl K, Accounts, `claude-switch`); ẩn dòng không tiêu đề; kiểm bằng Claude thật; đo hiệu năng §10 |
 | 25/10/2026 | `learning/`: site học Claude Code cá nhân (khái niệm, case study sample-app, cẩm nang, đọc transcript); không thuộc app |
 | 25/10/2026 | **Plan 07 Phase 1 — Cache guard**, chờ chủ dự án review: status line hiện cache ấm / nguội, hook chặn prompt khi cache nguội + session lớn (quyết định 59); kiểm bằng Claude Code 2.1.310 thật |
-| 29/10/2026 | **Plan 08 — Quản lý giao diện**: 2 giao diện ("Bầu trời", "Bàn điều khiển" theo `mockups/redesign-v3.html`) × Theo máy / Sáng / Tối, lưu trên server, áp mọi trang không nháy màu; topbar Accounts = Projects (quyết định 61–62); nút "Giao diện" trên mọi trang, tab đang mở đổi theo ngay (quyết định 63); mọi test UI chạy ở cả hai giao diện |
+| 29/10/2026 | **Plan 08 — Quản lý giao diện**: 2 giao diện ("Bầu trời", "Bàn điều khiển" theo mockup redesign-v3 (đã gỡ 22/11/2026)) × Theo máy / Sáng / Tối, lưu trên server, áp mọi trang không nháy màu; topbar Accounts = Projects (quyết định 61–62); nút "Giao diện" trên mọi trang, tab đang mở đổi theo ngay (quyết định 63); mọi test UI chạy ở cả hai giao diện |
 | 11/11/2026 | **Plan 09 — Rẽ nhánh conversation từ một lượt**, chờ chủ dự án review: "⑂ Rẽ nhánh từ đây" dưới mỗi lượt → conversation mới `1…N` + mở terminal, bản gốc giữ nguyên (Agent SDK `forkSession`, quyết định 64); bảng `turn_branches` + audit để tracking; Claude Code thật 2.1.322 trả lời K1–K7 (nhánh nhớ lượt đã giữ, không biết lượt đã bỏ); sửa luật lá của transcript (dòng tiêu đề SDK có uuid). Báo cáo: `plans/reports/turn-branch-implementation-report-2026-11-11.md` |
 | 13/11/2026 | **Chuẩn bị public** (quyết định 65–66): dữ liệu mẫu chỉ `@example.com` / `C:\Users\owner` / `sample-app`; `.gitattributes`, `.npmrc` (Node ≥ 24); README có mục Cần có + Bắt đầu nhanh; lỗi khởi động server in lý do tiếng Việt; mở terminal khi chưa cài Claude Code báo `CLAUDE_NOT_FOUND` |
+| 22/11/2026 | **Thiết kế lại UI — vòng mockup 1**: gỡ mọi mockup cũ; vòng re-structure-v1 (13 hướng, đã xoá sau khi chọn); luật mockup mới (quyết định 67) |
+| 22/11/2026 | **Thiết kế lại UI — chọn base "TTY"** (quyết định 68): sau 13 hướng, chủ dự án chọn v11 → `mockups/staging-1/v1/` |
+| 22/11/2026 | **Thiết kế lại UI — CHỐT** (quyết định 69): `mockups/staging-1/v1/` là bản đã duyệt, logo "Meter" (`mockups/staging-1/shared/brand/`), homepage = dải thời gian + launcher có bản thu nhỏ cửa sổ thật / màn khoá đồng hồ lớn; xoá các vòng mockup khác. Tiếp theo: plan + code theo bản này |
+| 12/12/2026 | **Plan 10 — Chi tiết `/usage`**, chờ chủ dự án review: sửa lỗi không đọc được hạn mức khi Claude Code đổi định dạng; hiện tiến độ phiên / tuần và mục "Đang ngốn hạn mức" (quyết định 70, `plans/10-usage-details.md`) |
+| 25/12/2026 | **Plan 11 — Giao diện "Quản trị"** (mockup v15, quyết định 71), **chờ chủ dự án review trên app thật**: nay là **giao diện mặc định** (quyết định 72); còn lại: gỡ giao diện không dùng, "Memory dùng chung" có giữ không (`plans/11-admin-ui.md` §5) |
+| 25/12/2026 | **Plan 12 — Giao diện "Hải đăng" và hai ngôn ngữ** (mockup admin-refresh-v1 v4, quyết định 73–74), **chờ chủ dự án review trên app thật**: thay da của "Quản trị", trang chủ mới có dữ liệu sau khi mở khoá, tiếng Anh mặc định + tiếng Việt cho mọi giao diện. Chưa làm: CLI hai ngôn ngữ; quyết định có gỡ hai giao diện cũ không |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 | Việc | Ghi chú |
@@ -34,7 +40,7 @@ _Cập nhật: 29/10/2026._
 | **Cache guard — Phase 2** | Switch account ghi mốc → hook coi session cũ là nguội (cache tách theo account); Harness hiện đã cài chưa. Chờ duyệt (`plans/07-cache-guard.md` §4) |
 | **Sao lưu** | Chưa có remote ngoài máy |
 | **Conversations — review Phase 2** | Chủ dự án review (`plans/05-conversations-implementation.md` §12 "Phase 2 xong"; review sâu vòng 2 ngày 24/10 sửa 2 lỗi); còn chờ quyết định: số conversation trên thẻ project (chưa có trên mockup) |
-| **Claude Code trong trang** (terminal thật trong trình duyệt) | `plans/06-web-terminal.md`, mockup `mockups/chat-v1.html`, quyết định 57–58. **Chờ chủ dự án review plan vòng cuối**, rồi Phase 0 (kiểm K9–K16, thử gõ tiếng Việt) |
+| **Claude Code trong trang** (terminal thật trong trình duyệt) | `plans/06-web-terminal.md`, mockup chat-v1 (đã gỡ 22/11/2026, còn trong git), quyết định 57–58. **Chờ chủ dự án review plan vòng cuối**, rồi Phase 0 (kiểm K9–K16, thử gõ tiếng Việt) |
 | **Harness** | Feature riêng, theo `docs/claude-code-integration.md` |
 | **Sổ tay Claude Code mới** | Chờ plan của chủ dự án (bản cũ: commit `9cb195c`) |
 | **Design system** | Gom mọi màu / bo góc / chuyển động thành token, trang mẫu UI (đã có: 2 giao diện chọn được, plan 08; còn: màu riêng trong CSS/TS của "Bầu trời", icon SVG thay ký tự ↻ ⚠ ⇄) |

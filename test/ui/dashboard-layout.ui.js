@@ -12,9 +12,25 @@ import { WIDTHS, launchBrowser, openPage } from './support/ui-browser.js';
 
 process.env.FAKE_CLAUDE_VERSION = '9.9.9 (Claude Code)'; // newer than verified: a warning only, NO banner (owner: noise)
 process.env.FAKE_CLAUDE_USAGE = [
-  'Current session: 48% used · resets 1:50pm (Asia/Ho_Chi_Minh)',
-  'Current week (all models): 91% used · resets Oct 14, 9am (Asia/Ho_Chi_Minh)',
-  'Current week (Opus): 12% used · resets Oct 14, 9am (Asia/Ho_Chi_Minh)',
+  'Current session: 48% used · 4h 59m of 5h · resets 1:50pm (Asia/Ho_Chi_Minh)',
+  'Current week (all models): 91% used · day 7 of 7 · resets Oct 14, 9am (Asia/Ho_Chi_Minh)',
+  'Current week (Opus): 12% used · day 7 of 7 · resets Oct 14, 9am (Asia/Ho_Chi_Minh)',
+  '',
+  "What's contributing to your usage?",
+  'Approximate · sessions on this machine only · shares overlap',
+  '',
+  'Last 24h · 100 requests · 2 sessions',
+  '  80%  Start fresh when you switch tasks · run /clear',
+  "  23%  Turn off skills you don't use · 22k tokens per request",
+  '  Top MCP servers: playwright 4%',
+  '',
+  'Last 7d · 9977 requests · 70 sessions',
+  '  81%  Start fresh when you switch tasks · run /clear',
+  '  28%  Check which models your subagents use · share covers whole sessions, not only subagents',
+  String.raw`  21%  Trim ~\work\a-project-with-a-rather-long-folder-name\sample-app\AGENTS.md · 5k tokens per request`,
+  '  Top skills: /ui-ux-pro-max 4%, /new-plan 3%',
+  '  Top subagents: general-purpose 8%, Explore 3%',
+  '  Top MCP servers: playwright 2%, a-server-with-a-really-long-name-to-check-wrapping 1%',
 ].join('\n');
 
 const sandbox = new Sandbox().activate();
@@ -107,6 +123,10 @@ test('typical: active + ready account, limits, shared memory project; a version 
       ),
     );
     assert.ok(painted, "today's bar of the 14-day chart is drawn");
+    assert.deepEqual(await ui.page.locator('.hero .gauge-progress').allTextContents(), ['đã qua 4h59 / 5h', 'ngày 7/7']);
+    assert.equal(await ui.page.locator('.acc-card .meter-sub', { hasText: 'đã qua 4h59 / 5h' }).count(), 1);
+    assert.deepEqual(await ui.page.locator('.uc-period .chart-head b').allTextContents(), ['24 giờ qua', '7 ngày qua']);
+    assert.equal(await ui.page.locator('.uc-tip').count(), 5);
   });
 });
 
@@ -149,7 +169,14 @@ test('limits unreadable: Claude answers /usage with an error (hero and cards say
   ]);
   process.env.FAKE_CLAUDE_FAIL = '1';
   try {
-    await atEveryWidth('limits-error', (ui) => loadDashboard(ui), expanded(['lb']));
+    await atEveryWidth(
+      'limits-error',
+      async (ui) => {
+        await loadDashboard(ui);
+        assert.equal(await ui.page.locator('.usage-contributors').count(), 0, 'the hero says why; no empty section');
+      },
+      expanded(['lb']),
+    );
   } finally {
     delete process.env.FAKE_CLAUDE_FAIL;
   }
@@ -174,6 +201,7 @@ test('figures on their way, first visit: real shapes, faded (rings, meters, char
     await ui.page.goto(`${base}/manage/`);
     await ui.page.locator('.hero .gauge.is-ghost').first().waitFor();
     await ui.page.locator('.usage .bar.is-ghost').first().waitFor();
+    await ui.page.locator('.usage-contributors .share.is-ghost').first().waitFor();
     await ui.page.locator('.acc-card .card-meters .meter.is-ghost').first().waitFor();
     assert.equal(await ui.page.locator('.hero .gauge-pct').count(), 0, 'no percent shown before Claude answers');
   });
@@ -213,6 +241,7 @@ test("figures on their way, later visit: the previous visit's real figures, dimm
       await ui.page.locator('.hero-limits.is-stale .gauge').first().waitFor();
       await ui.page.locator('.hero .updating', { hasText: 'đang cập nhật' }).waitFor();
       await ui.page.locator('.usage.is-stale .tile').first().waitFor();
+      assert.equal(await ui.page.locator('.usage-contributors').count(), 0, 'kept before this field existed: no section, no error');
       await ui.page.locator('.acc-card .card-meters.is-stale').first().waitFor();
     },
     { localStorage: lastVisit() },

@@ -2,7 +2,6 @@
 // the owner presses "Lưu". Login needs a config dir, so a hidden *draft* is created when login starts;
 // closing the popup discards it (the server deletes the draft dir), "Lưu" commits it.
 import { html, nothing, type TemplateResult } from 'lit';
-import { planLabel } from '../../shared/account-format.ts';
 import type { ApiClient } from '../../shared/api-client.ts';
 import type { AccountView } from '../../shared/api-types.ts';
 import { WiredElement } from '../../shared/light-element.ts';
@@ -10,9 +9,10 @@ import { StoreController } from '../../shared/store.ts';
 import { errorMessage, type Toast } from '../../shared/toast.ts';
 import type { DashboardState, DashboardStore } from '../dashboard-store.ts';
 import type { LoginFlows } from '../login-flows.ts';
-import { accountProfile } from './account-profile.ts';
-import { dialogStatus, type DialogStatus } from '../../shared/dialog-status.ts';
-import { loginPanel, type LoginPanelActions } from './login-panel.ts';
+import { connectLoginArea } from './connect-login-area.ts';
+import type { DialogStatus } from '../../shared/dialog-status.ts';
+import type { LoginPanelActions } from './login-panel.ts';
+import { tr } from '../../shared/i18n.ts';
 
 export interface ConnectDialogDeps {
   readonly api: ApiClient;
@@ -22,14 +22,19 @@ export interface ConnectDialogDeps {
   readonly onSaved: (accountId: string) => void;
 }
 
-const START_STATUS: DialogStatus = { text: 'Đăng nhập Claude để kết nối. Nút Lưu chỉ mở khi kết nối thành công.' };
+const START_STATUS: DialogStatus = {
+  text: tr(
+    'Log in to Claude to connect. Save opens once the account is connected.',
+    'Đăng nhập Claude để kết nối. Nút Lưu chỉ mở khi kết nối thành công.',
+  ),
+};
 
 export class ConnectAccountDialog extends WiredElement<ConnectDialogDeps> {
   #view: StoreController<DashboardState> | null = null;
   #draftId: string | null = null;
   #profile: AccountView | null = null;
   #status: DialogStatus = START_STATUS;
-  #loginButton: string | null = 'Đăng nhập Claude'; // null = hidden
+  #loginButton: string | null = tr('Log in to Claude', 'Đăng nhập Claude'); // null = hidden
   #canSave = false;
   #busy = false;
 
@@ -45,7 +50,7 @@ export class ConnectAccountDialog extends WiredElement<ConnectDialogDeps> {
     this.#draftId = null;
     this.#profile = null;
     this.#status = START_STATUS;
-    this.#loginButton = 'Đăng nhập Claude';
+    this.#loginButton = tr('Log in to Claude', 'Đăng nhập Claude');
     this.#canSave = false;
     this.requestUpdate();
     await this.updateComplete;
@@ -60,18 +65,35 @@ export class ConnectAccountDialog extends WiredElement<ConnectDialogDeps> {
     await this.#guarded(async () => {
       const s = await this.deps.api.accountStatus(id);
       if (!s.connected) {
-        this.#show({ text: 'Đăng nhập xong nhưng chưa đọc được hồ sơ Claude. Thử lại.', kind: 'error' }, 'Đăng nhập Claude');
+        this.#show(
+          {
+            text: tr(
+              'Logged in, but the Claude profile could not be read. Try again.',
+              'Đăng nhập xong nhưng chưa đọc được hồ sơ Claude. Thử lại.',
+            ),
+            kind: 'error',
+          },
+          tr('Log in to Claude', 'Đăng nhập Claude'),
+        );
         return;
       }
       this.#profile = s;
       const duplicate = (this.deps.store.state.accounts ?? []).find((a) => a.accountUuid === s.accountUuid);
       if (duplicate) {
-        const text = html`Account <b>${s.email}</b> đã có trong dashboard — không thể thêm trùng.`;
-        this.#show({ text, kind: 'error' }, 'Đăng nhập account khác');
+        const text = html`Account
+          <b>${s.email}</b>
+          ${tr('is already in the dashboard, it cannot be added twice.', 'đã có trong dashboard — không thể thêm trùng.')}`;
+        this.#show({ text, kind: 'error' }, tr('Log in with another account', 'Đăng nhập account khác'));
         return;
       }
       this.#canSave = true;
-      this.#show({ text: '✓ Kết nối thành công. Kiểm tra thông tin rồi bấm Lưu.', kind: 'ok' }, null);
+      this.#show(
+        {
+          text: tr('✓ Connected. Check the details, then press Save.', '✓ Kết nối thành công. Kiểm tra thông tin rồi bấm Lưu.'),
+          kind: 'ok',
+        },
+        null,
+      );
     });
     return true;
   }
@@ -106,7 +128,7 @@ export class ConnectAccountDialog extends WiredElement<ConnectDialogDeps> {
     const s = await this.deps.api.commitDraft(this.#draftId);
     this.#draftId = null; // committed: closing must not discard it
     this.querySelector('dialog')?.close();
-    this.deps.toast(`Đã thêm ${s.email}`);
+    this.deps.toast(tr(`Added ${s.email}`, `Đã thêm ${s.email}`));
     this.deps.onSaved(s.id);
   }
 
@@ -121,7 +143,7 @@ export class ConnectAccountDialog extends WiredElement<ConnectDialogDeps> {
 
   /** The login box's buttons inside the popup: same actions, then allow a retry. */
   #loginActions(): LoginPanelActions {
-    const retry = () => this.#show(this.#status, this.#loginButton ?? 'Đăng nhập Claude');
+    const retry = () => this.#show(this.#status, this.#loginButton ?? tr('Log in to Claude', 'Đăng nhập Claude'));
     const logins = this.deps.logins;
     return {
       submitCode: (id, code) => void this.#guarded(() => logins.submitCode(id, code)),
@@ -135,44 +157,31 @@ export class ConnectAccountDialog extends WiredElement<ConnectDialogDeps> {
     if (!state) return nothing;
     const p = this.#profile;
     const draft = this.#draftId;
-    const rows: Array<readonly [string, string]> = p
-      ? [
-          ['Tên', p.displayName || '—'],
-          ['Email', p.email ?? ''],
-          ['Gói', planLabel(p) || '—'],
-          ...(p.organizationName ? [['Tổ chức', p.organizationName] as const] : []),
-        ]
-      : [];
     return html`<dialog id="connect-dialog" class="modal" aria-labelledby="connect-title" @close=${() => void this.#discard()}>
-      <h2 id="connect-title">Kết nối account Claude</h2>
+      <h2 id="connect-title">${tr('Connect a Claude account', 'Kết nối account Claude')}</h2>
       <p class="meta">
-        Tên, email, gói được lấy từ hồ sơ Claude sau khi đăng nhập. Account chỉ xuất hiện trong dashboard khi đã kết nối và bấm Lưu.
+        ${tr('Name, email and plan come from the Claude profile after you log in. The account appears in the dashboard only once it is connected and saved.', 'Tên, email, gói được lấy từ hồ sơ Claude sau khi đăng nhập. Account chỉ xuất hiện trong dashboard khi đã kết nối và bấm Lưu.')}
       </p>
       <label class="field"
-        >Email <span class="muted">(không bắt buộc — điền sẵn ở trang đăng nhập Claude)</span>
+        >Email
+        <span class="muted"
+          >${tr('(optional, filled in on the Claude login page)', '(không bắt buộc — điền sẵn ở trang đăng nhập Claude)')}</span
+        >
         <input id="connect-email" type="email" placeholder="you@example.com" autocomplete="email" />
       </label>
-      <div class="connect-login" id="connect-login-area">
-        <div class="connect-login-head">
-          <strong>Kết nối</strong>
-          <button
-            class="btn primary"
-            type="button"
-            id="connect-login-btn"
-            ?hidden=${this.#loginButton === null}
-            @click=${() => void this.#guarded(() => this.#startLogin())}
-          >
-            ${this.#loginButton ?? ''}
-          </button>
-        </div>
-        ${dialogStatus('connect-status', this.#status)}
-        <div class="slot" id=${draft ? `login-${draft}` : nothing}>
-          ${draft ? loginPanel(draft, state.logins.get(draft), this.#loginActions()) : nothing}
-        </div>
-        <div class="sa-info connect-profile" id="connect-profile" ?hidden=${!p}>${p ? accountProfile(rows) : nothing}</div>
-      </div>
+      ${connectLoginArea({
+        draft,
+        login: draft ? state.logins.get(draft) : undefined,
+        profile: p,
+        status: this.#status,
+        button: this.#loginButton,
+        start: () => void this.#guarded(() => this.#startLogin()),
+        actions: this.#loginActions(),
+      })}
       <div class="modal-actions">
-        <button class="btn" type="button" id="connect-cancel" @click=${() => this.querySelector('dialog')?.close()}>Hủy</button>
+        <button class="btn" type="button" id="connect-cancel" @click=${() => this.querySelector('dialog')?.close()}>
+          ${tr('Cancel', 'Hủy')}
+        </button>
         <button
           class="btn primary"
           type="button"
@@ -180,7 +189,7 @@ export class ConnectAccountDialog extends WiredElement<ConnectDialogDeps> {
           ?disabled=${!this.#canSave}
           @click=${() => void this.#guarded(() => this.#save())}
         >
-          Lưu
+          ${tr('Save', 'Lưu')}
         </button>
       </div>
     </dialog>`;

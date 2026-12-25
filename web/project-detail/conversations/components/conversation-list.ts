@@ -1,4 +1,4 @@
-// <conversation-list>: left column of the Conversations tab (mockups/project-detail-v4.html) — one quiet search field
+// <conversation-list>: left column of the Conversations tab (removed mockup project-detail-v4) — one quiet search field
 // (no diacritics needed; "ẩn:" lists the hidden ones) with the ★ / ● toggles at its end, then the conversations
 // grouped by day: title, one line of facts, "Đang chạy" / ★ / source at the side. Rows that cannot be opened are
 // faded. States: first load (faded rows, never fake titles), still reading transcripts, nothing, no match, error.
@@ -9,6 +9,7 @@ import { StoreController } from '../../../shared/store.ts';
 import type { DetailState, DetailStore } from '../../detail-store.ts';
 import type { ConversationsData } from '../conversations-data.ts';
 import { conversationLabel, dayGroups, isFaded, rowMeta, sourceLabel } from '../conversation-row-view.ts';
+import { tr } from '../../../shared/i18n.ts';
 
 export interface ConversationListDeps {
   readonly store: DetailStore;
@@ -52,8 +53,9 @@ export class ConversationList extends WiredElement<ConversationListDeps> {
       <span class="ti one-line">${label}</span>
       <span class="me one-line">${rowMeta(c)}</span>
       <span class="side">
-        ${c.running ? html`<span class="p-run">Đang chạy</span>` : nothing} ${source ? html`<span class="tag">${source}</span>` : nothing}
-        ${c.starred ? html`<span class="p-pin" title="Đã đánh dấu">★</span>` : nothing}
+        ${c.running ? html`<span class="p-run">${tr('Running', 'Đang chạy')}</span>` : nothing}
+        ${source ? html`<span class="tag">${source}</span>` : nothing}
+        ${c.starred ? html`<span class="p-pin" title="${tr('Starred', 'Đã đánh dấu')}">★</span>` : nothing}
       </span>
     </button>`;
   }
@@ -66,11 +68,13 @@ export class ConversationList extends WiredElement<ConversationListDeps> {
     if (load.status === 'error') return html`<div class="conv-note is-error" role="alert">${load.message}</div>`;
     const filtered = Boolean(c.query.trim()) || c.starred || c.running;
     const reading = load.indexing
-      ? html`<div class="conv-note">Đang đọc conversation (${load.indexing.done}/${load.indexing.total})…</div>`
+      ? html`<div class="conv-note">
+          ${tr('Reading conversations (', 'Đang đọc conversation (')}${load.indexing.done}/${load.indexing.total})…
+        </div>`
       : nothing;
     // No conversation at all: the pane says it (with "▶ Mở Claude"); the list stays empty
     if (!load.items.length)
-      return html`${reading}${filtered ? html`<div class="conv-note">Không có conversation nào khớp.</div>` : nothing}`;
+      return html`${reading}${filtered ? html`<div class="conv-note">${tr('No conversation matches.', 'Không có conversation nào khớp.')}</div>` : nothing}`;
     return html`${dayGroups(load.items).map(
       (g) =>
         html`<div class="day">${g.label}</div>
@@ -98,13 +102,14 @@ export class ConversationList extends WiredElement<ConversationListDeps> {
           ${SEARCH_ICON}
           <input
             type="search"
-            placeholder="Tìm conversation"
+            placeholder="${tr('Search conversations', 'Tìm conversation')}"
             autocomplete="off"
-            aria-label="Tìm conversation (gõ ẩn: để xem conversation đã ẩn)"
+            aria-label="${tr('Search conversations (type hidden: to see the hidden ones)', 'Tìm conversation (gõ ẩn: để xem conversation đã ẩn)')}"
             .value=${c.query}
             @input=${(e: Event) => this.deps.data.search((e.target as HTMLInputElement).value)}
           />
-          ${toggle('starred', '★', 'Chỉ conversation đã đánh dấu')} ${toggle('running', '●', 'Chỉ conversation đang chạy')}
+          ${toggle('starred', '★', tr('Only starred conversations', 'Chỉ conversation đã đánh dấu'))}
+          ${toggle('running', '●', tr('Only running conversations', 'Chỉ conversation đang chạy'))}
         </label>
       </div>
       <div class="conv-list thin-scroll" role="listbox" aria-label="Conversations" aria-busy=${String(c.load.status === 'loading')}>

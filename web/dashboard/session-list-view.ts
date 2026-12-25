@@ -1,11 +1,12 @@
 // How the switch popup names each Claude Code process it will close. Pure, unit-tested in Node.
 import type { ClaudeSession } from '../shared/api-types.ts';
+import { tr } from '../shared/i18n.ts';
 
 const KIND_LABELS: Readonly<Record<string, string>> = {
   interactive: 'Session',
-  background: 'Session chạy nền',
-  'chrome-bridge': 'Cầu nối Claude in Chrome',
-  process: 'Tiến trình Claude Code',
+  background: tr('Background session', 'Session chạy nền'),
+  'chrome-bridge': tr('Claude in Chrome bridge', 'Cầu nối Claude in Chrome'),
+  process: tr('Claude Code process', 'Tiến trình Claude Code'),
 };
 
 export interface SessionRow {

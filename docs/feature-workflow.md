@@ -30,7 +30,7 @@ Feature mới dùng đúng mẫu đã có, không tự nghĩ cách khác:
 | Đọc dữ liệu | `*Queries` class trả view có kiểu (`*-view.ts`), web import bằng `import type` | `ConversationQueries` |
 | Lưu trữ | Port trong `application/ports/` + `Sqlite*` adapter chỉ dùng `SqliteDatabase`; bảng mới = migration mới + `npm run db:erd` + `erd.html` | `SqliteConversationIndex` |
 | Claude Code | Chỉ trong ACL, đổi sang khái niệm của dashboard; danh sách là JSON có version | `transcript-line-parser.ts` |
-| Lỗi cho người | `DomainError('<CODE>')` + câu tiếng Việt + HTTP status (TypeScript bắt đủ) | `CONVERSATION_NOT_FOUND` |
+| Lỗi cho người | `DomainError('<CODE>')` + câu tiếng Anh và tiếng Việt + HTTP status (TypeScript bắt đủ) | `CONVERSATION_NOT_FOUND` |
 | HTTP | Một file `*-routes.ts` mỗi khu vực, chỉ đọc input có kiểu → gọi một use case | `conversation-routes.ts` |
 | Nối dây | Composition root; khu vực mới một file `composition/*-services.ts` | `conversation-services.ts` |
 | Trang web | Lit light DOM, `WiredElement`, **một Store mỗi trang**, `*-data.ts` nạp dữ liệu, luật hiển thị thuần trong `*-view.ts` / `*-rows.ts` có unit test, nút theo `allowedActions` | `web/project-detail/` |

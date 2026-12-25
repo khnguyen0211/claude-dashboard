@@ -1,4 +1,4 @@
-// A project's page (/manage/projects/detail/?id=&tab=source), Source tab (mockups/project-detail-v4.html: the v3 tree
+// A project's page (/manage/projects/detail/?id=&tab=source), Source tab (removed mockup project-detail-v4: the v3 tree
 // and file view under the left column's head), in a real browser on the real server and API (sandbox home, a real git
 // repo): layout at every width in every state, then real clicks (card name -> page, "+ Mới", open folders, view
 // files, VS Code / Explorer, collapse). Conversations / Harness: project-conversations.ui.js. Screenshots: detail-*.png.

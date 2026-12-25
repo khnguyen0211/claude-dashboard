@@ -2,6 +2,7 @@
 // element re-renders each second (not the hero around it). Shows the reset time once it is reached.
 import { html, type TemplateResult } from 'lit';
 import { countdownLabel, resetLabel } from '../../shared/account-format.ts';
+import { tr } from '../../shared/i18n.ts';
 import { LightElement } from '../../shared/light-element.ts';
 
 export class ResetCountdown extends LightElement {
@@ -21,7 +22,7 @@ export class ResetCountdown extends LightElement {
 
   protected override render(): TemplateResult {
     const left = countdownLabel(this.at);
-    return left ? html`reset sau <b>${left}</b>` : html`reset <b>${resetLabel(this.at)}</b>`;
+    return left ? html`${tr('resets in', 'reset sau')} <b>${left}</b>` : html`${tr('resets', 'reset')} <b>${resetLabel(this.at)}</b>`;
   }
 }
 

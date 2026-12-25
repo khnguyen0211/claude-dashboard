@@ -1,6 +1,7 @@
 // The "Cấu trúc" tab's tree as rows to render, decided from what the server listed (one folder level per answer)
 // and which folders the owner opened. Pure: no DOM, no Lit, unit-tested in Node (test/unit/web/tree-rows.test.ts).
 import type { ProjectEntryView } from '../shared/api-types.ts';
+import { tr } from '../shared/i18n.ts';
 
 export type DirLoad =
   | { readonly status: 'loading' }
@@ -40,11 +41,19 @@ export function treeRows(dirs: ReadonlyMap<string, DirLoad>, expanded: ReadonlyS
     if (open) {
       rows.push(...treeRows(dirs, expanded, path, depth + 1));
       if (child?.status === 'ok' && !child.entries.length)
-        rows.push({ kind: 'note', depth: depth + 1, text: 'Thư mục trống', error: false });
+        rows.push({ kind: 'note', depth: depth + 1, text: tr('Empty folder', 'Thư mục trống'), error: false });
     }
   }
   if (load.truncated)
-    rows.push({ kind: 'note', depth, text: `… và ${load.truncated} mục nữa (mở trong Explorer để xem hết)`, error: false });
+    rows.push({
+      kind: 'note',
+      depth,
+      text: tr(
+        `… and ${load.truncated} more (open in Explorer to see them all)`,
+        `… và ${load.truncated} mục nữa (mở trong Explorer để xem hết)`,
+      ),
+      error: false,
+    });
   return rows;
 }
 

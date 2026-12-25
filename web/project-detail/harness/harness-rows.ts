@@ -1,9 +1,10 @@
-// The Harness tab (mockups/project-detail-v4.html): what Claude Code reads in the project, read-only, from data
+// The Harness tab (removed mockup project-detail-v4): what Claude Code reads in the project, read-only, from data
 // the page already has — the root listing's ClaudeSetup (CLAUDE.md / AGENTS.md… and the counts of .claude/rules,
 // skills, agents, commands, settings) and the folder listings of the Source tab (a folder opened here is opened
 // there too, the file shown is the same). Pure: no DOM, no Lit, unit-tested (test/unit/web/harness-rows.test.ts).
 import type { ClaudeSetup, ProjectEntryView } from '../../shared/api-types.ts';
 import { formatSize, type DirLoad } from '../tree-rows.ts';
+import { tr } from '../../shared/i18n.ts';
 
 export type HarnessRow =
   | { readonly kind: 'group'; readonly label: string }
@@ -37,23 +38,38 @@ export function harnessRows(claude: ClaudeSetup | null, dirs: ReadonlyMap<string
   if (!claude) return [];
   const root = entriesOf(dirs, '');
   const rows: HarnessRow[] = [];
-  if (claude.files.length) rows.push({ kind: 'group', label: 'Hướng dẫn' });
+  if (claude.files.length) rows.push({ kind: 'group', label: tr('Instructions', 'Hướng dẫn') });
   for (const name of claude.files) {
     rows.push({ kind: 'item', path: name, name, meta: size(find(root, name)?.size), dir: false, depth: 0, expanded: false });
   }
   const dir = claudeDir(dirs);
   if (!claude.folder || !dir) {
-    if (!rows.length) rows.push({ kind: 'note', text: 'Project này chưa có hướng dẫn riêng cho Claude Code (CLAUDE.md, .claude/).' });
+    if (!rows.length)
+      rows.push({
+        kind: 'note',
+        text: tr(
+          'This project has no instructions of its own for Claude Code (CLAUDE.md, .claude/).',
+          'Project này chưa có hướng dẫn riêng cho Claude Code (CLAUDE.md, .claude/).',
+        ),
+      });
     return rows;
   }
-  rows.push({ kind: 'group', label: 'Thư mục .claude' });
+  rows.push({ kind: 'group', label: tr('.claude folder', 'Thư mục .claude') });
   const inside = entriesOf(dirs, dir);
   for (const part of PARTS) {
     const count = claude.folder[part];
     const entry = find(inside, part);
     const path = count > 0 ? `${dir}/${entry?.name ?? part}` : null;
     const open = path !== null && expanded.has(path);
-    rows.push({ kind: 'item', path, name: part, meta: count > 0 ? `${count} ${part}` : 'chưa có', dir: true, depth: 0, expanded: open });
+    rows.push({
+      kind: 'item',
+      path,
+      name: part,
+      meta: count > 0 ? `${count} ${part}` : tr('none yet', 'chưa có'),
+      dir: true,
+      depth: 0,
+      expanded: open,
+    });
     if (open && path) {
       for (const e of entriesOf(dirs, path)) {
         const child = `${path}/${e.name}`;

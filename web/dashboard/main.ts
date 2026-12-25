@@ -3,22 +3,18 @@
 // slow timer that never disturbs a popup or a login in progress).
 import { ApiClient } from '../shared/api-client.ts';
 import { createToast } from '../shared/toast.ts';
-import { createAccountCommands } from './account-commands.ts';
-import type { AccountsViewDeps } from './components/accounts-view.ts';
+import { wireAccountActions } from './account-actions-wiring.ts';
 import { ActiveAccount } from './components/active-account.ts';
 import { OtherAccounts } from './components/other-accounts.ts';
 import { CompatibilityBanner } from './components/compatibility-banner.ts';
-import { ConnectAccountDialog } from './components/connect-account-dialog.ts';
-import { DeleteAccountDialog } from './components/delete-account-dialog.ts';
 import { ProjectMemoryDialog } from './components/project-memory-dialog.ts';
 import { ProjectMemorySection } from './components/project-memory-section.ts';
-import { SwitchAccountDialog } from './components/switch-account-dialog.ts';
 import { TokenUsageSection } from './components/token-usage-section.ts';
+import { UsageContributorsSection } from './components/usage-contributors-section.ts';
 import { PAGE_SKY, startAmbientSky } from '../shared/ambient-sky.ts';
 import { DashboardData } from './dashboard-data.ts';
-import { createDashboardStore, setOpen, workDir } from './dashboard-store.ts';
+import { createDashboardStore } from './dashboard-store.ts';
 import { LastKnownFiguresCache } from './last-known-figures.ts';
-import { LoginFlows } from './login-flows.ts';
 import { QuickLauncher } from '../shared/quick-launcher.ts';
 import { wireTopbar } from '../shared/page-topbar.ts';
 import { AccountChip } from '../projects/components/account-chip.ts';
@@ -40,85 +36,33 @@ const store = createDashboardStore(lastKnown.load()); // previous visit's figure
 const data = new DashboardData(api, store, lastKnown);
 const toast = createToast(element('#toast', HTMLElement));
 
-const connectDialog = element('connect-account-dialog', ConnectAccountDialog);
-const deleteDialog = element('delete-account-dialog', DeleteAccountDialog);
-const switchDialog = element('switch-account-dialog', SwitchAccountDialog);
 const memoryDialog = element('project-memory-dialog', ProjectMemoryDialog);
 const quickLauncher = element('quick-launcher', QuickLauncher); // Ctrl+K: open a project from this page too
 const settingsDialog = element('settings-dialog', SettingsDialog);
-const dialogs = [connectDialog, deleteDialog, switchDialog, memoryDialog, quickLauncher, settingsDialog];
+const dialogs = [memoryDialog, quickLauncher, settingsDialog];
 // The top bar is the Projects page's (plan 08 Q5): its account chip and "Cài đặt" read the Projects page's store
 const topbarStore = createProjectsStore();
 const topbarData = new ProjectsData(api, topbarStore);
 
-const reload = (options?: { fresh?: boolean }) => data.loadAccounts(options);
-const logins = new LoginFlows({
+const accounts = wireAccountActions({
   api,
   store,
   toast,
-  onDone: async (id) => {
-    if (!(await connectDialog.onLoginDone(id))) await reload(); // the connect popup takes its own draft over
-  },
-});
-
-const commands = createAccountCommands({
-  api,
-  toast,
-  logins,
-  workDir: () => workDir.load(), // the field in the active account's panel (account-hero.ts)
-  reload,
-  openSwitch: (a) => void switchDialog.open(a),
-  openDelete: (a) => void deleteDialog.open(a, store.state.usage.get(a.id)),
-  confirm: (question) => window.confirm(question),
+  reload: (options) => data.loadAccounts(options),
+  refreshFigures: (account) => data.refreshFigures(account),
+  onSwitched: () => void topbarData.loadAccount(),
 });
 
 element('compatibility-banner', CompatibilityBanner).init({ store });
 element('token-usage-section', TokenUsageSection).init({ store });
+element('usage-contributors-section', UsageContributorsSection).init({ store });
 startAmbientSky(element('#sky', HTMLCanvasElement), PAGE_SKY);
-const accountsDeps: AccountsViewDeps = {
-  store,
-  commands,
-  toast,
-  login: {
-    submitCode: (id, code) => void logins.submitCode(id, code).catch((err: Error) => toast(`Lỗi: ${err.message}`)),
-    cancel: (id) => void logins.cancel(id).catch((err: Error) => toast(`Lỗi: ${err.message}`)),
-    dismiss: (id) => logins.dismiss(id),
-  },
-  onConnect: () => void connectDialog.open(),
-  refreshFigures: (account) => data.refreshFigures(account),
-};
-element('active-account', ActiveAccount).init(accountsDeps);
-element('other-accounts', OtherAccounts).init(accountsDeps);
+element('active-account', ActiveAccount).init(accounts.view);
+element('other-accounts', OtherAccounts).init(accounts.view);
 element('project-memory-section', ProjectMemorySection).init({
   store,
   onEnable: () => void memoryDialog.open('enable'),
   onDisable: (root) => void memoryDialog.open('disable', root),
-});
-connectDialog.init({
-  api,
-  store,
-  toast,
-  logins,
-  onSaved: (id) => {
-    setOpen(store, id, true); // show the new account expanded
-    void reload();
-  },
-});
-deleteDialog.init({
-  api,
-  toast,
-  onDone: (id) => {
-    setOpen(store, id, false);
-    void reload();
-  },
-});
-switchDialog.init({
-  api,
-  toast,
-  onDone: () => {
-    void reload({ fresh: true });
-    void topbarData.loadAccount();
-  },
 });
 quickLauncher.init({ api, toast });
 memoryDialog.init({ api, store, toast, onDone: () => void data.loadProjects() });
@@ -133,19 +77,19 @@ store.subscribe(({ limits }) => {
   void topbarData.loadAccount();
 });
 settingsDialog.init({ api, store: topbarStore, toast });
-wireTopbar({ api, launcher: quickLauncher, settings: settingsDialog });
+wireTopbar({ api, toast, launcher: quickLauncher, settings: settingsDialog });
 
 // Auto refresh must not wipe what the owner is doing (a login, an open popup)
 const autoLoad = () => {
-  if (logins.hasActive() || dialogs.some((d) => d.isOpen())) return;
-  void reload();
+  if (accounts.busy() || dialogs.some((d) => d.isOpen())) return;
+  void data.loadAccounts();
   void data.loadProjects();
   void topbarData.loadAccount();
 };
 // Refresh when returning from the terminal window, plus a slow periodic refresh
 window.addEventListener('focus', autoLoad);
 setInterval(autoLoad, REFRESH_MS);
-void reload();
+void data.loadAccounts();
 void data.loadProjects();
 void data.loadCompatibility();
 void topbarData.loadAccount();

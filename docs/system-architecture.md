@@ -111,7 +111,7 @@ Không chỗ nào đoán "conversation mới nhất" (quyết định 53): chưa
   passkey. CSS chung: `public/theme.css` (màu, nút), `public/ambient-sky.css` (nền).
 - Trang chủ: TypeScript thường (không Lit), cổng passkey `web/home/passkey-gate.ts`; nút "Giao diện" là `<appearance-menu>` (Lit,
   `web/shared/appearance-menu.ts`, cùng component, cùng vị trí góc màn hình trên mọi trang quản lý: quyết định 63).
-- **Giao diện** (plan 08, quyết định 61): cài đặt `ui` (`sky` | `console`) + `mode` (`system` | `light` | `dark`) trong
+- **Giao diện** (plan 08, quyết định 61): cài đặt `ui` (`sky` | `console` | `admin`) + `mode` (`system` | `light` | `dark`) trong
   `app_settings`. Mỗi trang HTML đi qua `applyAppearance` (`src/interfaces/http/appearance-html.ts`, trong `transformHtml`
   của request handler): `<html data-ui data-mode>` + chỉ giữ `<link data-ui>` của giao diện đang chọn → không nháy màu,
   mỗi giao diện một bộ CSS độc lập. `public/dist/appearance-boot.js` (script thường, đầu `<head>`) đặt `data-theme` =
@@ -119,6 +119,18 @@ Không chỗ nào đoán "conversation mới nhất" (quyết định 53): chưa
   diện: POST rồi tải lại. Lưu xong, `announceAppearance` báo các tab khác qua `BroadcastChannel` (`appearance.ts`, quyết định
   63): tab khác áp màu ngay, tải lại khi giao diện đổi. Template giống nhau cho hai giao diện; chỗ markup khác thật chọn bằng
   `byUi()` (`web/shared/theme-parts.ts`, hiện có: đồng hồ hạn mức).
+- **Ngôn ngữ** (plan 12, quyết định 74) là cài đặt `language` (`en` mặc định): cùng chỗ đó server ghi `<html lang>` và chọn chữ trong `{{English|Tiếng Việt}}`; `web/`
+  đọc `<html lang>` một lần (`web/shared/i18n.ts`, `tr(en, vi)`), đổi ngôn ngữ = lưu rồi tải lại. Lỗi: `formatError(err, language)` chọn bảng trong `src/i18n/`.
+  Trang chủ đang khoá không lưu được gì: `withAskedLook` nhận `/?language=…&mode=…` (chỉ giá trị hợp lệ, chỉ trang này), mở khoá xong trình duyệt mới lưu.
+- **Trang chủ của "Hải đăng"** (`public/admin/home.html` + `web/admin-home/`): công khai như mọi trang chủ, nên khi khoá chỉ gọi `/api/auth/status`. `PasskeyGate` nhận
+  một `GateHost`: trang tự hiện "đang chờ Windows Hello" và ở lại sau khi mở; hộp thoại chỉ hiện khi có lỗi hoặc nhập mã setup. Mở xong mới nạp store, lệnh, popup
+  (cùng module với các trang quản lý). CSS dùng chung với trang chủ nằm ở `public/admin/` vì `/manage/` cần phiên.
+- **"Hải đăng"** (`ui = admin`; plan 11–12, quyết định 71, 73) có khung trang khác hẳn nên có HTML riêng `dashboard/admin/` sau **cùng địa chỉ**: `uiPage()`
+  (`src/interfaces/http/ui-pages.ts`) chọn file theo giao diện, địa chỉ chỉ nó có (`accounts/`, `usage/`) đưa giao diện khác về `/manage/`. Code
+  `web/admin/`: một entry và **một document** cho 4 trang (`main.ts`; `page-host.ts` đổi trang tại chỗ bằng `history.pushState`, giữ component đã mở; quyết định 76), một cho trang project (`project-page.ts` bọc nguyên `web/project-detail/main.ts`). Lệnh + popup
+  account nối ở `web/dashboard/account-actions-wiring.ts`, dùng chung với trang Accounts cũ. Các trang là tài liệu riêng: `tab-memory.ts` giữ danh
+  sách của trang trước trong `sessionStorage` (xoá khi khoá / hết phiên) để không nháy khung trống.
+- Lịch sử hạn mức: `GET /api/accounts/:id/limits/history` = `UsageLimitHistory.since` 7 ngày (chỉ đọc app.db, không gọi Claude).
 
 ## 7. Kiểm chứng
 | Lớp | Công cụ | Ở đâu |

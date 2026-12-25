@@ -1,4 +1,4 @@
-// <project-side-head>: head of the left column of a project's page (mockups/project-detail-v4.html) — the
+// <project-side-head>: head of the left column of a project's page (removed mockup project-detail-v4) — the
 // project's name (its folder in the title), ★ when pinned, "+ Mới" (a new conversation in a terminal, from
 // allowedActions, on every tab), then the text tabs Conversations · Source · Harness (the open one underlined,
 // its URL in the href so a middle click / Back / F5 work). Loading: a faded line; a project no longer in the
@@ -11,6 +11,7 @@ import { StoreController } from '../../shared/store.ts';
 import type { ProjectsState, ProjectsStore } from '../../projects/projects-store.ts';
 import type { DetailState, DetailStore } from '../detail-store.ts';
 import { PAGE_TABS, TAB_LABELS, searchWithTab, type PageTab } from '../page-tabs.ts';
+import { tr } from '../../shared/i18n.ts';
 
 export interface ProjectSideHeadDeps {
   readonly projects: ProjectsStore;
@@ -29,28 +30,32 @@ export class ProjectSideHead extends WiredElement<ProjectSideHeadDeps> {
   }
 
   #name(state: ProjectsState): TemplateResult {
-    const back = html`<a class="pd-back" href="/manage/projects/">Về danh sách</a>`;
+    const back = html`<a class="pd-back" href="/manage/projects/">${tr('Back to the list', 'Về danh sách')}</a>`;
     if (state.listError && !state.projects)
-      return html`<div class="pd-name" role="alert"><span class="one-line">Không tải được project: ${state.listError}</span>${back}</div>`;
+      return html`<div class="pd-name" role="alert">
+        <span class="one-line">${tr('Could not load the project:', 'Không tải được project:')} ${state.listError}</span>${back}
+      </div>`;
     if (!state.projects) return html`<div class="pd-name is-ghost" aria-hidden="true"><span class="sk ghost-line"></span></div>`;
     const p = state.projects.find((x) => x.id === this.deps.store.state.projectId);
     if (!p)
-      return html`<div class="pd-name" role="alert"><span class="one-line">Project này không còn trong danh sách.</span>${back}</div>`;
+      return html`<div class="pd-name" role="alert">
+        <span class="one-line">${tr('This project is no longer in the list.', 'Project này không còn trong danh sách.')}</span>${back}
+      </div>`;
     const opening = state.busy.has(`${p.id}:new`);
     return html`<div class="pd-name" data-project=${p.id}>
       <h1 class="one-line" title=${p.path}>${p.name}</h1>
-      ${p.pinned ? html`<span class="p-pin" title="Đã ghim">★</span>` : nothing}
+      ${p.pinned ? html`<span class="p-pin" title="${tr('Pinned', 'Đã ghim')}">★</span>` : nothing}
       ${
         canProject(p, 'launch')
           ? html`<button
               class="btn pd-new"
               type="button"
               data-cmd="new"
-              title="Mở terminal với một conversation mới"
+              title="${tr('Open a terminal with a new conversation', 'Mở terminal với một conversation mới')}"
               ?disabled=${opening}
               @click=${() => this.deps.launchNew(p)}
             >
-              ${opening ? 'Đang mở…' : '+ Mới'}
+              ${opening ? tr('Opening…', 'Đang mở…') : tr('+ New', '+ Mới')}
             </button>`
           : nothing
       }
@@ -78,7 +83,7 @@ export class ProjectSideHead extends WiredElement<ProjectSideHeadDeps> {
     if (!state || !page) return nothing;
     return html`<div class="pd-head">
       ${this.#name(state)}
-      <nav class="pd-tabs" aria-label="Phần của project">${PAGE_TABS.map((t) => this.#tab(t, page))}</nav>
+      <nav class="pd-tabs" aria-label="${tr('Parts of the project', 'Phần của project')}">${PAGE_TABS.map((t) => this.#tab(t, page))}</nav>
     </div>`;
   }
 }

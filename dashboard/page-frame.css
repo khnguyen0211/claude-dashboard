@@ -1,6 +1,6 @@
 /* Frame of every managed page (/manage/ Accounts, /manage/projects/ Projects): ambient background, glass
    surfaces, top bar (nav, account chip), buttons, banner, toast, skeletons. Visual language of the home page
-   (mockups/account-management-v1.html). Base tokens, motion tokens: /theme.css. */
+   (removed mockup account-management-v1). Base tokens, motion tokens: /theme.css. */
 :root {
   --radius-lg: 18px;
   --radius-sm: 12px;
@@ -52,7 +52,7 @@ body { --sky-strength: .5; --sky-particles: .6; }
 @media (max-width: 900px) { .home-text { display: none; } } /* tablets: the logo alone links home, so the bar stays one row */
 .home-link { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); text-decoration: none; font-size: 13px; padding: 6px 12px 6px 6px; border-radius: 999px; }
 .home-link:hover { color: var(--text); background: var(--glass); }
-.logo { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, var(--accent-2))); box-shadow: 0 6px 14px -6px var(--accent); }
+.logo { display: block; width: 32px; height: 32px; flex: none; }
 .topbar-spacer { flex: 1; }
 /* Page switch between the managed pages */
 .nav { display: inline-flex; padding: 4px; border-radius: 999px; gap: 2px; }

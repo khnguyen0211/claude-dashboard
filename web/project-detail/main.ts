@@ -1,4 +1,4 @@
-// Entry of a project's page (/manage/projects/detail/?id=<project id>&tab=…), mockups/project-detail-v4.html: the
+// Entry of a project's page (/manage/projects/detail/?id=<project id>&tab=…), removed mockup project-detail-v4: the
 // left column's head (name, "+ Mới", tabs) and three tabs — Conversations (Claude Code's conversations of the
 // folder), Source (folder tree + read-only file view), Harness (what Claude Code reads; same file view). The tab is
 // in the URL (Back / F5). Coming back to the browser tab re-lists what is shown (files change in the editor, Claude
@@ -27,6 +27,7 @@ import { createDetailStore } from './detail-store.ts';
 import { HarnessList } from './harness/components/harness-list.ts';
 import { searchWithTab, tabFromSearch, type PageTab } from './page-tabs.ts';
 import { wireTurnBranch } from './turn-branch-launch.ts';
+import { tr } from '../shared/i18n.ts';
 
 const REFRESH_MS = 30_000;
 
@@ -62,7 +63,7 @@ async function launchNew(p: ProjectView): Promise<void> {
   try {
     toast(launchedMessage(p, await api.launchProject(p.id, { mode: 'new' })));
   } catch (err) {
-    toast(`Không mở được ${p.name}: ${errorMessage(err)}`);
+    toast(tr(`Could not open ${p.name}: ${errorMessage(err)}`, `Không mở được ${p.name}: ${errorMessage(err)}`));
   } finally {
     projects.update((s) => ({ busy: new Set([...s.busy].filter((k) => k !== key)) }));
     void projectsData.loadProjects();
@@ -77,7 +78,7 @@ async function launchConversation(sessionId: string, mode: 'resume' | 'fork', if
     const r = await conversations.launch(sessionId, mode, ifRunning);
     if (r && p) toast(launchedMessage(p, r));
   } catch (err) {
-    toast(`Không mở được: ${errorMessage(err)}`);
+    toast(tr(`Could not open it: ${errorMessage(err)}`, `Không mở được: ${errorMessage(err)}`));
   } finally {
     void projectsData.loadProjects();
   }
@@ -86,7 +87,11 @@ async function launchConversation(sessionId: string, mode: 'resume' | 'fork', if
 async function open(path: string, app: 'vscode' | 'explorer'): Promise<void> {
   try {
     await api.openProjectEntry(projectId, path, app);
-    toast(app === 'vscode' ? `Đang mở ${path || 'thư mục'} trong VS Code` : 'Đã mở Explorer');
+    toast(
+      app === 'vscode'
+        ? tr(`Opening ${path || tr('folder', 'thư mục')} in VS Code`, `Đang mở ${path || tr('folder', 'thư mục')} trong VS Code`)
+        : tr('Opened Explorer', 'Đã mở Explorer'),
+    );
   } catch (err) {
     toast(errorMessage(err));
   }
@@ -98,7 +103,7 @@ async function copyPath(rel: string): Promise<void> {
   const full = rel ? `${root}\\${rel.replaceAll('/', '\\')}` : root;
   try {
     await navigator.clipboard.writeText(full);
-    toast('Đã copy đường dẫn');
+    toast(tr('Path copied', 'Đã copy đường dẫn'));
   } catch {
     toast(full); // clipboard refused: the path is at least readable
   }
@@ -166,7 +171,7 @@ element('file-view', FileView).init({ store, open: (path, app) => void open(path
 launcher.init({ api, toast, onLaunched: () => void projectsData.loadProjects() });
 settings.init({ api, store: projects, toast });
 
-wireTopbar({ api, launcher, settings });
+wireTopbar({ api, toast, launcher, settings });
 
 window.addEventListener('popstate', () => enter(tabFromSearch(location.search)));
 window.addEventListener('focus', () => {
@@ -179,6 +184,9 @@ setInterval(() => {
   if (store.state.tab === 'conversations' && document.visibilityState === 'visible' && !popupOpen()) void conversations.load(true);
 }, REFRESH_MS);
 
+// ?session=<id>: a link to one conversation (the tables of "Hải đăng", plan 11); unknown = the newest, as without it
+const linked = new URLSearchParams(location.search).get('session');
+if (linked) conversations.select(linked);
 projectsData.refresh();
 void projectsData.loadSettings();
 enter(store.state.tab);

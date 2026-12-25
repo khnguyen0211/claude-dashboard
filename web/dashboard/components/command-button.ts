@@ -9,7 +9,7 @@ export function commandButton(
   ctx: AccountRowContext,
   a: AccountView,
   id: AccountCommandId,
-  label: string,
+  label: string | TemplateResult,
   cls = '',
   title?: string,
 ): TemplateResult | typeof nothing {

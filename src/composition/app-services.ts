@@ -31,6 +31,7 @@ import { AclClaudeConfigs } from '../infrastructure/claude-code/acl-claude-confi
 import { ClaudeCliRunner } from '../infrastructure/claude-code/claude-cli-runner.ts';
 import { ClaudeCodeCommands } from '../infrastructure/claude-code/claude-code-commands.ts';
 import { currentLayout } from '../infrastructure/claude-code/claude-config-layout.ts';
+import { formatError } from '../i18n/format-error.ts';
 import { ClaudeLoginSessions } from '../infrastructure/claude-code/claude-login-sessions.ts';
 import { defaultClaudeSessionManager } from '../infrastructure/claude-code/claude-session-manager.ts';
 import { powerShellTerminalLauncher } from '../infrastructure/claude-code/claude-terminal-launcher.ts';
@@ -98,13 +99,15 @@ export function composeAppServices({
   // Any `claude` that may refresh a token is refused while a switch holds the lock (B1)
   const cli = new ClaudeCliRunner({ beforeTokenUse: () => lock.assertFree() });
   const claudeSessions = sessionManager ?? defaultClaudeSessionManager(process.env, cli);
+  const describeError = (err: unknown) => formatError(err, settings.all().language);
   const logins = new ClaudeLoginSessions({
     cli,
+    describeError,
     protectVault: (account) => VaultIdentityGuard.forAccount(account),
     afterLogin: (account) => vaults.markOnboarded(account.vaultDir),
   });
   const commands = new ClaudeCodeCommands({ cli, logins });
-  const limits = new UsageLimitsReader({ readUsageText: (account) => commands.readUsageText(account) });
+  const limits = new UsageLimitsReader({ readUsageText: (account) => commands.readUsageText(account), describeError });
   const transcripts = new TranscriptUsageReader(); // caches parsed files by (mtime, size)
   const events = new InProcessEventBus();
   const reader = new AccountReader({ accounts, configs, activations });

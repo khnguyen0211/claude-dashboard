@@ -10,6 +10,7 @@ import { commandButton } from './command-button.ts';
 import { staleKey, workDir } from '../dashboard-store.ts';
 import { extraLimit, gauge, limitsProblem, mainLimits, updatedAt } from './limit-views.ts';
 import { ghostGauges } from './loading-ghosts.ts';
+import { tr } from '../../shared/i18n.ts';
 
 function heroLimits(ctx: AccountRowContext, a: AccountView): { gauges: TemplateResult; foot: TemplateResult | null; stale: boolean } {
   const report = ctx.state.limits.get(a.id);
@@ -47,8 +48,8 @@ function refreshButton(ctx: AccountRowContext, a: AccountView): TemplateResult {
     class="mini-refresh ${busy ? 'is-busy' : ''}"
     type="button"
     data-act="refresh-figures"
-    title="Lấy số liệu mới nhất: hạn mức (/usage) và token usage"
-    aria-label="Làm mới số liệu"
+    title="${tr('Get the latest figures: limits (/usage) and token usage', 'Lấy số liệu mới nhất: hạn mức (/usage) và token usage')}"
+    aria-label="${tr('Refresh figures', 'Làm mới số liệu')}"
     ?disabled=${busy}
     @click=${() => ctx.refreshFigures(a)}
   >
@@ -70,14 +71,17 @@ const FOLDER_ICON = html`<svg
 
 /** Where "Mở Claude" / "Tiếp tục session" open the terminal (plan 08 Q5: moved here from the top bar). Kept per browser. */
 function workFolder(): TemplateResult {
-  return html`<label class="cwd hero-cwd" title="Thư mục làm việc: Mở Claude / Tiếp tục session mở terminal ở đây">
-    ${FOLDER_ICON}<span class="cwd-label">Thư mục</span>
+  return html`<label
+    class="cwd hero-cwd"
+    title="${tr('Working folder: Open Claude / Resume a session open the terminal here', 'Thư mục làm việc: Mở Claude / Tiếp tục session mở terminal ở đây')}"
+  >
+    ${FOLDER_ICON}<span class="cwd-label">${tr('Folder', 'Thư mục')}</span>
     <input
       id="cwd"
       type="text"
-      placeholder="Mặc định: home"
+      placeholder="${tr('Default: home', 'Mặc định: home')}"
       spellcheck="false"
-      aria-label="Thư mục làm việc"
+      aria-label="${tr('Working folder', 'Thư mục làm việc')}"
       .value=${workDir.load()}
       @change=${(e: Event) => workDir.save((e.target as HTMLInputElement).value)}
     />
@@ -87,19 +91,26 @@ function workFolder(): TemplateResult {
 export function accountHero(ctx: AccountRowContext, a: AccountView): TemplateResult {
   const plan = planLabel(a);
   const limits = heroLimits(ctx, a);
-  return html`<section class="hero glass rise" style="--i:2" data-account=${a.id} data-id=${a.id} aria-label="Account đang dùng">
+  return html`<section
+    class="hero glass rise"
+    style="--i:2"
+    data-account=${a.id}
+    data-id=${a.id}
+    aria-label="${tr('Account in use', 'Account đang dùng')}"
+  >
     <div class="who">
       <span class="avatar lg" aria-hidden="true">${avatarLetter(a)}</span>
       <div class="who-text">
-        <span class="eyebrow"><span class="live-dot"></span>Đang dùng cho cả máy</span>
+        <span class="eyebrow"><span class="live-dot"></span>${tr('In use on this machine', 'Đang dùng cho cả máy')}</span>
         <h2>${displayName(a)}${plan ? html`<span class="plan">${plan}</span>` : nothing}</h2>
         <div class="email">${subtitle(a)}</div>
       </div>
     </div>
     <div class="hero-limits ${limits.stale ? 'is-stale' : ''}">${limits.gauges}</div>
     <div class="hero-actions">
-      ${commandButton(ctx, a, 'run', 'Mở Claude', 'primary')} ${commandButton(ctx, a, 'continue', '↻ Tiếp tục session')}
-      ${commandButton(ctx, a, 'logout', 'Đăng xuất', 'ghost')}
+      ${commandButton(ctx, a, 'run', tr('Open Claude', 'Mở Claude'), 'primary')}
+      ${commandButton(ctx, a, 'continue', tr('↻ Resume a session', '↻ Tiếp tục session'))}
+      ${commandButton(ctx, a, 'logout', tr('Sign out', 'Đăng xuất'), 'ghost')}
     </div>
     ${workFolder()} ${limits.foot ? html`<div class="hero-foot">${limits.foot}${refreshButton(ctx, a)}</div>` : nothing}
   </section>`;
@@ -107,14 +118,14 @@ export function accountHero(ctx: AccountRowContext, a: AccountView): TemplateRes
 
 /** No account is active: ~/.claude is logged out, or logged in as an account the dashboard does not know. */
 export function emptyHero(hasAccounts: boolean): TemplateResult {
-  return html`<section class="hero glass rise is-empty" style="--i:2" aria-label="Account đang dùng">
+  return html`<section class="hero glass rise is-empty" style="--i:2" aria-label="${tr('Account in use', 'Account đang dùng')}">
     <div class="who">
       <span class="avatar lg" aria-hidden="true">?</span>
       <div class="who-text">
-        <span class="eyebrow warn">⚠ Chưa có account nào đang dùng</span>
-        <h2>~/.claude chưa đăng nhập</h2>
+        <span class="eyebrow warn">${tr('⚠ No account in use', '⚠ Chưa có account nào đang dùng')}</span>
+        <h2>${tr('~/.claude is not signed in', '~/.claude chưa đăng nhập')}</h2>
         <div class="email">
-          ${hasAccounts ? 'Chọn “⇄ Dùng account này” ở một account bên dưới để dùng cho cả máy.' : 'Bấm “+ Kết nối account” để thêm account đầu tiên.'}
+          ${hasAccounts ? tr('Press “⇄ Use this account” on an account below to use it for the whole machine.', 'Chọn “⇄ Dùng account này” ở một account bên dưới để dùng cho cả máy.') : tr('Press “+ Connect account” to add the first account.', 'Bấm “+ Kết nối account” để thêm account đầu tiên.')}
         </div>
       </div>
     </div>
@@ -122,7 +133,7 @@ export function emptyHero(hasAccounts: boolean): TemplateResult {
 }
 
 /** First load: the hero's shape, shimmering. */
-export const heroSkeleton = html`<section class="hero glass" aria-label="Đang tải">
+export const heroSkeleton = html`<section class="hero glass" aria-label="${tr('Loading', 'Đang tải')}">
   <div class="who">
     <span class="avatar lg sk"></span>
     <div class="who-text" style="flex:1">

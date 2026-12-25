@@ -1,4 +1,4 @@
-// Vietnamese wording of every DomainError code (the dashboard's user-facing language).
+// Vietnamese wording of every DomainError code (English: error-messages-en.ts).
 // `cause` is the already formatted message of the error's cause, for codes that explain another failure.
 import type { ErrorCode, ErrorParams } from '../domain/shared/error-codes.ts';
 import { describeCompatibilityIssue } from './compatibility-messages-vi.ts';
@@ -38,7 +38,8 @@ const CONVERSATION_STATE_LABELS: Readonly<Record<string, string>> = {
   'running-background': 'đang chạy nền',
 };
 
-type MessageTable = { [C in ErrorCode]: (params: ErrorParams[C], cause: string | null) => string };
+/** One message per code; the English table has the same type, so a code cannot miss either language. */
+export type MessageTable = { [C in ErrorCode]: (params: ErrorParams[C], cause: string | null) => string };
 
 const SWITCH_CHECKS: Record<ErrorParams['SWITCH_RESULT_MISMATCH']['check'], (email: string) => string> = {
   'live-not-target': () => '~/.claude không ở trạng thái đăng nhập account đích sau khi ghi',

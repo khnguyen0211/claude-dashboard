@@ -5,6 +5,7 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ProjectView } from '../../shared/api-types.ts';
 import { canProject, initials, lastUsedLabel, projectPageUrl } from '../../shared/project-format.ts';
+import { tr } from '../../shared/i18n.ts';
 
 export interface CardHandlers {
   /** A new conversation in the project's folder. */
@@ -22,13 +23,15 @@ export const ghostCard = (i: number): TemplateResult =>
   </article>`;
 
 function facts(p: ProjectView): TemplateResult {
-  if (p.state === 'missing') return html`<span class="p-warn">⚠ Không tìm thấy thư mục</span>`;
+  if (p.state === 'missing') return html`<span class="p-warn">${tr('⚠ Folder not found', '⚠ Không tìm thấy thư mục')}</span>`;
   const last = lastUsedLabel(p.lastUsedAt);
   const lastTitle = p.lastLaunch?.accountEmail
-    ? `Mở gần nhất từ dashboard bằng ${p.lastLaunch.accountEmail}`
-    : 'Lần Claude Code ghi conversation gần nhất';
-  return html`<span title=${lastTitle}>${last ? `Lần cuối ${last}` : 'Chưa mở Claude Code ở đây'}</span>
-    ${p.branch ? html`<span class="p-branch" title="Nhánh git hiện tại">⎇ ${p.branch}</span>` : nothing}`;
+    ? tr(`Last opened from the dashboard with ${p.lastLaunch.accountEmail}`, `Mở gần nhất từ dashboard bằng ${p.lastLaunch.accountEmail}`)
+    : tr('The last time Claude Code wrote a conversation', 'Lần Claude Code ghi conversation gần nhất');
+  return html`<span title=${lastTitle}
+      >${last ? tr(`Last ${last}`, `Lần cuối ${last}`) : tr('Claude Code has not run here yet', 'Chưa mở Claude Code ở đây')}</span
+    >
+    ${p.branch ? html`<span class="p-branch" title="${tr('Current git branch', 'Nhánh git hiện tại')}">⎇ ${p.branch}</span>` : nothing}`;
 }
 
 function actions(p: ProjectView, busy: ReadonlySet<string>, on: CardHandlers): TemplateResult {
@@ -37,15 +40,16 @@ function actions(p: ProjectView, busy: ReadonlySet<string>, on: CardHandlers): T
     class="btn ghost sm icon push"
     type="button"
     data-cmd="edit"
-    title="Sửa · ghim · bỏ khỏi danh sách"
-    aria-label="Sửa ${p.name}"
+    title="${tr('Edit · pin · remove from the list', 'Sửa · ghim · bỏ khỏi danh sách')}"
+    aria-label="${tr('Edit', 'Sửa')} ${p.name}"
     @click=${() => on.edit(p)}
   >
     ⋯
   </button>`;
   if (!canProject(p, 'launch')) {
     return canProject(p, 'edit')
-      ? html`<button class="btn sm" type="button" data-cmd="fix-path" @click=${() => on.edit(p)}>Sửa đường dẫn</button>${edit}`
+      ? html`<button class="btn sm" type="button" data-cmd="fix-path" @click=${() => on.edit(p)}>${tr('Fix path', 'Sửa đường dẫn')}</button
+          >${edit}`
       : edit;
   }
   // Never used here: "▶ Mở Claude"; used: "+ Mới" (to continue one, open the project and pick it)
@@ -54,14 +58,15 @@ function actions(p: ProjectView, busy: ReadonlySet<string>, on: CardHandlers): T
       type="button"
       data-cmd="new"
       ?disabled=${opening}
-      title="Conversation mới"
+      title="${tr('New conversation', 'Conversation mới')}"
       @click=${() => on.launch(p)}
     >
-      ${opening ? 'Đang mở…' : p.lastUsedAt ? '+ Mới' : '▶ Mở Claude'}</button
+      ${opening ? tr('Opening…', 'Đang mở…') : p.lastUsedAt ? tr('+ New', '+ Mới') : tr('▶ Open Claude', '▶ Mở Claude')}</button
     >${edit}`;
 }
 
-const name = (p: ProjectView) => html`${p.name}${p.pinned ? html` <span class="p-pin" title="Đã ghim">★</span>` : nothing}`;
+const name = (p: ProjectView) =>
+  html`${p.name}${p.pinned ? html` <span class="p-pin" title="${tr('Pinned', 'Đã ghim')}">★</span>` : nothing}`;
 const icon = (p: ProjectView) => {
   const shape = html`<span class="p-icon" style="--pc:${p.color}" aria-hidden="true">${initials(p.name)}</span>`;
   return canProject(p, 'browseFiles')
@@ -80,12 +85,14 @@ export function projectCard(p: ProjectView, i: number, running: number, busy: Re
       <div class="p-name">
         ${
           canProject(p, 'browseFiles')
-            ? html`<a class="p-link one-line" href=${projectPageUrl(p)} title="Xem cấu trúc project">${name(p)}</a>`
+            ? html`<a class="p-link one-line" href=${projectPageUrl(p)} title="${tr("See the project's files", 'Xem cấu trúc project')}"
+                >${name(p)}</a
+              >`
             : html`<b class="one-line">${name(p)}</b>`
         }
         <span class="p-path one-line" title=${p.path}><bdi>${p.path}</bdi></span>
       </div>
-      ${running ? html`<span class="p-run" title="${running} session Claude Code đang chạy trong thư mục này">${running}</span>` : html`<span></span>`}
+      ${running ? html`<span class="p-run" title="${running} ${tr('Claude Code sessions running in this folder', 'session Claude Code đang chạy trong thư mục này')}">${running}</span>` : html`<span></span>`}
     </div>
     <div class="p-facts">${facts(p)}</div>
     <span></span>

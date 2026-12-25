@@ -1,4 +1,4 @@
-/* Projects page (/manage/projects/), mockup v2 (mockups/project-management-v2.html). Frame, buttons, glass,
+/* Projects page (/manage/projects/), mockup v2 (removed mockup project-management-v2). Frame, buttons, glass,
    card hover (.glow-card), motion tokens: page-frame.css + /theme.css. Popups: accounts-dialogs.css (.modal).
    The top bar's account chip and the "Cài đặt" popup are every managed page's: page-frame.css.
    Checklist (design-guidelines §7): cards share one structure with actions on the bottom edge; one line per

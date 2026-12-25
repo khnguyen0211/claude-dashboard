@@ -1,4 +1,4 @@
-// A project's page v4 (mockups/project-detail-v4.html), Conversations and Harness tabs, in a real browser on the
+// A project's page v4 (removed mockup project-detail-v4), Conversations and Harness tabs, in a real browser on the
 // real server and API (sandbox home, transcripts shaped like real Claude Code 2.1.304): every state at every width
 // (screenshots test-output/ui/conv-*.png, harness-*.png) — the list, the chosen one's turns, older pages, the "running
 // elsewhere" popup — then real clicks (choose, ★, hide, "ẩn:", + Mới, ▶ Tiếp tục / ⑂ Bản sao and the popup's answers,
