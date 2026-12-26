@@ -89,7 +89,7 @@ export class MusicPlayer {
 
   /** The music was on when this tab left the page before: go on, or as soon as the browser lets it (it wants a click first). */
   resume(): void {
-    const kept = Number(sessionStorage.getItem(KEY) ?? NaN);
+    const kept = this.#kept();
     if (Number.isNaN(kept)) return;
     this.turn(true, kept);
     const wake = (): void => void this.#ctx?.resume();
@@ -124,6 +124,15 @@ export class MusicPlayer {
     if (this.#piece?.score === score) return;
     this.#piece?.leave();
     this.#piece = new Piece(this.#ctx, score, from);
+  }
+
+  /** Where the piece was; not a number = the music was off, or nobody can say. */
+  #kept(): number {
+    try {
+      return Number(sessionStorage.getItem(KEY) ?? NaN);
+    } catch {
+      return NaN; // blocked storage: silent
+    }
   }
 
   #keep(): void {
