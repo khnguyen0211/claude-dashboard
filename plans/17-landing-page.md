@@ -1,6 +1,6 @@
 # Plan 17 — Landing page trên GitHub Pages
 
-> Trạng thái: **đã code, chờ chủ dự án bật GitHub Pages và push** (26/12/2026). Quyết định 94. Mockup đã duyệt: `mockups/landing-page-v1/v1/` ("Một đêm trực").
+> Trạng thái: **đã đăng** (26/12/2026). Quyết định 94. Mockup đã duyệt: `mockups/landing-page-v1/v1/` ("Một đêm trực").
 
 ## 0. Phạm vi
 Một trang giới thiệu công khai, tĩnh, EN (mặc định) và VI, ở `https://khnguyen0211.github.io/claude-dashboard/`. Trang độc lập với app: app chạy cục bộ không phục vụ nó, nó không gọi API nào.

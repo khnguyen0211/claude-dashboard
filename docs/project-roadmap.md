@@ -43,7 +43,7 @@ _Cập nhật: 25/12/2026._
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 
-> **Landing page** (plan 17): code xong 26/12/2026, chờ chủ dự án bật GitHub Pages (Settings → Pages → GitHub Actions) và push.
+> **Landing page** (plan 17): đã đăng 26/12/2026 ở https://khnguyen0211.github.io/claude-dashboard/
 | Việc | Ghi chú |
 |---|---|
 | **Cache guard — phần còn lại của Phase 2** | Đã làm: guard biết account đã đổi (plan 16). Còn: nhắc khi hạn mức phiên ≥ 85%, hộp thoại switch hiện số token mỗi session phải ghi lại (`plans/07-cache-guard.md` §7: 1a, 2b). Chờ duyệt |

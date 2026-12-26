@@ -179,7 +179,7 @@ node scripts/cache-guard/install-cache-guard.mjs --uninstall  # gỡ đúng ph�
 
 ## Landing page
 
-Trang giới thiệu công khai, tĩnh, EN / VI: **https://khnguyen0211.github.io/claude-dashboard/** (sau khi bật GitHub Pages, xem `docs/deployment-guide.md`). Không thuộc app chạy trên máy bạn và không gọi API nào.
+Trang giới thiệu công khai, tĩnh, EN / VI: **https://khnguyen0211.github.io/claude-dashboard/** (cách đăng: `docs/deployment-guide.md`). Không thuộc app chạy trên máy bạn và không gọi API nào.
 
 ```powershell
 npm run build:landing   # ra landing/dist/, bấm đúp index.html để xem
