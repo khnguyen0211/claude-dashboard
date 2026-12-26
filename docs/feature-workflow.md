@@ -26,7 +26,7 @@ Nội dung bắt buộc:
 | Phase / bước | Mỗi bước nêu "xong khi" = test nào xanh; chủ dự án review cuối mỗi phase |
 
 Trong lúc làm:
-- Thiết kế đổi (một kết quả thật khác dự kiến, một lỗi tìm thấy) → **sửa plan cùng commit** (ghi "khác dự kiến" và lý do).
+- Thiết kế đổi (một kết quả thật khác dự kiến, một lỗi tìm thấy) → **sửa plan ngay lúc đó** (plan chỉ nằm trên máy chủ dự án, không commit: quyết định 102) (ghi "khác dự kiến" và lý do).
 - Mỗi dòng của ma trận phải có test thật trong repo trước khi báo xong; hành vi mới phát sinh thì thêm dòng + test.
 - Bug: test đỏ trước, rồi sửa (`AGENTS.md`). Test chập chờn = tìm nguyên nhân (đo, ghi log), không chạy lại cho xanh.
 - **Lỗi tìm thấy → tìm mọi chỗ cùng kiểu** (grep cả repo) rồi sửa hết trong cùng đợt; máy kiểm được thì thêm vào `test/unit/project/static-gates.test.ts`

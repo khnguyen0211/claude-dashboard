@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { NOTES, inAbsentNotes } from '../../support/source-files.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'test-output', '.tmp-real-claude']);
@@ -83,12 +84,21 @@ test('every repo path the docs mention exists (docs follow the code: Definition 
   const missing: string[] = [];
   for (const doc of AGENT_DOCS) {
     for (const ref of repoPathsIn(fs.readFileSync(path.join(ROOT, doc), 'utf8'))) {
-      if (generated.test(ref)) continue;
+      if (generated.test(ref) || inAbsentNotes(ref)) continue;
       const found = ref.includes('/') ? existing.has(ref) || dirs.has(ref.endsWith('/') ? ref : `${ref}/`) : basenames.has(ref);
       if (!found) missing.push(`${doc}: ${ref}`);
     }
   }
   assert.deepEqual(missing, []);
+});
+
+test('the owner’s working notes stay out of git, and the README sends nobody to them', () => {
+  const ignored = fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8').split(/\r?\n/);
+  const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+  for (const folder of NOTES) {
+    assert.ok(ignored.includes(`/${folder}/`), folder);
+    assert.ok(!readme.includes(`${folder}/`), folder);
+  }
 });
 
 test('rule 9: no Vietnamese text thrown as a plain Error in src/ (people get DomainError + src/i18n)', () => {

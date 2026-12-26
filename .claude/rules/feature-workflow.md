@@ -23,7 +23,7 @@ The owner does not want to repeat these. They hold for EVERY feature (AGENTS.md 
   `DomainError` chain; wiring = `composition/*-services.ts`. Reuse helpers; never add a second way.
 - **Plan ↔ test**:
   - The plan has a behaviour ↔ test matrix (test file per row), and the tests match it.
-  - A design change updates the plan in the same commit.
+  - A design change updates the plan at once (plans stay on this machine, never in a commit: decision 102).
   - Bugs: red test first. Flaky test: find the cause.
 - **Before "done"**: the self-review of `docs/feature-workflow.md` §3, reported to the owner (what was checked, what is unsure).
 - **Shell trap**: text with `\` (regex, Windows paths, `\n`) is written with Edit / Write, never heredoc / `node -e` / sed. It

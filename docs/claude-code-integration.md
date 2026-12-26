@@ -68,7 +68,7 @@ dependency-cruiser không kiểm được vì nó loại các dependency vào `n
    system prompt, memory, email); grep tên user và `@` trước khi commit.
 5. Code: ACL (đọc / ghi + đổi sang khái niệm của dashboard) → domain (luật, thuần) → use case → API → UI.
 6. Test: parser / adapter trên fixture thật, test hợp đồng với Claude thật, guard từ vựng xanh.
-7. Docs: `docs/decisions.md` (hành vi mirror Claude Code), README "Độ chính xác dữ liệu" (nguồn + độ tin cậy).
+7. Docs: `docs/decisions.md` (hành vi mirror Claude Code), `docs/user-guide.md` § "Độ chính xác dữ liệu" (nguồn + độ tin cậy).
 
 ## Bẫy đã gặp khi chạy Claude Code thật
 - Thư mục chưa trust → kẹt hộp thoại trust; thư mục trong repo → `CLAUDE.md` `@AGENTS.md` bị coi là import ngoài → kẹt hộp thoại.

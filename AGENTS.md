@@ -2,7 +2,7 @@
 
 Entry point for every coding agent (Claude Code imports this file from `CLAUDE.md`; Codex, Cursor,
 Copilot… read it directly). Keep it under 200 lines: details live in `docs/`, read them when the task
-touches their topic. Code, comments, console, scripts, CLI in English only (decision 91); docs in Vietnamese; pages in BOTH English (default) and Vietnamese (decision 74).
+touches their topic. Code, comments, console, scripts, CLI in English only (decision 91); docs in Vietnamese, `README.md` in English (decision 102); pages in BOTH English (default) and Vietnamese (decision 74).
 
 ## What this is
 A local, single-owner web app (Windows, Node 24) to run several Claude Code accounts on one machine:
@@ -47,7 +47,7 @@ Vision, users, non-goals: `docs/project-overview-pdr.md`.
    columns of the plan's matrix (`docs/feature-workflow.md` §1), checked by `test/unit/project/plan-matrix.test.ts`.
 
 ## How to work here
-- **Before planning**: read `README.md` (what the app does) and the doc for your area:
+- **Before planning**: read `README.md` (what the app is), `docs/user-guide.md` (what it does, page by page) and the doc for your area:
   | Task touches | Read first |
   |---|---|
   | UI, pages, CSS, loading states | `docs/design-guidelines.md` + `mockups/CLAUDE.md` (main UI "Hải đăng" / Lighthouse = `mockups/admin-refresh-v1/v4/`, decision 73) |
@@ -67,11 +67,13 @@ Vision, users, non-goals: `docs/project-overview-pdr.md`.
   **Before any mockup read `mockups/review-log.md`**: the owner's verdicts so far and what to AVOID (safe SaaS layouts, warm/"AI" palettes, reskins of a liked option).
   **The top bar (nav, account chip, buttons) is identical on every managed page and never
   moves**; a change to one page never changes the top bar, the `.page` frame or other pages (`docs/design-guidelines.md` §5).
+- **The owner's working notes stay out of git** (decision 102): `plans/`, `mockups/`, `handoffs/`, `learning/` are on this machine only. Write and
+  read them as before, never commit them (no `git add -f`), never link to them from `README.md`.
 - **Work directly in this folder** (decision 93): read, edit, experiment and run every test here. Never clone, copy or snapshot
   the project somewhere else (scratchpad, Temp, `git worktree`…), not even for a review or to spare a running server: after
   `npm run test:ui` rebuilt the bundle, tell the owner to restart it (`restart.bat`). Only exception: the evals (decision 100).
 - **The owner may have `npm run dev` open on the real data**: every file you save in `src/` runs there at once. Look first (`node …
-  scripts/dev.mjs` in the process list); then save a schema change or anything that runs at startup only once it is whole and tested.
+  scripts/build/dev.mjs` in the process list); then save a schema change or anything that runs at startup only once it is whole and tested.
 - **Test first for bugs**: reproduce with a failing test, then fix. Never weaken a test or a layout rule to get green.
 - **Small modules**: < 200 lines per file (checked), one responsibility, kebab-case descriptive names.
 
@@ -86,7 +88,7 @@ Vision, users, non-goals: `docs/project-overview-pdr.md`.
    it on a sandbox and reported as evidence.
 4. Docs updated in the same change when you changed: architecture → `docs/system-architecture.md`;
    a decision → `docs/decisions.md`; status/plan → `docs/project-roadmap.md`; files → `docs/codebase-summary.md`;
-   user-visible feature → `README.md`. `npm test` fails if a doc points to a file that does not exist.
+   user-visible feature → `docs/user-guide.md`, and `README.md` when it changes what the app offers. `npm test` fails if a doc points to a file that does not exist.
 5. Every row of the plan's behaviour ↔ test matrix has a real test; the self-review of `docs/feature-workflow.md` §3 is done.
 6. Report to the owner in Vietnamese: what changed, how it was verified (and what was NOT), what is left / open questions.
 

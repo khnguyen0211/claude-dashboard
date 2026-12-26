@@ -4,7 +4,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['node_modules/', 'dashboard/dist/', 'public/dist/', 'landing/dist/', '.tmp-real-claude/', 'coverage/', 'test-output/', 'mockups/**/kit/'] },
+  { ignores: ['node_modules/', 'dashboard/dist/', 'public/dist/', 'landing/dist/', '.tmp-real-claude/', 'coverage/', 'test-output/', 'plans/', 'mockups/', 'handoffs/', 'learning/'] },
   {
     files: ['**/*.{js,mjs,ts}'],
     extends: [js.configs.recommended],
@@ -17,13 +17,11 @@ export default tseslint.config(
     },
   },
   // Server, CLI, tests: Node
-  { files: ['server.js', 'src/**', 'scripts/**', 'test/**', '.claude/hooks/**', '*.config.js', 'learning/tools/**'], languageOptions: { globals: globals.node } },
+  { files: ['server.js', 'src/**', 'scripts/**', 'test/**', '.claude/hooks/**', '*.config.js'], languageOptions: { globals: globals.node } },
   // UI tests: Node, plus code that runs inside the browser page (page.evaluate)
   { files: ['test/ui/**'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   // Pages: browser
-  { files: ['dashboard/**', 'public/**', 'web/**', 'learning/assets/**'], languageOptions: { globals: { ...globals.browser, SimpleWebAuthnBrowser: 'readonly' } } },
-  // Mockups (decision 67): static prototypes opened from file://, classic <script>s that share globals across files
-  { files: ['mockups/**/*.js'], languageOptions: { sourceType: 'script', globals: globals.browser }, rules: { 'no-undef': 'off' } },
+  { files: ['dashboard/**', 'public/**', 'web/**'], languageOptions: { globals: { ...globals.browser, SimpleWebAuthnBrowser: 'readonly' } } },
   // Skills handed to other projects: browser starters, Node checkers
   { files: ['.claude/skills/**'], languageOptions: { globals: { ...globals.browser, ...globals.node } } },
   // TypeScript: only erasable syntax (Node strips types), type-only imports marked as such

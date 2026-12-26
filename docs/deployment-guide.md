@@ -60,7 +60,7 @@ npm start        # hoặc: node scripts/claude-switch.mjs doctor
 
 ## Dữ liệu của app
 `%LOCALAPPDATA%\claude-account-dashboard` (server in đường dẫn lúc khởi động). Danh sách file và ý nghĩa:
-`README.md` § "Dữ liệu trên máy". Xoá `passkeys.json` rồi restart = đăng ký lại passkey.
+`docs/user-guide.md` § "Dữ liệu trên máy". Xoá `passkeys.json` rồi restart = đăng ký lại passkey.
 
 ## Landing page trên GitHub Pages
 App chỉ chạy trên máy chủ dự án; **chỉ landing page** được đăng công khai (quyết định 94, `plans/17-landing-page.md`).

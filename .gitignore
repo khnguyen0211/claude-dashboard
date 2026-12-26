@@ -1,13 +1,30 @@
+# Dependencies
 node_modules/
-# Registered passkey public keys (machine-specific)
-data/
-# Local account list
-accounts.json
-# Throwaway workspaces of test/real-claude (inside a trusted folder, removed after each run)
-.tmp-real-claude/
-test-output/
-# Generated browser bundle (npm run build)
+
+# Generated: npm run build, npm run build:landing, tests
 dashboard/dist/
 public/dist/
-# Generated landing page (npm run build:landing; published by .github/workflows/landing.yml)
 landing/dist/
+test-output/
+coverage/
+.tmp-real-claude/
+
+# Data and secrets of this machine
+data/
+accounts.json
+.env
+.env.*
+*.log
+.claude/settings.local.json
+
+# The owner's working notes: on this machine only (decision 102)
+/plans/
+/mockups/
+/handoffs/
+/learning/
+
+# Editors and systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

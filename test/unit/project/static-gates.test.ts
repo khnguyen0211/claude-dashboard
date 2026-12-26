@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, exists, sourceFiles, type SourceFile } from '../../support/source-files.ts';
+import { exists, inAbsentNotes, ROOT, type SourceFile, sourceFiles } from '../../support/source-files.ts';
 
 const APP = sourceFiles(['src', 'web'], ['.ts']);
 const RUNS = [
@@ -75,7 +75,7 @@ const comments = ({ path: name, text }: SourceFile) =>
 const missing = (files: readonly SourceFile[]) =>
   files.flatMap((f) =>
     (comments(f).match(NAMED_FILE) ?? [])
-      .filter((named) => !/\/dist\/|\*/.test(named) && !exists(named))
+      .filter((named) => !/\/dist\/|\*/.test(named) && !exists(named) && !inAbsentNotes(named))
       .map((named) => `${f.path}: ${named}`),
   );
 

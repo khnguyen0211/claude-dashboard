@@ -27,3 +27,15 @@ export const sourceFiles = (folders: readonly string[], extensions: readonly str
     .map((f) => ({ path: path.relative(ROOT, f).replace(/\\/g, '/'), text: fs.readFileSync(f, 'utf8') }));
 
 export const exists = (rel: string): boolean => fs.existsSync(path.join(ROOT, rel));
+
+/** The owner's working notes: only on the owner's machine, never in git (decision 102). */
+export const NOTES = ['plans', 'mockups', 'handoffs', 'learning'];
+
+/** The files of every plan (docs/feature-workflow.md), named in the docs without their folder. */
+const PLAN_FILES = ['requirements.md', 'design.md', 'tasks.md'];
+
+/** A path in notes this copy of the project does not have: nobody can say whether it exists. */
+export const inAbsentNotes = (rel: string): boolean => {
+  const top = PLAN_FILES.includes(rel) ? 'plans' : (rel.split('/')[0] ?? '');
+  return NOTES.includes(top) && !exists(top);
+};

@@ -92,7 +92,7 @@ SDK thiếu / đổi → `TurnBranchSupport.unavailable` → bỏ `turnBranch` k
 Không chỗ nào đoán "conversation mới nhất" (quyết định 53): chưa biết sid thì chạy `claude --resume` (picker của Claude Code).
 
 ## 5. Dữ liệu
-- Trạng thái của app ở `%LOCALAPPDATA%\claude-account-dashboard` (ngoài OneDrive). Danh sách chi tiết: `README.md`
+- Trạng thái của app ở `%LOCALAPPDATA%\claude-account-dashboard` (ngoài OneDrive). Danh sách chi tiết: `docs/user-guide.md`
   § "Dữ liệu trên máy". File hỏng → lỗi rõ ràng, không bao giờ coi là rỗng.
 - **SQLite `app.db`** (plan 04 Phase 0): account, activation, lịch sử `/usage`, audit, cài đặt,
   project, lịch sử mở (v2), index conversation (cache của transcript) + ★/ẩn (v3; xoá theo transcript, quyết định 49). `node:sqlite` (không thêm thư viện), chỉ được import trong

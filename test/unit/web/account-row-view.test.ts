@@ -68,7 +68,7 @@ test('an unknown command is an error, not a silent terminal; a command registers
 
 test('the subtitle line', () => {
   assert.equal(subtitle(view('ready')), 'a@b.c', 'personal org ("<email>\'s Organization") left out');
-  assert.equal(subtitle(view('ready', { organizationName: 'Hiptech' })), 'a@b.c · Hiptech');
+  assert.equal(subtitle(view('ready', { organizationName: 'Acme' })), 'a@b.c · Acme');
 });
 
 test('formats: plan, activation time, reset time, tokens', () => {

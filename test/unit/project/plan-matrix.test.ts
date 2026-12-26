@@ -43,20 +43,23 @@ function gaps(design: string, isThere: (file: string) => boolean): string[] {
   });
 }
 
-const plans = fs
-  .readdirSync(path.join(ROOT, 'plans'), { withFileTypes: true })
+const plans = (exists('plans') ? fs.readdirSync(path.join(ROOT, 'plans'), { withFileTypes: true }) : [])
   .filter((e) => e.isDirectory() && Number(/^(\d+)-/.exec(e.name)?.[1]) >= 18)
   .map((e) => e.name);
 
-test('every plan has its three files, and its matrix answers the five questions with tests that exist', () => {
-  assert.ok(plans.length >= 2);
-  const problems = plans.flatMap((plan) => {
-    const missing = ['requirements.md', 'design.md', 'tasks.md'].filter((f) => !exists(`plans/${plan}/${f}`));
-    if (missing.length) return missing.map((f) => `${plan}: ${f} is missing`);
-    return gaps(fs.readFileSync(path.join(ROOT, 'plans', plan, 'design.md'), 'utf8'), exists).map((gap) => `${plan}: ${gap}`);
-  });
-  assert.deepEqual(problems, []);
-});
+test(
+  'every plan has its three files, and its matrix answers the five questions with tests that exist',
+  { skip: !exists('plans') && 'the plans are on the owner’s machine only (decision 102)' },
+  () => {
+    assert.ok(plans.length >= 2);
+    const problems = plans.flatMap((plan) => {
+      const missing = ['requirements.md', 'design.md', 'tasks.md'].filter((f) => !exists(`plans/${plan}/${f}`));
+      if (missing.length) return missing.map((f) => `${plan}: ${f} is missing`);
+      return gaps(fs.readFileSync(path.join(ROOT, 'plans', plan, 'design.md'), 'utf8'), exists).map((gap) => `${plan}: ${gap}`);
+    });
+    assert.deepEqual(problems, []);
+  },
+);
 
 test('what it must catch: no matrix, an empty answer, "KAD" without a reason, a test that is not there', () => {
   const head = `| Mã | ${QUESTIONS.join(' | ')} | Test |\n|---|---|---|---|---|---|---|\n`;
