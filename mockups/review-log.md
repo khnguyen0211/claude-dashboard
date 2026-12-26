@@ -95,3 +95,4 @@ một điều trong mục "Tránh" là làm lại từ đầu. Vòng mới: thê
 | 25/12/2026 | theme-music-v1 · v1 | **CHỌN.** Ba bài mẫu trình duyệt tự tạo: "rất hay, hãy follow theo cách này", nhưng nhẹ nhàng, êm ả để tập trung làm việc, không phải nhạc để nghe hay để quẩy (quyết định 85) |
 | 26/12/2026 | landing-page-v1 (vòng mới) | Yêu cầu landing page để quảng cáo, đẹp hơn UI của app chứ không tệ hơn, đúng vibe, 3 bản, EN / VI: v1 Một đêm trực, v2 Quần đảo, v3 Thấu kính |
 | 26/12/2026 | landing-page-v1 · v1 Một đêm trực | **CHỌN.** "Tôi thấy V1 là ổn áp nhất. Giờ apply vào project chính", deploy bằng GitHub Pages (quyết định 94) |
+| 26/12/2026 | landing page thật | "2 cards phía dưới bị cắt một đoạn… Mọi thứ nên được show rõ trên 1 khung hình"; cần chuẩn trên các màn hình laptop, PC phổ biến. Rút ra: kiểm theo **chiều cao cửa sổ thật** (đã trừ khung trình duyệt), không theo độ phân giải màn hình |

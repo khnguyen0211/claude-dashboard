@@ -33,6 +33,9 @@ h3 { font-size: clamp(24px, 2vw, 32px); line-height: 1.2; letter-spacing: -.018e
   .js [data-words] .w { display: inline-block; opacity: 0; translate: 0 .36em; transition: opacity .7s ease, translate .9s var(--ease); transition-delay: calc(var(--w) * 45ms + var(--late, 0ms)); } .js [data-words].is-in .w { opacity: 1; translate: 0 0; }
   .js [data-arrive] { opacity: 0; translate: 0 18px; transition: opacity .8s var(--late, 0ms) ease, translate .9s var(--late, 0ms) var(--ease); } .js [data-arrive].is-in { opacity: 1; translate: 0 0; }
 }
+/* A big screen (2560 and wider): everything a step larger, on a wider sheet */
+@media (min-width: 2200px) { :root { --wide: 1840px; } body { font-size: 19px; } h1 { font-size: 104px; } h2 { font-size: 74px; } h3 { font-size: 36px; } .bar nav a, .brand { font-size: 17px; } .key { min-height: 60px; padding-inline: 32px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media (max-width: 1080px) { .bar nav { display: none; } .bar .seg button { height: 44px; min-width: 44px; line-height: 44px; } .bar .seg { padding: 2px; } .bar .icon-btn { --h: 48px; height: 48px; } }
+@media (max-width: 380px) { .brand { gap: 8px; } .bar .wrap { gap: 5px; } .bar .seg button { min-width: 40px; } .bar .lk-lang { margin: 0; } }
 @media (max-width: 640px) { body { font-size: 16.5px; } .bar .wrap { height: 64px; } .brand { gap: 10px; } .brand b { width: min-content; min-width: 118px; font-size: 14.5px; line-height: 1.2; white-space: normal; } .key { width: 100%; } }

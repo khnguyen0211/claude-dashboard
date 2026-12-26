@@ -9,7 +9,7 @@ import type { Theme } from '../../shared/appearance-modes.ts';
 import type { Stand } from './stands.ts';
 import { WatchFrame } from './watch-frame.ts';
 import { LAY_SHADER, WATCH_SHADER } from './watch-shader.ts';
-import { horizonOf, watchUniforms, type TallFit, type WatchMoment } from './watch-uniforms.ts';
+import { horizonOf, watchUniforms, type Room, type WatchMoment } from './watch-uniforms.ts';
 
 const [WHOLE, STILL, WATER] = [0, 1, 2];
 const WATER_UNIT = 0;
@@ -64,9 +64,9 @@ export class WatchStage {
     return this.#calm.matches;
   }
 
-  frame(host: HTMLElement, stand: Stand, tall?: TallFit): WatchFrame {
+  frame(host: HTMLElement, stand: Stand, measure?: () => Room): WatchFrame {
     const moves = (): boolean => this.#ready && !this.calm && !document.hidden;
-    const frame = new WatchFrame(host, stand, { wake: () => this.#wake(), moves, ...(tall && { tall }) });
+    const frame = new WatchFrame(host, stand, { wake: () => this.#wake(), moves, ...(measure && { measure }) });
     this.#frames.push(frame);
     return frame;
   }
@@ -112,7 +112,7 @@ export class WatchStage {
 
   #moment(frame: WatchFrame): WatchMoment {
     const [w, h] = frame.box;
-    return { stand: frame.stand, aspect: w / h, tall: frame.tall, theme: themeNow(), look: frame.look };
+    return { stand: frame.stand, aspect: w / h, room: frame.room, theme: themeNow(), look: frame.look };
   }
 
   #uniforms(frame: WatchFrame) {

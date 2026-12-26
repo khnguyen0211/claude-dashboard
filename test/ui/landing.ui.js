@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { buildLanding } from '../../scripts/build-landing.mjs';
+import { auditLayout } from './support/layout-audit.js';
 import { WIDTHS, launchBrowser, openPage } from './support/ui-browser.js';
 
 let browser;
@@ -62,6 +63,63 @@ for (const [language, mode] of [
     );
     const failures = results.filter((r) => r.status === 'rejected').map((r) => r.reason.message);
     if (failures.length) throw new Error(failures.join('\n'));
+  });
+
+// What is left of common screens under the tabs, the address and the bookmarks, at 100-150%; windows snapped to half; tablets and phones.
+// The owner's own window on 26/12/2026: 1382 x 637.
+const WINDOWS = [
+  ...[[1280, 585], [1366, 625], [1382, 637], [1440, 760], [1512, 830], [1522, 698], [1536, 720], [1600, 760], [1680, 900], [1920, 940]],
+  ...[[2560, 1290], [3440, 1290], [960, 940], [1024, 640], [1093, 520], [1280, 1290], [1180, 820], [1024, 1300]],
+  ...[[820, 1180], [768, 1024], [683, 625], [430, 932], [390, 844], [360, 740], [844, 390]],
+];
+for (const language of ['en', 'vi'])
+  test(`${language}: on every common screen each picture is whole in one window: the opening with both cards, a chapter with its screen, the seasons with their keys`, async () => {
+    const found = [];
+    await on(language, async (page, ui) => {
+      for (const [width, height] of WINDOWS) {
+        await ui.setWidth({ width, height });
+        // A window as low as a phone on its side scrolls; from 560px on nothing is cut
+        const cut = await page.evaluate(async () => {
+          const narrow = matchMedia('(max-width: 900px)').matches;
+          const low = innerHeight < 560;
+          const box = (s) => document.querySelector(s).getBoundingClientRect();
+          const frames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+          const out = [];
+          const inside = (what, r, top = 0) => {
+            if (r.top < top - 1 || r.bottom > innerHeight - 8) out.push(`${what}: ${Math.round(r.top)}..${Math.round(r.bottom)} of ${innerHeight}`);
+          };
+          const bar = box('.bar').height;
+          scrollTo({ top: 0, behavior: 'instant' });
+          await frames();
+          if (!low) inside('the words of the opening', narrow ? box('.keys') : box('.opening-text'), bar);
+          if (!low && !narrow) inside('the cards', box('.dock'), box('.keys').bottom);
+          const wide = Math.max(...[...document.querySelectorAll('.opening h1 .w, .opening-text p')].map((el) => el.getBoundingClientRect().right));
+          if (!narrow && wide > innerWidth * 0.62) out.push(`the words reach the tower: ${Math.round(wide)} of ${innerWidth}`);
+          if (!narrow && !low) for (const [i, chapter] of [...document.querySelectorAll('.chapter')].entries()) {
+            chapter.scrollIntoView({ block: 'center', behavior: 'instant' });
+            await frames();
+            await new Promise((done) => setTimeout(done, 60));
+            inside(`the screen of chapter ${i + 1}`, box('.screens .is-now > *'), box('.sky-clock').bottom);
+          }
+          document.querySelector('#seasons').scrollIntoView({ behavior: 'instant' });
+          await frames();
+          if (!low) inside('the words of the seasons', box('.seasons-text'), bar);
+          if (!low) inside('the keys of the seasons', box('.season-bar'), box('.seasons-text').bottom);
+          return out;
+        });
+        // Each chapter's screen by itself keeps the layout rules too (on a wide window: the others hide it only there)
+        for (let i = 0; width > 900 && i < 5; i++) {
+          await page.evaluate((n) => document.querySelectorAll('.chapter')[n].scrollIntoView({ block: 'center', behavior: 'instant' }), i);
+          await page.locator(`.screens .screen:nth-child(${i + 1}).is-now`).waitFor();
+          cut.push(...(await page.evaluate(auditLayout)).map((c) => `chapter ${i + 1}: ${c}`));
+        }
+        // From the top: further down the picture of the night stands still and the words pass under it on purpose
+        await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+        cut.push(...(await page.evaluate(auditLayout)));
+        found.push(...cut.map((c) => `${width}x${height} ${c}`));
+      }
+    });
+    assert.deepEqual(found, []);
   });
 
 test('"Use" hands the machine over: the other account is in the card, the one before is among the others', () =>

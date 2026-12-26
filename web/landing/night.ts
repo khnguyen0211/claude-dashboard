@@ -2,8 +2,8 @@
 // shown. On a narrow window each screen stands under its own words instead of in the picture.
 import { NIGHT, clockOf } from './scene/stands.ts';
 import type { WatchFrame } from './scene/watch-frame.ts';
+import { NARROW } from './rooms.ts';
 
-const NARROW = '(max-width: 900px)';
 const TRAVEL_MS = 2600;
 
 export function startNight(section: HTMLElement, frame: WatchFrame): void {

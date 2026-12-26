@@ -6,7 +6,7 @@
 .sky-clock { position: absolute; z-index: 1; left: clamp(22px, 2.6vw, 44px); top: clamp(14px, 2vw, 32px); font-size: clamp(54px, 5.6vw, 98px); font-weight: 500; line-height: 1.1; letter-spacing: -.045em; color: #fff; }
 .screens { position: absolute; z-index: 1; inset: auto clamp(18px, 2.2vw, 36px) clamp(18px, 2.2vw, 36px); display: grid; align-items: end; }
 .screen .sheet, .screen .terminal { box-shadow: 0 24px 60px -30px rgb(3 14 30 / .8); }
-.hello { display: inline-flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 26px 0 22px; border-radius: 13px; font-weight: 600; white-space: nowrap; background: var(--lamp); color: var(--on-lamp); } .hello .ic { width: 26px; height: 26px; }
+.hello { display: inline-flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 26px 0 22px; border-radius: 13px; font-weight: 600; white-space: nowrap; background: var(--lamp); color: var(--on-lamp); } .hello .ic { width: 26px; height: 26px; } @media (max-width: 400px) { .hello { padding: 0 14px 0 12px; gap: 9px; font-size: 15.5px; } }
 @media (min-width: 901px) {
   .js .chapter:not(.is-now) { opacity: .34; }
   .screens .screen { grid-area: 1 / 1; width: min(100%, 580px); visibility: hidden; opacity: 0; translate: 0 26px; transition: opacity .35s, translate .5s var(--ease), visibility 0s .35s; } .screens .screen.is-now { visibility: visible; opacity: 1; translate: 0 0; transition: opacity .7s .7s, translate .9s .7s var(--ease), visibility 0s; }

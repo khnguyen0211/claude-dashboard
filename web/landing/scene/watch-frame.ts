@@ -4,7 +4,7 @@ import { fullLook, mixLooks, type FullLook } from '../../admin/scene/scenery-loo
 import { glide } from '../../admin/scene/scene-values.ts';
 import type { Scenery } from '../../scenery/scenery.ts';
 import type { Stand } from './stands.ts';
-import type { TallFit } from './watch-uniforms.ts';
+import type { Room } from './watch-uniforms.ts';
 
 interface Track {
   readonly key: keyof Stand;
@@ -20,7 +20,8 @@ export class WatchFrame {
   readonly host: HTMLElement;
   readonly canvas = document.createElement('canvas');
   readonly pen = this.canvas.getContext('2d', { alpha: false });
-  readonly tall: TallFit | undefined;
+  /** What is free of words and cards in it, measured again with every size; none = the stand's own view. */
+  room: Room | undefined;
   readonly #wake: () => void;
   readonly #moves: () => boolean;
   #stand: Stand;
@@ -39,16 +40,20 @@ export class WatchFrame {
   constructor(
     host: HTMLElement,
     stand: Stand,
-    deps: { readonly wake: () => void; readonly moves: () => boolean; readonly tall?: TallFit },
+    deps: { readonly wake: () => void; readonly moves: () => boolean; readonly measure?: () => Room },
   ) {
     this.host = host;
     this.#stand = stand;
     this.#wake = deps.wake;
     this.#moves = deps.moves;
-    this.tall = deps.tall;
     this.canvas.setAttribute('aria-hidden', 'true');
     host.prepend(this.canvas);
-    new ResizeObserver(() => this.touch()).observe(host);
+    const measure = (): void => {
+      this.room = deps.measure?.();
+      this.touch();
+    };
+    new ResizeObserver(measure).observe(host);
+    void document.fonts.ready.then(measure);
     new IntersectionObserver(([e]) => {
       this.seen = Boolean(e?.isIntersecting);
       if (this.seen) this.touch();

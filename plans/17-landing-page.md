@@ -29,9 +29,10 @@ Ngoài phạm vi: form liên hệ, đo lượt xem, tên miền riêng, tải b�
 | 1 | Build ra hai trang EN / VI, đủ chữ, không sót `{{`, mọi file được nhắc tới đều có, không gọi ra ngoài | `test/unit/project/landing-build.test.ts` |
 | 2 | Mọi chữ Việt có chữ Anh bên cạnh | `test/unit/project/ui-languages.test.ts` |
 | 3 | Shader của app đổi thì báo ngay, không vẽ sai lặng lẽ | `test/unit/web/landing-scene.test.ts` |
-| 4 | Ngọn tháp và hòn đảo không bị mép khung cắt ở mọi khổ; trăng không bị cắt | `test/unit/web/landing-scene.test.ts` |
+| 4 | Ngọn tháp và hòn đảo luôn nằm trọn trong phần trống giữa chữ, thanh trên và thẻ (đo từ trang: `web/landing/rooms.ts`); trăng không bị cắt | `test/unit/web/landing-scene.test.ts` |
 | 5 | Đồng hồ của "một đêm" đúng giờ từng chương, qua nửa đêm | `test/unit/web/landing-scene.test.ts` |
 | 6 | Bố cục 4 khổ × 2 ngôn ngữ, sáng / tối | `test/ui/landing.ui.js` |
+| 6b | **Mỗi cảnh trọn trong một khung hình** trên 25 cỡ cửa sổ thật (laptop, PC, 2K, siêu rộng, chia đôi màn hình, máy tính bảng, điện thoại): màn mở đầu đủ hai thẻ, từng chương đủ màn hình, phần mùa đủ hàng phím; chữ không chạm tháp | `test/ui/landing.ui.js` |
 | 7 | "Use" đổi account trong thẻ; đổi ngôn ngữ sang đúng trang; sáng / tối được nhớ | `test/ui/landing.ui.js` |
 | 8 | Chương nào thì màn hình và giờ đó; chọn mùa thì cảnh đổi | `test/ui/landing.ui.js` |
 | 9 | File CSS và module dưới 200 dòng | `test/unit/project/project-guardrails.test.ts` |

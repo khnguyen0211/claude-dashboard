@@ -11,6 +11,7 @@ import { keepMode } from './kept-mode.ts';
 import { startNight } from './night.ts';
 import { CLOSE, NIGHT, OPENING, REST, SEASON } from './scene/stands.ts';
 import { WatchStage } from './scene/watch-stage.ts';
+import { roomIn } from './rooms.ts';
 import { startSeasons } from './seasons.ts';
 
 const LIGHT_MS = 3600;
@@ -26,6 +27,7 @@ function need<T extends HTMLElement = HTMLElement>(selector: string): T {
   return el;
 }
 
+const bar = need('.bar');
 const hours = () => (root.dataset['theme'] === 'dark' ? { opening: OPENING.hour, season: SEASON.hour } : MORNING);
 
 const stage = new WatchStage(() => {
@@ -36,18 +38,20 @@ const stage = new WatchStage(() => {
 const opening = stage.frame(
   need('#opening-scene'),
   { ...OPENING, z: OPENING.z + 1.7, hour: hours().opening - 0.5, open: 0, turn: REST - 1 },
-  { shore: 0.27, roof: 0.57 },
+  () => roomIn(need('.opening'), { bar, under: need('.keys'), over: need('.dock') }),
 );
 const night = stage.frame(need('#night-scene'), NIGHT[0] ?? OPENING);
-const season = stage.frame(need('#season-scene'), { ...SEASON, hour: hours().season }, { shore: 0.24, roof: 0.57 });
-stage.frame(need('#close-scene'), CLOSE, { shore: 0.2, roof: 0.6 });
+const season = stage.frame(need('#season-scene'), { ...SEASON, hour: hours().season }, () =>
+  roomIn(need('#seasons'), { bar, under: need('.seasons-text'), over: need('.season-bar') }),
+);
+stage.frame(need('#close-scene'), CLOSE, () => roomIn(need('.close'), { under: need('.close .key'), over: need('.legal') }));
 
 startAccountCards(need('#card-now'), need('#card-others'), () => opening.turnOnce(REST, HAND_OVER_MS));
 startNight(need('#night'), night);
 const otherAir = startSeasons(need('#season-keys'), season);
 startCopyKey(need('#copy-install'), need('#install-code'));
 startArrivals();
-startBar(need('.bar'));
+startBar(bar);
 
 need<LookKeys>('look-keys').init({
   // Each language is a page of its own; the reader stays at the same part

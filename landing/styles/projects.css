@@ -12,5 +12,6 @@
   .js .branch path { stroke-dashoffset: 1; } .js .branch.is-in path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s .3s var(--ease); } .js .branch.is-in .new { transition: stroke-dashoffset .9s 1.5s var(--ease); }
   .js .branch .is-new { opacity: 0; } .js .branch.is-in .is-new { opacity: 1; transition: opacity .5s 1.9s; } .js .branch.is-in .is-new + .is-new { transition-delay: 2.2s; } .js .branch.is-in .is-past { opacity: .5; transition: opacity .6s 1.6s; }
 }
+@media (max-width: 1240px) { .cache .terminal { font-size: 12.5px; } }
 @media (max-width: 900px) { .pair-top, .more, .cache { grid-template-columns: minmax(0, 1fr); } .cache { gap: 20px; } }
 @media (max-width: 640px) { .table { padding: 4px 14px 8px; } .group code { display: none; } .group b { flex: 1; } .row { grid-template-columns: 10px minmax(0, 1fr) auto; } .row :is(code, time) { display: none; } }
