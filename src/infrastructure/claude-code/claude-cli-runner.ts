@@ -92,8 +92,9 @@ export class ClaudeCliRunner {
       let stdout = '';
       let stderr = '';
       proc.stdin?.end();
-      proc.stdout?.on('data', (chunk) => (stdout += chunk));
-      proc.stderr?.on('data', (chunk) => (stderr = (stderr + chunk).slice(-MAX_STDERR_CHARS)));
+      // setEncoding: a character may be cut between two pieces
+      proc.stdout?.setEncoding('utf8').on('data', (text: string) => (stdout += text));
+      proc.stderr?.setEncoding('utf8').on('data', (text: string) => (stderr = (stderr + text).slice(-MAX_STDERR_CHARS)));
       const timer = setTimeout(() => {
         killProcessTree(proc);
         reject(new DomainError('CLAUDE_TIMEOUT', { seconds: Math.round(timeoutMs / 1000) }));

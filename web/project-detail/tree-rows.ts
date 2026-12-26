@@ -57,9 +57,9 @@ export function treeRows(dirs: ReadonlyMap<string, DirLoad>, expanded: ReadonlyS
   return rows;
 }
 
-/** 830 -> "830 B", 1736 -> "1,7 KB", 41200 -> "40 KB", 3.2 MB -> "3,2 MB" (Vietnamese decimal comma). */
+/** 830 -> "830 B", 1736 -> "1.7 KB" ("1,7 KB" in Vietnamese), 41200 -> "40 KB". */
 export function formatSize(bytes: number): string {
-  const unit = (n: number, u: string) => `${(n < 10 ? n.toFixed(1) : Math.round(n).toString()).replace('.', ',')} ${u}`;
+  const unit = (n: number, u: string) => `${(n < 10 ? n.toFixed(1) : Math.round(n).toString()).replace('.', tr('.', ','))} ${u}`;
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return unit(bytes / 1024, 'KB');
   return unit(bytes / 1024 / 1024, 'MB');

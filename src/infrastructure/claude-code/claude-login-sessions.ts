@@ -67,12 +67,12 @@ export class ClaudeLoginSessions implements ClaudeLogins {
     const s: LoginSession = { proc, status: 'waiting', url: null, output: '', startedAt: Date.now(), error: null };
     this.#sessions.set(account.id, s);
 
-    const onData = (chunk: Buffer) => {
-      s.output = (s.output + chunk.toString()).slice(-MAX_OUTPUT_CHARS);
+    const onData = (text: string) => {
+      s.output = (s.output + text).slice(-MAX_OUTPUT_CHARS);
       s.url ??= URL_RE.exec(s.output)?.[0] ?? null;
     };
-    proc.stdout?.on('data', onData);
-    proc.stderr?.on('data', onData);
+    proc.stdout?.setEncoding('utf8').on('data', onData);
+    proc.stderr?.setEncoding('utf8').on('data', onData);
     const timer = setTimeout(() => {
       s.error = this.#describe(new DomainError('LOGIN_TIMEOUT', { minutes: LOGIN_TIMEOUT_MINUTES }));
       killProcessTree(proc);

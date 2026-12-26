@@ -136,6 +136,31 @@ test('Windows Hello refused: the reason and "try again" in the dialog; a locked 
   });
 });
 
+test('B2: the server cannot be reached: said so, never "set up the first passkey"; the same key works once it is back', async () => {
+  app.auth.authenticated = false;
+  await on('/', async (ui, page) => {
+    await fakeHello(page, app);
+    await open(page);
+    const refuse = (r) => r.abort('connectionrefused');
+    await page.route('**/api/auth/status', refuse);
+    await page.locator('#unlock').click();
+    await page.locator('#gate[open] .gate-status.error', { hasText: 'Không kết nối được server' }).waitFor();
+    assert.equal(await page.locator('#setup-code').isVisible(), false);
+    for (const width of [1366, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      ui.errors.length = 0; // the refused request is the scenario
+      await ui.check(`home-unreachable-${width}`);
+    }
+    await page.unroute('**/api/auth/status', refuse);
+    await page.locator('#gate-go').click();
+    await page.locator('#unlock.is-asking').waitFor();
+    assert.equal(await page.locator('#gate[open]').count(), 0);
+    await page.evaluate(() => window.answerHello());
+    await page.locator('lighthouse-scene[lit]').waitFor();
+    ui.errors.length = 0;
+  });
+});
+
 test('first time on this machine: the setup code is asked for', async () => {
   app.auth.authenticated = false;
   await on('/', async (ui, page) => {

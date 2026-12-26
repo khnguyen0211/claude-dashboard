@@ -9,6 +9,8 @@ const account = await import('../../../web/shared/account-format.ts');
 const project = await import('../../../web/shared/project-format.ts');
 const { dayGroups, rowTime } = await import('../../../web/project-detail/conversations/conversation-row-view.ts');
 const { sessionTime } = await import('../../../web/admin/sessions-view.ts');
+const { stateText } = await import('../../../web/dashboard/account-row-view.ts');
+const { formatSize } = await import('../../../web/project-detail/tree-rows.ts');
 const { chartTicks, limitChart } = await import('../../../web/admin/limit-chart-view.ts');
 
 const NOW = new Date(2026, 11, 25, 14, 0);
@@ -46,4 +48,12 @@ test('the week chart names its days', () => {
 test('counts: one, many', () => {
   assert.equal(plural(1, 'account'), '1 account');
   assert.equal(plural(3, 'account'), '3 accounts');
+});
+
+test('B12: a connected account says so; sizes use the English decimal point', () => {
+  assert.deepEqual([stateText({ state: 'ready' }), stateText({ state: 'active' })], ['Connected', 'Connected']);
+  assert.deepEqual(
+    [formatSize(830), formatSize(1736), formatSize(41200), formatSize(3.2 * 1024 * 1024)],
+    ['830 B', '1.7 KB', '40 KB', '3.2 MB'],
+  );
 });

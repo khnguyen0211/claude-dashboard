@@ -20,6 +20,11 @@ export interface LegacyMergeResult {
 export interface LegacyConfigMerge {
   /** Not merged yet AND holds data worth merging (a token-only vault does not count). */
   hasUnmergedData(vaultDir: string): boolean;
+  /**
+   * Notes that a vault has nothing of its own to merge, before the owner's folders are linked into it: afterwards it would look
+   * like one that does. Nothing happens when it does have some.
+   */
+  settleEmpty(vaultDir: string): void;
   /** Merges every vault not merged yet and marks it, so each is merged at most once. */
   mergePending(vaults: readonly LegacyVault[], log: (line: string) => void): LegacyMergeResult[];
 }

@@ -25,6 +25,8 @@ interface FakeTranscript {
 
 export class FakeTranscripts implements TranscriptStore {
   readerVersion = 1;
+  /** False = the folder of transcripts is gone or cannot be read. */
+  readable = true;
   readonly files = new Map<string, FakeTranscript>(); // by file path
   readonly reads: Array<{ file: string; from: number }> = [];
 
@@ -52,6 +54,9 @@ export class FakeTranscripts implements TranscriptStore {
   }
   exists(file: string) {
     return this.files.has(file);
+  }
+  available() {
+    return this.readable;
   }
   /** Every line is on the active branch here (branches are the real adapter's business, tested on its own). */
   async readPage(file: string, before: number | null, size: number): Promise<TranscriptPage> {
@@ -85,6 +90,9 @@ export class MemoryConversationIndex implements ConversationIndex {
       .filter((c) => c.homeCwdKey === folderKey || c.homeCwdKey?.startsWith(`${folderKey}/`))
       .filter((c) => searchText(c.summary).includes(search))
       .sort((a, b) => (b.summary.lastActivityAt ?? '').localeCompare(a.summary.lastActivityAt ?? ''));
+  }
+  files() {
+    return [...this.rows.values()].map((c) => ({ sessionId: c.summary.sessionId, file: c.file }));
   }
   save(c: IndexedConversation) {
     this.rows.set(c.summary.sessionId, c);

@@ -96,6 +96,11 @@ export class FsLegacyConfigMerge implements LegacyConfigMerge {
     return this.#isPending(vaultDir) && holdsMergeableData(vaultDir);
   }
 
+  settleEmpty(vaultDir: string): void {
+    if (!this.#isPending(vaultDir) || holdsMergeableData(vaultDir)) return;
+    writeJsonAtomic(path.join(vaultDir, MERGED_MARKER), { mergedAt: this.#now().toISOString(), nothingToMerge: true });
+  }
+
   mergePending(vaults: readonly LegacyVault[], log: (line: string) => void): LegacyMergeResult[] {
     const results: LegacyMergeResult[] = [];
     for (const { accountId, vaultDir, label } of vaults) {

@@ -45,7 +45,7 @@ function setup() {
     accounts: new LaunchAccounts({
       owner: () => reader.configOwner(),
       reader,
-      legacy: { hasUnmergedData: () => unmerged },
+      legacy: { hasUnmergedData: () => unmerged, settleEmpty: () => {} },
       workspaces: {
         prepare: (vault, id) => {
           trace.push(`prepare ${id} in ${vault.dir} ${held ? 'locked' : 'UNLOCKED'}, opened ${launcher.opened.length}`);

@@ -10,11 +10,11 @@ import { loadKnownFigures } from './admin-data.ts';
 import { wireKeys } from './admin-keys.ts';
 import { createAdminStore } from './admin-store.ts';
 import { AdminSide } from './components/admin-side.ts';
-import { endTabMemory, recallTab, rememberTab } from './tab-memory.ts';
+import { endTabMemory, leaveLocked, recallTab, rememberTab } from './tab-memory.ts';
 
 const REFRESH_MS = 60_000;
 
-const api = new ApiClient();
+const api = new ApiClient({ onUnauthorized: leaveLocked });
 const accounts = createDashboardStore(new LastKnownFiguresCache().load());
 const projects = createProjectsStore();
 const stores = { accounts, projects, admin: createAdminStore() };

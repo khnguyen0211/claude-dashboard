@@ -32,7 +32,7 @@ export function badgeOf(a: Pick<AccountView, 'state'>): Badge {
 
 /** "State" in the delete popup. */
 export function stateText(a: Pick<AccountView, 'state'>): string {
-  return a.state === 'active' || a.state === 'ready' ? tr('Connecting', 'Đang kết nối') : badgeOf(a).text;
+  return a.state === 'active' || a.state === 'ready' ? tr('Connected', 'Đang kết nối') : badgeOf(a).text;
 }
 
 /** Name shown everywhere: Claude display name, else email. */

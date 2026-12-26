@@ -11,12 +11,13 @@ const NEWLINE = 0x0a;
 
 /**
  * Calls `visit` for each complete line from byte `from` on, with the byte it starts at and its length in bytes (without
- * the newline); resolves with the byte right after the last newline.
+ * the newline); resolves with the byte right after the last newline. `tail` gets the piece after it, if any.
  */
 export async function readCompleteLines(
   file: string,
   from: number,
   visit: (line: string, offset: number, bytes: number) => void,
+  tail: (piece: string) => void = () => {},
 ): Promise<number> {
   const stream = fs.createReadStream(file, { start: from, highWaterMark: CHUNK_BYTES });
   let pending: Buffer = Buffer.alloc(0);
@@ -37,5 +38,6 @@ export async function readCompleteLines(
       await new Promise((resolve) => setImmediate(resolve));
     }
   }
+  if (pending.length) tail(pending.toString('utf8'));
   return consumed;
 }

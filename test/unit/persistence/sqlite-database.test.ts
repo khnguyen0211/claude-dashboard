@@ -2,6 +2,7 @@
 // transactions are all-or-nothing, foreign keys are enforced, the file is released on close (Windows).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -112,4 +113,28 @@ test('the app schema applies on an empty file and its partial unique index ignor
   db.run(insert, ['a', '~/.claude-a', 0, 'u-1', 1]);
   db.run(insert, ['acc-1', '~/.claude-acc-1', 1, 'u-1', 2]); // a draft logged in as an existing account: allowed
   assert.throws(() => db.run(insert, ['b', '~/.claude-b', 0, 'u-1', 3]), /UNIQUE/);
+});
+
+/** Opens `file` in `count` processes at the same moment; the exit code of each (0 = it could). */
+async function openTogether(file: string, count: number): Promise<(number | null)[]> {
+  const from = (rel: string) => JSON.stringify(new URL(`../../../src/infrastructure/persistence/sqlite/${rel}`, import.meta.url).href);
+  const at = Date.now() + 1200;
+  const program = `
+    const [{ SqliteDatabase }, { MIGRATIONS }] = await Promise.all([import(${from('sqlite-database.ts')}), import(${from('migrations.ts')})]);
+    while (Date.now() < ${at});
+    const db = SqliteDatabase.open(${JSON.stringify(file)}, MIGRATIONS);
+    if (db.schemaVersion !== MIGRATIONS.length) process.exit(3);
+    db.close();`;
+  const run = () =>
+    new Promise<number | null>((resolve) =>
+      spawn(process.execPath, ['--input-type=module', '-e', program], { stdio: 'ignore' }).on('exit', resolve),
+    );
+  return Promise.all(Array.from({ length: count }, run));
+}
+
+test('B11: the server and the CLI open the file at the same moment, new or just upgraded: both can', async (t) => {
+  const old = tempDb(t);
+  SqliteDatabase.open(old, MIGRATIONS.slice(0, 3)).close();
+  const [created, upgraded] = await Promise.all([openTogether(tempDb(t), 6), openTogether(old, 6)]);
+  assert.deepEqual([created, upgraded], [Array(6).fill(0), Array(6).fill(0)]);
 });

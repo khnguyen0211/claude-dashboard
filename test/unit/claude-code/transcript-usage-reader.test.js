@@ -61,3 +61,18 @@ test('concurrent reads of one folder share a single run (startup warm-up + first
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('B5: U+2028 inside an answer does not cut its line in two; a line still being written waits', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'usage-ls-'));
+  try {
+    fs.mkdirSync(path.join(dir, 'proj'));
+    const odd = (id, text) => line({ requestId: id, message: { id, model: 'm', content: [{ type: 'text', text }], usage: { output_tokens: 5 } } });
+    const file = path.join(dir, 'proj', 'a.jsonl');
+    fs.writeFileSync(file, [odd('m1', 'one\u2028two\u2029three\u0085four'), odd('m2', 'plain'), odd('m3', 'half').slice(0, 60)].join('\n'));
+    assert.deepEqual((await scanUsageEntries(dir)).map((e) => e.key).sort(), ['m1:m1', 'm2:m2']);
+    fs.appendFileSync(file, `${odd('m3', 'half').slice(60)}\n`);
+    assert.equal((await scanUsageEntries(dir)).length, 3);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

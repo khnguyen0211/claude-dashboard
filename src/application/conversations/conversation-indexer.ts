@@ -3,7 +3,8 @@
 //   - a grown file is read from where the last read stopped; a shrunk one (rewritten) from the start
 //   - a file read by an older reader (the parser changed, e.g. for a new Claude Code format) is read again
 //   - a session /cd moved to another folder's storage is read again at its new place (same id, decision 49)
-//   - a transcript Claude Code deleted takes its row and the owner's marks with it (decision 49)
+//   - a transcript Claude Code deleted takes its row and the owner's marks with it (decision 49), also when its project left the
+//     list meanwhile (looked for when every project is refreshed). Not while the folder of transcripts cannot be read
 // Runs are single-flight: refreshing a project while the same one (or every project) is being refreshed
 // shares that run; refreshing every project starts after the single-project runs already going.
 // Progress { done, total } is what the list shows as "Reading…".
@@ -72,10 +73,19 @@ export class ConversationIndexer {
         this.#progress.delete(project.id);
       }
     }
+    if (!projectId) this.#forgetGone(this.#deps.index.files());
+  }
+
+  #forgetGone(rows: readonly { readonly sessionId: string; readonly file: string }[]): void {
+    const { transcripts, index, marks } = this.#deps;
+    const missing = rows.filter((r) => !transcripts.exists(r.file)).map((r) => r.sessionId);
+    if (missing.length === 0 || !transcripts.available()) return;
+    index.remove(missing);
+    marks.remove(missing);
   }
 
   async #refreshProject(project: Project): Promise<void> {
-    const { folders, transcripts, index, marks } = this.#deps;
+    const { folders, transcripts, index } = this.#deps;
     const files = await transcripts.list(project.path);
     const progress = { done: 0, total: files.length };
     this.#progress.set(project.id, progress);
@@ -85,12 +95,8 @@ export class ConversationIndexer {
       await this.#indexFile(project, file);
       progress.done++;
     }
-    const gone = index
-      .under(folders.keyOf(project.path))
-      .filter((c) => !seen.has(c.summary.sessionId) && !transcripts.exists(c.file))
-      .map((c) => c.summary.sessionId);
-    index.remove(gone);
-    marks.remove(gone);
+    const unseen = index.under(folders.keyOf(project.path)).filter((c) => !seen.has(c.summary.sessionId));
+    this.#forgetGone(unseen.map((c) => ({ sessionId: c.summary.sessionId, file: c.file })));
   }
 
   async #indexFile(project: Project, file: TranscriptFile): Promise<void> {

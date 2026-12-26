@@ -98,13 +98,20 @@ export class PasskeyService {
   }
 
   async verifyRegistration(response: unknown): Promise<void> {
-    const { verified, registrationInfo } = await this.#webauthn.verifyRegistrationResponse({
-      response: response as RegistrationResponseJSON,
-      expectedChallenge: this.#expectChallenge('register'),
-      expectedOrigin: this.#origin,
-      expectedRPID: RP_ID,
-      requireUserVerification: true,
-    });
+    let result;
+    try {
+      result = await this.#webauthn.verifyRegistrationResponse({
+        response: response as RegistrationResponseJSON,
+        expectedChallenge: this.#expectChallenge('register'),
+        expectedOrigin: this.#origin,
+        expectedRPID: RP_ID,
+        requireUserVerification: true,
+      });
+    } catch (err) {
+      this.#warn(`[passkey] registration failed: ${err instanceof Error ? err.message : String(err)}`);
+      throw new DomainError('PASSKEY_REGISTRATION_FAILED', {}, { cause: err });
+    }
+    const { verified, registrationInfo } = result;
     if (!verified || !registrationInfo) throw new DomainError('PASSKEY_REGISTRATION_FAILED');
     this.#credentials.add(registrationInfo.credential);
     this.#setupCode = null; // one-time

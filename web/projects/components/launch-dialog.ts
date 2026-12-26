@@ -32,6 +32,8 @@ export class LaunchDialog extends WiredElement<{ api: ApiClient }> {
   #running: Readonly<Record<string, number>> = {};
   #folder: LaunchFolder | null = null;
   #answer: ((answer: Answer | undefined) => void) | null = null;
+  /** From the click on: reading the accounts takes a moment, and a second click then must not take the popup from the first. */
+  #asking = false;
 
   isOpen(): boolean {
     return Boolean(this.querySelector('dialog')?.open);
@@ -50,7 +52,16 @@ export class LaunchDialog extends WiredElement<{ api: ApiClient }> {
   }
 
   async #ask(question: LaunchQuestion): Promise<Answer | undefined> {
-    if (this.#answer) return undefined; // asking already
+    if (this.#asking) return undefined;
+    this.#asking = true;
+    try {
+      return await this.#askOnce(question);
+    } finally {
+      this.#asking = false;
+    }
+  }
+
+  async #askOnce(question: LaunchQuestion): Promise<Answer | undefined> {
     const { api } = this.deps;
     const folder = question.project ? null : new LaunchFolder(api, () => this.requestUpdate());
     const [accounts, limits] = await Promise.all([api.accounts(), api.lastKnownLimits().catch(() => ({})), folder?.start()]);

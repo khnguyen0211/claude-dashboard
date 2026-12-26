@@ -4,13 +4,8 @@
 import type { ApiClient } from '../shared/api-client.ts';
 import { webauthn } from '../shared/webauthn-browser.ts';
 import { tr } from '../shared/i18n.ts';
+import { HELLO_HINT, WORDS, type GateMode } from './passkey-gate-words.ts';
 
-type GateMode = 'auth' | 'register';
-
-const HELLO_HINT = tr(
-  'The Windows Security window may be behind the browser: look at the taskbar.',
-  'Hộp thoại Windows Security có thể nằm sau cửa sổ trình duyệt — xem thanh taskbar.',
-);
 const OPEN_DELAY_MS = 350; // let "Verified" show before leaving
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -41,12 +36,19 @@ export class PasskeyGate {
   constructor(api: ApiClient, host: GateHost | null = null) {
     this.#api = api;
     this.#host = host;
-    $('gate-go').addEventListener('click', () => void (this.#mode === 'register' ? this.#register() : this.#authenticate()));
+    $('gate-go').addEventListener('click', () => void this.#go());
     $('setup-form').addEventListener('submit', (e) => {
       e.preventDefault();
       if (!this.#busy) void this.#register();
     });
     $('gate-cancel').addEventListener('click', () => this.#dialog.close());
+  }
+
+  #go(): Promise<void> {
+    if (this.#mode === 'register') return this.#register();
+    if (this.#mode === 'auth') return this.#authenticate();
+    this.#dialog.close();
+    return this.open(this.#target);
   }
 
   /** Shows on the tile whether the session is open. */
@@ -62,11 +64,15 @@ export class PasskeyGate {
       this.#show('auth');
       return this.#status(tr('This browser does not support passkeys.', 'Trình duyệt này không hỗ trợ passkey.'), 'error');
     }
-    const status = await this.#api.authStatus().catch(() => null);
-    if (status?.authenticated) return this.#host ? this.#host.unlocked(target) : location.assign(target);
+    const status = await this.#api.authStatus().catch((err: unknown) => this.#friendlyError(err));
+    if (typeof status === 'string') {
+      this.#show('unreachable');
+      return this.#status(status, 'error');
+    }
+    if (status.authenticated) return this.#host ? this.#host.unlocked(target) : location.assign(target);
     const ready = await platformAuthenticatorReady();
-    if (this.#host && ready && status?.registered) return this.#authenticateInHost(this.#host);
-    this.#show(status?.registered ? 'auth' : 'register');
+    if (this.#host && ready && status.registered) return this.#authenticateInHost(this.#host);
+    this.#show(status.registered ? 'auth' : 'register');
     if (!ready) {
       return this.#status(
         tr(
@@ -83,21 +89,11 @@ export class PasskeyGate {
 
   #show(mode: GateMode): void {
     this.#mode = mode;
-    const reg = mode === 'register';
-    $('gate-title').textContent = reg
-      ? tr('Set up the first passkey', 'Thiết lập passkey lần đầu')
-      : tr('Verify to continue', 'Xác thực để tiếp tục');
-    $('gate-text').textContent = reg
-      ? tr(
-          "Type the setup code shown in the server's console window. Windows Hello then creates a passkey for this page.",
-          'Nhập mã setup đang hiện trong cửa sổ console của server. Sau đó Windows Hello sẽ tạo passkey cho trang này.',
-        )
-      : tr(
-          "Use this laptop's Windows Hello (PIN, fingerprint or face) to open Claude Management.",
-          'Dùng Windows Hello của laptop (PIN, vân tay hoặc khuôn mặt) để mở Claude Management.',
-        );
-    $('setup-form').hidden = !reg;
-    $('gate-go').textContent = reg ? tr('Register', 'Đăng ký') : tr('Verify', 'Xác thực');
+    const words = WORDS[mode];
+    $('gate-title').textContent = words.title;
+    $('gate-text').textContent = words.text;
+    $('setup-form').hidden = mode !== 'register';
+    $('gate-go').textContent = words.go;
     this.#status('');
     if (!this.#dialog.open) this.#dialog.showModal();
   }
@@ -124,8 +120,8 @@ export class PasskeyGate {
     const name = err instanceof Error ? err.name : '';
     if (name === 'NotAllowedError')
       return tr(
-        `Cancelled or timed out. Press "${this.#mode === 'register' ? tr('Register', 'Đăng ký') : tr('Verify', 'Xác thực')}" to try again.`,
-        `Đã hủy hoặc hết thời gian. Bấm "${this.#mode === 'register' ? tr('Register', 'Đăng ký') : tr('Verify', 'Xác thực')}" để thử lại.`,
+        `Cancelled or timed out. Press "${WORDS[this.#mode].go}" to try again.`,
+        `Đã hủy hoặc hết thời gian. Bấm "${WORDS[this.#mode].go}" để thử lại.`,
       );
     if (name === 'InvalidStateError') return tr('This passkey is already registered.', 'Passkey này đã được đăng ký trước đó.');
     if (name === 'SecurityError')

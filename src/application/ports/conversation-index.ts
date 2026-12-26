@@ -26,6 +26,8 @@ export interface ConversationIndex {
    * `search` (already normalized: lower case, no diacritics) keeps those whose titles or prompts contain it.
    */
   under(folderKey: string, search?: string): IndexedConversation[];
+  /** Every row's transcript, whatever project it belongs to. */
+  files(): { readonly sessionId: string; readonly file: string }[];
   save(conversation: IndexedConversation): void;
   remove(sessionIds: readonly string[]): void;
 }

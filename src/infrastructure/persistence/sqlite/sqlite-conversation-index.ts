@@ -113,6 +113,10 @@ export class SqliteConversationIndex implements ConversationIndex {
     return this.#db.all<ConversationRow>(UNDER, params).map(toIndexed);
   }
 
+  files(): { sessionId: string; file: string }[] {
+    return this.#db.all('SELECT session_id AS sessionId, file_path AS file FROM conversations');
+  }
+
   save(c: IndexedConversation): void {
     const s = c.summary;
     this.#db.run(SAVE, {

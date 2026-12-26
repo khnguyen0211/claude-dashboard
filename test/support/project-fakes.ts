@@ -90,7 +90,7 @@ export function machineAccountOnly(owner: () => ConfigOwner): LaunchAccounts {
   return new LaunchAccounts({
     owner,
     reader: { entry: unexpected },
-    legacy: { hasUnmergedData: unexpected },
+    legacy: { hasUnmergedData: unexpected, settleEmpty: () => {} },
     workspaces: { prepare: unexpected },
     lock: { acquire: unexpected },
   });

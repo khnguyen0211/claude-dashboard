@@ -30,11 +30,13 @@ export class ProjectsData {
 
   async loadAccount(): Promise<void> {
     try {
-      const [accounts, limits] = await Promise.all([this.#api.accounts(), this.#api.lastKnownLimits()]);
+      const [accounts, limits] = await Promise.all([this.#api.accounts(), this.#api.lastKnownLimits().catch(() => null)]);
       const active = accounts.find((a) => a.state === 'active');
-      this.#store.update({ account: active?.email ? machineAccount(active.email, limits[active.id]) : null });
+      const before = this.#store.state.account;
+      if (!limits && before && before.email === active?.email) return; // the same account, with the figures it had
+      this.#store.update({ account: active?.email ? machineAccount(active.email, limits?.[active.id]) : null });
     } catch {
-      this.#store.update({ account: null });
+      // not known is not "nobody is signed in": what the chip said stays
     }
   }
 

@@ -7,6 +7,14 @@ import type { DashboardStore } from './dashboard-store.ts';
 import { tr } from '../shared/i18n.ts';
 
 const POLL_MS = 2000;
+/** Questions in a row that get no answer before the login is given up (a restart of the server takes a few seconds). */
+const MAX_UNANSWERED = 3;
+
+/** One login being followed: an answer counts only while it is still the one of its account. */
+interface Watch {
+  readonly timer: ReturnType<typeof setInterval>;
+  unanswered: number;
+}
 
 export interface LoginFlowsDeps {
   readonly api: ApiClient;
@@ -18,7 +26,7 @@ export interface LoginFlowsDeps {
 
 export class LoginFlows {
   readonly #deps: LoginFlowsDeps;
-  readonly #timers = new Map<string, ReturnType<typeof setInterval>>();
+  readonly #watches = new Map<string, Watch>();
 
   constructor(deps: LoginFlowsDeps) {
     this.#deps = deps;
@@ -33,10 +41,7 @@ export class LoginFlows {
     const s = await this.#deps.api.startLogin(id, email || undefined);
     this.#set(id, { status: 'waiting', url: s.url ?? null, error: null });
     this.#stopPolling(id);
-    this.#timers.set(
-      id,
-      setInterval(() => void this.#poll(id), POLL_MS),
-    );
+    this.#watches.set(id, { timer: setInterval(() => void this.#poll(id), POLL_MS), unanswered: 0 });
   }
 
   async submitCode(id: string, code: string): Promise<void> {
@@ -59,8 +64,13 @@ export class LoginFlows {
   }
 
   async #poll(id: string): Promise<void> {
+    const watch = this.#watches.get(id);
+    if (!watch) return;
+    const isOver = () => this.#watches.get(id) !== watch; // cancelled, or another attempt began, while the answer was on its way
     try {
       const s = await this.#deps.api.loginStatus(id);
+      if (isOver()) return;
+      watch.unanswered = 0;
       if (s.status === 'success') {
         this.dismiss(id);
         this.#deps.toast(tr('Logged in', 'Đăng nhập thành công'));
@@ -69,10 +79,10 @@ export class LoginFlows {
         const url = s.url ?? null;
         if (this.#deps.store.state.logins.get(id)?.url !== url) this.#set(id, { status: 'waiting', url, error: null });
       } else {
-        this.#fail(id, s.error || s.status);
+        this.#fail(id, s.error || tr('The sign-in was interrupted. Try again.', 'Đăng nhập bị ngắt giữa chừng. Hãy thử lại.'));
       }
     } catch (err) {
-      this.#fail(id, errorMessage(err));
+      if (!isOver() && ++watch.unanswered >= MAX_UNANSWERED) this.#fail(id, errorMessage(err));
     }
   }
 
@@ -86,7 +96,7 @@ export class LoginFlows {
   }
 
   #stopPolling(id: string): void {
-    clearInterval(this.#timers.get(id));
-    this.#timers.delete(id);
+    clearInterval(this.#watches.get(id)?.timer);
+    this.#watches.delete(id);
   }
 }

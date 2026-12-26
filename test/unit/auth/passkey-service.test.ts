@@ -162,3 +162,19 @@ test('a broken passkeys.json is an error, never "no passkeys" (that would offer 
     t.cleanup();
   }
 });
+
+test('B9: an expired, reused or senseless registration answer is a refusal the page can explain, and can be done again', async () => {
+  const t = setup();
+  t.service.start();
+  const register = async (wait = 0) => {
+    const { challenge } = await t.service.registrationOptions({ setupCode: t.setupCode(), authenticated: false });
+    t.advance(wait);
+    return t.service.verifyRegistration({ id: 'cred-1', challenge });
+  };
+  await assert.rejects(register(4 * 60_000), { code: 'PASSKEY_REGISTRATION_FAILED' });
+  for (const junk of [undefined, null, 'x', {}, { challenge: 'never made' }])
+    await assert.rejects(t.service.verifyRegistration(junk), { code: 'PASSKEY_REGISTRATION_FAILED' });
+  await register();
+  assert.equal(t.service.status().registered, true);
+  t.cleanup();
+});

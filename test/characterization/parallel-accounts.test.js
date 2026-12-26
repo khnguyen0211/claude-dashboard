@@ -77,3 +77,15 @@ test('after it was used side by side, the account can become the machine\'s: its
   assert.equal(readJson(sandbox.vault('a').credentialsFile).claudeAiOauth.accessToken, 'at-uuid-a');
   assert.equal((await launch({ mode: 'new', accountId: 'a' })).body.accountEmail, 'a@x.com', 'the former one opens side by side now');
 });
+
+test('B10: an account from before the vaults with nothing to merge: opens side by side every time, not only the first', async () => {
+  const { launch } = await setup();
+  fs.rmSync(path.join(sandbox.vault(B.id).dir, '.merged-into-live.json'));
+  for (let i = 1; i <= 3; i++) assert.equal((await launch({ mode: 'new', accountId: B.id })).status, 200, `time ${i}`);
+  // One that does hold conversations of its own still waits for the switch that merges them
+  const old = await setup();
+  fs.rmSync(path.join(sandbox.vault(B.id).dir, '.merged-into-live.json'));
+  sandbox.writeFile(path.join(sandbox.vault(B.id).dir, 'projects', 'c--old', 'x.jsonl'), {});
+  assert.equal((await old.launch({ mode: 'new', accountId: B.id })).body.code, 'LEGACY_DATA_NOT_MERGED');
+  assert.equal(fs.existsSync(path.join(sandbox.vault(B.id).dir, '.merged-into-live.json')), false);
+});

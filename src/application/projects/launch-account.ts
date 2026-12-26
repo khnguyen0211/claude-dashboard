@@ -24,7 +24,7 @@ export interface LaunchAccountsDeps {
   /** Who ~/.claude belongs to (AccountReader.configOwner). */
   readonly owner: () => ConfigOwner;
   readonly reader: Pick<AccountReader, 'entry'>;
-  readonly legacy: Pick<LegacyConfigMerge, 'hasUnmergedData'>;
+  readonly legacy: Pick<LegacyConfigMerge, 'hasUnmergedData' | 'settleEmpty'>;
   readonly workspaces: AccountWorkspaces;
   readonly lock: Pick<MachineLockPort, 'acquire'>;
 }
@@ -58,6 +58,7 @@ export class LaunchAccounts {
     if (!ownConfig || accountId === null) return;
     const handle = this.#deps.lock.acquire(`prepare ${accountId}`);
     try {
+      this.#deps.legacy.settleEmpty(ownConfig.dir);
       this.#deps.workspaces.prepare(ownConfig, accountId);
     } finally {
       handle.release();

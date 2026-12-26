@@ -332,3 +332,32 @@ test('launch resume: running in a terminal asks first (open anyway / a copy), a 
   await assert.rejects(t.launch.execute('p-e0000001', { mode: 'resume', sessionId: A }), { code: 'CONVERSATION_NOT_FOUND' });
   assert.equal(t.launcher.opened.length, opened + 1, 'only the copy opened');
 });
+
+test('B4: a project taken off the list: once Claude Code deletes its transcript, the prompts and the ★ go too', async () => {
+  const t = setup();
+  const file = t.transcripts.put(CRM, A, [turn(CRM, 't1', 'one')]);
+  t.transcripts.put(CRM, B, [turn(CRM, 't2', 'two')]);
+  await t.indexer.refresh();
+  t.marks.set(A, { starred: true });
+  t.marks.set(B, { starred: true });
+  t.projects.remove('p-c0000001');
+  t.transcripts.files.delete(file);
+  await t.indexer.refresh();
+  assert.deepEqual([t.index.get(A), t.marks.marks.has(A)], [null, false]);
+  assert.deepEqual([t.index.get(B)?.summary.firstPrompt, t.marks.marks.has(B)], ['two', true], 'still there for the day it is added again');
+});
+
+test('B4: the folder of transcripts cannot be read: nothing is forgotten', async () => {
+  const t = setup();
+  t.transcripts.put(CRM, A, [turn(CRM, 't1', 'one')]);
+  await t.indexer.refresh();
+  t.marks.set(A, { starred: true });
+  t.transcripts.files.clear();
+  t.transcripts.readable = false;
+  await t.indexer.refresh();
+  await t.indexer.refresh('p-c0000001');
+  assert.deepEqual([t.index.get(A)?.summary.firstPrompt, t.marks.marks.has(A)], ['one', true]);
+  t.transcripts.readable = true;
+  await t.indexer.refresh();
+  assert.equal(t.index.get(A), null);
+});

@@ -23,7 +23,7 @@ export interface ParallelAccountDeps {
   readonly reader: AccountReader;
   readonly configs: Pick<ClaudeConfigs, 'live'>;
   readonly claudeSessions: Pick<ClaudeSessionManager, 'list'>;
-  readonly legacy: Pick<LegacyConfigMerge, 'hasUnmergedData'>;
+  readonly legacy: Pick<LegacyConfigMerge, 'hasUnmergedData' | 'settleEmpty'>;
   readonly lock: Pick<MachineLockPort, 'acquire'>;
   readonly events: EventBus;
 }

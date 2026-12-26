@@ -42,7 +42,10 @@ export interface TranscriptStore {
   list(folder: string): Promise<TranscriptFile[]>;
   /** Facts of the complete lines from byte `from` on; yields to other requests while reading big files. */
   read(file: string, from: number): Promise<TranscriptRead>;
+  /** False only when it is known to be gone. */
   exists(file: string): boolean;
+  /** False when the folder of all transcripts is missing or cannot be read: then a missing transcript proves nothing. */
+  available(): boolean;
   /** Up to `size` turns before turn `before` (null = the latest ones); rejects when the file is gone. */
   readPage(file: string, before: number | null, size: number): Promise<TranscriptPage>;
   /** The turn `point` ends (one of `TranscriptPage.branchPoints`, never the last turn) and the turns there are; null when none. */

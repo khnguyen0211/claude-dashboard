@@ -55,17 +55,15 @@ type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 
 export interface ApiClientOptions {
   readonly fetch?: Fetch;
-  readonly onUnauthorized?: () => void;
+  /** The session is over: the page leaves (or not) and forgets what it kept. Every page must say how. */
+  readonly onUnauthorized: () => void;
 }
 
 export class ApiClient {
   readonly #fetch: Fetch;
   readonly #onUnauthorized: () => void;
 
-  constructor({
-    fetch: doFetch = (input, init) => fetch(input, init),
-    onUnauthorized = () => location.assign('/'),
-  }: ApiClientOptions = {}) {
+  constructor({ fetch: doFetch = (input, init) => fetch(input, init), onUnauthorized }: ApiClientOptions) {
     this.#fetch = doFetch;
     this.#onUnauthorized = onUnauthorized;
   }

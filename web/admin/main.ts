@@ -31,7 +31,7 @@ import { AdminUsage } from './pages/usage-page.ts';
 import { PageHost } from './page-host.ts';
 import { wireProjectLaunches } from './project-launches.ts';
 import { recallProjectsView } from './projects-view-memory.ts';
-import { endTabMemory, recallTab, rememberTab } from './tab-memory.ts';
+import { endTabMemory, leaveLocked, recallTab, rememberTab } from './tab-memory.ts';
 import { tr } from '../shared/i18n.ts';
 
 const REFRESH_MS = 60_000;
@@ -44,11 +44,7 @@ function element<T extends Element>(selector: string, type: abstract new () => T
 
 let page = document.body.dataset['page'] as AdminPage;
 const asked = (name: string) => new URLSearchParams(location.search).get(name);
-const leave = () => {
-  endTabMemory();
-  location.assign('/');
-};
-const api = new ApiClient({ onUnauthorized: leave });
+const api = new ApiClient({ onUnauthorized: leaveLocked });
 const lastKnown = new LastKnownFiguresCache();
 const accounts = createDashboardStore(lastKnown.load()); // previous visit's figures: on screen at once, dimmed
 const projects = createProjectsStore();

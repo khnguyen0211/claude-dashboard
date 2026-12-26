@@ -20,10 +20,10 @@ Thứ tự chung: **19-A → 18 → 19-B**. Mỗi bước xong khi `npm run chec
 - [x] 1.8 Đăng xuất account đang dùng: hỏi kèm số session
 
 ## Bước 2: Lỗi chức năng
-- [ ] 2.1 B1 popup · 2.2 B2 trang chủ mất kết nối · 2.3 B3 hết phiên
-- [ ] 2.4 B4 dọn index · 2.5 B5, B6 bộ đọc và giải mã
-- [ ] 2.6 B7 đăng nhập · 2.7 B8 chip
-- [ ] 2.8 B9 passkey · 2.9 B10 dấu kho · 2.10 B11 nâng cấp DB · 2.11 B12 chữ
+- [x] 2.1 B1 popup · 2.2 B2 trang chủ mất kết nối · 2.3 B3 hết phiên
+- [x] 2.4 B4 dọn index · 2.5 B5, B6 bộ đọc và giải mã
+- [x] 2.6 B7 đăng nhập · 2.7 B8 chip
+- [x] 2.8 B9 passkey · 2.9 B10 dấu kho · 2.10 B11 nâng cấp DB · 2.11 B12 chữ
 
 ## Bước 3: Gom về một cách
 - [ ] 3.1 C1, C2, C5 mở terminal
@@ -50,3 +50,8 @@ Thứ tự chung: **19-A → 18 → 19-B**. Mỗi bước xong khi `npm run chec
 - **1.3**: không dùng mốc "30 phút là chết" như thiết kế đầu (máy ngủ giữa lúc switch sẽ thành hai chủ khoá); hỏi giờ bắt đầu của tiến trình thay vào.
 - **1.5**: `claude auth logout` chạy sau khi nhả khoá, trên kho đã đổi tên: `ClaudeCliRunner` không cho chạy lệnh cần token khi khoá đang giữ.
 - **Chưa sửa, cần chủ dự án quyết**: `claude-switch switch` sang account **đã mất đăng nhập** đóng hết session rồi mới báo không switch được. Web không cho bấm nên chỉ gặp ở CLI. Ngoài danh sách đóng nên chỉ ghi lại.
+
+- **B14, lỗi mới (chạy Claude thật sau bước 1)**: khi một session đang tìm kiếm, Claude Code 2.1.358 mở thêm chính `claude.exe` dưới tên `rg --ant-search-server`; switch bấm đúng lúc đó báo nhầm "có session mới". Tiến trình phụ do một session đã liệt kê mở ra không còn tính là session riêng.
+- **2.5 (B5)**: so trên 422 transcript thật: bộ đọc mới không thiếu phản hồi nào của bộ cũ (37.610 so với 37.609).
+- **2.9 (B10)**: nguyên nhân là kho kiểu cũ chưa có file dấu nhưng **không có gì để gộp**; sau khi nối thư mục dùng chung vào thì trông như có. Giờ ghi dấu trước khi nối; kho có dữ liệu thật vẫn phải chờ switch gộp.
+- **2.6, 2.7**: test của `web/` có dùng DOM viết bằng `.test.js` (tsc ở gốc không có kiểu DOM).

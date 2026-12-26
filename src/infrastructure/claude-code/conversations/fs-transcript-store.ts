@@ -40,7 +40,21 @@ export class FsTranscriptStore implements TranscriptStore {
   }
 
   exists(file: string): boolean {
-    return fs.existsSync(file);
+    try {
+      fs.statSync(file);
+      return true;
+    } catch (err) {
+      return !['ENOENT', 'ENOTDIR'].includes((err as NodeJS.ErrnoException).code ?? '');
+    }
+  }
+
+  available(): boolean {
+    try {
+      fs.readdirSync(this.#projectsDir());
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   readPage(file: string, before: number | null, size: number): Promise<TranscriptPage> {

@@ -51,6 +51,12 @@ export function rememberTab({ accounts, projects, admin }: AdminStores): void {
   });
 }
 
+/** The server says the session is over (401): the locked home page, with nothing left of this one. Every page's ApiClient gets it. */
+export function leaveLocked(): void {
+  endTabMemory();
+  location.assign('/');
+}
+
 /** The session is over (lock, 401): what the tab kept goes too, and leaving the page saves nothing. */
 export function endTabMemory(): void {
   ended = true;

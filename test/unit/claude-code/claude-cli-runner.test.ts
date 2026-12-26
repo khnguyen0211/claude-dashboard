@@ -1,8 +1,11 @@
 // ClaudeCliRunner against the fake `claude` (test/support): never a real Claude.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import type { ChildProcess } from 'node:child_process';
+import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
+import { Readable, Writable } from 'node:stream';
 import { Sandbox } from '../../support/sandbox.js';
 import { DomainError } from '../../../src/domain/shared/domain-error.ts';
 import { ClaudeCliRunner } from '../../../src/infrastructure/claude-code/claude-cli-runner.ts';
@@ -34,6 +37,30 @@ test('print: runs through the .cmd shim with the account env, skip-permissions f
   ]);
   assert.equal(call?.configDir, vault);
   assert.equal(path.resolve(call?.home ?? ''), path.resolve(sandbox.home), 'claude resolves ~ inside the sandbox');
+});
+
+test('B6: a character cut between two pieces of output arrives whole, at every place it can be cut', async () => {
+  const text = JSON.stringify({ result: 'Dự án 🏮 của tôi' });
+  const bytes = Buffer.from(text);
+  const fake = (at: number) => {
+    const child = new EventEmitter() as EventEmitter & Record<string, unknown>;
+    const stream = () => new Readable({ read() {} });
+    const [stdout, stderr] = [stream(), stream()];
+    Object.assign(child, { stdout, stderr, stdin: new Writable({ write: (_c, _e, done) => done() }) });
+    setImmediate(() => {
+      for (const out of [stdout, stderr]) out.push(bytes.subarray(0, at));
+      setImmediate(() => {
+        for (const out of [stdout, stderr]) for (const piece of [bytes.subarray(at), null]) out.push(piece);
+        setImmediate(() => child.emit('close', 0));
+      });
+    });
+    return child as unknown as ChildProcess;
+  };
+  for (let at = 0; at <= bytes.length; at++) {
+    const cli = new ClaudeCliRunner({ baseEnv: env });
+    cli.spawn = () => fake(at);
+    assert.deepEqual(await cli.run(LIVE, ['agents'], { timeoutMs: 5000 }), { code: 0, stdout: text, stderr: text }, `cut at byte ${at}`);
+  }
 });
 
 test("print: Claude's error result and unparsable output are CLAUDE_FAILED with Claude's text", async () => {

@@ -97,8 +97,8 @@ export class SdkTurnBrancher implements TurnBrancher {
         child.kill();
         fail('timeout');
       }, this.#timeoutMs);
-      child.stdout.on('data', (c: Buffer) => {
-        out += c.toString('utf8');
+      child.stdout.setEncoding('utf8').on('data', (text: string) => {
+        out += text;
         if (out.length > MAX_OUTPUT) child.kill();
       });
       child.on('error', () => fail('spawn'));

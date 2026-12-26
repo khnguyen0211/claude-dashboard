@@ -126,6 +126,38 @@ test('Cancel and Esc open nothing and the button works again; Ctrl K asks too', 
   }
 });
 
+test('B1: "+ New" on two projects before the popup is there: one popup, and both keys work again', async () => {
+  const ui = await projects();
+  try {
+    let answer;
+    const slow = new Promise((resolve) => (answer = resolve));
+    await ui.page.route('**/api/accounts', async (r) => (await slow, r.continue()));
+    const keys = ['sample-app', 'landing-site'].map((name) => project(ui, name).locator('[data-cmd="new"]').first());
+    for (const key of keys) await key.click();
+    answer();
+    await popup(ui).waitFor();
+    await ui.page.locator('#la-cancel').click();
+    await popup(ui).waitFor({ state: 'detached' });
+    for (const key of keys) {
+      await key.click({ timeout: 3000 });
+      await popup(ui).waitFor({ timeout: 3000 });
+      await ui.page.locator('#la-cancel').click();
+      await popup(ui).waitFor({ state: 'detached' });
+    }
+    // The accounts cannot be read: said, and the key works again
+    await ui.page.unroute('**/api/accounts');
+    await ui.page.route('**/api/accounts', (r) => r.abort('connectionrefused'));
+    await keys[0].click();
+    await ui.page.locator('#toast.show', { hasText: 'Không kết nối được server' }).waitFor();
+    await ui.page.unroute('**/api/accounts');
+    await keys[0].click({ timeout: 3000 });
+    await popup(ui).waitFor({ timeout: 3000 });
+    ui.errors.length = 0; // the refused request is the scenario
+  } finally {
+    await ui.close();
+  }
+});
+
 test('only one usable account: opens at once, nothing asked', async () => {
   await seed([ACCOUNTS.active, ACCOUNTS.disconnected]);
   const ui = await projects();

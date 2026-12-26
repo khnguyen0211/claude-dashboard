@@ -65,12 +65,13 @@ Năm cột giữa là năm câu hỏi bắt buộc của mọi hành vi (plan 19
 | B4 | Đọc thư mục lỗi → không xoá gì | Thư mục `projects` không có → không xoá gì | Dùng chung một lượt | Lần sau dọn tiếp | KAD: chạy nền | `test/unit/application/conversations.test.ts` |
 | B5 | Dòng hỏng → bỏ qua | Dòng ghi dở → để lần sau | Dùng chung một lượt | KAD: chỉ đọc | KAD: chỉ đọc | `test/unit/claude-code/transcript-usage-reader.test.js` |
 | B6 | Lệnh lỗi → như nay | Ký tự cắt ở mọi vị trí → ghép đúng | KAD: mỗi lần chạy một bộ giải mã | Quá giờ → như nay | KAD: phía server | `test/unit/claude-code/claude-cli-runner.test.ts` |
-| B7 | Hỏi lỗi 1–2 lần → hỏi tiếp; 3 lần → báo | Server quên phiên đăng nhập → "bị ngắt" | Huỷ thắng câu trả lời đang về | Như bên trái | Về trang chủ | `test/unit/web/login-flows.test.ts` |
-| B8 | Tải lỗi → giữ chip cũ | Chưa từng tải được → chip mờ | KAD: chỉ đọc | KAD: chỉ đọc | Về trang chủ | `test/unit/web/projects-data.test.ts` |
+| B7 | Hỏi lỗi 1–2 lần → hỏi tiếp; 3 lần → báo | Server quên phiên đăng nhập → "bị ngắt" | Huỷ thắng câu trả lời đang về | Như bên trái | Về trang chủ | `test/unit/web/login-flows.test.js` |
+| B8 | Tải lỗi → giữ chip cũ | Chưa từng tải được → chip mờ | KAD: chỉ đọc | KAD: chỉ đọc | Về trang chủ | `test/unit/web/projects-data.test.js` |
 | B9 | Phản hồi rác → 400 | KAD: có mã rõ ràng | Challenge dùng một lần | Quá hạn → 400, làm lại được | KAD: route công khai | `test/unit/auth/passkey-service.test.ts` |
 | B10 | KAD: chỉ thêm file dấu | KAD: có dấu hoặc không | Mở nhiều lần như nhau | Lần sau tạo lại | KAD: phía server | `test/characterization/parallel-accounts.test.js` |
 | B11 | DB hỏng → như nay | Schema mới hơn → như nay | Hai tiến trình đều mở được | Giao dịch → schema cũ nguyên | KAD: lúc khởi động | `test/unit/persistence/sqlite-database.test.ts` |
 | B13 | Dòng hỏng → bỏ qua | `logicalParentUuid` trỏ tới dòng không có → nối vào lá trước đó | KAD: chỉ đọc | KAD: chỉ đọc | KAD: chỉ đọc | `test/unit/claude-code/transcript-active-chain.test.ts` |
+| B14 | KAD: chỉ phân loại | Tên lạ không thuộc session nào → vẫn hiện | KAD: chỉ đọc | KAD: chỉ đọc | KAD: chỉ đọc | `test/unit/claude-code/claude-session-inventory.test.js`, `test/real-claude/claude-session-switch.real.js` |
 | B12 | KAD: chỉ là chữ | KAD: chỉ là chữ | KAD: chỉ là chữ | KAD: chỉ là chữ | KAD: chỉ là chữ | `test/unit/web/english-wording.test.ts` |
 | C1 | Mở lỗi → nút bật lại, có lý do | Không rõ đang chạy → mở như nay | Bấm đúp → một terminal | Đóng popup → giữ nguyên | Về trang chủ | `test/ui/projects-actions.ui.js`, `test/ui/launch-account.ui.js` |
 | C2 | Như C1 | Như C1 | Như C1 | Trả lời giữ account đã chọn | Về trang chủ | `test/ui/projects-actions.ui.js` |

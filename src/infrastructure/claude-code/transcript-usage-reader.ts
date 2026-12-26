@@ -4,9 +4,9 @@
 // for 500 MB of logs, measured 10/10/2026).
 import fs from 'node:fs';
 import path from 'node:path';
-import readline from 'node:readline';
 import type { TokenUsageEntry } from '../../domain/usage/usage-summary.ts';
 import type { TokenUsageSource } from '../../application/ports/usage-sources.ts';
+import { readCompleteLines } from './conversations/transcript-incremental-reader.ts';
 
 const MAX_AGE_MS = 30 * 24 * 3600 * 1000; // files untouched for 30+ days are skipped
 
@@ -86,11 +86,11 @@ async function listRecentTranscripts(dir: string, cutoff: number, out: FileStamp
 
 async function parseFile(file: string): Promise<TokenUsageEntry[]> {
   const entries: TokenUsageEntry[] = [];
-  const lines = readline.createInterface({ input: fs.createReadStream(file, { encoding: 'utf8' }), crlfDelay: Infinity });
-  for await (const line of lines) {
+  const visit = (line: string) => {
     const entry = parseUsageLine(line);
     if (entry) entries.push(entry);
-  }
+  };
+  await readCompleteLines(file, 0, visit, visit); // a last line still being written is no JSON yet: counted next time
   return entries;
 }
 

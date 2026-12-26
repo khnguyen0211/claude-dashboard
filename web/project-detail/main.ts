@@ -3,6 +3,7 @@
 // folder), Source (folder tree + read-only file view), Harness (what Claude Code reads; same file view). The tab is
 // in the URL (Back / F5). Coming back to the browser tab re-lists what is shown (files change in the editor, Claude
 // Code writes conversations); the Conversations tab also refreshes every 30 s; never while a popup is open.
+import { leaveLocked } from '../admin/tab-memory.ts';
 import { ApiClient } from '../shared/api-client.ts';
 import { QuickLauncher } from '../shared/quick-launcher.ts';
 import { createToast, errorMessage } from '../shared/toast.ts';
@@ -42,7 +43,7 @@ function element<T extends Element>(selector: string, type: abstract new () => T
 }
 
 const projectId = new URLSearchParams(location.search).get('id') ?? '';
-const api = new ApiClient();
+const api = new ApiClient({ onUnauthorized: leaveLocked });
 const projects = createProjectsStore();
 const projectsData = new ProjectsData(api, projects);
 const store = createDetailStore(projectId, tabFromSearch(location.search));

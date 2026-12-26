@@ -41,6 +41,20 @@ function loadSqlite(): SqliteModule {
 }
 
 const BUSY_TIMEOUT_MS = 5000;
+const BUSY_RETRY_MS = 25;
+const SQLITE_BUSY = 5;
+
+/** Changing the journal mode does not wait like the other statements do: it answers "locked" at once. */
+function whenFree(run: () => void): void {
+  for (const end = Date.now() + BUSY_TIMEOUT_MS; ;) {
+    try {
+      return run();
+    } catch (err) {
+      if (((err as { errcode?: number }).errcode ?? 0) % 256 !== SQLITE_BUSY || Date.now() > end) throw err;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, BUSY_RETRY_MS);
+    }
+  }
+}
 
 export class SqliteDatabase {
   readonly file: string;
@@ -63,7 +77,7 @@ export class SqliteDatabase {
     }
     const database = new SqliteDatabase(file, db);
     try {
-      if (file !== ':memory:') db.exec('PRAGMA journal_mode = WAL');
+      if (file !== ':memory:') whenFree(() => db.exec('PRAGMA journal_mode = WAL'));
       db.exec('PRAGMA synchronous = FULL');
       database.#migrate(migrations);
     } catch (err) {
@@ -137,6 +151,8 @@ export class SqliteDatabase {
     if (current > steps.length) throw new DomainError('APP_DB_UNAVAILABLE', { file: this.file, problem: 'newer-schema' });
     for (const step of steps.slice(current)) {
       this.transaction(() => {
+        // The other process (server or CLI) may have run it while this one waited for the write lock
+        if (this.schemaVersion >= step.version) return;
         this.#db.exec(step.sql);
         this.#db.exec(`PRAGMA user_version = ${step.version}`);
       });
