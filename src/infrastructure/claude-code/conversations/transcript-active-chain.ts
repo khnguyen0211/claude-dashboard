@@ -45,7 +45,9 @@ export class ActiveChain {
   add(link: LineLink, offset: number, bytes: number, facts: readonly TranscriptFact[]): void {
     const shown = facts.some((f) => SHOWN.has(f.kind));
     const prompt = facts.some((f) => f.kind === 'prompt');
-    this.#nodes.set(link.id, { parent: link.parent, offset, bytes, prompt, shown, message: link.message });
+    // The line a compaction follows may never have been written (2.1.358): it follows the leaf of that moment
+    const parent = link.continues && !(link.parent && this.#nodes.has(link.parent)) ? this.#leaf : link.parent;
+    this.#nodes.set(link.id, { parent, offset, bytes, prompt, shown, message: link.message });
     if (link.inTree) this.#leaf = link.id;
     this.#lines = null;
     this.#points = null;

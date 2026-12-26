@@ -11,7 +11,8 @@
 //   compaction    {type:"system", subtype:"compact_boundary"}
 //   /cd           {type:"relocated"}, then lines carry the new cwd (the file moved to that folder's storage)
 //   tree          `uuid` + `parentUuid` (/rewind branches off an older line; sidechains are not in it); a compact_boundary
-//                 has parentUuid null and `logicalParentUuid` pointing back across it
+//                 has parentUuid null and `logicalParentUuid` pointing back across it (since 2.1.358 at the latest that id may be
+//                 of a line never written to the file: LineLink.continues)
 // Known line types the dashboard does not need are DATA (transcript-line-types.json): only a type that is
 // in neither list counts as unknown, which is what tells Claude Code changed its format.
 import fs from 'node:fs';
@@ -32,6 +33,8 @@ export interface LineLink {
    * writes ends with a title line that has a uuid (0.3.321): taken as the leaf, the branch would show no turn.
    */
   readonly inTree: boolean;
+  /** A compaction: when `parent` is not in the file, it goes on from the conversation's last line before it. */
+  readonly continues: boolean;
   /** A user / assistant message: what a branch can be cut after (plans/09 §4.1a). */
   readonly message: boolean;
 }
@@ -105,6 +108,7 @@ export class TranscriptLineParser {
             id: line.uuid,
             parent: line.parentUuid ?? line.logicalParentUuid ?? null,
             inTree: this.#tree.has(type),
+            continues: line.subtype === 'compact_boundary',
             message: MESSAGE_TYPES.has(type),
           }
         : null;

@@ -17,11 +17,12 @@
     "system",
     "attachment"
   ],
-  "ignoredAddedWith": "Claude Code 2.1.322, 11/11/2026: session-owner, tools-used (no uuid, bookkeeping; test/fixtures/claude-code/2.1.322)",
+  "ignoredAddedWith": "Claude Code 2.1.322, 11/11/2026: session-owner, tools-used (no uuid, bookkeeping; test/fixtures/claude-code/2.1.322). Claude Code 2.1.358, 26/12/2026: api-request-route, data-flow-records (no uuid, bookkeeping)",
   "ignored": [
     "agent-name",
     "api-request",
     "api-request-blob",
+    "api-request-route",
     "api-request-shape",
     "artifact-autoreact-ledger",
     "artifact-comment-monitor",
@@ -30,6 +31,7 @@
     "bridge-session",
     "continued-in",
     "cost-state",
+    "data-flow-records",
     "file-history-delta",
     "file-history-snapshot",
     "frame-link",

@@ -62,6 +62,43 @@ test('a compaction is crossed through its logical parent (real /compact transcri
   assert.ok(got.includes('compact'), 'the compaction marks the turn');
 });
 
+/**
+ * Claude Code 2.1.358 (real transcript, 26/12/2026, structure only): the boundary's logical parent is the id of a line that was
+ * never written to the file, so following it alone lost every turn before a /compact.
+ */
+const COMPACTED = path.resolve(FIXTURES, '..', '2.1.358', 'compacted-structure-only.jsonl');
+
+test('a compaction whose logical parent is not in the file continues the line before it (real /compact of 2.1.358)', () => {
+  const lines = fs.readFileSync(COMPACTED, 'utf8').split('\n').filter(Boolean);
+  const got = shown(lines).filter((l) => l.startsWith('>') || l === 'compact');
+  assert.deepEqual(got, [
+    '> Remember the code word APPLE. Reply with the single word ok',
+    '> Remember BANANA too. Reply with the single word ok',
+    'compact',
+    '> Reply with the single word ok',
+  ]);
+});
+
+test('that fallback is for a compaction only: a rewound branch before it stays out', () => {
+  const boundary = JSON.stringify({
+    type: 'system',
+    subtype: 'compact_boundary',
+    uuid: 'c',
+    parentUuid: null,
+    logicalParentUuid: 'never-written',
+  });
+  const lines = [
+    promptLine('p1', null, 'one'),
+    promptLine('p2', 'p1', 'two, rewound'),
+    promptLine('p2b', 'p1', 'two'),
+    boundary,
+    promptLine('p3', 'c', 'three'),
+    promptLine('p4', 'gone', 'an ordinary line with a missing parent'),
+  ];
+  assert.deepEqual(shown(lines.slice(0, 5)), ['> one', '> two', 'compact', '> three']);
+  assert.deepEqual(shown(lines), ['> an ordinary line with a missing parent']);
+});
+
 test('a missing parent or a loop ends the walk instead of hanging; lines before any prompt do not show', () => {
   const lines = [
     assistantLine('a0', 'gone', 'm0', { text: 'trước prompt' }),
