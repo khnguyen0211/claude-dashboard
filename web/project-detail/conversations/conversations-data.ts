@@ -1,10 +1,9 @@
 // Loads the Conversations tab into the page store: the list with the owner's filters (search debounced 200 ms,
 // ★ / ● toggles), polling while the server is still reading transcripts for the first time ("Reading…"), quiet
 // refreshes (back to the browser tab, every 30 s) that keep the rows on screen, ★ / hidden marks; the chosen
-// conversation's turns (read again quietly when Claude Code wrote more, older pages on demand); opening one in a
-// terminal (resume / fork), where the server's "it runs elsewhere" answer becomes the owner's question.
-import { ApiError, type ApiClient } from '../../shared/api-client.ts';
-import type { ConversationListView, ConversationView, IfRunning, LaunchResult, MarkChange } from '../../shared/api-types.ts';
+// conversation's turns (read again quietly when Claude Code wrote more, older pages on demand). Opening one: web/launching/.
+import type { ApiClient } from '../../shared/api-client.ts';
+import type { ConversationListView, ConversationView, MarkChange } from '../../shared/api-types.ts';
 import { errorMessage } from '../../shared/toast.ts';
 import type { ConversationsState, DetailStore } from '../detail-store.ts';
 
@@ -133,34 +132,6 @@ export class ConversationsData {
       const now = this.#state.turns;
       if (request === this.#turnsRequest && now?.status === 'ok') this.#set({ turns: { ...now, older: false } });
     }
-  }
-
-  /**
-   * Opens the conversation in a terminal. Resolves with what was opened, or null when the server answered that it
-   * runs elsewhere (the popup then asks the owner, who answers with `ifRunning`); rejects with other errors.
-   */
-  async launch(
-    sessionId: string,
-    mode: 'resume' | 'fork',
-    { ifRunning, accountId }: { ifRunning: IfRunning | null; accountId: string | null },
-  ): Promise<LaunchResult | null> {
-    this.#set({ busy: new Set([...this.#state.busy, sessionId]), asking: null });
-    try {
-      return await this.#api.launchProject(this.#store.state.projectId, { mode, sessionId, ifRunning, accountId });
-    } catch (err) {
-      const code = err instanceof ApiError ? err.body?.code : undefined;
-      if (code !== 'CONVERSATION_RUNNING' && code !== 'CONVERSATION_RUNNING_BACKGROUND') throw err;
-      this.#set({ asking: { sessionId, background: code === 'CONVERSATION_RUNNING_BACKGROUND', accountId } });
-      return null;
-    } finally {
-      this.#set({ busy: new Set([...this.#state.busy].filter((s) => s !== sessionId)) });
-      void this.load(true); // "Last opened from the dashboard", running marks
-    }
-  }
-
-  /** The popup closed without an answer. */
-  dismiss(): void {
-    this.#set({ asking: null });
   }
 
   /** ★ / hidden; resolves with an error message for the toast, or null. */

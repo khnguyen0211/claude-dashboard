@@ -1,22 +1,19 @@
 // <quick-launcher>: Ctrl+K on every managed page — type a project's name (or folder, no diacritics needed),
 // Enter = open the project's page (its conversations: pick the one to continue, decision 53), Shift+Enter = a new
-// conversation (which account: `pickAccount`), ↑↓ to choose, Esc to close.
+// conversation, ↑↓ to choose, Esc to close.
 // The list is loaded when it opens (always current); only projects that can be opened are offered.
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ApiClient } from './api-client.ts';
 import type { ProjectView } from './api-types.ts';
 import { WiredElement } from './light-element.ts';
-import { findProjects, initials, lastUsedLabel, launchedMessage, projectPageUrl } from './project-format.ts';
-import { errorMessage, type Toast } from './toast.ts';
+import { findProjects, initials, lastUsedLabel, projectPageUrl } from './project-format.ts';
+import { errorMessage } from './toast.ts';
 import { tr } from './i18n.ts';
 
 export interface QuickLauncherDeps {
   readonly api: ApiClient;
-  readonly toast: Toast;
-  /** Which account a new conversation opens with: its id, null = the machine's, undefined = cancelled. */
-  readonly pickAccount: (question: { project: ProjectView; mode: 'new' }) => Promise<string | null | undefined>;
-  /** After a launch (the Projects page reloads its list). */
-  readonly onLaunched?: () => void;
+  /** Shift+Enter: a new conversation in the project (it asks which account). */
+  readonly launchNew: (p: ProjectView) => Promise<void>;
 }
 
 export class QuickLauncher extends WiredElement<QuickLauncherDeps> {
@@ -65,19 +62,6 @@ export class QuickLauncher extends WiredElement<QuickLauncherDeps> {
     location.href = projectPageUrl(p);
   }
 
-  async #launchNew(p: ProjectView): Promise<void> {
-    this.querySelector('dialog')?.close();
-    try {
-      const accountId = await this.deps.pickAccount({ project: p, mode: 'new' });
-      if (accountId === undefined) return;
-      const r = await this.deps.api.launchProject(p.id, { mode: 'new', accountId });
-      this.deps.toast(launchedMessage(p, r));
-      this.deps.onLaunched?.();
-    } catch (err) {
-      this.deps.toast(tr(`Could not open ${p.name}: ${errorMessage(err)}`, `Không mở được ${p.name}: ${errorMessage(err)}`));
-    }
-  }
-
   #onKey(e: KeyboardEvent): void {
     const list = this.#matches();
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -88,8 +72,10 @@ export class QuickLauncher extends WiredElement<QuickLauncherDeps> {
     } else if (e.key === 'Enter') {
       e.preventDefault();
       const p = list[this.#selected];
-      if (p && e.shiftKey) void this.#launchNew(p);
-      else if (p) this.#openPage(p);
+      if (!p) return;
+      if (!e.shiftKey) return this.#openPage(p);
+      this.querySelector('dialog')?.close();
+      void this.deps.launchNew(p);
     }
   }
 

@@ -25,7 +25,7 @@ before(async () => {
   browser = await launchBrowser();
 });
 beforeEach(async () => {
-  Object.assign(sessionManager, { processes: [claudeProcess(4100)], terminated: [] });
+  Object.assign(sessionManager, { processes: [claudeProcess(4100)], agents: [], terminated: [] });
   ids = await seedDay(app, sandbox, [ACCOUNTS.active, ACCOUNTS.ready, ACCOUNTS.disconnected]);
 });
 after(async () => {
@@ -82,6 +82,45 @@ test('T1: a claude in an unknown place is listed apart, with its place, and clos
       await toast(ui, `Đã chuyển sang ${ACCOUNTS.ready.email}`);
     });
     assert.deepEqual(sessionManager.terminated.map((s) => s.pid).sort(), closed);
+  }
+});
+
+test('C1, C2: "Resume" on a conversation that runs asks right there, on the overview and in Projects; the chosen account is kept', async () => {
+  Object.assign(sessionManager, { agents: [{ pid: 4100, sessionId: S(3), kind: 'interactive' }] });
+  const isRunning = async () => (await app.get(`/api/projects/${ids['sample-app']}/conversations`)).body.items.find((c) => c.sessionId === S(3))?.running;
+  for (let i = 0; i < 40 && !(await isRunning()); i++) await new Promise((r) => setTimeout(r, 200)); // the server keeps its list for 5 s
+  for (const url of ['/manage/', '/manage/projects/']) {
+    await on(url, `resume-running-${url === '/manage/' ? 'overview' : 'projects'}`, async (ui) => {
+      const { page } = ui;
+      const row = page.locator(`tr[data-session="${S(3)}"]`).first();
+      const [resume, asking] = [row.locator('[data-cmd="resume"]'), page.locator('#running-dialog[open]')];
+      const [before, address] = [opened.length, page.url()];
+      const choose = async (account) => {
+        await resume.click();
+        await page.locator(`#launch-dialog[open] [data-account="${account}"]`).click();
+        await page.locator('#la-open').click();
+        await asking.waitFor();
+      };
+      await choose('a');
+      ui.errors.length = 0; // the 409 is what the question is about
+      await ui.check(`resume-running-asked-${url === '/manage/' ? 'overview' : 'projects'}`);
+      await asking.locator('[data-cmd="cancel"]').click();
+      await asking.waitFor({ state: 'detached' });
+      assert.deepEqual([opened.length, page.url()], [before, address], 'cancelled: nothing opened, still the same page');
+      await choose('b');
+      await asking.locator('[data-cmd="open"]').click();
+      await toast(ui, ACCOUNTS.ready.email);
+      assert.deepEqual([opened.at(-1).session, opened.at(-1).target.id], [{ kind: 'resume', sessionId: S(3) }, 'b']);
+      await choose('b');
+      await page.keyboard.press('Escape');
+      await asking.waitFor({ state: 'detached' });
+      await choose('a');
+      await asking.locator('[data-cmd="fork"]').click();
+      await toast(ui, 'Bản sao');
+      assert.deepEqual([opened.at(-1).session.kind, opened.at(-1).target.id, opened.length], ['fork', 'a', before + 2]);
+      assert.equal(await resume.isEnabled(), true);
+      ui.errors.length = 0; // the 409 is what the question is about
+    });
   }
 });
 

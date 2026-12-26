@@ -3,7 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LaunchAccounts } from '../../../src/application/projects/launch-account.ts';
-import { LaunchProject, type LaunchRequest } from '../../../src/application/projects/launch-project.ts';
+import { OpenFolder } from '../../../src/application/projects/open-folder.ts';
+import { TerminalOpening } from '../../../src/application/projects/terminal-opening.ts';
+import { type LaunchRequest } from '../../../src/application/projects/launch-project.ts';
 import type { ConversationView } from '../../../src/application/conversations/conversation-view.ts';
 import type { IndexedConversation } from '../../../src/application/ports/conversation-index.ts';
 import { AccountReader } from '../../../src/application/accounts/account-reader.ts';
@@ -13,7 +15,7 @@ import { DEFAULT_SETTINGS } from '../../../src/domain/settings/app-settings.ts';
 import { DomainError } from '../../../src/domain/shared/domain-error.ts';
 import { FakeConfigs, LIVE_DIR, MemoryAccounts, MemoryActivations, RecordingEvents, account } from '../../support/account-fakes.ts';
 import { FakeTurnBrancher, MemoryTurnBranchLog } from '../../support/conversation-fakes.ts';
-import { FakeFolders, MemoryLaunches, MemoryProjects, RecordingLauncher } from '../../support/project-fakes.ts';
+import { FakeFolders, MemoryLaunches, MemoryProjects, RecordingLauncher, launchProjectOver } from '../../support/project-fakes.ts';
 
 const CRM = 'C:\\work\\crm';
 const CHOSEN = '11111111-2222-4333-8444-555555555555';
@@ -39,7 +41,7 @@ function setup() {
   const branches = new MemoryTurnBranchLog();
   const brancher = new FakeTurnBrancher();
   const row = { summary: { ...emptySummary(CHOSEN), homeCwd: CRM }, file: 'x.jsonl' } as unknown as IndexedConversation;
-  const launch = new LaunchProject({
+  const deps = {
     projects,
     folders: new FakeFolders(CRM),
     accounts: new LaunchAccounts({
@@ -69,8 +71,10 @@ function setup() {
     turnBranches: { brancher, branches, transcripts: { turnOfBranchPoint: async () => ({ turn: 1, turns: 3 }) } },
     indexer: { refresh: async () => undefined },
     newSessionId: () => MADE,
-  });
+  };
+  const launch = launchProjectOver(deps);
   return {
+    openFolder: new OpenFolder({ ...deps, terminals: new TerminalOpening(deps) }),
     open: (request: LaunchRequest) => launch.execute('p-c0000001', request),
     launcher,
     launches,
@@ -170,4 +174,32 @@ test('T7: a switch that ended meanwhile: the chosen account opens where its toke
     [r.accountEmail, t.launcher.opened[0]?.target.envConfigDir, t.launches.items[0]?.accountId],
     ['u-a@x.com', '/home/.claude-a', 'a'],
   );
+});
+
+test('C5: any folder opens through the same steps as a project, and says so: an event every time, recorded when the conversation is known', async () => {
+  const t = setup();
+  const open = (mode: 'new' | 'choose', path = CRM, accountId: string | null = null) => t.openFolder.execute({ path, mode, accountId });
+  assert.deepEqual(await open('new', CRM, 'b'), { cwd: CRM, accountEmail: 'u-b@x.com' });
+  await open('choose');
+  assert.deepEqual(
+    t.launcher.opened.map((o) => [o.title, o.session.kind, o.target.envConfigDir]),
+    [
+      ['CRM · u-b@x.com', 'new', '/home/.claude-b'],
+      ['CRM', 'choose', null],
+    ],
+  );
+  assert.deepEqual(
+    t.events.events.map((e) => (e.type === 'ProjectLaunched' ? [e.projectId, e.sessionId, e.mode, e.copyOf] : e.type)),
+    [
+      ['p-c0000001', MADE, 'new', null],
+      ['p-c0000001', null, 'choose', null],
+    ],
+  );
+  assert.deepEqual(
+    t.launches.items.map((l) => [l.projectId, l.accountId, l.sessionId]),
+    [['p-c0000001', 'b', MADE]],
+  );
+  t.switchRuns(true);
+  await assert.rejects(open('new'), { code: 'SWITCH_IN_PROGRESS' });
+  assert.equal(t.launcher.opened.length, 2);
 });

@@ -23,17 +23,18 @@ export interface ParallelAccountDeps {
   readonly reader: AccountReader;
   readonly configs: Pick<ClaudeConfigs, 'live'>;
   readonly claudeSessions: Pick<ClaudeSessionManager, 'list'>;
+  readonly shownSessions: Pick<ClaudeSessionManager, 'list'>;
   readonly legacy: Pick<LegacyConfigMerge, 'hasUnmergedData' | 'settleEmpty'>;
   readonly lock: Pick<MachineLockPort, 'acquire'>;
   readonly events: EventBus;
 }
 
-export function composeParallelAccounts({ reader, configs, claudeSessions, legacy, lock, events }: ParallelAccountDeps) {
+export function composeParallelAccounts({ reader, configs, claudeSessions, shownSessions, legacy, lock, events }: ParallelAccountDeps) {
   const owner = () => reader.configOwner();
   const cacheGuard = new CacheGuardFiles(() => configs.live().dir);
-  events.subscribe('ProjectLaunched', (e) => (e.copyOf ? cacheGuard.copyState(e.copyOf, e.sessionId) : undefined));
+  events.subscribe('ProjectLaunched', (e) => (e.copyOf && e.sessionId ? cacheGuard.copyState(e.copyOf, e.sessionId) : undefined));
   return {
-    runningAccounts: new RunningAccounts({ sessions: claudeSessions, owner }),
+    runningAccounts: new RunningAccounts({ sessions: claudeSessions, shown: shownSessions, owner }),
     launchAccounts: new LaunchAccounts({
       owner,
       reader,

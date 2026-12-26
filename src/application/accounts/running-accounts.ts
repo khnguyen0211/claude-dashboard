@@ -5,7 +5,10 @@ import { CHROME_BRIDGE, type ClaudeSessionManager } from '../ports/claude-sessio
 import type { ConfigOwner } from '../ports/project-memory.ts';
 
 export interface RunningAccountsDeps {
+  /** The machine itself: what signing out and removing decide on. */
   readonly sessions: Pick<ClaudeSessionManager, 'list'>;
+  /** What the pages show; may be a few seconds old. */
+  readonly shown: Pick<ClaudeSessionManager, 'list'>;
   /** Who ~/.claude belongs to: the account of every session without one of its own. */
   readonly owner: () => ConfigOwner;
 }
@@ -21,7 +24,7 @@ export class RunningAccounts {
   async counts(): Promise<Record<string, number>> {
     const machine = this.#deps.owner().id;
     const counts: Record<string, number> = {};
-    for (const s of (await this.#deps.sessions.list()).sessions) {
+    for (const s of (await this.#deps.shown.list()).sessions) {
       if (!s.sessionId) continue;
       const id = s.account?.id ?? machine;
       counts[id] = (counts[id] ?? 0) + 1;

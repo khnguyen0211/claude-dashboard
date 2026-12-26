@@ -4,6 +4,8 @@ import type { FolderInfo, GitInfo, ProjectFolders } from '../../src/application/
 import type { ProjectRepository } from '../../src/application/ports/project-repository.ts';
 import type { ConfigOwner } from '../../src/application/ports/project-memory.ts';
 import { LaunchAccounts } from '../../src/application/projects/launch-account.ts';
+import { LaunchProject, type LaunchProjectDeps } from '../../src/application/projects/launch-project.ts';
+import { TerminalOpening, type TerminalOpeningDeps } from '../../src/application/projects/terminal-opening.ts';
 import type { OpenRequest } from '../../src/application/ports/terminal-launcher.ts';
 import type { Project } from '../../src/domain/project/project.ts';
 import { DomainError } from '../../src/domain/shared/domain-error.ts';
@@ -102,3 +104,7 @@ export class RecordingLauncher {
     this.opened.push(request);
   }
 }
+
+/** LaunchProject with the real chain that opens terminals (terminal-opening.ts) over the given doubles. */
+export const launchProjectOver = (d: Omit<LaunchProjectDeps, 'terminals'> & TerminalOpeningDeps) =>
+  new LaunchProject({ ...d, terminals: new TerminalOpening(d) });

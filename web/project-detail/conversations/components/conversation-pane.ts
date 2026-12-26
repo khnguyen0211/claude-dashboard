@@ -8,6 +8,7 @@ import type { ConversationView, ProjectView, TurnView } from '../../../shared/ap
 import { WiredElement } from '../../../shared/light-element.ts';
 import { canProject } from '../../../shared/project-format.ts';
 import { StoreController } from '../../../shared/store.ts';
+import type { OpeningState, OpeningStore } from '../../../launching/launching.ts';
 import type { ProjectsState, ProjectsStore } from '../../../projects/projects-store.ts';
 import type { DetailState, DetailStore } from '../../detail-store.ts';
 import type { ConversationsData } from '../conversations-data.ts';
@@ -23,6 +24,7 @@ export interface ConversationPaneDeps {
   readonly store: DetailStore;
   readonly data: ConversationsData;
   readonly projects: ProjectsStore;
+  readonly openings: OpeningStore;
   readonly launchNew: (p: ProjectView) => void;
   /** ▶ Resume / ⑂ Copy of the chosen conversation. */
   readonly launch: (c: ConversationView, mode: 'resume' | 'fork') => void;
@@ -34,6 +36,7 @@ export interface ConversationPaneDeps {
 export class ConversationPane extends WiredElement<ConversationPaneDeps> {
   #view: StoreController<DetailState> | null = null;
   #projects: StoreController<ProjectsState> | null = null;
+  #openings: StoreController<OpeningState> | null = null;
   /** Which turns are on screen (session + first turn): new ones scroll to the latest, an older page keeps its place. */
   #shown = '';
   #fromBottom: number | null = null;
@@ -44,6 +47,7 @@ export class ConversationPane extends WiredElement<ConversationPaneDeps> {
   protected override wire(deps: ConversationPaneDeps): void {
     this.#view = new StoreController(this, deps.store);
     this.#projects = new StoreController(this, deps.projects);
+    this.#openings = new StoreController(this, deps.openings);
   }
 
   /** Before the turns change: was the owner reading the latest one (scrolled to the bottom)? */
@@ -103,14 +107,15 @@ export class ConversationPane extends WiredElement<ConversationPaneDeps> {
     if (load.status === 'ok') {
       const chosen = load.items.find((x) => x.sessionId === c.selected);
       const nothingYet = !load.items.length && !load.indexing && !c.query.trim() && !c.starred && !c.running;
+      const busy = chosen && (c.busy.has(chosen.sessionId) || this.#openings?.state.opening.has(chosen.sessionId) === true);
       if (chosen)
-        content = html`${conversationHead(chosen, c.busy.has(chosen.sessionId), { launch: (mode) => this.deps.launch(chosen, mode), mark: (change) => void this.#mark(chosen, change) })}${conversationTurns(
+        content = html`${conversationHead(chosen, Boolean(busy), { launch: (mode) => this.deps.launch(chosen, mode), mark: (change) => void this.#mark(chosen, change) })}${conversationTurns(
           c.turns?.sessionId === chosen.sessionId ? c.turns : null,
           {
             older: () => this.#older(),
             md: this.#markdown,
             branch: chosen.allowedActions.includes('turnBranch') ? (t) => this.deps.branch(chosen.sessionId, t) : null,
-            busy: c.busy.has(chosen.sessionId),
+            busy: Boolean(busy),
             origin: chosen.branchedFrom,
             showOrigin: () => chosen.branchedFrom && this.deps.data.select(chosen.branchedFrom.sessionId),
           },

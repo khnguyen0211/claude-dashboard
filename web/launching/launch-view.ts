@@ -3,7 +3,7 @@
 import type { AccountView, FolderSuggestion, LimitsReading, ProjectView } from '../shared/api-types.ts';
 import { clockTime } from '../shared/account-format.ts';
 import { tr } from '../shared/i18n.ts';
-import { machineAccount } from './projects-store.ts';
+import { machineAccount } from '../projects/projects-store.ts';
 
 export interface LaunchQuestion {
   /** null = no project: the popup asks for the folder too. */

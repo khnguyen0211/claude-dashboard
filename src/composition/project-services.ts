@@ -23,7 +23,7 @@ export interface ProjectServiceDeps {
   readonly launches: LaunchLog;
   readonly accounts: Pick<AccountRepository, 'findById'>;
   readonly events: EventPublisher;
-  readonly claudeSessions: Pick<ClaudeSessionManager, 'list'>;
+  readonly shownSessions: Pick<ClaudeSessionManager, 'list'>;
   readonly folderPicker: FolderPicker;
   readonly fileOpener: FileOpener;
 }
@@ -31,7 +31,7 @@ export interface ProjectServiceDeps {
 export function composeProjectServices(d: ProjectServiceDeps) {
   const { projects, folders, launches, accounts, events } = d;
   return {
-    projectQueries: new ProjectQueries({ projects, folders, launches, accounts, sessions: d.claudeSessions }),
+    projectQueries: new ProjectQueries({ projects, folders, launches, accounts, sessions: d.shownSessions }),
     addProject: new AddProject({ projects, folders, events }),
     updateProject: new UpdateProject({ projects, folders, events }),
     removeProject: new RemoveProject({ projects, folders, events }),

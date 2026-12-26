@@ -19,7 +19,7 @@ export interface TurnBranchWiring {
   /** The account to open the branch with: null = the machine's, undefined = cancelled. */
   readonly pickAccount: (sessionId: string) => Promise<string | null | undefined>;
   readonly toast: (text: string) => void;
-  /** After a launch (the project's "Last activity" changed). */
+  /** After every try (the project's "Last activity" may have changed). */
   readonly launched: () => void;
 }
 

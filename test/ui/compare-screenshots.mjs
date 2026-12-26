@@ -1,7 +1,7 @@
 // Pixel comparison of two screenshot folders (plan 02 Phase 5: a migrated screen must look the same).
 //   node test/ui/compare-screenshots.mjs <baseline dir> [<current dir>=test-output/ui]
-// Before a frontend migration: `npm run test:ui`, copy test-output/ui to a baseline folder. After it:
-// `npm run test:ui` again, then this script. Prints the share of differing pixels per screenshot and
+// Before a frontend migration: `CAD_UI_STILL=1 npm run test:ui` (no clock, no scenery, no half-way fades: only the code can
+// differ), copy test-output/ui to a baseline folder. After it: the same again, then this script. Prints the share of differing pixels per screenshot and
 // writes a diff image (changed pixels in red over a faded copy) next to the current one for every
 // difference. Pixels count as equal within a small tolerance (anti-aliasing noise).
 import fs from 'node:fs';

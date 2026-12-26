@@ -8,6 +8,7 @@ import type { ProjectView } from '../../shared/api-types.ts';
 import { WiredElement } from '../../shared/light-element.ts';
 import { canProject } from '../../shared/project-format.ts';
 import { StoreController } from '../../shared/store.ts';
+import { newKey, type OpeningState, type OpeningStore } from '../../launching/launching.ts';
 import type { ProjectsState, ProjectsStore } from '../../projects/projects-store.ts';
 import type { DetailState, DetailStore } from '../detail-store.ts';
 import { PAGE_TABS, TAB_LABELS, searchWithTab, type PageTab } from '../page-tabs.ts';
@@ -16,6 +17,7 @@ import { tr } from '../../shared/i18n.ts';
 export interface ProjectSideHeadDeps {
   readonly projects: ProjectsStore;
   readonly store: DetailStore;
+  readonly openings: OpeningStore;
   readonly launchNew: (p: ProjectView) => void;
   readonly selectTab: (tab: PageTab) => void;
 }
@@ -23,10 +25,12 @@ export interface ProjectSideHeadDeps {
 export class ProjectSideHead extends WiredElement<ProjectSideHeadDeps> {
   #projects: StoreController<ProjectsState> | null = null;
   #page: StoreController<DetailState> | null = null;
+  #openings: StoreController<OpeningState> | null = null;
 
   protected override wire(deps: ProjectSideHeadDeps): void {
     this.#projects = new StoreController(this, deps.projects);
     this.#page = new StoreController(this, deps.store);
+    this.#openings = new StoreController(this, deps.openings);
   }
 
   #name(state: ProjectsState): TemplateResult {
@@ -41,7 +45,7 @@ export class ProjectSideHead extends WiredElement<ProjectSideHeadDeps> {
       return html`<div class="pd-name" role="alert">
         <span class="one-line">${tr('This project is no longer in the list.', 'Project này không còn trong danh sách.')}</span>${back}
       </div>`;
-    const opening = state.busy.has(`${p.id}:new`);
+    const opening = this.#openings?.state.opening.has(newKey(p)) ?? false;
     return html`<div class="pd-name" data-project=${p.id}>
       <h1 class="one-line" title=${p.path}>${p.name}</h1>
       ${p.pinned ? html`<span class="p-pin" title="${tr('Pinned', 'Đã ghim')}">★</span>` : nothing}

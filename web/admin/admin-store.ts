@@ -22,8 +22,6 @@ export interface AdminState {
   readonly folds: ReadonlyMap<string, boolean>;
   /** Project groups showing every row (a long one starts cut). */
   readonly full: ReadonlySet<string>;
-  /** "<session id>" / "new:<project id>" of terminals being opened. */
-  readonly opening: ReadonlySet<string>;
   readonly history: ReadonlyMap<string, HistoryLoad>;
   readonly range: ChartRange;
   /** The account shown on the Accounts page; null = the active one. */
@@ -41,7 +39,6 @@ export const createAdminStore = (picked: string | null = null): AdminStore =>
     view: 'list',
     folds: new Map(),
     full: new Set(),
-    opening: new Set(),
     history: new Map(),
     range: 'week',
     picked,

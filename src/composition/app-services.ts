@@ -32,6 +32,7 @@ import { CompatibilityProbe, assertSwitchSupported } from '../infrastructure/cla
 import { SdkTurnBrancher } from '../infrastructure/claude-code/turn-branching/sdk-turn-brancher.ts';
 import { FileTokenVault } from '../infrastructure/claude-code/file-token-vault.ts';
 import { FsVaultStorage } from '../infrastructure/claude-code/fs-vault-storage.ts';
+import { SharedSessionList } from '../infrastructure/claude-code/shared-session-list.ts';
 import { FsLegacyConfigMerge } from '../infrastructure/claude-code/legacy-config-merge.ts';
 import { FsProjectFolders } from '../infrastructure/claude-code/fs-project-folders.ts';
 import { FsProjectMemoryFiles } from '../infrastructure/claude-code/project-memory-files.ts';
@@ -105,13 +106,15 @@ export function composeAppServices({
   const events = new InProcessEventBus();
   const reader = new AccountReader({ accounts, configs, activations });
   const claudeSessions = sessionManager ?? defaultClaudeSessionManager(process.env, cli, () => otherAccountConfigs(reader));
+  const shownSessions = new SharedSessionList(claudeSessions);
   const owner = () => reader.configOwner();
   const legacy = new FsLegacyConfigMerge({ live: () => configs.live() });
   const vault = new FileTokenVault({ live: () => configs.live() });
   const journal = new JsonOperationJournal(file('operations'));
   const vaultLocations = () => [configs.live(), ...accounts.findAll().map((a) => configs.vault(a.vaultDir))];
 
-  // Reactions to what happened (Observer): cached limits are stale, sensitive operations are audited
+  // Reactions to what happened (Observer): cached limits and sessions are stale, sensitive operations are audited
+  for (const type of ['AccountSwitched', 'ProjectLaunched'] as const) events.subscribe(type, () => shownSessions.forget());
   const audit = new SqliteAuditLog(db);
   events.subscribe('AccountSwitched', () => accounts.findAll().forEach((a) => limits.invalidate(a.id)));
   for (const type of ['UsageWindowStarted', 'AccountLoggedOut', 'AccountRemoved'] as const)
@@ -119,7 +122,15 @@ export function composeAppServices({
   const NOT_AUDITED = new Set(['UsageWindowStarted', 'ProjectLaunched']); // frequent; launches has its own table
   events.subscribeAll((e) => (NOT_AUDITED.has(e.type) ? undefined : audit.record(e)));
   const turnBrancher = new SdkTurnBrancher(); // turn branches (plans/09): one instance, its probe runs at warm-up
-  const { runningAccounts, launchAccounts } = composeParallelAccounts({ reader, configs, claudeSessions, legacy, lock, events });
+  const { runningAccounts, launchAccounts } = composeParallelAccounts({
+    reader,
+    configs,
+    claudeSessions,
+    shownSessions,
+    legacy,
+    lock,
+    events,
+  });
   const remove = new RemoveAccount({
     ...{ reader, accounts, activations, configs, vaults, logins, legacy, stepUp, events, lock },
     cli: commands,
@@ -163,9 +174,9 @@ export function composeAppServices({
       turnBranching: () => turnBrancher.available(),
     }),
     settings: new ManageSettings({ settings }),
-    ...composeProjectServices({ ...projectArea, claudeSessions, folderPicker, fileOpener }),
+    ...composeProjectServices({ ...projectArea, shownSessions, folderPicker, fileOpener }),
     // Conversations + launching Claude Code for a project (new / resume / fork)
-    ...composeConversationServices({ ...projectArea, claudeSessions, configs, lock, terminal, turnBrancher }),
+    ...composeConversationServices({ ...projectArea, shownSessions, configs, lock, terminal, turnBrancher }),
     /** Startup, before anything reads state: accounts.json & co. move into app.db once (plan 04 T0.9). */
     importJsonState: () => importJsonState(db, { accountsFile: paths.accountsFile, dataDir: paths.dataDir }, currentLayout),
     /** Startup: `/usage` readings older than 30 days are dropped. */

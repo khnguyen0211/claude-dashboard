@@ -8,6 +8,7 @@ import { canProject } from '../shared/project-format.ts';
 import { withEntry } from '../shared/store.ts';
 import { errorMessage } from '../shared/toast.ts';
 import type { DashboardStore } from '../dashboard/dashboard-store.ts';
+import type { ProjectsData } from '../projects/projects-data.ts';
 import type { ProjectsStore } from '../projects/projects-store.ts';
 import type { AdminStore } from './admin-store.ts';
 import type { ProjectSessions } from './sessions-view.ts';
@@ -19,10 +20,12 @@ const INDEXING_POLL_MS = 1500;
 /** A stored reading as the report the views read; `raw` / `note` are only in Claude's live answer. */
 const asReport = (r: LimitsReading): UsageLimitsReport => ({ fetchedAt: r.fetchedAt, raw: '', note: '', limits: [...r.limits] });
 
-/** The side menu's figures without running `/usage`: accounts + the last readings the server has. */
-export async function loadKnownFigures(api: ApiClient, store: DashboardStore): Promise<void> {
+/** The side menu's and the account chip's figures without running `/usage`: accounts + the last readings the server has. */
+export async function loadKnownFigures(api: ApiClient, store: DashboardStore, chip: Pick<ProjectsData, 'showAccount'>): Promise<void> {
   try {
-    const [accounts, latest] = await Promise.all([api.accounts(), api.lastKnownLimits()]);
+    const [accounts, known] = await Promise.all([api.accounts(), api.lastKnownLimits().catch(() => null)]);
+    chip.showAccount(accounts, known);
+    const latest = known ?? {};
     store.update(({ limits }) => {
       const next = new Map(limits);
       for (const [id, reading] of Object.entries(latest)) {

@@ -15,6 +15,7 @@ test("conversations per account: without one of its own it is the machine's; pro
   const sessions = [open(1), open(2), open(3, { account: B }), session(4)];
   const running = new RunningAccounts({
     sessions: { list: async () => ({ sessions, unread: [] }) },
+    shown: { list: async () => ({ sessions, unread: [] }) },
     owner: () => ({ id: 'a', email: 'a@example.com' }),
   });
   assert.deepEqual(await running.counts(), { a: 2, b: 1 });
@@ -24,7 +25,11 @@ test("conversations per account: without one of its own it is the machine's; pro
 
 test('T4: sessions that could not be read are not "none", unless no process is without a name', async () => {
   const about = (sessions: ClaudeSession[], unread: (string | null)[]) =>
-    new RunningAccounts({ sessions: { list: async () => ({ sessions, unread }) }, owner: () => ({ id: 'a', email: null }) });
+    new RunningAccounts({
+      sessions: { list: async () => ({ sessions, unread }) },
+      shown: { list: async () => ({ sessions, unread }) },
+      owner: () => ({ id: 'a', email: null }),
+    });
   await assert.rejects(about([session(4)], ['b']).assertIdle('b'), { code: 'SESSIONS_UNKNOWN' });
   await assert.rejects(about([open(3, { account: B })], ['b']).assertIdle('b'), { code: 'ACCOUNT_IN_USE' }, 'known is more than unknown');
   await about([session(4)], ['c', null]).assertIdle('b'); // the sessions of b were read
@@ -50,7 +55,11 @@ test('log out an account whose terminal is running: refused, its token is not to
     logins: { start: unused, submitCode: unused, status: unused, cancel: unused },
     terminal: { openLogin: unused },
     lock: { holder: () => null },
-    running: new RunningAccounts({ sessions: { list: async () => ({ sessions, unread: [] }) }, owner: () => ({ id: 'a', email: null }) }),
+    running: new RunningAccounts({
+      sessions: { list: async () => ({ sessions, unread: [] }) },
+      shown: { list: async () => ({ sessions, unread: [] }) },
+      owner: () => ({ id: 'a', email: null }),
+    }),
   });
   await assert.rejects(actions.logout('b'), { code: 'ACCOUNT_IN_USE' });
   assert.deepEqual(loggedOut, []);

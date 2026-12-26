@@ -3,12 +3,12 @@
 // nothing is asked. Without a project ("Open Claude", "Resume a session") the same popup asks for the folder first
 // (launch-folder.ts, decision 92). How many conversations run with each account arrives a moment later (the server asks Claude Code).
 import { html, nothing, type TemplateResult } from 'lit';
-import type { ApiClient } from '../../shared/api-client.ts';
-import { limitLevel } from '../../shared/account-format.ts';
-import { tr } from '../../shared/i18n.ts';
-import { WiredElement } from '../../shared/light-element.ts';
+import type { ApiClient } from '../shared/api-client.ts';
+import { limitLevel } from '../shared/account-format.ts';
+import { tr } from '../shared/i18n.ts';
+import { WiredElement } from '../shared/light-element.ts';
 import { LaunchFolder } from './launch-folder.ts';
-import { cacheWarning, choiceNote, launchChoices, launchTitle, type LaunchChoice, type LaunchQuestion } from '../launch-view.ts';
+import { cacheWarning, choiceNote, launchChoices, launchTitle, type LaunchChoice, type LaunchQuestion } from './launch-view.ts';
 
 interface Answer {
   readonly accountId: string | null;

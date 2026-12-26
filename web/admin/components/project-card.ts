@@ -6,6 +6,7 @@ import { conversationLabel } from '../../project-detail/conversations/conversati
 import { canProject, projectPageUrl } from '../../shared/project-format.ts';
 import { tr } from '../../shared/i18n.ts';
 import { icon } from '../admin-icons.ts';
+import { newKey } from '../../launching/launching.ts';
 import type { AdminState } from '../admin-store.ts';
 import { sessionUrl } from '../admin-urls.ts';
 import { cardRows, isQuiet, QUIET_DAYS, sessionTime, type SessionGroup, type SessionRow } from '../sessions-view.ts';
@@ -69,7 +70,7 @@ function card(
     }
     <footer>
       ${!small && open && more > 0 ? html`<a class="lk" href=${projectPageUrl(p)}>${tr(`${more} more`, `Thêm ${more}`)}</a>` : nothing}
-      ${projectActions(p, s.opening.has(`new:${p.id}`), on)}
+      ${projectActions(p, o.opening.has(newKey(p)), on)}
     </footer>
   </article>`;
 }

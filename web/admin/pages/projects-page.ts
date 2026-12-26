@@ -4,6 +4,7 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ConversationView, ProjectView } from '../../shared/api-types.ts';
 import { WiredElement } from '../../shared/light-element.ts';
+import type { OpeningState, OpeningStore } from '../../launching/launching.ts';
 import { StoreController } from '../../shared/store.ts';
 import { folderSuggestionList } from '../../projects/components/folder-suggestion-list.ts';
 import type { ProjectsState, ProjectsStore } from '../../projects/projects-store.ts';
@@ -20,6 +21,7 @@ import { tr } from '../../shared/i18n.ts';
 export interface AdminProjectsDeps {
   readonly projects: ProjectsStore;
   readonly admin: AdminStore;
+  readonly openings: OpeningStore;
   readonly search: (query: string) => void;
   readonly resume: (project: ProjectView, c: ConversationView) => void;
   readonly launchNew: (p: ProjectView) => void;
@@ -44,10 +46,12 @@ export class AdminProjects extends WiredElement<AdminProjectsDeps> {
   readonly #motion = new RowMotion(this);
   #projects: StoreController<ProjectsState> | null = null;
   #admin: StoreController<AdminState> | null = null;
+  #openings: StoreController<OpeningState> | null = null;
 
   protected override wire(deps: AdminProjectsDeps): void {
     this.#projects = new StoreController(this, deps.projects);
     this.#admin = new StoreController(this, deps.admin);
+    this.#openings = new StoreController(this, deps.openings);
     window.addEventListener('resize', () => this.requestUpdate()); // the table drops columns
   }
 
@@ -131,7 +135,7 @@ export class AdminProjects extends WiredElement<AdminProjectsDeps> {
     const o: SessionTableOptions = {
       columns: visibleColumns(['mark', 'title', 'branch', 'turns', 'source', 'time', 'act']),
       sort: { now: s.sort, by: (key) => this.#set({ sort: nextSort(s.sort, key) }) },
-      opening: s.opening,
+      opening: this.#openings?.state.opening ?? new Set<string>(),
       resume: this.deps.resume,
     };
     const { launchNew, openEditor, edit } = this.deps;

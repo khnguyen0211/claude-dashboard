@@ -7,7 +7,6 @@ import assert from 'node:assert/strict';
 import { ConversationIndexer } from '../../../src/application/conversations/conversation-indexer.ts';
 import { ConversationQueries } from '../../../src/application/conversations/conversation-queries.ts';
 import { MarkConversation } from '../../../src/application/conversations/mark-conversation.ts';
-import { LaunchProject } from '../../../src/application/projects/launch-project.ts';
 import { Project } from '../../../src/domain/project/project.ts';
 import { MemoryAccounts, RecordingEvents, account } from '../../support/account-fakes.ts';
 import {
@@ -19,7 +18,14 @@ import {
   MemoryTurnBranchLog,
   turn,
 } from '../../support/conversation-fakes.ts';
-import { FakeFolders, MemoryLaunches, MemoryProjects, RecordingLauncher, machineAccountOnly } from '../../support/project-fakes.ts';
+import {
+  FakeFolders,
+  MemoryLaunches,
+  MemoryProjects,
+  RecordingLauncher,
+  machineAccountOnly,
+  launchProjectOver,
+} from '../../support/project-fakes.ts';
 import { DEFAULT_SETTINGS } from '../../../src/domain/settings/app-settings.ts';
 
 const CRM = 'C:\\work\\crm';
@@ -68,7 +74,7 @@ function setup() {
   });
   const mark = new MarkConversation({ conversations: queries, marks, now: () => new Date('2026-10-20T12:00:00Z') });
   const launcher = new RecordingLauncher();
-  const launch = new LaunchProject({
+  const launch = launchProjectOver({
     projects,
     folders,
     accounts: machineAccountOnly(() => ({ id: 'a', email: 'a@x.com' })),

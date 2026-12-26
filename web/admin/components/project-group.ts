@@ -2,6 +2,7 @@
 // Code, "New", "⋯"), which stays in sight while its rows scroll, and its conversations, the first ones until the owner asks
 // for all. A project not used for two weeks starts folded. Buttons from allowedActions only.
 import { html, nothing, type TemplateResult } from 'lit';
+import { newKey } from '../../launching/launching.ts';
 import type { ProjectView } from '../../shared/api-types.ts';
 import { canProject, initials, lastUsedLabel, projectPageUrl } from '../../shared/project-format.ts';
 import { icon } from '../admin-icons.ts';
@@ -113,7 +114,7 @@ export function projectGroup(
           ${canProject(p, 'browseFiles') ? html`<a class="gr-name" href=${projectPageUrl(p)} title="${tr("Open the project's page", 'Mở trang project')}">${p.name}</a>` : html`<b class="gr-name">${p.name}</b>`}
           ${p.pinned ? icon('star', 'star') : nothing} ${projectNote(g, processes, shut)}
           <span class="gr-path mono" title=${p.path}><bdi>${p.path}</bdi></span
-          >${projectActions(p, s.opening.has(`new:${p.id}`), on)}
+          >${projectActions(p, o.opening.has(newKey(p)), on)}
         </div>
       </td>
     </tr>

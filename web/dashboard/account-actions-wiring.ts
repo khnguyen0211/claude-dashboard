@@ -19,7 +19,7 @@ export interface AccountActionsPage {
   readonly reload: (options?: { fresh?: boolean }) => Promise<void>;
   readonly refreshFigures: (account: AccountView) => Promise<void>;
   readonly onSwitched: () => void;
-  /** "Open Claude" / "Resume a session" (web/projects/open-folder.ts). */
+  /** "Open Claude" / "Resume a session" (web/launching/launching.ts). */
   readonly openFolder: (mode: 'new' | 'choose') => Promise<void>;
   /** After "Save" in the connect popup (e.g. choose the new account). */
   readonly onConnected?: (id: string) => void;

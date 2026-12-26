@@ -2,6 +2,7 @@
 // sessions), the machine's account with its last real /usage figures, add-form suggestions, settings.
 // A failure of one part never blanks the others.
 import type { ApiClient } from '../shared/api-client.ts';
+import type { AccountView, LimitsReading } from '../shared/api-types.ts';
 import { errorMessage } from '../shared/toast.ts';
 import { machineAccount, type ProjectsStore } from './projects-store.ts';
 
@@ -30,14 +31,18 @@ export class ProjectsData {
 
   async loadAccount(): Promise<void> {
     try {
-      const [accounts, limits] = await Promise.all([this.#api.accounts(), this.#api.lastKnownLimits().catch(() => null)]);
-      const active = accounts.find((a) => a.state === 'active');
-      const before = this.#store.state.account;
-      if (!limits && before && before.email === active?.email) return; // the same account, with the figures it had
-      this.#store.update({ account: active?.email ? machineAccount(active.email, limits?.[active.id]) : null });
+      this.showAccount(...(await Promise.all([this.#api.accounts(), this.#api.lastKnownLimits().catch(() => null)])));
     } catch {
       // not known is not "nobody is signed in": what the chip said stays
     }
+  }
+
+  /** The chip, from what the page has read already. `limits` null = the figures could not be read. */
+  showAccount(accounts: readonly AccountView[], limits: Readonly<Record<string, LimitsReading>> | null): void {
+    const active = accounts.find((a) => a.state === 'active');
+    const before = this.#store.state.account;
+    if (!limits && before && before.email === active?.email) return; // the same account, with the figures it had
+    this.#store.update({ account: active?.email ? machineAccount(active.email, limits?.[active.id]) : null });
   }
 
   async loadSuggestions(): Promise<void> {

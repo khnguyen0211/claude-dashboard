@@ -10,7 +10,7 @@ import {
   launchChoices,
   launchTitle,
   type LaunchQuestion,
-} from '../../../web/projects/launch-view.ts';
+} from '../../../web/launching/launch-view.ts';
 
 const acc = (id: string, state: AccountView['state'], allowed = true) =>
   ({ id, email: `${id}@example.com`, state, allowedActions: allowed ? ['openProject'] : [] }) as unknown as AccountView;

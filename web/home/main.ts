@@ -13,14 +13,16 @@ import { SceneryKey } from '../scenery/scenery-key.ts';
 import '../scenery/music/music-key.ts';
 import '../scenery/weather/scenery-weather.ts';
 import { QuickLauncher } from '../shared/quick-launcher.ts';
+import { pageElement } from '../shared/page-element.ts';
 import { createToast, errorMessage } from '../shared/toast.ts';
 import { tr } from '../shared/i18n.ts';
 import { wireAccountActions } from '../dashboard/account-actions-wiring.ts';
 import { DashboardData } from '../dashboard/dashboard-data.ts';
 import { createDashboardStore } from '../dashboard/dashboard-store.ts';
 import { LastKnownFiguresCache } from '../dashboard/last-known-figures.ts';
-import { LaunchDialog } from '../projects/components/launch-dialog.ts';
-import { wireOpenFolder } from '../projects/open-folder.ts';
+import { LaunchDialog } from '../launching/launch-dialog.ts';
+import { Launching } from '../launching/launching.ts';
+import { RunningDialog } from '../launching/running-dialog.ts';
 import { ProjectsData } from '../projects/projects-data.ts';
 import { createProjectsStore } from '../projects/projects-store.ts';
 import { PasskeyGate } from './passkey-gate.ts';
@@ -35,12 +37,6 @@ import { WorkspaceHome } from './workspace-home.ts';
 
 const REFRESH_MS = 60_000;
 
-function element<T extends Element>(selector: string, type: abstract new () => T): T {
-  const el = document.querySelector(selector);
-  if (!(el instanceof type)) throw new Error(`page is missing ${selector}`);
-  return el;
-}
-
 const session = createHomeSession();
 const isOpen = () => session.state.lock === 'open';
 // The session ended meanwhile: the same page, locked. (While locked a 401 is the gate's own business.)
@@ -52,9 +48,15 @@ const admin = createAdminStore();
 const accountsData = new DashboardData(api, accounts, lastKnown);
 const projectsData = new ProjectsData(api, projects);
 const adminData = new AdminData(api, admin, projects);
-const toast = createToast(element('#toast', HTMLElement));
-const launcher = element('quick-launcher', QuickLauncher);
-const launching = element('launch-dialog', LaunchDialog);
+const toast = createToast(pageElement('#toast', HTMLElement));
+const launcher = pageElement('quick-launcher', QuickLauncher);
+const launching = new Launching({
+  api,
+  toast,
+  dialog: pageElement('launch-dialog', LaunchDialog).init({ api }),
+  running: pageElement('running-dialog', RunningDialog),
+  settled: () => void loadProjects(),
+});
 
 async function loadProjects(): Promise<void> {
   await projectsData.loadProjects();
@@ -68,7 +70,7 @@ const actions = wireAccountActions({
   refreshFigures: (account) => accountsData.refreshFigures(account),
   onSwitched: () => void loadProjects(),
   switchNote: (to) => switchPair(accounts.state, to),
-  openFolder: wireOpenFolder({ api, dialog: launching, toast, opened: () => void loadProjects() }),
+  openFolder: launching.openFolder,
 });
 
 // ---- unlocking ----
@@ -97,11 +99,10 @@ async function opened(target = '/'): Promise<void> {
   rememberTab({ accounts, projects, admin });
   session.update({ lock: 'open' });
   document.body.dataset['lock'] = 'open';
-  launching.init({ api });
-  launcher.init({ api, toast, pickAccount: launching.pick, onLaunched: () => void loadProjects() });
+  launcher.init({ api, launchNew: launching.launchNew });
   wireKeys();
   const load = () => {
-    if (actions.busy() || launcher.isOpen() || launching.isOpen()) return;
+    if (actions.busy() || launcher.isOpen() || launching.isAsking()) return;
     void accountsData.loadAccounts();
     void loadProjects();
   };
@@ -122,7 +123,7 @@ function askedUrl(change: { readonly language?: Language; readonly mode?: ColorM
   for (const [key, value] of Object.entries(change)) asked.set(key, value);
   return `/?${asked}`;
 }
-element('look-keys', LookKeys).init({
+pageElement('look-keys', LookKeys).init({
   setLanguage: (language) => (isOpen() ? void changeLanguage(api, toast, language) : location.assign(askedUrl({ language }))),
   setMode: (mode) => {
     if (isOpen()) return void changeMode(api, toast, mode);
@@ -130,21 +131,27 @@ element('look-keys', LookKeys).init({
     history.replaceState(null, '', askedUrl({ mode }));
   },
 });
-element('scenery-key', SceneryKey).init({
+pageElement('scenery-key', SceneryKey).init({
   choose: (scenery) => {
     if (isOpen()) return void changeScenery(api, toast, scenery);
     applyScenery(scenery);
     history.replaceState(null, '', askedUrl({ scenery }));
   },
 });
-element('#quick-open', HTMLButtonElement).addEventListener('click', () => void launcher.open());
-element('#lock', HTMLButtonElement).addEventListener('click', async () => {
+pageElement('#quick-open', HTMLButtonElement).addEventListener('click', () => void launcher.open());
+pageElement('#lock', HTMLButtonElement).addEventListener('click', async () => {
   await api.lock().catch(() => {});
   endTabMemory();
   location.assign('/');
 });
 
-element('workspace-home', WorkspaceHome).init({ ...actions.view, session, projects, admin, unlock: (target) => void gate.open(target) });
+pageElement('workspace-home', WorkspaceHome).init({
+  ...actions.view,
+  session,
+  projects,
+  admin,
+  unlock: (target) => void gate.open(target),
+});
 void api.authStatus().then(
   (status) => (status.authenticated ? void opened() : session.update({ lock: 'locked' })),
   () => session.update({ lock: 'locked' }),

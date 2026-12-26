@@ -3,7 +3,6 @@
 // original, and EVERY attempt is tracked (turn_branches row + an audited event): created -> opened / open-failed, failed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LaunchProject } from '../../../src/application/projects/launch-project.ts';
 import type { ConversationView } from '../../../src/application/conversations/conversation-view.ts';
 import type { IndexedConversation } from '../../../src/application/ports/conversation-index.ts';
 import type { ConversationState } from '../../../src/domain/conversation/conversation-policy.ts';
@@ -13,7 +12,14 @@ import { DomainError } from '../../../src/domain/shared/domain-error.ts';
 import { DEFAULT_SETTINGS } from '../../../src/domain/settings/app-settings.ts';
 import { RecordingEvents } from '../../support/account-fakes.ts';
 import { FakeTurnBrancher, MemoryTurnBranchLog, turnBranchFailure } from '../../support/conversation-fakes.ts';
-import { FakeFolders, MemoryLaunches, MemoryProjects, RecordingLauncher, machineAccountOnly } from '../../support/project-fakes.ts';
+import {
+  FakeFolders,
+  MemoryLaunches,
+  MemoryProjects,
+  RecordingLauncher,
+  machineAccountOnly,
+  launchProjectOver,
+} from '../../support/project-fakes.ts';
 
 const CRM = 'C:\\work\\crm';
 const SOURCE = 'a0000000-0000-4000-8000-000000000001';
@@ -36,7 +42,7 @@ function setup(state: ConversationState = 'ready') {
   const events = new RecordingEvents();
   const pointsAsked: string[] = [];
   const refreshed: (string | undefined)[] = [];
-  const launch = new LaunchProject({
+  const launch = launchProjectOver({
     projects,
     folders,
     accounts: machineAccountOnly(() => ({ id: 'a', email: 'a@x.com' })),

@@ -6,8 +6,7 @@
 //      first, a background one only copies); turn-branch = a NEW conversation cut after a chosen turn of it
 //      (launch-turn-branch.ts), then resumed -> where: the folder Claude Code keeps it under, else the project folder
 //      (Claude Code finds a session by id in any project since 2.1.223)
-//   -> still no switch (finding the conversation or branching it takes seconds) and the account as it is NOW
-//   -> another account: its config folder shares the owner's setup -> open the terminal -> record the launch (project, account, conversation) -> ProjectLaunched
+//   -> the terminal, with the account and the lock checked again (terminal-opening.ts)
 import { assertConversationAllowed, openAs, type IfRunning } from '../../domain/conversation/conversation-policy.ts';
 import { assertProjectAllowed, projectState } from '../../domain/project/project-policy.ts';
 import type { Project } from '../../domain/project/project.ts';
@@ -15,16 +14,14 @@ import { DomainError } from '../../domain/shared/domain-error.ts';
 import type { TerminalApp } from '../../domain/settings/app-settings.ts';
 import type { ConversationIndexer } from '../conversations/conversation-indexer.ts';
 import type { ConversationQueries } from '../conversations/conversation-queries.ts';
-import type { AppSettings } from '../ports/app-settings.ts';
 import type { ConversationIndex } from '../ports/conversation-index.ts';
 import type { EventPublisher } from '../ports/event-bus.ts';
-import type { LaunchLog, LaunchMode } from '../ports/launch-log.ts';
-import type { MachineLockPort } from '../ports/machine-lock.ts';
+import type { LaunchMode } from '../ports/launch-log.ts';
 import type { ProjectFolders } from '../ports/project-folders.ts';
 import type { ProjectRepository } from '../ports/project-repository.ts';
-import type { KnownSessionSpec, TerminalLauncher } from '../ports/terminal-launcher.ts';
-import type { LaunchAccounts } from './launch-account.ts';
+import type { KnownSessionSpec } from '../ports/terminal-launcher.ts';
 import { makeTurnBranch, type MadeTurnBranch, type TurnBranchDeps } from './launch-turn-branch.ts';
+import type { TerminalOpening } from './terminal-opening.ts';
 
 /** `accountId`: the account of this terminal; absent / null = the machine's. */
 export type LaunchRequest = { readonly accountId?: string | null } & (
@@ -49,13 +46,9 @@ export interface LaunchResult {
 export interface LaunchProjectDeps {
   readonly projects: Pick<ProjectRepository, 'findById'>;
   readonly folders: Pick<ProjectFolders, 'exists'>;
-  readonly accounts: Pick<LaunchAccounts, 'resolve' | 'prepare'>;
-  readonly lock: Pick<MachineLockPort, 'holder'>;
+  readonly terminals: Pick<TerminalOpening, 'check' | 'open'>;
   readonly conversations: Pick<ConversationQueries, 'get'>;
   readonly index: Pick<ConversationIndex, 'get'>;
-  readonly launcher: Pick<TerminalLauncher, 'open'>;
-  readonly launches: Pick<LaunchLog, 'record'>;
-  readonly settings: Pick<AppSettings, 'all'>;
   readonly events: EventPublisher;
   /** Turn branches (plan 09): making them, and the index refresh that lists a new one right away. */
   readonly turnBranches: Omit<TurnBranchDeps, 'events' | 'now'>;
@@ -82,21 +75,22 @@ export class LaunchProject {
     const project = d.projects.findById(id);
     if (!project) throw new DomainError('PROJECT_NOT_FOUND');
     assertProjectAllowed(projectState(d.folders.exists(project.path)), 'launch', project.path);
-    let account = d.accounts.resolve(request.accountId ?? null);
-    if (d.lock.holder()) throw new DomainError('SWITCH_IN_PROGRESS');
+    const { accountId } = d.terminals.check(request.accountId ?? null);
 
-    const { session, cwd, branch } = await this.#what(project, request, account.accountId);
-    const terminal = d.settings.all().terminal;
+    const { session, cwd, branch } = await this.#what(project, request, accountId);
+    const mode: LaunchMode = branch ? 'turn-branch' : session.kind;
+    const forkedFrom = session.kind === 'fork' ? session.sessionId : null;
+    const branchedFrom = branch && request.mode === 'turn-branch' ? { sessionId: request.sessionId, turn: branch.turn } : null;
+    let opened;
     try {
-      if (d.lock.holder()) throw new DomainError('SWITCH_IN_PROGRESS');
-      account = d.accounts.resolve(request.accountId ?? null);
-      d.accounts.prepare(account);
-      await d.launcher.open({
-        target: account.target,
-        session,
+      opened = await d.terminals.open({
+        accountId: request.accountId ?? null,
+        projectId: project.id,
+        name: project.name,
         cwd,
-        title: account.ownConfig ? `${project.name} · ${account.email}` : project.name, // which tab is which account
-        terminal,
+        session,
+        mode,
+        copyOf: forkedFrom ?? branchedFrom?.sessionId ?? null,
       });
     } catch (err) {
       if (!branch) throw err;
@@ -106,21 +100,8 @@ export class LaunchProject {
       if (branch) void d.indexer.refresh(project.id).catch(() => undefined); // listed right away, opened or not
     }
     branch?.finish(true);
-
-    const mode: LaunchMode = branch ? 'turn-branch' : session.kind;
-    const opened = session.kind === 'fork' ? session.copyId : session.sessionId;
-    const at = (d.now?.() ?? new Date()).toISOString();
-    d.launches.record({ projectId: project.id, accountId: account.accountId, sessionId: opened, mode, cwd, launchedAt: at });
-    const forkedFrom = session.kind === 'fork' ? session.sessionId : null;
-    const branchedFrom = branch && request.mode === 'turn-branch' ? { sessionId: request.sessionId, turn: branch.turn } : null;
-    d.events.publish({
-      type: 'ProjectLaunched',
-      projectId: project.id,
-      sessionId: opened,
-      mode,
-      copyOf: forkedFrom ?? branchedFrom?.sessionId ?? null,
-    });
-    return { mode, sessionId: opened, cwd, terminal, accountEmail: account.email, forkedFrom, branchedFrom };
+    const sessionId = opened.sessionId ?? session.sessionId;
+    return { mode, sessionId, cwd, terminal: opened.terminal, accountEmail: opened.accountEmail, forkedFrom, branchedFrom };
   }
 
   /** Which conversation Claude Code opens and where: a new one in the project, or the chosen one where it lives. */

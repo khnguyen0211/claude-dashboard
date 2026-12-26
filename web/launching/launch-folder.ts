@@ -2,16 +2,16 @@
 // click on a project / a folder Claude Code opened before. Nothing opens until the server says the folder is usable (never the
 // home folder or a whole drive). The last folder used in this browser is there already, so Enter opens it again.
 import { html, type TemplateResult } from 'lit';
-import type { ApiClient } from '../../shared/api-client.ts';
-import type { FolderSuggestion } from '../../shared/api-types.ts';
-import { dialogStatus, type DialogStatus } from '../../shared/dialog-status.ts';
-import { tr } from '../../shared/i18n.ts';
-import { splitFolder } from '../../shared/project-format.ts';
-import { errorMessage } from '../../shared/toast.ts';
-import { folderChoices } from '../launch-view.ts';
-import { lastFolder } from '../last-folder.ts';
-import { folderSuggestionList } from './folder-suggestion-list.ts';
-import { folderField } from './project-form-parts.ts';
+import type { ApiClient } from '../shared/api-client.ts';
+import type { FolderSuggestion } from '../shared/api-types.ts';
+import { dialogStatus, type DialogStatus } from '../shared/dialog-status.ts';
+import { tr } from '../shared/i18n.ts';
+import { splitFolder } from '../shared/project-format.ts';
+import { errorMessage } from '../shared/toast.ts';
+import { folderChoices } from './launch-view.ts';
+import { lastFolder } from './last-folder.ts';
+import { folderSuggestionList } from '../projects/components/folder-suggestion-list.ts';
+import { folderField } from '../projects/components/project-form-parts.ts';
 
 const TYPING_PAUSE_MS = 350;
 

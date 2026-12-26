@@ -1,8 +1,8 @@
 // State of a project's page (/manage/projects/detail/?id=), one store for the page (removed mockup project-detail-v4):
 // the open tab; Source (what the server listed, the folders the owner opened, the file being viewed — Harness shows
-// the same files); Conversations (the list the server returned, filters, the chosen one and its turns, the "running
-// elsewhere" question). Components render from it.
-// The project itself, the account chip and launching use the Projects page's store (web/projects/projects-store.ts).
+// the same files); Conversations (the list the server returned, filters, the chosen one and its turns).
+// Components render from it.
+// The project itself, the account chip and what is being opened are the frame's (web/projects/projects-store.ts, web/launching/).
 import type { ClaudeSetup, ConversationListView, ProjectFileView, TurnView } from '../shared/api-types.ts';
 import { Store } from '../shared/store.ts';
 import type { PageTab } from './page-tabs.ts';
@@ -44,14 +44,6 @@ export interface TurnBranchQuestion {
   readonly compacted: boolean;
 }
 
-/** "Resume" answered CONVERSATION_RUNNING (a terminal has it open) or CONVERSATION_RUNNING_BACKGROUND. */
-export interface RunningQuestion {
-  readonly sessionId: string;
-  readonly background: boolean;
-  /** The account already chosen for this launch (null = the machine's): the answer keeps it. */
-  readonly accountId: string | null;
-}
-
 export interface ConversationsState {
   readonly load: ConversationsLoad;
   /** What the owner typed ("hidden:" first = the hidden ones) and the ★ / ● toggles. */
@@ -62,12 +54,10 @@ export interface ConversationsState {
   readonly selected: string | null;
   /** Conversations of the project without any filter (the number on the tab); null until known. */
   readonly total: number | null;
-  /** Session ids with a mark change or a launch on the way. */
+  /** Session ids with a mark change or a turn branch on the way. */
   readonly busy: ReadonlySet<string>;
   /** Turns of the chosen conversation; null = none chosen. */
   readonly turns: TurnsLoad | null;
-  /** The question of the "running elsewhere" popup; null = closed. */
-  readonly asking: RunningQuestion | null;
   /** The question of the "turn branch" popup; null = closed. */
   readonly branching: TurnBranchQuestion | null;
 }
@@ -104,7 +94,6 @@ export const createDetailStore = (projectId: string, tab: PageTab): DetailStore 
       total: null,
       busy: new Set(),
       turns: null,
-      asking: null,
       branching: null,
     },
   });

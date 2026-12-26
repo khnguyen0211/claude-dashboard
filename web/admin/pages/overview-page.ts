@@ -3,6 +3,7 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import type { AccountView, ConversationView, ProjectView } from '../../shared/api-types.ts';
 import { planLabel } from '../../shared/account-format.ts';
+import type { OpeningState, OpeningStore } from '../../launching/launching.ts';
 import { StoreController } from '../../shared/store.ts';
 import { can, displayName, subtitle } from '../../dashboard/account-row-view.ts';
 import type { AccountRowContext } from '../../dashboard/components/account-row-context.ts';
@@ -27,17 +28,20 @@ const RECENT = 8;
 export interface OverviewDeps extends AccountsViewDeps {
   readonly projects: ProjectsStore;
   readonly admin: AdminStore;
+  readonly openings: OpeningStore;
   readonly resume: (project: ProjectView, c: ConversationView) => void;
 }
 
 export class AdminOverview extends AccountsView<OverviewDeps> {
   #projects: StoreController<ProjectsState> | null = null;
   #admin: StoreController<AdminState> | null = null;
+  #openings: StoreController<OpeningState> | null = null;
 
   protected override wire(deps: OverviewDeps): void {
     super.wire(deps);
     this.#projects = new StoreController(this, deps.projects);
     this.#admin = new StoreController(this, deps.admin);
+    this.#openings = new StoreController(this, deps.openings);
     window.addEventListener('resize', () => this.requestUpdate()); // the table drops columns
   }
 
@@ -143,7 +147,7 @@ export class AdminOverview extends AccountsView<OverviewDeps> {
     const admin = this.#admin?.state;
     const projects = this.#projects?.state.projects ?? null;
     const columns = visibleColumns(['mark', 'title', 'project', 'branch', 'turns', 'time', 'act']);
-    const o = { columns, opening: admin?.opening ?? new Set<string>(), resume: this.deps.resume };
+    const o = { columns, opening: this.#openings?.state.opening ?? new Set<string>(), resume: this.deps.resume };
     const rows = projects && admin ? recentRows(projects, admin.sessions, RECENT) : [];
     const loading =
       !projects ||

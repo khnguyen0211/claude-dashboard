@@ -12,11 +12,11 @@ export type DomainEvent =
   | { readonly type: 'ProjectAdded'; readonly projectId: string; readonly path: string }
   | { readonly type: 'ProjectUpdated'; readonly projectId: string }
   | { readonly type: 'ProjectRemoved'; readonly projectId: string }
-  /** Not audited: the launches table already records every launch. */
+  /** A terminal with Claude Code was opened. Not audited: the launches table already records every launch. */
   | {
       readonly type: 'ProjectLaunched';
-      readonly projectId: string;
-      readonly sessionId: string;
+      /** null = a folder that is not a project. */ readonly projectId: string | null;
+      /** null = the owner picks one in Claude Code's own list. */ readonly sessionId: string | null;
       readonly mode: string;
       /** The conversation it was copied from, whole or up to a turn. */ readonly copyOf: string | null;
     }

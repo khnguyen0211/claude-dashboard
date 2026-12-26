@@ -3,7 +3,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AddProject } from '../../../src/application/projects/add-project.ts';
-import { LaunchProject } from '../../../src/application/projects/launch-project.ts';
 import { ProjectQueries } from '../../../src/application/projects/project-queries.ts';
 import { RemoveProject } from '../../../src/application/projects/remove-project.ts';
 import { UpdateProject } from '../../../src/application/projects/update-project.ts';
@@ -11,7 +10,14 @@ import type { ClaudeSession } from '../../../src/application/ports/claude-sessio
 import { DomainError } from '../../../src/domain/shared/domain-error.ts';
 import { MemoryAccounts, RecordingEvents, account } from '../../support/account-fakes.ts';
 import { FakeTurnBrancher, MemoryTurnBranchLog } from '../../support/conversation-fakes.ts';
-import { FakeFolders, MemoryLaunches, MemoryProjects, RecordingLauncher, machineAccountOnly } from '../../support/project-fakes.ts';
+import {
+  FakeFolders,
+  MemoryLaunches,
+  MemoryProjects,
+  RecordingLauncher,
+  machineAccountOnly,
+  launchProjectOver,
+} from '../../support/project-fakes.ts';
 import { DEFAULT_SETTINGS } from '../../../src/domain/settings/app-settings.ts';
 
 const UUID = '11111111-2222-4333-8444-555555555555';
@@ -41,7 +47,7 @@ function setup() {
     update: new UpdateProject({ projects, folders, events, now: at('02:00') }),
     remove: new RemoveProject({ projects, folders, events }),
     queries: new ProjectQueries({ projects, folders, launches, accounts, sessions: { list: async () => ({ sessions, unread: [] }) } }),
-    launch: new LaunchProject({
+    launch: launchProjectOver({
       projects,
       folders,
       launches,

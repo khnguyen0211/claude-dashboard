@@ -14,7 +14,7 @@
     "GET /api/settings": 1,
     "GET /api/system/compatibility": 1
    },
-   "processLists": 2
+   "processLists": 1
   },
   "refreshed": {
    "requests": {
@@ -28,7 +28,7 @@
     "GET /api/projects/:id/conversations": 2,
     "GET /api/projects/running": 1
    },
-   "processLists": 2
+   "processLists": 1
   }
  },
  "accounts": {
@@ -65,8 +65,8 @@
  "projects": {
   "opened": {
    "requests": {
-    "GET /api/accounts": 2,
-    "GET /api/accounts/limits/latest": 2,
+    "GET /api/accounts": 1,
+    "GET /api/accounts/limits/latest": 1,
     "GET /api/projects": 1,
     "GET /api/projects/:id/conversations": 2,
     "GET /api/projects/running": 1,
@@ -74,17 +74,17 @@
     "GET /api/settings": 1,
     "GET /api/system/compatibility": 1
    },
-   "processLists": 2
+   "processLists": 1
   },
   "refreshed": {
    "requests": {
-    "GET /api/accounts": 2,
-    "GET /api/accounts/limits/latest": 2,
+    "GET /api/accounts": 1,
+    "GET /api/accounts/limits/latest": 1,
     "GET /api/projects": 1,
     "GET /api/projects/:id/conversations": 2,
     "GET /api/projects/running": 1
    },
-   "processLists": 2
+   "processLists": 1
   }
  },
  "usage": {
@@ -120,25 +120,25 @@
  "project page": {
   "opened": {
    "requests": {
-    "GET /api/accounts": 2,
-    "GET /api/accounts/limits/latest": 2,
-    "GET /api/projects": 2,
+    "GET /api/accounts": 1,
+    "GET /api/accounts/limits/latest": 1,
+    "GET /api/projects": 1,
     "GET /api/projects/:id/conversations": 1,
     "GET /api/projects/:id/conversations/:sid": 1,
-    "GET /api/projects/running": 2,
+    "GET /api/projects/running": 1,
     "GET /api/settings": 1
    },
-   "processLists": 3
+   "processLists": 1
   },
   "refreshed": {
    "requests": {
-    "GET /api/accounts": 2,
-    "GET /api/accounts/limits/latest": 2,
-    "GET /api/projects": 2,
+    "GET /api/accounts": 1,
+    "GET /api/accounts/limits/latest": 1,
+    "GET /api/projects": 1,
     "GET /api/projects/:id/conversations": 1,
-    "GET /api/projects/running": 2
+    "GET /api/projects/running": 1
    },
-   "processLists": 3
+   "processLists": 1
   }
  },
  "home": {
@@ -154,7 +154,7 @@
     "GET /api/projects/:id/conversations": 2,
     "GET /api/projects/running": 1
    },
-   "processLists": 2
+   "processLists": 1
   },
   "refreshed": {
    "requests": {
@@ -167,7 +167,7 @@
     "GET /api/projects/:id/conversations": 2,
     "GET /api/projects/running": 1
    },
-   "processLists": 2
+   "processLists": 1
   }
  }
 }

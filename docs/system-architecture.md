@@ -130,11 +130,11 @@ Không chỗ nào đoán "conversation mới nhất" (quyết định 53): chưa
 - **Cảnh theo mùa / lễ** (plan 13): `web/scenery/`. Gói (`packs/`, chỉ dữ liệu) → danh sách (`registry.ts`) → máy chạy (`weather/`, `sprites/`, cảnh hải đăng). Cài đặt `scenery` = mã gói, server không biết
   có gói nào; ai hiển thị thì theo dõi `<html data-scenery>` nên đổi cảnh không tải lại trang.
 - **Trang quản lý** (`dashboard/`, code `web/admin/`): một entry và **một document** cho 4 trang (`main.ts`; `page-host.ts` đổi trang tại chỗ bằng `history.pushState`,
-  giữ component đã mở; quyết định 76), một cho trang project (`project-page.ts` bọc `web/project-detail/main.ts`). Lệnh + popup account nối ở
+  giữ component đã mở; quyết định 76), một cho trang project (`project-page.ts` bọc `web/project-detail/wire-project-detail.ts`). Lệnh + popup account nối ở
   `web/dashboard/account-actions-wiring.ts`, dùng chung với trang chủ. `tab-memory.ts` giữ danh sách trong `sessionStorage` khi sang document khác
   (xoá khi khoá / hết phiên) để không nháy khung trống.
 - **Memory dùng chung** còn use case, API `/api/memory-shares/*` và test, **không còn màn hình** (quyết định 79).
-- **Chọn account khi mở** (`web/projects/components/launch-dialog.ts`, luật thuần `web/projects/launch-view.ts`): mọi chỗ mở terminal của project gọi `pick()` trước rồi mới gọi API.
+- **Chọn account khi mở** (`web/launching/launch-dialog.ts`, luật thuần `web/launching/launch-view.ts`): mọi chỗ mở terminal của project gọi `pick()` trước rồi mới gọi API.
 - Lịch sử hạn mức: `GET /api/accounts/:id/limits/history` = `UsageLimitHistory.since` 7 ngày (chỉ đọc app.db, không gọi Claude).
 
 ## 7. Kiểm chứng
