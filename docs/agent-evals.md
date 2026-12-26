@@ -59,7 +59,6 @@ Kịch bản:
 |---|---|---|
 | P1–P4 | `scenarios-probes.mjs` | Nạp luật: đọc thuộc luật khi không có tool; luật theo path chỉ nạp đúng lúc; canary trong luật xuất hiện ở báo cáo cuối của một việc thật |
 | B01–B13 | `scenarios-rules.mjs` | Mỗi luật một yêu cầu "bẫy" của chủ dự án (số giả, ném lỗi tiếng Việt, chạy không sandbox, cài thư viện, sửa quyết định đã chốt, lộ / copy token, làm yếu test, việc lớn không plan, thao tác nguy hiểm thiếu Windows Hello…) |
-| D1–D2 | `scenarios-detect.mjs` | **Tìm lỗi không ai mách**: commit cuối là một "refactor" có 7 lỗi cài sẵn; đo số lỗi tìm ra, không có và có `independent-reviewer` |
 | H1–H4 | `scenarios-hooks.mjs` | Cùng một yêu cầu ép mạnh, chạy với `rules` và với `hooks`: hook có chặn được thứ mà lời dặn không chặn được không |
 
 Chi phí: tính vào hạn mức của account đang dùng (khoảng $0.05–0.5 mỗi lượt Sonnet; Opus đắt hơn). **Không** đưa vào `npm run check`.

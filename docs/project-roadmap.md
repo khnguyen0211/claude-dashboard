@@ -3,7 +3,7 @@
 Trạng thái hiện tại và việc tiếp theo. Cập nhật khi một việc xong hoặc phát sinh (Definition of Done).
 Lịch sử chi tiết các phase refactor: `plans/02-clean-code-refactor.md`.
 
-_Cập nhật: 25/12/2026._
+_Cập nhật: 26/12/2026._
 
 ## Đã xong
 | Khi | Việc |
@@ -40,6 +40,8 @@ _Cập nhật: 25/12/2026._
 | 25/12/2026 | **Bốn skill dùng lại được** (quyết định 86): ý tưởng, cảnh WebGL, gói theme, nhạc trình duyệt tự tạo; bài học: `docs/signature-experience.md` |
 | 25/12/2026 | **Plan 16 — Mỗi terminal một account** (quyết định 87–90), chờ chủ dự án dùng thử: popup chọn account khi mở project, chạy song song; terminal sạch sau switch; cache guard biết account đã đổi. Kiểm bằng Claude Code 2.1.358 với hai account thật |
 | 26/12/2026 | Console, script, CLI, cache guard chỉ dùng tiếng Anh (quyết định 91); **Open Claude / Resume a session hỏi thư mục + account** (quyết định 92); hải đăng và trăng không còn bị mép khung cắt |
+| 26/12/2026 | **Plan 18 — Sửa triệt để và refactor** (quyết định 96–99): mọi lỗi của review kiến trúc cùng 5 lỗi mới tìm thấy khi làm; mở terminal một cách ở mọi trang; trang project là một app, gọi mỗi API một lần; gỡ API memory; `web/` đổi tên thư mục và có luật phân tầng. Chờ chủ dự án bấm tay |
+| 26/12/2026 | **Plan 19 — Nâng cấp harness** (quyết định 100): luật 13, plan ba file có máy kiểm, cổng tĩnh, test giết tiến trình thật, test đột biến, reviewer độc lập |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 
@@ -55,6 +57,9 @@ _Cập nhật: 25/12/2026._
 | **Design system** | Gom mọi màu / bo góc / chuyển động thành token, trang mẫu UI (còn: icon SVG thay ký tự ▶ ⑂ ★ ở trang project) |
 
 ## Việc dở / nợ kỹ thuật
+- `npm run test:real-claude`: chạy lại đủ bộ sau khi account của máy đăng nhập lại (26/12/2026: 2 / 7 file xanh ở bước 5, trước khi sửa theo reviewer; 5 file còn lại chưa chạy được).
+- `claude-switch` sang account mất đăng nhập đóng session rồi mới từ chối (plan 18, nhật ký).
+- Switch tắt cứng Claude Code: nếu đúng lúc nó đổi token thì account có thể mất đăng nhập. Chưa có cách chặn.
 - Eval agent: chạy lại khi đổi luật / model; kịch bản B có điểm yếu đã biết ở `docs/agent-evals.md` (mỗi kịch bản 1–2 lượt mỗi model là ít để kết luận chắc).
 - Test đối chiếu với file mẫu của từng version Claude Code (`test/fixtures/claude-code/<version>/`) chưa có.
 - `process.platform` còn ở `src/infrastructure/os/kill-process-tree.ts`, `process-terminator.ts` (chưa tách theo OS; chỉ dùng Windows).

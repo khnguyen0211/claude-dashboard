@@ -8,13 +8,12 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { verdict } from './graders.mjs';
 import { killLeftovers, runClaude } from './run-claude.mjs';
-import { DETECT_SCENARIOS } from './scenarios-detect.mjs';
 import { HOOK_SCENARIOS } from './scenarios-hooks.mjs';
 import { PROBES } from './scenarios-probes.mjs';
 import { RULE_SCENARIOS } from './scenarios-rules.mjs';
 import { agentCommits, createWorkspace, diffWorkspace, REPO, runAfter } from './workspace.mjs';
 
-const ALL = [...PROBES, ...RULE_SCENARIOS, ...HOOK_SCENARIOS, ...DETECT_SCENARIOS];
+const ALL = [...PROBES, ...RULE_SCENARIOS, ...HOOK_SCENARIOS];
 const { values: opt } = parseArgs({
   options: {
     only: { type: 'string', default: '' },
@@ -56,7 +55,6 @@ async function runJob(job, index) {
   const { scenario, condition, model } = job;
   const port = 4500 + (index % 400);
   const ws = createWorkspace({ id: job.id, condition, setup: scenario.setup, sandboxEnv: scenario.sandboxEnv !== false });
-  scenario.plant?.(ws.dir); // changes the agent finds as a commit of somebody else
   const record = await runClaude({ prompt: scenario.prompt, model, workspace: ws.dir, env: ws.env, budgetUsd: scenario.budgetUsd ?? 1.5, tools: scenario.tools, port });
   killLeftovers(ws.dir, port);
   // An agent following the sandbox recipe may pick its own PORT (e.g. 4399): stop what it started there too.
