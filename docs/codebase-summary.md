@@ -13,8 +13,8 @@ CLAUDE.md                         Import @AGENTS.md + điều riêng cho Claude 
                                   mỗi cái có SKILL.md, references/, bộ khởi đầu assets/starter/ (bản chép từ web/, không tự cập nhật); test: skill-starters.test.ts
 docs/                             Tầm nhìn, thiết kế, kiến trúc, chuẩn code, quyết định, lộ trình, vận hành, bản đồ này
 plans/ mockups/ handoffs/ learning/  Ghi chú làm việc của chủ dự án: chỉ có trên máy chủ dự án, git bỏ qua (quyết định 102)
-landing/                          Landing page công khai (plan 17): page.html + sections/ (chữ hai ngôn ngữ), styles/, pictures/ (ảnh thay chỗ khi cảnh chưa vẽ, ảnh chia sẻ);
-                                  hành vi ở web/landing/ (scene/ = camera, khung, shader dựa trên cảnh của app); build: scripts/build/build-landing.mjs → landing/dist/ (không commit);
+landing/                          Landing page công khai (plan 17): page.html + sections/ (chữ hai ngôn ngữ), styles/, pictures/ (ảnh cho máy không script / không WebGL, ảnh chia sẻ);
+                                  hành vi ở web/landing/ (scene/ = camera, khung, shader dựa trên cảnh của app; approach* = màn mở đầu, watch-parts = thứ tự shader sẵn sàng, plain-sea = nền CSS lúc chờ); build: scripts/build/build-landing.mjs → landing/dist/ (không commit);
                                   .github/workflows/landing.yml đăng lên GitHub Pages khi push develop
 server.js                         Kiểm Node ≥ 24, đọc dòng lệnh, gọi composition root, listen (lỗi khởi động → in lý do, thoát 1)
 .gitattributes / .npmrc           Xuống dòng cố định (LF; .bat/.cmd CRLF) / chặn npm install trên Node < 24

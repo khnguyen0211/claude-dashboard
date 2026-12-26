@@ -34,11 +34,11 @@ function holdStill() {
 
 const SHOT_DIR = path.resolve(import.meta.dirname, '..', '..', '..', 'test-output', 'ui');
 
-export async function launchBrowser() {
+export async function launchBrowser(args = []) {
   let lastError;
   for (const channel of ['msedge', 'chrome']) {
     try {
-      return await chromium.launch({ channel, headless: true });
+      return await chromium.launch({ channel, headless: true, args });
     } catch (err) {
       lastError = err;
     }

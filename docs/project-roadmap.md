@@ -42,6 +42,7 @@ _Cập nhật: 26/12/2026._
 | 26/12/2026 | Console, script, CLI, cache guard chỉ dùng tiếng Anh (quyết định 91); **Open Claude / Resume a session hỏi thư mục + account** (quyết định 92); hải đăng và trăng không còn bị mép khung cắt |
 | 26/12/2026 | **Plan 18 — Sửa triệt để và refactor** (quyết định 96–99): mọi lỗi của review kiến trúc cùng 5 lỗi mới tìm thấy khi làm; mở terminal một cách ở mọi trang; trang project là một app, gọi mỗi API một lần; gỡ API memory; `web/` đổi tên thư mục và có luật phân tầng. Chờ chủ dự án bấm tay |
 | 26/12/2026 | **Plan 19 — Nâng cấp harness** (quyết định 100): luật 13, plan ba file có máy kiểm, cổng tĩnh, test giết tiến trình thật, test đột biến, reviewer độc lập |
+| 26/12/2026 | **Plan 20 — Màn mở đầu của landing page** (quyết định 101): hết hai hải đăng khác cỡ chồng nhau khi mở hoặc reload; biển hiện trước, tháp tới sau. **Repo gọn lại** (quyết định 102): ghi chú làm việc rời git, README tiếng Anh, script theo thư mục |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
 
@@ -49,7 +50,8 @@ _Cập nhật: 26/12/2026._
 | Việc | Ghi chú |
 |---|---|
 | **Cache guard — phần còn lại của Phase 2** | Đã làm: guard biết account đã đổi (plan 16). Còn: nhắc khi hạn mức phiên ≥ 85%, hộp thoại switch hiện số token mỗi session phải ghi lại (`plans/07-cache-guard.md` §7: 1a, 2b). Chờ duyệt |
-| **Sao lưu** | Chưa có remote ngoài máy |
+| **Sao lưu ghi chú** | Code đã có GitHub. `plans/`, `mockups/`, `handoffs/`, `learning/` chỉ còn trên máy và OneDrive (quyết định 102) |
+| **Trang chủ của app: ảnh nhớ từ lần trước** | `web/scene/first-picture.ts` không nhớ tỉ lệ cửa sổ: đổi cỡ cửa sổ rồi mở lại có thể lệch hình một lần (cùng loại lỗi với plan 20). Mới đọc code, chưa đo |
 | **Conversations — review Phase 2** | Chủ dự án review (`plans/05-conversations-implementation.md` §12 "Phase 2 xong"; review sâu vòng 2 ngày 24/10 sửa 2 lỗi); còn chờ quyết định: số conversation trên thẻ project (chưa có trên mockup) |
 | **Claude Code trong trang** (terminal thật trong trình duyệt) | `plans/06-web-terminal.md`, mockup chat-v1 (đã gỡ 22/11/2026, còn trong git), quyết định 57–58. **Chờ chủ dự án review plan vòng cuối**, rồi Phase 0 (kiểm K9–K16, thử gõ tiếng Việt) |
 | **Harness** | Feature riêng, theo `docs/claude-code-integration.md` |
@@ -72,5 +74,5 @@ _Cập nhật: 26/12/2026._
    `cachedExperimentFeatures`, `cachedGrowthBookFeatures`, `cachedGrowthBookFeaturesAt`, `hasVisitedPasses`,
    `lastPlanModeUse`, `passesLastSeenRemaining`, `passesUpsellSeenCount`, `promoStartupStatusCache`.
 2. Trang chủ sẽ thành "workspace" nhiều ứng dụng? (`docs/project-overview-pdr.md` § Hướng phát triển)
-3. Tên / email git và nơi sao lưu repo.
+3. Tên / email git hiện trong mọi commit của repo public: giữ hay dùng địa chỉ noreply của GitHub?
 4. **Trước khi quảng bá landing page** (`plans/17-landing-page.md`): tên sản phẩm ("Claude" là nhãn hiệu của Anthropic); đọc lại điều khoản hiện hành của Anthropic về dùng nhiều account và công cụ bên thứ ba.

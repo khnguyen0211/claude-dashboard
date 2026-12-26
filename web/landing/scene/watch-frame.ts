@@ -3,6 +3,7 @@
 import { fullLook, mixLooks, type FullLook } from '../../scene/scenery-look.ts';
 import { glide } from '../../scene/scene-values.ts';
 import type { Scenery } from '../../scenery/scenery.ts';
+import { gently } from './approach.ts';
 import type { Stand } from './stands.ts';
 import type { Room } from './watch-uniforms.ts';
 
@@ -12,14 +13,26 @@ interface Track {
   readonly to: number;
   readonly start: number;
   readonly ms: number;
+  readonly at: Between;
 }
 
+/** The value after `share` of the way. */
+type Between = (from: number, to: number, share: number) => number;
+const evenly: Between = (from, to, share) => from + (to - from) * share;
+
+/** What a frame shows: the sea that waits for its lighthouse, the lighthouse coming into it, all of it. */
+export type Picture = 'sea' | 'coming' | 'whole';
+
 const WEAR_MS = 1800;
+/** The island comes into a frame the reader reached before it was ready. */
+const COME_MS = 900;
+/** Drawn when it is this close to the window, so that it is there when the reader comes to it. */
+const NEAR = '40% 0px';
 
 export class WatchFrame {
   readonly host: HTMLElement;
   readonly canvas = document.createElement('canvas');
-  readonly pen = this.canvas.getContext('2d', { alpha: false });
+  readonly #pen = this.canvas.getContext('2d', { alpha: false });
   /** What is free of words and cards in it, measured again with every size; none = the stand's own view. */
   room: Room | undefined;
   readonly #wake: () => void;
@@ -32,7 +45,14 @@ export class WatchFrame {
   onStep: ((stand: Stand) => void) | null = null;
   /** To be drawn again, once. */
   dirty = true;
-  seen = false;
+  /** On screen; null = the browser has not said yet. */
+  seen: boolean | null = null;
+  /** On screen, or about to be. */
+  near = false;
+  /** How far the island has come into the picture, 0..1; how long that takes, and whether it begins in the dark (the opening). */
+  come = 1;
+  coming = { ms: COME_MS, dim: false };
+  #cameAt = 0;
   /** Seconds its water has moved, and when it was last drawn. */
   lived = 0;
   last = 0;
@@ -54,10 +74,16 @@ export class WatchFrame {
     };
     new ResizeObserver(measure).observe(host);
     void document.fonts.ready.then(measure);
-    new IntersectionObserver(([e]) => {
-      this.seen = Boolean(e?.isIntersecting);
-      if (this.seen) this.touch();
-    }).observe(host);
+    const watch = (margin: string, tell: (inside: boolean) => void): void =>
+      new IntersectionObserver(
+        ([e]) => {
+          tell(Boolean(e?.isIntersecting));
+          if (e?.isIntersecting) this.touch();
+        },
+        { rootMargin: margin },
+      ).observe(host);
+    watch('0px', (inside) => (this.seen = inside));
+    watch(NEAR, (inside) => (this.near = inside));
   }
 
   get stand(): Stand {
@@ -68,8 +94,12 @@ export class WatchFrame {
     return [this.host.clientWidth, this.host.clientHeight];
   }
 
+  get hasRoom(): boolean {
+    return this.box.every((side) => side > 0);
+  }
+
   get moving(): boolean {
-    return this.#tracks.length > 0;
+    return this.#tracks.length > 0 || this.come < 1;
   }
 
   get look(): FullLook {
@@ -88,13 +118,32 @@ export class WatchFrame {
     this.touch();
   }
 
+  /** The island comes into the sea that waited for it. */
+  comeIn(): void {
+    this.come = 0;
+    this.#cameAt = performance.now();
+    this.touch();
+  }
+
+  /** A copy of what was drawn in the lower left corner of `from`. */
+  takes(from: HTMLCanvasElement, [w, h]: readonly [number, number]): void {
+    if (this.canvas.width !== w || this.canvas.height !== h) Object.assign(this.canvas, { width: w, height: h });
+    this.#pen?.drawImage(from, 0, from.height - h, w, h, 0, 0, w, h);
+    this.host.classList.add('is-drawn');
+  }
+
+  /** What it shows now, on the element too: the page and its tests look there. */
+  says(picture: Picture): void {
+    if (this.host.dataset['picture'] !== picture) this.host.dataset['picture'] = picture;
+  }
+
   /** Sends values on their way; a new journey replaces the old one of the same value. */
-  go(values: Partial<Stand>, ms: number, delay = 0): void {
+  go(values: Partial<Stand>, ms: number, delay = 0, at: Between = evenly): void {
     if (!this.#moves()) return this.set(values);
     const start = performance.now() + delay;
     const keys = Object.keys(values) as (keyof Stand)[];
     this.#tracks = this.#tracks.filter((t) => !keys.includes(t.key));
-    for (const key of keys) this.#tracks.push({ key, from: this.#stand[key], to: values[key] ?? 0, start, ms });
+    for (const key of keys) this.#tracks.push({ key, from: this.#stand[key], to: values[key] ?? 0, start, ms, at });
     this.#wake();
   }
 
@@ -113,8 +162,9 @@ export class WatchFrame {
 
   step(now: number): void {
     if (!this.moving) return;
+    if (this.come < 1) this.come = gently(Math.min(1, (now - this.#cameAt) / this.coming.ms));
     const values: Partial<Record<keyof Stand, number>> = {};
-    for (const t of this.#tracks) values[t.key] = t.from + (t.to - t.from) * glide(Math.min(1, Math.max(0, (now - t.start) / t.ms)));
+    for (const t of this.#tracks) values[t.key] = t.at(t.from, t.to, glide(Math.min(1, Math.max(0, (now - t.start) / t.ms))));
     this.#tracks = this.#tracks.filter((t) => now - t.start < t.ms);
     this.#stand = { ...this.#stand, ...values };
     this.dirty = true;

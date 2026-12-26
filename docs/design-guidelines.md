@@ -62,6 +62,9 @@ Khi thiết kế mới, làm mockup trước, chủ dự án duyệt rồi mới
 Mẫu: `mockups/landing-page-v1/v1/`. Dùng token, cảnh và component của app; riêng nó được có chữ lớn và cảnh đầy màn. Hiệu ứng ở khung riêng, chạy
 một lần khi tới rồi nghỉ, tia đèn nghỉ ở phía không có chữ (`REST` trong `web/landing/scene/stands.ts`). Khung mới hoặc camera mới: thêm vào
 `test/unit/web/landing-scene.test.ts` để đảo và tháp không bị cắt.
+**Màn mở đầu "Cập đảo trong đêm"** (quyết định 101, mẫu `mockups/landing-reveal-v1/v6/`): biển đêm, tháp nhỏ ở chân trời, tiến lại gần trong lúc trời sáng dần, đèn bật rồi tia quét
+một vòng. Số liệu ở `web/landing/scene/approach.ts`: lần đầu 4,5 giây, xem lại trong cùng tab 2,5 giây. Lúc chờ là biển vẽ thật (`approach-shaders.ts`), nền CSS phía sau chỉ có trời và nước
+(`plain-sea.ts`): **không bao giờ đặt ảnh có hải đăng sau cảnh**, ảnh đó chỉ cho máy không script / không WebGL. Đổi quãng đường: `test/unit/web/landing-approach.test.ts` giữ tháp, đảo, trăng trọn khung.
 Chiều cao thật của cửa sổ thấp hơn màn hình nhiều (chủ dự án: 1382 × 637, đã trừ tab, địa chỉ, bookmark và phóng to): mỗi cảnh phải trọn trong một khung hình
 trên danh sách cỡ cửa sổ của `test/ui/landing.ui.js`.
 

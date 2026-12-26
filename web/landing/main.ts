@@ -9,16 +9,17 @@ import { startArrivals, startBar } from './arrivals.ts';
 import { startCopyKey } from './copy-key.ts';
 import { keepMode } from './kept-mode.ts';
 import { startNight } from './night.ts';
-import { CLOSE, NIGHT, OPENING, REST, SEASON } from './scene/stands.ts';
+import { wayOfThisVisit } from './kept-visit.ts';
+import { approachOf, byEye } from './scene/approach.ts';
+import { BEFORE, CLOSE, MORNING, NIGHT, OPENING, REST, SEASON } from './scene/stands.ts';
 import { WatchStage } from './scene/watch-stage.ts';
-import { roomIn } from './rooms.ts';
+import { NARROW, roomIn } from './rooms.ts';
 import { startSeasons } from './seasons.ts';
 
 const LIGHT_MS = 3600;
-const COME_MS = 4200;
 const HAND_OVER_MS = 3400;
-/** The light theme shows the morning of the same places. */
-const MORNING = { opening: 7.6, season: 9.6 };
+/** The word of the lamp begins to glow when the lamp is lit this far. */
+const LIT = 0.02;
 
 const root = document.documentElement;
 function need<T extends HTMLElement = HTMLElement>(selector: string): T {
@@ -30,17 +31,24 @@ function need<T extends HTMLElement = HTMLElement>(selector: string): T {
 const bar = need('.bar');
 const hours = () => (root.dataset['theme'] === 'dark' ? { opening: OPENING.hour, season: SEASON.hour } : MORNING);
 
+// The opening (plan 20): from the dark sea to the island. On the way the light comes up, the lamp is lit (and its word in the heading) and
+// the beam goes round once
+const way = wayOfThisVisit();
+need('.opening').dataset['way'] = way;
+const approach = approachOf(way, matchMedia(NARROW).matches);
 const stage = new WatchStage(() => {
-  // The opening: the camera comes nearer, the lamp is lit (and its word in the heading) and the beam goes round once
-  need('.opening').classList.add('is-lit');
-  opening.go({ open: 1, turn: REST }, LIGHT_MS, 500);
-  opening.go({ z: OPENING.z, hour: hours().opening }, COME_MS, 200);
+  opening.go({ open: 1, turn: REST }, LIGHT_MS, approach.lampMs);
+  if (opening.come === 1) return opening.set({ z: OPENING.z, hour: hours().opening }); // nobody sees it come: it is there
+  opening.go({ hour: hours().opening }, approach.travelMs, 200);
+  opening.go({ z: OPENING.z }, approach.travelMs, 200, byEye);
 });
 const opening = stage.frame(
   need('#opening-scene'),
-  { ...OPENING, z: OPENING.z + 1.7, hour: hours().opening - 0.5, open: 0, turn: REST - 1 },
+  { ...OPENING, z: OPENING.z + approach.far, hour: hours().opening - BEFORE, open: 0, turn: REST - 1 },
   () => roomIn(need('.opening'), { bar, under: need('.keys'), over: need('.dock') }),
 );
+opening.coming = { ms: approach.comeMs, dim: true };
+opening.onStep = ({ open }) => need('.opening').classList.toggle('is-lit', open > LIT);
 const night = stage.frame(need('#night-scene'), NIGHT[0] ?? OPENING);
 const season = stage.frame(need('#season-scene'), { ...SEASON, hour: hours().season }, () =>
   roomIn(need('#seasons'), { bar, under: need('.seasons-text'), over: need('.season-bar') }),

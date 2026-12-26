@@ -28,14 +28,15 @@ export class Program {
     gl.linkProgram(this.#program);
   }
 
-  /** Calls back once it can draw; never when the driver refuses it. The page does not wait meanwhile. */
-  whenReady(done: () => void): void {
+  /** Calls back once it can draw, or `refused` when the driver does not take it. The page does not wait meanwhile. */
+  whenReady(done: () => void, refused?: () => void): void {
     const gl = this.#gl;
     const parallel = gl.getExtension('KHR_parallel_shader_compile');
     const wait = (): void => {
       if (gl.isContextLost()) return;
       if (parallel && !gl.getProgramParameter(this.#program, parallel.COMPLETION_STATUS_KHR)) return void setTimeout(wait, POLL_MS);
       if (gl.getProgramParameter(this.#program, gl.LINK_STATUS)) done();
+      else refused?.();
     };
     setTimeout(wait, 0);
   }

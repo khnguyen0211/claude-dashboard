@@ -2,39 +2,15 @@
 // every width in both languages, light and dark, and what the reader can press. Screenshots: test-output/ui/landing-*.png.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { buildLanding } from '../../scripts/build/build-landing.mjs';
 import { auditLayout } from './support/layout-audit.js';
-import { WIDTHS, launchBrowser, openPage } from './support/ui-browser.js';
+import { WHOLE, openSite } from './support/landing-site.js';
+import { WIDTHS } from './support/ui-browser.js';
 
-let browser;
 let site;
-before(async () => {
-  site = await buildLanding(fs.mkdtempSync(path.join(os.tmpdir(), 'cad-landing-ui-')));
-  browser = await launchBrowser();
-});
-after(async () => {
-  await browser?.close();
-  fs.rmSync(site, { recursive: true, force: true });
-});
+before(async () => (site = await openSite()));
+after(() => site?.close());
 
-const address = (language) => pathToFileURL(path.join(site, language === 'vi' ? 'vi/index.html' : 'index.html')).href;
-
-async function on(language, scenario, { mode, ...options } = {}) {
-  const ui = await openPage(browser, options);
-  try {
-    if (mode) await ui.page.addInitScript((m) => localStorage.getItem('landing.mode') ?? localStorage.setItem('landing.mode', m), mode);
-    await ui.page.goto(address(language));
-    await ui.page.locator('.scene.is-drawn').first().waitFor();
-    await scenario(ui.page, ui);
-    assert.deepEqual(ui.errors, []);
-  } finally {
-    await ui.close();
-  }
-}
+const on = (...how) => site.on(...how);
 const goTo = (page, id) => page.evaluate((to) => document.getElementById(to).scrollIntoView({ behavior: 'instant' }), id);
 
 for (const [language, mode] of [
@@ -53,7 +29,7 @@ for (const [language, mode] of [
               await page.waitForTimeout(250);
             }
             await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-            await page.locator('#close-scene.is-drawn').waitFor();
+            await page.locator(`#close-scene${WHOLE.replace('.scene', '')}`).waitFor();
             await page.evaluate(() => scrollTo(0, 0));
             await ui.check(`landing-${language}-${mode}-${size.name}`);
           },
@@ -197,9 +173,9 @@ test('the seasons: today’s first, another one dresses the island and is what t
   }));
 
 test('without a script every word is there', async () => {
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1366, height: 768 } });
+  const context = await site.browser.newContext({ javaScriptEnabled: false, viewport: { width: 1366, height: 768 } });
   const page = await context.newPage();
-  await page.goto(address('en'));
+  await page.goto(site.address('en'));
   for (const words of ['Only the account changes.', 'You change the watch', 'Moved, never copied', 'npm install'])
     assert.ok(await page.getByText(words).first().isVisible(), words);
   await context.close();

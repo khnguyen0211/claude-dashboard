@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
 import { applyAppearance } from '../../src/interfaces/http/appearance-html.ts';
+import { plainSeaRules } from '../../web/landing/scene/plain-sea.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const FROM = path.join(ROOT, 'landing');
@@ -32,7 +33,7 @@ export async function buildLanding(out = path.join(FROM, 'dist')) {
   fs.cpSync(path.join(FROM, 'pictures'), assets, { recursive: true });
   fs.cpSync(path.join(PUBLIC, 'fonts'), path.join(assets, 'fonts'), { recursive: true, filter: (f) => !f.endsWith('.md') });
   fs.copyFileSync(path.join(PUBLIC, 'icons', 'app.svg'), path.join(assets, 'app.svg'));
-  const css = STYLES.map((file) => read(file)).join('\n').replaceAll('url(/fonts/', 'url(fonts/');
+  const css = [...STYLES.map((file) => read(file)), plainSeaRules()].join('\n').replaceAll('url(/fonts/', 'url(fonts/');
   fs.writeFileSync(path.join(assets, 'landing.css'), (await esbuild.transform(css, { loader: 'css', minify: true })).code);
   await esbuild.build({
     absWorkingDir: ROOT,

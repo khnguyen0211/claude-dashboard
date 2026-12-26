@@ -1,18 +1,16 @@
 /* The opening (plan 17): the sea fills the window, words on its empty side, the app's two cards in front like a quay. */
 .opening { position: relative; color: var(--sky-ink); } .opening .scene { position: absolute; inset: 0; } .opening .scene::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 62% 74% at 12% 38%, var(--veil), transparent 72%); }
-/* Until the graphics card is ready: the very picture the opening begins with, the lamp still out. No script or no WebGL: the lit one (base.css) */
-.js:not(.no-webgl) .opening .scene { background-image: url(dusk-light.jpg); } .js:not(.no-webgl)[data-theme="dark"] .opening .scene { background-image: url(dusk-dark.jpg); }
 /* The words stand in the middle between the bar and the cards, whatever the height: the same air (--air) over and under them */
 .opening-in { --air: clamp(14px, 3vh, 36px); position: relative; display: grid; grid-template-rows: 1fr auto; gap: var(--air); min-height: 100vh; min-height: 100svh; padding-block: calc(72px + var(--air)) clamp(16px, 3vh, 34px); } .opening-text { align-self: center; }
 /* Each sentence of the heading keeps one line: its size follows the width and the height of the window */
 .opening h1 { font-size: clamp(36px, min(4.2vw, 9.4vh), 74px); line-height: 1.1; } :lang(vi) .opening h1 { line-height: 1.18; } .opening h1 > span { display: block; }
 .opening-text p { width: fit-content; text-wrap: balance; margin-top: clamp(18px, 3.2vh, 30px); font-size: clamp(18px, 1.55vw, 23px); font-weight: 500; line-height: 1.5; } .keys { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(24px, 4vh, 38px); }
-/* The one word that is the lamp takes its colour when the lamp is lit; when the watch changes, its light passes over the second sentence. Once each. */
+/* The one word that is the lamp has its colour, and glows once the lamp is lit; when the watch changes, its light passes over the second sentence. Once each. */
 .opening { --lit: #a8500a; --glow: transparent; } [data-theme="dark"] .opening { --lit: #ffcf85; --glow: rgb(255 190 95 / .5); }
 .lit { font-weight: inherit; color: var(--lit); text-shadow: 0 0 .5em var(--glow); }
 .after { position: relative; } .after::after { content: attr(data-said) / ""; position: absolute; inset: 0; color: var(--lit); text-shadow: 0 0 .4em var(--glow); opacity: 0; pointer-events: none; -webkit-mask: linear-gradient(100deg, transparent 38%, #000 50%, transparent 62%) 130% 0 / 260% 100% no-repeat; mask: linear-gradient(100deg, transparent 38%, #000 50%, transparent 62%) 130% 0 / 260% 100% no-repeat; }
 @media (prefers-reduced-motion: no-preference) {
-  .js .lit { transition: opacity .7s ease, translate .9s var(--ease), color 1.4s .6s ease, text-shadow 1.4s .6s ease; } .js:not(.no-webgl) .opening:not(.is-lit) .lit { color: inherit; text-shadow: none; }
+  .js .lit { transition: opacity .7s ease, translate .9s var(--ease), text-shadow 1.4s .6s ease; } .js:not(.no-webgl) .opening:not(.is-lit) .lit { text-shadow: none; }
   .opening.is-passing .after::after { animation: pass 1.7s .5s cubic-bezier(.45, 0, .3, 1) both; } @keyframes pass { from { opacity: 1; mask-position: 130% 0; -webkit-mask-position: 130% 0; } to { opacity: 1; mask-position: -30% 0; -webkit-mask-position: -30% 0; } }
 }
 /* In step with the lamp: the second sentence comes when the beam has gone round */
@@ -26,5 +24,5 @@
   .dock .sheet { padding: 12px 20px; } .card-now header { margin-bottom: 6px; } .card-now .who h2 { font-size: 22px; } .card-now .lms { row-gap: 8px; } .card-now .lm { row-gap: 6px; } .card-now .lm .pc { font-size: 23px; } .card-others header { margin-bottom: 0; } .card-others li { min-height: 40px; }
 }
 /* Narrow: the first window holds the words and the whole island under them (its place is measured: web/landing/rooms.ts), the card comes after */
-@media (max-width: 900px) { .opening-in { display: block; min-height: 0; padding-top: 96px; } .opening-text { min-height: calc(100svh - 96px); padding-bottom: min(82vw, 440px); } .opening h1 { font-size: clamp(36px, 6vw, 52px); } .opening .scene::after { background: linear-gradient(var(--veil) 34%, transparent 60%); } .dock { grid-template-columns: minmax(0, 1fr); } .card-others { display: none; } }
+@media (max-width: 900px) { .opening .scene { --horizon: 88%; } .opening-in { display: block; min-height: 0; padding-top: 96px; } .opening-text { min-height: calc(100svh - 96px); padding-bottom: min(82vw, 440px); } .opening h1 { font-size: clamp(36px, 6vw, 52px); } .opening .scene::after { background: linear-gradient(var(--veil) 34%, transparent 60%); } .dock { grid-template-columns: minmax(0, 1fr); } .card-others { display: none; } }
 @media (max-width: 640px) { .opening h1 { font-size: clamp(32px, 10.2vw, 40px); } :lang(vi) .opening h1 { font-size: clamp(31px, 9.7vw, 38px); } }

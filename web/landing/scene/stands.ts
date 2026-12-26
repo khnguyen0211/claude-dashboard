@@ -32,6 +32,11 @@ export const OPENING: Stand = { ...FRONT, shift: 0.33, zoom: 1.6, tilt: 0.02, ho
 export const SEASON: Stand = { ...FRONT, shift: 0.34, zoom: 1.5, tilt: 0.02, hour: 20.4 };
 export const CLOSE: Stand = { ...FRONT, x: -3.4, y: 2.2, z: 14.8, pan: -0.2, shift: 0.32, zoom: 1.35, tilt: -0.02, hour: 5.7 };
 
+/** The light theme shows the morning of the same places. */
+export const MORNING = { opening: 7.6, season: 9.6 };
+/** The opening begins this many hours earlier. */
+export const BEFORE = 0.5;
+
 /** One place for each chapter of the night; the hour runs on from one to the next. */
 export const NIGHT: readonly Stand[] = [
   { ...FRONT, y: 1.9, z: 12.6, shift: 0.16, zoom: 1.42, tilt: -0.05, hour: 19.5, turn: 0 },
