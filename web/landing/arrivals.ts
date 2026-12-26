@@ -4,11 +4,19 @@ const SEEN = 0.12;
 
 /** A heading in single words; read aloud it is still one sentence. */
 function splitWords(heading: HTMLElement): void {
-  const parts = (heading.textContent ?? '').trim().split(/\s+/);
+  // A marked word (the lamp's) keeps its mark
+  const parts = [...heading.childNodes].flatMap((node) => {
+    const mark = node instanceof HTMLElement ? node.className : '';
+    return (node.textContent ?? '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part) => ({ part, mark }));
+  });
+  heading.dataset['said'] = parts.map(({ part }) => part).join(' ');
   heading.replaceChildren(
-    ...parts.flatMap((part, i) => {
+    ...parts.flatMap(({ part, mark }, i) => {
       const word = document.createElement('span');
-      word.className = 'w';
+      word.className = `w ${mark}`.trim();
       word.style.setProperty('--w', String(i));
       word.append(part);
       return i ? [' ', word] : [word];

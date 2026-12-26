@@ -74,6 +74,25 @@ test('the moon and the sun are never cut by the upper edge nor behind the bar, a
       }
 });
 
+test('in no chapter of the night does a side of the picture cut the moon: it is whole, or not there', () => {
+  for (const [i, stand] of NIGHT.entries())
+    for (const aspect of [0.55, 0.7, 0.85, 0.93, 1, 1.1, 1.2, 1.35, 1.5, 1.7, 2]) {
+      const { discSides } = watchUniforms({ stand, aspect, theme: 'dark', look: fullLook(null) });
+      const [left, right] = discSides;
+      const whole = left >= 0 && right <= 1;
+      assert.ok(whole || right <= 0 || left >= 1, `chapter ${i + 1}, ${aspect}: ${left.toFixed(2)}..${right.toFixed(2)} of the width`);
+    }
+});
+
+test('the chapters that show the whole tower show its roof too', () => {
+  for (const i of [0, 2, 4]) {
+    const stand = NIGHT[i];
+    assert.ok(stand);
+    const [, top] = placeInFrame({ stand, aspect: 1.2 }, TIP);
+    assert.ok(top <= 0.97, `chapter ${i + 1}: the roof is at ${(top * 100).toFixed(1)}%`);
+  }
+});
+
 test('the night runs forwards and its clock tells the time of each chapter, past midnight too', () => {
   assert.deepEqual(
     NIGHT.map(({ hour }) => clockOf(hour)),

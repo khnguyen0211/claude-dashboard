@@ -28,6 +28,7 @@ một điều trong mục "Tránh" là làm lại từ đầu. Vòng mới: thê
 | T20 | **Lấy số lượng hiệu ứng thay cho điểm nhấn** (chạy liên tục, nhiều thứ cùng động). Cảnh chạy một lần rồi đứng yên | yêu cầu 25/12, admin-refresh-v1 đợt 2 |
 | T21 | **Bảng màu một sắc, dè dặt**: cần cặp màu đối nhau, theme Sáng và Tối là hai không gian riêng, không phải một bản đảo màu | admin-refresh-v1 v1–v3 |
 | T22 | **Mặt đồng hồ / dụng cụ đo làm tâm, chia ba cột quanh nó; menu ngang trên cùng** | admin-refresh-v1 v2 |
+| T23 | **Màn đầu của trang giới thiệu dài dòng**: mô tả 3 dòng thì không ai đọc, họ lướt qua. Tiêu đề mạnh + đúng MỘT dòng, đọc xong trong một cái liếc; ấn tượng đến từ bố cục, màu và một hiệu ứng tinh tế, chuyên nghiệp, không phải từ câu chữ kêu. Chữ căn giữa khoảng trống, có nhịp thở, không dồn sát | landing page (26/12) |
 
 ## Thích / hướng muốn
 - **ĐÃ CHỌN (22/11/2026): re-structure-v1 · v11 "TTY"** → chuyển sang vòng `staging-1/v1` làm BASE. Bộ máy kiểu tmux/htop/fzf: pane viền kẻ, status line có cửa sổ đánh số, dòng lệnh `:`, mọi hành động hiện phím, toàn mono, một màu nhấn. Các bản sau phát triển TIẾP từ đây (màu, bố cục, animation sâu hơn) nhưng không bias 100%.

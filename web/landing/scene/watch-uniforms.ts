@@ -85,11 +85,18 @@ export function horizonOf(moment: Pick<WatchMoment, 'stand' | 'aspect' | 'room'>
 /** The top of the sun's or the moon's disc in the picture, 0..1 from the bottom, for a disc at height `up`. */
 const topOf = (up: number, size: number, { zoom, tilt }: Camera): number => 0.5 + ((up / SUN.away) * LENS - tilt + SUN.disc * size) / zoom;
 
+/** The left and right side of the disc, 0..1 of the width. */
+function sidesOf(stand: Stand, aspect: number, size: number, { zoom, shift }: Camera): readonly [number, number] {
+  const [aside] = seen({ ...stand, x: 0, y: 0, z: 0 }, [SUN.aside, 0, -SUN.away]);
+  const [middle, half] = [0.5 + (aside / zoom + shift) / aspect, (SUN.disc * size) / zoom / aspect];
+  return [middle - half, middle + half];
+}
+
 /** The highest a disc of this size stands with a little sky above it, and never behind the bar or the words. */
 const highest = (size: number, { zoom, tilt }: Camera, room?: Room): number =>
   ((Math.min(0.44, 0.5 - (room?.top ?? 0)) * zoom + tilt - SUN.disc * size) / LENS) * SUN.away;
 
-export function watchUniforms(moment: WatchMoment): Uniforms & { readonly discTop: number } {
+export function watchUniforms(moment: WatchMoment): Uniforms & { readonly discTop: number; readonly discSides: readonly [number, number] } {
   const { stand, theme, look } = moment;
   const camera = cameraOf(moment);
   const dark = theme === 'dark';
@@ -121,5 +128,6 @@ export function watchUniforms(moment: WatchMoment): Uniforms & { readonly discTo
     uPan: stand.pan,
     ...worn,
     discTop: topOf(up, disc, camera),
+    discSides: sidesOf(stand, moment.aspect, disc, camera),
   };
 }

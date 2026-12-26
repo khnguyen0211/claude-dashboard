@@ -34,8 +34,8 @@ export const CLOSE: Stand = { ...FRONT, x: -3.4, y: 2.2, z: 14.8, pan: -0.2, shi
 /** One place for each chapter of the night; the hour runs on from one to the next. */
 export const NIGHT: readonly Stand[] = [
   { ...FRONT, y: 1.9, z: 12.6, shift: 0.16, zoom: 1.42, tilt: -0.05, hour: 19.5, turn: 0 },
-  { ...FRONT, x: 2.4, y: 5.2, z: 5.2, pan: 0.42, shift: 0.02, zoom: 1.28, tilt: -0.24, hour: 21 + 5 / 60, turn: 1.4 },
-  { ...FRONT, x: -5.6, y: 0.9, z: 10.4, pan: -0.42, shift: 0.1, zoom: 1.5, tilt: -0.1, hour: 21.1, turn: 2 },
+  { ...FRONT, x: 1.5, y: 5.2, z: 5.4, pan: 0.31, shift: 0.05, zoom: 1.28, tilt: -0.24, hour: 21 + 5 / 60, turn: 1.4 },
+  { ...FRONT, x: -5.6, y: 0.9, z: 10.4, pan: -0.62, shift: 0.16, zoom: 1.8, tilt: -0.04, hour: 21.1, turn: 2 },
   { ...FRONT, x: 3.7, y: 1.7, z: 5.4, pan: 0.16, shift: 0.05, zoom: 1.3, tilt: -0.24, hour: 23.5, turn: 2.55 },
   { ...FRONT, x: 1.4, y: 2.6, z: 15.5, pan: 0.06, shift: 0.1, zoom: 1.3, tilt: -0.02, hour: 30 + 20 / 60, open: 0, turn: 3 },
 ];

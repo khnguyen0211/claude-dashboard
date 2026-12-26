@@ -42,7 +42,10 @@ export class WatchStage {
   constructor(onReady: () => void) {
     const gl = this.#canvas.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true });
     document.addEventListener('visibilitychange', () => this.#wake());
-    if (!gl) return;
+    if (!gl) {
+      document.documentElement.classList.add('no-webgl');
+      return;
+    }
     if (isSoftware(gl)) {
       Object.assign(this.#pixels, { moving: 6e4, rest: 1.6e5 });
       this.#flows = false;

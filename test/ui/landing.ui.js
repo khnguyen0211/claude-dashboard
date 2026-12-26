@@ -94,6 +94,17 @@ for (const language of ['en', 'vi'])
           if (!low) inside('the words of the opening', narrow ? box('.keys') : box('.opening-text'), bar);
           if (!low && !narrow) inside('the cards', box('.dock'), box('.keys').bottom);
           const wide = Math.max(...[...document.querySelectorAll('.opening h1 .w, .opening-text p')].map((el) => el.getBoundingClientRect().right));
+          // Balanced: as much air over the words as under them, and air between the heading, the sentence and the keys
+          if (!low && !narrow) {
+            const [h1, p, keys] = ['.opening h1', '.opening-text p', '.keys'].map(box);
+            const [over, under] = [h1.top - bar, box('.dock').top - keys.bottom];
+            if (Math.abs(over - under) > 12) out.push(`not in the middle: ${Math.round(over)} over the words, ${Math.round(under)} under them`);
+            if (p.top - h1.bottom < 16 || keys.top - p.bottom < 22) out.push(`crowded: ${Math.round(p.top - h1.bottom)} and ${Math.round(keys.top - p.bottom)} between the words`);
+            const lines = (el) => new Set([...el.querySelectorAll('.w')].map((w) => Math.round(w.getBoundingClientRect().top))).size;
+            for (const part of document.querySelectorAll('.opening h1 > span')) if (lines(part) > 1) out.push(`"${part.textContent}" does not keep one line`);
+            const line = parseFloat(getComputedStyle(document.querySelector('.opening-text p')).lineHeight);
+            if (p.height > line * 1.5) out.push(`read at a glance: the sentence takes ${Math.round(p.height / line)} lines`);
+          }
           if (!narrow && wide > innerWidth * 0.62) out.push(`the words reach the tower: ${Math.round(wide)} of ${innerWidth}`);
           if (!narrow && !low) for (const [i, chapter] of [...document.querySelectorAll('.chapter')].entries()) {
             chapter.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -129,6 +140,8 @@ test('"Use" hands the machine over: the other account is in the card, the one be
     assert.equal(await page.locator('#card-now h2').textContent(), 'Personal');
     assert.match(await page.locator('#card-now').innerText(), /personal\.demo@example\.com/);
     assert.deepEqual(await page.locator('#card-others .nm').allTextContents(), ['Work', 'Team', 'Side']);
+    assert.ok(await page.locator('.opening.is-passing').count(), 'the light passes over the sentence');
+    assert.equal(await page.locator('.opening.is-lit h1 .lit').textContent(), 'light', 'the word of the lamp is lit with it');
   }));
 
 test('light / dark is remembered here; another language is its own page, at the same part', () =>

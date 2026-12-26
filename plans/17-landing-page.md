@@ -18,6 +18,7 @@ Ngoài phạm vi: form liên hệ, đo lượt xem, tên miền riêng, tải b�
 | Deploy | `.github/workflows/landing.yml` | Push `develop` có đổi phần liên quan → build → GitHub Pages |
 
 ## 2. Luật riêng của trang
+- **Màn đầu đọc xong trong một cái liếc**: hai câu tiêu đề và đúng một dòng mô tả. Chữ "light" sáng cùng lúc với đèn; bấm "Use" thì ánh sáng lướt qua câu thứ hai. Các phần dưới: tối đa hai câu ngắn mỗi ý.
 - Hiệu ứng ở khung riêng, chạy một lần khi tới rồi nghỉ; tia đèn nghỉ ở phía không có chữ.
 - Chữ không nêu con số dễ cũ (số công cụ, phiên bản). Màn hình minh hoạ: hình dáng và lời thật của app, dữ liệu mẫu `@example.com`.
 - Không nói tới việc "lách" hạn mức. Có dòng "dự án độc lập, không thuộc Anthropic".
