@@ -177,6 +177,16 @@ node scripts/cache-guard/install-cache-guard.mjs --uninstall  # gỡ đúng ph�
 
 Đã gỡ ngày 10/10/2026 (không đúng dự định ban đầu, sẽ làm lại theo plan mới). Nội dung cũ (`handbook/*.md`, sơ đồ setup, bảng cơ chế) còn trong git: `git show 9cb195c:handbook/07-tips-cua-toi.md`, `git checkout 9cb195c -- handbook web/handbook`.
 
+## Landing page
+
+Trang giới thiệu công khai, tĩnh, EN / VI: **https://khnguyen0211.github.io/claude-dashboard/** (sau khi bật GitHub Pages, xem `docs/deployment-guide.md`). Không thuộc app chạy trên máy bạn và không gọi API nào.
+
+```powershell
+npm run build:landing   # ra landing/dist/, bấm đúp index.html để xem
+```
+
+Sửa chữ: `landing/sections/` (hai ngôn ngữ cạnh nhau `{{English|Tiếng Việt}}`). Sửa hành vi, cảnh: `web/landing/`.
+
 ## Độ chính xác dữ liệu
 
 Nguyên tắc: chỉ hiển thị số liệu **lấy trực tiếp** từ Claude Code hoặc **cộng thẳng** từ số đó. Không suy đoán.

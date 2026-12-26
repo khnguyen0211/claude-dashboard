@@ -1,0 +1,19 @@
+/* "One night on watch" (plan 17): chapters to read on plain ground, the picture beside them stays and changes with the chapter. */
+.night { background: var(--bg); } .night-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 96px); }
+.lead { padding-top: clamp(90px, 15vh, 170px); } .lead p { max-width: 30em; margin-top: 18px; font-size: 18.5px; color: var(--mut); }
+.chapter { display: flex; flex-direction: column; justify-content: center; min-height: 92vh; transition: opacity .5s; } .chapter > time { margin-bottom: 14px; font-size: 19px; font-weight: 500; color: var(--time); } .chapter > p { max-width: 31em; margin-top: 16px; color: var(--mut); } .chapter > p b { color: var(--ink); }
+.night-view { position: sticky; top: 88px; height: calc(100vh - 112px); margin: 24px 0; } .night-view .scene { position: relative; height: 100%; border-radius: 26px; }
+.sky-clock { position: absolute; z-index: 1; left: clamp(22px, 2.6vw, 44px); top: clamp(14px, 2vw, 32px); font-size: clamp(54px, 5.6vw, 98px); font-weight: 500; line-height: 1.1; letter-spacing: -.045em; color: #fff; }
+.screens { position: absolute; z-index: 1; inset: auto clamp(18px, 2.2vw, 36px) clamp(18px, 2.2vw, 36px); display: grid; align-items: end; }
+.screen .sheet, .screen .terminal { box-shadow: 0 24px 60px -30px rgb(3 14 30 / .8); }
+.hello { display: inline-flex; align-items: center; gap: 12px; min-height: 58px; padding: 0 26px 0 22px; border-radius: 13px; font-weight: 600; white-space: nowrap; background: var(--lamp); color: var(--on-lamp); } .hello .ic { width: 26px; height: 26px; }
+@media (min-width: 901px) {
+  .js .chapter:not(.is-now) { opacity: .34; }
+  .screens .screen { grid-area: 1 / 1; width: min(100%, 580px); visibility: hidden; opacity: 0; translate: 0 26px; transition: opacity .35s, translate .5s var(--ease), visibility 0s .35s; } .screens .screen.is-now { visibility: visible; opacity: 1; translate: 0 0; transition: opacity .7s .7s, translate .9s .7s var(--ease), visibility 0s; }
+  html:not(.js) .screens .screen:first-child { visibility: visible; opacity: 1; translate: 0 0; }
+}
+@media (max-width: 900px) {
+  .night-in { display: flex; flex-direction: column; gap: 0; } .night-text { display: contents; } .lead { order: -1; padding-bottom: 32px; }
+  .night-view { z-index: 2; top: 64px; width: 100%; height: 44vh; margin: 0; background: var(--bg); box-shadow: 0 12px 0 var(--bg); } .night-view .scene { border-radius: 18px; } html:not(.js) .screens { display: none; }
+  .chapter { order: 1; justify-content: flex-start; min-height: 0; padding: 40px 0 8vh; } .chapter .screen { margin-top: 22px; }
+}

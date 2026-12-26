@@ -28,8 +28,9 @@ const ALL = walk(ROOT).map(rel);
 
 test(`code modules and stylesheets stay under ${MAX_LINES} lines (split by responsibility, docs/code-standards.md)`, () => {
   const modules = ALL.filter(
-    // stylesheets: the managed pages' and the public ones
-    (f) => /^(src|web|scripts)\/.*\.(ts|js|mjs)$/.test(f) || /^(dashboard|public)\/styles\/[^/]+\.css$/.test(f) || f === 'server.js',
+    // stylesheets: the managed pages', the public ones and the landing page's
+    (f) =>
+      /^(src|web|scripts)\/.*\.(ts|js|mjs)$/.test(f) || /^(dashboard|public|landing)\/styles\/[^/]+\.css$/.test(f) || f === 'server.js',
   );
   assert.ok(modules.length > 50, 'found the modules');
   const tooLong = modules.filter((f) => lineCount(path.join(ROOT, f)) > MAX_LINES).map((f) => `${f} (${lineCount(path.join(ROOT, f))})`);
@@ -61,7 +62,7 @@ function repoPathsIn(text: string): string[] {
   const refs = [...text.matchAll(/`([^`\s]+)`/g)].map((m) => m[1] as string);
   return refs.filter(
     (r) =>
-      /^(\.claude\/rules|src|web|test|docs|dashboard|public|scripts|plans|mockups)\/[\w./-]*$/.test(r) ||
+      /^(\.claude\/rules|src|web|test|docs|dashboard|public|landing|scripts|plans|mockups)\/[\w./-]*$/.test(r) ||
       /^[\w-]+\.(md|mjs|cjs)$/.test(r) ||
       /^[\w-]+\.ts$/.test(r),
   );
@@ -78,7 +79,7 @@ test('every repo path the docs mention exists (docs follow the code: Definition 
     ),
   );
   const basenames = new Set(ALL.map((f) => f.split('/').pop()));
-  const generated = /^(dashboard|public)\/dist\/|^test-output\//; // build / test output, not in the repo
+  const generated = /^(dashboard|public|landing)\/dist\/|^test-output\//; // build / test output, not in the repo
   const missing: string[] = [];
   for (const doc of AGENT_DOCS) {
     for (const ref of repoPathsIn(fs.readFileSync(path.join(ROOT, doc), 'utf8'))) {

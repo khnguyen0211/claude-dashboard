@@ -9,3 +9,5 @@ test-output/
 # Generated browser bundle (npm run build)
 dashboard/dist/
 public/dist/
+# Generated landing page (npm run build:landing; published by .github/workflows/landing.yml)
+landing/dist/

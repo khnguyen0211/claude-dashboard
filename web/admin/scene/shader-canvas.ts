@@ -10,7 +10,7 @@ const [WHOLE, STILL, WATER] = [0, 1, 2];
 const LAY = `precision highp float;uniform sampler2D uStill,uWater;uniform vec2 uRes;
 void main(){vec2 p=gl_FragCoord.xy/uRes;vec4 s=texture2D(uStill,p);gl_FragColor=vec4(s.rgb+texture2D(uWater,p).rgb*s.a,1.);}`;
 
-type Size = readonly [number, number];
+export type Size = readonly [number, number];
 
 export class ShaderCanvas {
   readonly canvas = document.createElement('canvas');
@@ -26,8 +26,7 @@ export class ShaderCanvas {
     const gl = this.canvas.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true });
     this.#gl = gl;
     if (!gl) return;
-    const info = gl.getExtension('WEBGL_debug_renderer_info');
-    if (info && /swiftshader|software|basic render/i.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))) {
+    if (isSoftware(gl)) {
       Object.assign(this.#pixels, { moving: 6e4, rest: 1.6e5 });
       this.#canFlow = false;
     }
@@ -95,10 +94,16 @@ export class ShaderCanvas {
   }
 }
 
-const screenScale = (): number => Math.min(devicePixelRatio || 1, 2);
+export const screenScale = (): number => Math.min(devicePixelRatio || 1, 2);
+
+/** Drawn by the processor, not by a graphics card. */
+export function isSoftware(gl: WebGLRenderingContext): boolean {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  return Boolean(info && /swiftshader|software|basic render/i.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))));
+}
 
 /** The size to draw a box at: `scale` times its CSS pixels, never more than `most` pixels. */
-function fit([width, height]: Size, scale: number, most: number): Size {
+export function fit([width, height]: Size, scale: number, most: number): Size {
   const s = Math.min(scale, Math.sqrt(most / (width * height)));
   return [Math.max(2, Math.round(width * s)), Math.max(2, Math.round(height * s))];
 }

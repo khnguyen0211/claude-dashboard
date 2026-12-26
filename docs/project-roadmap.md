@@ -42,6 +42,8 @@ _Cập nhật: 25/12/2026._
 | 26/12/2026 | Console, script, CLI, cache guard chỉ dùng tiếng Anh (quyết định 91); **Open Claude / Resume a session hỏi thư mục + account** (quyết định 92); hải đăng và trăng không còn bị mép khung cắt |
 
 ## Tiếp theo (chủ dự án chọn thứ tự)
+
+> **Landing page** (plan 17): code xong 26/12/2026, chờ chủ dự án bật GitHub Pages (Settings → Pages → GitHub Actions) và push.
 | Việc | Ghi chú |
 |---|---|
 | **Cache guard — phần còn lại của Phase 2** | Đã làm: guard biết account đã đổi (plan 16). Còn: nhắc khi hạn mức phiên ≥ 85%, hộp thoại switch hiện số token mỗi session phải ghi lại (`plans/07-cache-guard.md` §7: 1a, 2b). Chờ duyệt |
@@ -68,3 +70,4 @@ _Cập nhật: 25/12/2026._
    `lastPlanModeUse`, `passesLastSeenRemaining`, `passesUpsellSeenCount`, `promoStartupStatusCache`.
 2. Trang chủ sẽ thành "workspace" nhiều ứng dụng? (`docs/project-overview-pdr.md` § Hướng phát triển)
 3. Tên / email git và nơi sao lưu repo.
+4. **Trước khi quảng bá landing page** (`plans/17-landing-page.md`): tên sản phẩm ("Claude" là nhãn hiệu của Anthropic); file LICENSE (repo public nhưng chưa có, người khác chưa có quyền rõ ràng để dùng); đọc lại điều khoản hiện hành của Anthropic về dùng nhiều account và công cụ bên thứ ba.

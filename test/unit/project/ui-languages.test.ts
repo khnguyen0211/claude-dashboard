@@ -56,7 +56,7 @@ test('web/: every Vietnamese text has its English one beside it', () => {
 });
 
 test('pages: every fixed Vietnamese text is written as {{English|Vietnamese}}', () => {
-  const pages = [...files('dashboard', '.html'), ...files('public', '.html')];
+  const pages = [...files('dashboard', '.html'), ...files('public', '.html'), ...files('landing', '.html')];
   assert.ok(pages.length >= 6, 'found the pages');
   const left = pages.flatMap((f) => {
     const html = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/<!--[\s\S]*?-->/g, '');

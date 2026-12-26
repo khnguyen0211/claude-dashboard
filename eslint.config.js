@@ -4,7 +4,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['node_modules/', 'dashboard/dist/', 'public/dist/', '.tmp-real-claude/', 'coverage/', 'test-output/', 'mockups/**/kit/'] },
+  { ignores: ['node_modules/', 'dashboard/dist/', 'public/dist/', 'landing/dist/', '.tmp-real-claude/', 'coverage/', 'test-output/', 'mockups/**/kit/'] },
   {
     files: ['**/*.{js,mjs,ts}'],
     extends: [js.configs.recommended],

@@ -14,6 +14,9 @@ CLAUDE.md                         Import @AGENTS.md + điều riêng cho Claude 
 docs/                             Tầm nhìn, thiết kế, kiến trúc, chuẩn code, quyết định, lộ trình, vận hành, bản đồ này
 learning/                         Site học Claude Code cá nhân của chủ máy (HTML tĩnh, mở bằng file://), không thuộc app: bài khái niệm,
                                   case study, cẩm nang; learning/README.md = cách thêm bài; tools/session-usage-report.mjs đọc transcript
+landing/                          Landing page công khai (plan 17): page.html + sections/ (chữ hai ngôn ngữ), styles/, pictures/ (ảnh thay chỗ khi cảnh chưa vẽ, ảnh chia sẻ);
+                                  hành vi ở web/landing/ (scene/ = camera, khung, shader dựa trên cảnh của app); build: scripts/build-landing.mjs → landing/dist/ (không commit);
+                                  .github/workflows/landing.yml đăng lên GitHub Pages khi push develop
 mockups/                          Mockup giao diện (HTML tĩnh, dữ liệu mẫu). Hiện chỉ còn staging-1/: v1/ = thiết kế UI mới ĐÃ CHỐT
                                   ("TTY", quyết định 69), index.html = trang review, shared/ = dữ liệu mẫu, thời gian, logo (brand/);
                                   review-log.md = nhận xét + điều cần tránh; luật vòng mockup: mockups/CLAUDE.md (quyết định 67)

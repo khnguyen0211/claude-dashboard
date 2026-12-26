@@ -58,6 +58,11 @@ Khi thiết kế mới, làm mockup trước, chủ dự án duyệt rồi mới
   đổi trang (view transition). Không có gì chạy ở nền.
 - Component có host `display: contents` nằm trong cột flex: khối bên trong phải có `flex: none`, nếu không sẽ bị ép đè lên nhau (luật đo 4 đã soi xuyên host).
 
+### 3.2 Landing page (plan 17)
+Mẫu: `mockups/landing-page-v1/v1/`. Dùng token, cảnh và component của app; riêng nó được có chữ lớn và cảnh đầy màn. Hiệu ứng ở khung riêng, chạy
+một lần khi tới rồi nghỉ, tia đèn nghỉ ở phía không có chữ (`REST` trong `web/landing/scene/stands.ts`). Khung mới hoặc camera mới: thêm vào
+`test/unit/web/landing-scene.test.ts` để đảo và tháp không bị cắt.
+
 ## 4. Chuyển động
 - Có mục đích: hiện dần khi mở trang, thanh đo chạy lên, số đồng hồ trượt, icon xoay khi đang tải. Khung (menu, thanh trên) không có hiệu ứng.
 - Số liệu đổi (số lần trước → số mới, ↻): số **chạy** từ số cũ sang số mới (1,2 s), thanh / cột

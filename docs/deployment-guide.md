@@ -62,6 +62,15 @@ npm start        # hoặc: node scripts/claude-switch.mjs doctor
 `%LOCALAPPDATA%\claude-account-dashboard` (server in đường dẫn lúc khởi động). Danh sách file và ý nghĩa:
 `README.md` § "Dữ liệu trên máy". Xoá `passkeys.json` rồi restart = đăng ký lại passkey.
 
+## Landing page trên GitHub Pages
+App chỉ chạy trên máy chủ dự án; **chỉ landing page** được đăng công khai (quyết định 94, `plans/17-landing-page.md`).
+
+1. **Một lần**: GitHub → repo `claude-dashboard` → Settings → Pages → Build and deployment → **Source: GitHub Actions**.
+2. Push `develop`. Workflow "Landing page" (`.github/workflows/landing.yml`) build và đăng, chỉ khi `landing/`, `web/`, `public/` hoặc script build có đổi. Chạy tay: tab Actions → Landing page → Run workflow.
+3. Xem ở https://khnguyen0211.github.io/claude-dashboard/ (tiếng Việt: thêm `vi/`).
+
+Lỗi ở bước đăng "Pages site not found" = chưa làm bước 1. Đổi tên repo hoặc dùng tên miền riêng: sửa địa chỉ trong `landing/page.html` và `test/unit/project/landing-build.test.ts`.
+
 ## Khi có sự cố
 | Triệu chứng | Làm gì |
 |---|---|

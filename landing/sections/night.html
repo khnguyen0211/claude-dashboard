@@ -1,0 +1,52 @@
+<section class="night" id="night">
+  <div class="wrap night-in">
+    <div class="night-text">
+      <header class="lead">
+        <h2 data-words>{{One night on watch, one machine|Một đêm trực, một chiếc máy}}</h2>
+        <p data-arrive>{{Five moments of a working night. The screens beside them are the app’s own, with sample data.|Năm thời điểm của một đêm làm việc. Màn hình bên cạnh là của app thật, với dữ liệu mẫu.}}</p>
+      </header>
+      <article class="chapter"><time>19:30</time>
+        <h3>{{You see the limit coming|Bạn thấy trước khi hết hạn mức}}</h3>
+        <p>{{Session and week limits of every account, exactly as Claude Code’s own <code>/usage</code> reports them, with the time they reset. From 80% the bar turns amber. The app never estimates a figure.|Hạn mức phiên và tuần của mọi account, đúng con số lệnh <code>/usage</code> của Claude Code trả về, kèm giờ reset. Từ 80% thanh chuyển màu hổ phách. App không tự đoán con số nào.}}</p></article>
+      <article class="chapter"><time>21:05</time>
+        <h3>{{You change the watch|Đổi ca}}</h3>
+        <p>{{Press <b>Use</b> on another account. The app lists every Claude Code process it will close, you agree, and the new account takes the whole machine: terminals, VS Code, each session opened after that.|Bấm <b>Dùng</b> ở account khác. App liệt kê mọi tiến trình Claude Code sẽ bị đóng, bạn đồng ý, và account mới nhận cả máy: terminal, VS Code, mọi session mở sau đó.}}</p></article>
+      <article class="chapter"><time>21:06</time>
+        <h3>{{You go on in mid-sentence|Làm tiếp đúng câu đang dở}}</h3>
+        <p>{{History, memory, folder trust, MCP servers, settings and skills live in one place that all accounts share. <code>claude --continue</code> opens the conversation you were in.|Lịch sử, memory, quyền tin cậy thư mục, MCP, settings và skills nằm ở một chỗ, dùng chung cho mọi account. <code>claude --continue</code> mở lại đúng conversation vừa đóng.}}</p></article>
+      <article class="chapter"><time>23:30</time>
+        <h3>{{Two projects, two accounts, side by side|Hai project, hai account, cùng lúc}}</h3>
+        <p>{{Open one project with another account in a terminal of its own. Each side spends its own limits, and the account on duty stays where it is.|Mở một project bằng account khác trong terminal riêng. Mỗi bên dùng hạn mức của mình, account trực của máy không đổi.}}</p></article>
+      <article class="chapter"><time>06:20</time>
+        <h3>{{In the morning it is still locked|Sáng ra, vẫn khoá}}</h3>
+        <p>{{The managed pages lock themselves when you leave. Windows Hello opens them with your PIN, finger or face. While locked, the home page shows nothing about your accounts.|Trang quản lý tự khoá khi bạn rời máy. Windows Hello mở lại bằng PIN, vân tay hoặc khuôn mặt. Khi đang khoá, trang chủ không hiện gì về account.}}</p></article>
+    </div>
+    <div class="night-view">
+      <div class="scene" id="night-scene">
+        <b class="sky-clock" aria-hidden="true">19:30</b>
+        <!-- The app's screens as pictures: the words beside them say the same, so nothing here is a control -->
+        <div class="screens" aria-hidden="true">
+          <div class="screen"><div class="sheet limits use">
+            <div class="lm"><b class="lm-name">{{Current session|Phiên hiện tại}}</b><b class="pc">62%</b><span class="mtr"><i style="width:62%"></i></span><div class="lm-foot"><small>{{resets 13:50 today|reset 13:50 hôm nay}}</small></div></div>
+            <div class="lm"><b class="lm-name">{{Week · all models|Tuần · mọi model}}</b><b class="pc lv-warn">84%</b><span class="mtr lv-warn"><i style="width:84%"></i></span><div class="lm-foot"><small>{{resets Sat 09:00|reset 09:00 thứ Bảy}}</small></div></div>
+          </div></div>
+          <div class="screen"><div class="sheet dialog">
+            <h4>{{Switch the machine to|Chuyển cả máy sang}} personal.demo@example.com?</h4>
+            <p>{{Every terminal, VS Code and new session will use this account until the next switch.|Mọi terminal, VS Code và session mới sẽ dùng account này tới lần chuyển sau.}}</p>
+            <ul><li><b>{{Filter and sort the table|Bảng: lọc và sắp xếp}}</b><code>C:\Users\owner\code\sample-app</code></li><li><b>{{New home page|Trang chủ mới}}</b><code>C:\Users\owner\code\landing-site</code></li><li><b>VS Code</b><code>C:\Users\owner\code\sample-app</code></li></ul>
+            <div class="foot"><span class="btn">{{Cancel|Hủy}}</span><span class="btn primary">{{Close them and switch|Đóng hết &amp; chuyển}}</span></div>
+          </div></div>
+          <div class="screen"><div class="terminal"><header>sample-app</header><div>
+            <span class="t-mut">PS C:\Users\owner\code\sample-app&gt;</span> claude --continue<br><span class="t-mut">&gt; {{Sort the rows by the column I click|Sắp xếp các dòng theo cột tôi bấm}}</span><br><span class="t-run">●</span> {{Done. The table keeps the order when you filter it.|Xong. Bảng giữ nguyên thứ tự khi bạn lọc.}}<br><span class="t-lamp">&gt;</span> {{Now remember it for each project|Giờ nhớ thứ tự đó cho từng project}}
+          </div></div></div>
+          <div class="screen"><div class="sheet dialog">
+            <h4>{{New conversation|Conversation mới}} · landing-site</h4>
+            <ul class="pick"><li><i></i><b>Work<small>{{In use on this machine · 1 running|Đang dùng cho cả máy · 1 đang chạy}}</small></b><span>{{Session|Phiên}} <b>62%</b></span><span>{{Week|Tuần}} <b class="lv-warn">84%</b></span></li><li class="is-on"><i></i><b>Personal<small>{{Ready|Sẵn sàng}}</small></b><span>{{Session|Phiên}} <b>12%</b></span><span>{{Week|Tuần}} <b>31%</b></span></li><li><i></i><b>Team<small>{{Ready|Sẵn sàng}}</small></b><span>{{Session|Phiên}} <b>38%</b></span><span>{{Week|Tuần}} <b>22%</b></span></li></ul>
+            <div class="foot"><span class="btn">{{Cancel|Huỷ}}</span><span class="btn primary">{{Open|Mở}}</span></div>
+          </div></div>
+          <div class="screen"><span class="hello"><svg class="ic" viewBox="0 0 24 24"><path d="M12 11c0 3.500-1 6.500-2.500 9M8.500 7.500A5 5 0 0 1 17 11c0 2-.3 4-1 6M5.500 9.500A8 8 0 0 1 19 7M14 11c0 1.600-.2 3.200-.6 4.700M6 13.500c.3-2.600 2.600-4.500 5-4.500"/></svg>{{Unlock with Windows Hello|Mở khoá bằng Windows Hello}}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,38 @@
+/* The landing page (plan 17), after the app's own fonts, colours, keys and limit bars (public/styles/): sizes for reading instead of working,
+   the bar, the keys, and how text arrives. */
+:root { --pad: clamp(20px, 4.4vw, 84px); --wide: 1480px; --sky-ink: #0a262e; --veil: rgb(255 255 255 / .5); --time: #a33520; }
+:root[data-theme="dark"] { --sky-ink: #fff; --veil: rgb(8 10 32 / .5); --time: var(--acc2); }
+html { height: auto; scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+body { height: auto; font-size: 17px; line-height: 1.6; overflow-x: clip; }
+h1, h2, h3 { text-wrap: balance; } p { text-wrap: pretty; } b { font-weight: 600; } code { font-size: .88em; white-space: nowrap; }
+h1 { font-size: clamp(42px, 5vw, 86px); line-height: 1.04; letter-spacing: -.035em; }
+h2 { font-size: clamp(34px, 3.7vw, 62px); line-height: 1.08; letter-spacing: -.03em; }
+h3 { font-size: clamp(24px, 2vw, 32px); line-height: 1.2; letter-spacing: -.018em; }
+:lang(vi) h1 { line-height: 1.12; letter-spacing: -.03em; } :lang(vi) h2 { line-height: 1.16; letter-spacing: -.025em; }
+.wrap { width: min(100% - 2 * var(--pad), var(--wide)); margin-inline: auto; }
+.skip { position: fixed; z-index: 60; left: 16px; top: -80px; padding: 12px 18px; border-radius: var(--rb); background: var(--ink); color: var(--p1); } .skip:focus { top: 14px; }
+
+/* ---- The bar: on the picture first, on a ground of its own once the opening is left ---- */
+.bar { position: fixed; z-index: 30; inset: 0 0 auto; color: var(--sky-ink); transition: color .3s; } .bar::before { content: ""; position: absolute; inset: 0; background: var(--bg); border-bottom: 1px solid var(--line); opacity: 0; transition: opacity .3s; } .bar.is-off { color: var(--ink); } .bar.is-off::before { opacity: 1; }
+.bar .wrap { position: relative; display: flex; align-items: center; gap: 8px; height: 72px; }
+.brand { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-right: auto; } .brand b { white-space: nowrap; } .brand img { display: block; flex: none; }
+.bar nav { display: flex; margin-right: 6px; } .bar nav a { display: flex; align-items: center; min-height: 44px; padding: 0 13px; font-size: 15.5px; white-space: nowrap; background: linear-gradient(currentColor, currentColor) 13px calc(50% + 13px) / 0 1.5px no-repeat; transition: background-size .26s var(--ease); } .bar nav a:hover { background-size: calc(100% - 26px) 1.5px; }
+.bar :is(.seg, .icon-btn) { background: var(--track); } .bar .icon-btn { --h: 40px; } .bar .seg button { height: 34px; line-height: 34px; }
+
+/* ---- Keys and links ---- */
+.key { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 26px; border-radius: 13px; font-weight: 600; white-space: nowrap; background: var(--lamp); color: var(--on-lamp); transition: background .18s, translate .12s; } .key:hover { background: color-mix(in srgb, var(--lamp) 80%, #fff); } .key:active { translate: 0 2px; }
+.key.is-plain { background: none; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; } .key.is-plain:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.go { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; font-weight: 600; color: var(--acc-t); background: linear-gradient(currentColor, currentColor) 0 calc(50% + 13px) / 0 1.5px no-repeat; transition: background-size .28s var(--ease); } .go:hover { background-size: 100% 1.5px; }
+
+/* ---- A framed picture: the last sea it was drawn with stands there until the graphics card is ready, and without one ---- */
+.scene { overflow: hidden; background: url(sea-light.jpg) center / cover no-repeat; } [data-theme="dark"] .scene { background-image: url(sea-dark.jpg); }
+.scene > canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .scene > canvas:first-child { opacity: 0; transition: opacity .8s ease; } .scene.is-drawn > canvas:first-child { opacity: 1; } .weather { z-index: 1; pointer-events: none; }
+
+/* ---- Text arrives: words rise, blocks fade up; only with a script, never for who asked for less motion ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-words] .w { display: inline-block; opacity: 0; translate: 0 .36em; transition: opacity .7s ease, translate .9s var(--ease); transition-delay: calc(var(--w) * 45ms + var(--late, 0ms)); } .js [data-words].is-in .w { opacity: 1; translate: 0 0; }
+  .js [data-arrive] { opacity: 0; translate: 0 18px; transition: opacity .8s var(--late, 0ms) ease, translate .9s var(--late, 0ms) var(--ease); } .js [data-arrive].is-in { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (max-width: 1080px) { .bar nav { display: none; } .bar .seg button { height: 44px; min-width: 44px; line-height: 44px; } .bar .seg { padding: 2px; } .bar .icon-btn { --h: 48px; height: 48px; } }
+@media (max-width: 640px) { body { font-size: 16.5px; } .bar .wrap { height: 64px; } .brand { gap: 10px; } .brand b { width: min-content; min-width: 118px; font-size: 14.5px; line-height: 1.2; white-space: normal; } .key { width: 100%; } }
