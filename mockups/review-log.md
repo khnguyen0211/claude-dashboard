@@ -97,3 +97,4 @@ một điều trong mục "Tránh" là làm lại từ đầu. Vòng mới: thê
 | 26/12/2026 | landing-page-v1 (vòng mới) | Yêu cầu landing page để quảng cáo, đẹp hơn UI của app chứ không tệ hơn, đúng vibe, 3 bản, EN / VI: v1 Một đêm trực, v2 Quần đảo, v3 Thấu kính |
 | 26/12/2026 | landing-page-v1 · v1 Một đêm trực | **CHỌN.** "Tôi thấy V1 là ổn áp nhất. Giờ apply vào project chính", deploy bằng GitHub Pages (quyết định 94) |
 | 26/12/2026 | landing page thật | "2 cards phía dưới bị cắt một đoạn… Mọi thứ nên được show rõ trên 1 khung hình"; cần chuẩn trên các màn hình laptop, PC phổ biến. Rút ra: kiểm theo **chiều cao cửa sổ thật** (đã trừ khung trình duyệt), không theo độ phân giải màn hình |
+| 26/12/2026 | landing-reveal-v1 (vòng mới) · v1 Sương tan | "Đẹp mà không tinh tế cho lắm", xin thêm kiểu khác: v2 Đèn gọi tháp, v3 Lấy nét, v4 Trời sáng dần, v5 Cập đảo. Yêu cầu gốc: hết hai hải đăng chồng nhau khi mở trang, không để trống lúc chờ, phần hiện sau không thô |

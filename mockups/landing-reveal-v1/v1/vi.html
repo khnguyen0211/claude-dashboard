@@ -1,0 +1,183 @@
+<!doctype html>
+<html data-reveal="1" lang="vi" data-mode="dark" data-scenery="auto">
+<head>
+  <script>try{var t=new URLSearchParams(location.search).get('theme');if(t)localStorage.setItem('landing.mode',t)}catch(e){}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Account Dashboard: nhiều account Claude Code trên một máy Windows</title>
+  <meta name="description" content="Dashboard chạy trên chính máy Windows của bạn cho nhiều account Claude Code: hạn mức thật, đổi account an toàn, giữ mọi conversation.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#071a26">
+  <link rel="icon" type="image/svg+xml" href="../shared/kit/app.svg">
+  <link rel="stylesheet" href="../shared/kit/landing.css">
+  <script src="../shared/kit/boot.js"></script>
+  <script src="../shared/kit/landing.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#night">Tới nội dung</a>
+  <header class="bar">
+    <div class="wrap" data-one-row>
+      <a class="brand" href="#top"><img src="../shared/kit/app.svg" alt="" width="32" height="32"><b>Claude Account Dashboard</b></a>
+      <nav aria-label="Các phần của trang">
+        <a href="#night">Một đêm trực</a>
+        <a href="#projects">Dự án</a>
+        <a href="#seasons">Bốn mùa</a>
+        <a href="#tokens">Token</a>
+        <a href="#install">Cài đặt</a>
+      </nav>
+      <look-keys></look-keys>
+    </div>
+  </header>
+  <main id="top">
+<section class="opening">
+  <div class="scene" id="opening-scene"></div>
+  <div class="wrap opening-in">
+    <div class="opening-text">
+      <h1><span data-words><b class="lit">Đèn</b> vẫn sáng.</span> <span class="after" data-words>Chỉ đổi account trực.</span></h1>
+      <p data-arrive>Nhiều account Claude Code. Một máy Windows.</p>
+      <div class="keys" data-arrive><a class="key" href="#install">Cài đặt</a><a class="key is-plain" href="#night">Xem cách hoạt động</a></div>
+    </div>
+    <div class="dock" data-arrive>
+      <section class="sheet card-now use" id="card-now" aria-live="polite"></section>
+      <section class="sheet card-others" id="card-others"></section>
+    </div>
+  </div>
+</section>
+<section class="night" id="night">
+  <div class="wrap night-in">
+    <div class="night-text">
+      <header class="lead">
+        <h2 data-words>Một đêm trực, một chiếc máy</h2>
+        <p data-arrive>Năm thời điểm của một đêm làm việc.</p>
+      </header>
+      <article class="chapter"><time>19:30</time>
+        <h3>Bạn thấy trước khi hết hạn mức</h3>
+        <p>Hạn mức phiên và tuần của mọi account, lấy thẳng từ <code>/usage</code>. Không ước tính.</p></article>
+      <article class="chapter"><time>21:05</time>
+        <h3>Đổi ca</h3>
+        <p>Bấm <b>Dùng</b>. Bạn xem trước những gì sẽ đóng, rồi cả máy chuyển sang account mới.</p></article>
+      <article class="chapter"><time>21:06</time>
+        <h3>Làm tiếp đúng câu đang dở</h3>
+        <p>Lịch sử, memory, MCP và skills dùng chung. <code>claude --continue</code> mở lại đúng chỗ đang dở.</p></article>
+      <article class="chapter"><time>23:30</time>
+        <h3>Hai project, hai account, cùng lúc</h3>
+        <p>Mỗi project chạy bằng account riêng, trong terminal riêng, với hạn mức riêng.</p></article>
+      <article class="chapter"><time>06:20</time>
+        <h3>Sáng ra, vẫn khoá</h3>
+        <p>Chỉ PIN, vân tay hoặc khuôn mặt của bạn mở được. Trước đó, không hiện gì về account.</p></article>
+    </div>
+    <div class="night-view">
+      <div class="scene" id="night-scene">
+        <b class="sky-clock" aria-hidden="true">19:30</b>
+                <div class="screens" aria-hidden="true">
+          <div class="screen"><div class="sheet limits use">
+            <div class="lm"><b class="lm-name">Phiên hiện tại</b><b class="pc">62%</b><span class="mtr"><i style="width:62%"></i></span><div class="lm-foot"><small>reset 13:50 hôm nay</small></div></div>
+            <div class="lm"><b class="lm-name">Tuần · mọi model</b><b class="pc lv-warn">84%</b><span class="mtr lv-warn"><i style="width:84%"></i></span><div class="lm-foot"><small>reset 09:00 thứ Bảy</small></div></div>
+          </div></div>
+          <div class="screen"><div class="sheet dialog">
+            <h4>Chuyển cả máy sang personal.demo@example.com?</h4>
+            <p>Mọi terminal, VS Code và session mới sẽ dùng account này tới lần chuyển sau.</p>
+            <ul><li><b>Bảng: lọc và sắp xếp</b><code>C:\Users\owner\code\sample-app</code></li><li><b>Trang chủ mới</b><code>C:\Users\owner\code\landing-site</code></li><li><b>VS Code</b><code>C:\Users\owner\code\sample-app</code></li></ul>
+            <div class="foot"><span class="btn">Hủy</span><span class="btn primary">Đóng hết &amp; chuyển</span></div>
+          </div></div>
+          <div class="screen"><div class="terminal"><header>sample-app</header><div>
+            <span class="t-mut">PS C:\Users\owner\code\sample-app&gt;</span> claude --continue<br><span class="t-mut">&gt; Sắp xếp các dòng theo cột tôi bấm</span><br><span class="t-run">●</span> Xong. Bảng giữ nguyên thứ tự khi bạn lọc.<br><span class="t-lamp">&gt;</span> Giờ nhớ thứ tự đó cho từng project
+          </div></div></div>
+          <div class="screen"><div class="sheet dialog">
+            <h4>Conversation mới · landing-site</h4>
+            <ul class="pick"><li><i></i><b>Work<small>Đang dùng cho cả máy · 1 đang chạy</small></b><span>Phiên <b>62%</b></span><span>Tuần <b class="lv-warn">84%</b></span></li><li class="is-on"><i></i><b>Personal<small>Sẵn sàng</small></b><span>Phiên <b>12%</b></span><span>Tuần <b>31%</b></span></li><li><i></i><b>Team<small>Sẵn sàng</small></b><span>Phiên <b>38%</b></span><span>Tuần <b>22%</b></span></li></ul>
+            <div class="foot"><span class="btn">Huỷ</span><span class="btn primary">Mở</span></div>
+          </div></div>
+          <div class="screen"><span class="hello"><svg class="ic" viewBox="0 0 24 24"><path d="M12 11c0 3.500-1 6.500-2.500 9M8.500 7.500A5 5 0 0 1 17 11c0 2-.3 4-1 6M5.500 9.500A8 8 0 0 1 19 7M14 11c0 1.600-.2 3.200-.6 4.700M6 13.500c.3-2.600 2.600-4.500 5-4.500"/></svg>Mở khoá bằng Windows Hello</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="projects" id="projects">
+  <div class="wrap">
+    <div class="pair-top">
+      <h2 data-words>Mọi conversation của mọi project</h2>
+      <p data-arrive>Một bảng cho mọi thư mục. Lọc, đánh dấu, mở tiếp.</p>
+    </div>
+    <div class="table" data-arrive aria-hidden="true">
+      <div class="group"><i style="background:#b8563c">SA</i><b>sample-app</b><code>C:\Users\owner\code\sample-app</code><span class="btn sm">+ Mới</span></div>
+      <div class="row"><i class="live"></i><span>Bảng: lọc và sắp xếp</span><code>develop</code><time>14:02</time><span class="btn sm">Tiếp tục</span></div>
+      <div class="row"><i class="dot"></i><span>Sửa lỗi đăng nhập</span><code>fix/sign-in</code><time>11:47</time><span class="btn sm">Tiếp tục</span></div>
+      <div class="row"><i class="dot"></i><span>Đọc đơn hàng nhanh hơn</span><code>feat/orders</code><time>Hôm qua</time><span class="btn sm">Tiếp tục</span></div>
+      <div class="group"><i style="background:#2f6fb5">LS</i><b>landing-site</b><code>C:\Users\owner\code\landing-site</code><span class="btn sm">+ Mới</span></div>
+      <div class="row"><i class="live"></i><span>Trang chủ mới</span><code>main</code><time>13:20</time><span class="btn sm">Tiếp tục</span></div>
+      <div class="row"><i class="dot"></i><span>Ảnh tải chậm</span><code>main</code><time>22/12</time><span class="btn sm">Tiếp tục</span></div>
+    </div>
+    <div class="more">
+      <article class="branch" data-arrive>
+        <h3>Rẽ nhánh từ bất kỳ lượt nào</h3>
+        <p>Lượt 4 đi sai hướng? Làm lại từ lượt 3. Bản gốc giữ nguyên.</p>
+        <svg viewBox="0 0 560 190" role="img" aria-label="Các lượt 1 đến 5, và một nhánh sau lượt 3 đi tiếp với 6 và 7">
+          <path class="old" d="M40 50H520" pathLength="1"/><path class="new" d="M280 50C340 50 330 140 400 140H520" pathLength="1"/>
+          <g><circle cx="40" cy="50" r="20"/><text x="40" y="56">1</text></g><g><circle cx="160" cy="50" r="20"/><text x="160" y="56">2</text></g><g class="is-from"><circle cx="280" cy="50" r="20"/><text x="280" y="56">3</text></g><g class="is-past"><circle cx="400" cy="50" r="20"/><text x="400" y="56">4</text></g><g class="is-past"><circle cx="520" cy="50" r="20"/><text x="520" y="56">5</text></g>
+          <g class="is-new"><circle cx="400" cy="140" r="20"/><text x="400" y="146">6</text></g><g class="is-new"><circle cx="520" cy="140" r="20"/><text x="520" y="146">7</text></g>
+        </svg>
+      </article>
+      <article data-arrive>
+        <h3>Claude Code đọc gì ở đây</h3>
+        <ul class="files"><li>CLAUDE.md<small>2.1 KB</small></li><li>AGENTS.md<small>9.4 KB</small></li><li>.claude/rules<small>5</small></li><li>.claude/skills<small>4</small></li><li>.claude/agents<small>2</small></li><li>.claude/settings.json<small>1.3 KB</small></li></ul>
+      </article>
+      <article class="cache" data-arrive>
+        <div><h3>Biết trước khi cache nguội</h3>
+          <p>Thanh trạng thái báo cache còn bao lâu, và chặn prompt phải ghi lại toàn bộ.</p></div>
+        <div class="terminal"><div><span class="t-run">●</span> cache warm · 42 min left · 690K<br><span class="t-lamp">◐</span> cache expires in 3 min<br><span class="t-mut">○</span> cache cold · next turn rewrites 664K</div></div>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="seasons" id="seasons">
+  <div class="scene" id="season-scene"></div>
+  <div class="wrap seasons-in">
+    <div class="seasons-text"><h2 data-words>Hòn đảo thay áo theo mùa</h2>
+      <p data-arrive>App đổi theo tháng thật, kèm nhạc nền riêng. Chọn thử một mùa.</p></div>
+    <div class="season-bar" data-arrive>
+      <div class="season-keys" id="season-keys" role="group" aria-label="Mùa"></div>
+      <div class="season-music"><span aria-hidden="true">Nhạc nền</span><music-key></music-key></div>
+    </div>
+  </div>
+</section>
+<section class="tokens" id="tokens">
+  <div class="wrap">
+    <h2 data-words>Cách app giữ token của bạn</h2>
+    <dl>
+      <div data-arrive><dt>Chuyển đi, không bao giờ chép</dt><dd>Hai bản sao của một token sẽ làm hỏng nhau. Mỗi token luôn chỉ ở một chỗ.</dd></div>
+      <div data-arrive><dt>Trọn vẹn, hoặc như chưa có gì</dt><dd>File được chụp lại trước. Mất điện giữa chừng: hoàn tất, hoặc trả về như cũ.</dd></div>
+      <div data-arrive><dt>Không rời khỏi máy bạn</dt><dd>Không máy chủ, không đăng ký. Chạy ở <code>localhost</code>, không bao giờ đưa token ra.</dd></div>
+      <div data-arrive><dt>Xoá account cần Windows Hello</dt><dd>Việc không lấy lại được phải chờ PIN, vân tay hoặc khuôn mặt của bạn.</dd></div>
+    </dl>
+  </div>
+</section>
+<section class="install" id="install">
+  <div class="wrap install-in">
+    <div>
+      <h2 data-words>Cài trên máy Windows</h2>
+      <p data-arrive>Chạy bốn lệnh, mở <code>localhost:4317</code>, nhập mã in trong cửa sổ lệnh.</p>
+      <ul class="needs" data-arrive><li>Windows 10 / 11, Windows Hello</li><li>Node.js 24 trở lên</li><li>Claude Code đã cài</li><li>Edge hoặc Chrome</li></ul>
+    </div>
+    <div data-arrive>
+      <div class="terminal"><header>PowerShell<button type="button" id="copy-install"><span class="do">Sao chép</span><span class="done">Đã chép</span></button></header>
+        <pre id="install-code" tabindex="0">git clone https://github.com/khnguyen0211/claude-dashboard.git
+cd claude-dashboard
+npm install
+npm start</pre></div>
+      <a class="go" href="https://github.com/khnguyen0211/claude-dashboard">Xem mã nguồn trên GitHub</a>
+    </div>
+  </div>
+</section>
+  </main>
+<footer class="close">
+  <div class="scene" id="close-scene"></div>
+  <div class="wrap close-in">
+    <p class="close-line" data-words>Ca trực tới là của bạn.</p>
+    <a class="key" href="#install">Cài đặt</a>
+    <p class="legal"><span>Dự án độc lập, không thuộc Anthropic. Claude và Claude Code là nhãn hiệu của Anthropic.</span> <a id="other-language" hreflang="en" href="index.html">English</a></p>
+  </div>
+</footer>
+</body>
+</html>

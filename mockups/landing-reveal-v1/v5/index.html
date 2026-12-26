@@ -1,0 +1,183 @@
+<!doctype html>
+<html data-reveal="5" lang="en" data-mode="dark" data-scenery="auto">
+<head>
+  <script>try{var t=new URLSearchParams(location.search).get('theme');if(t)localStorage.setItem('landing.mode',t)}catch(e){}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claude Account Dashboard: several Claude Code accounts, one Windows PC</title>
+  <meta name="description" content="A dashboard on your own Windows PC for several Claude Code accounts: real limits, a safe switch, every conversation kept.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#071a26">
+  <link rel="icon" type="image/svg+xml" href="../shared/kit/app.svg">
+  <link rel="stylesheet" href="../shared/kit/landing.css">
+  <script src="../shared/kit/boot.js"></script>
+  <script src="../shared/kit/landing.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#night">Skip to the content</a>
+  <header class="bar">
+    <div class="wrap" data-one-row>
+      <a class="brand" href="#top"><img src="../shared/kit/app.svg" alt="" width="32" height="32"><b>Claude Account Dashboard</b></a>
+      <nav aria-label="Parts of this page">
+        <a href="#night">One night</a>
+        <a href="#projects">Projects</a>
+        <a href="#seasons">Seasons</a>
+        <a href="#tokens">Tokens</a>
+        <a href="#install">Install</a>
+      </nav>
+      <look-keys></look-keys>
+    </div>
+  </header>
+  <main id="top">
+<section class="opening">
+  <div class="scene" id="opening-scene"></div>
+  <div class="wrap opening-in">
+    <div class="opening-text">
+      <h1><span data-words>The <b class="lit">light</b> stays on.</span> <span class="after" data-words>Only the account changes.</span></h1>
+      <p data-arrive>Several Claude Code accounts. One Windows PC.</p>
+      <div class="keys" data-arrive><a class="key" href="#install">Install it</a><a class="key is-plain" href="#night">See how it works</a></div>
+    </div>
+    <div class="dock" data-arrive>
+      <section class="sheet card-now use" id="card-now" aria-live="polite"></section>
+      <section class="sheet card-others" id="card-others"></section>
+    </div>
+  </div>
+</section>
+<section class="night" id="night">
+  <div class="wrap night-in">
+    <div class="night-text">
+      <header class="lead">
+        <h2 data-words>One night on watch, one machine</h2>
+        <p data-arrive>Five moments of a working night.</p>
+      </header>
+      <article class="chapter"><time>19:30</time>
+        <h3>You see the limit coming</h3>
+        <p>Session and week limits of every account, straight from <code>/usage</code>. Never an estimate.</p></article>
+      <article class="chapter"><time>21:05</time>
+        <h3>You change the watch</h3>
+        <p>Press <b>Use</b>. You see what will close, then the whole machine moves to the next account.</p></article>
+      <article class="chapter"><time>21:06</time>
+        <h3>You go on in mid-sentence</h3>
+        <p>History, memory, MCP servers and skills are shared. <code>claude --continue</code> opens where you stopped.</p></article>
+      <article class="chapter"><time>23:30</time>
+        <h3>Two projects, two accounts, side by side</h3>
+        <p>Each project can run on its own account, in its own terminal, with its own limits.</p></article>
+      <article class="chapter"><time>06:20</time>
+        <h3>In the morning it is still locked</h3>
+        <p>Only your PIN, finger or face opens it. Until then it shows nothing about your accounts.</p></article>
+    </div>
+    <div class="night-view">
+      <div class="scene" id="night-scene">
+        <b class="sky-clock" aria-hidden="true">19:30</b>
+                <div class="screens" aria-hidden="true">
+          <div class="screen"><div class="sheet limits use">
+            <div class="lm"><b class="lm-name">Current session</b><b class="pc">62%</b><span class="mtr"><i style="width:62%"></i></span><div class="lm-foot"><small>resets 13:50 today</small></div></div>
+            <div class="lm"><b class="lm-name">Week · all models</b><b class="pc lv-warn">84%</b><span class="mtr lv-warn"><i style="width:84%"></i></span><div class="lm-foot"><small>resets Sat 09:00</small></div></div>
+          </div></div>
+          <div class="screen"><div class="sheet dialog">
+            <h4>Switch the machine to personal.demo@example.com?</h4>
+            <p>Every terminal, VS Code and new session will use this account until the next switch.</p>
+            <ul><li><b>Filter and sort the table</b><code>C:\Users\owner\code\sample-app</code></li><li><b>New home page</b><code>C:\Users\owner\code\landing-site</code></li><li><b>VS Code</b><code>C:\Users\owner\code\sample-app</code></li></ul>
+            <div class="foot"><span class="btn">Cancel</span><span class="btn primary">Close them and switch</span></div>
+          </div></div>
+          <div class="screen"><div class="terminal"><header>sample-app</header><div>
+            <span class="t-mut">PS C:\Users\owner\code\sample-app&gt;</span> claude --continue<br><span class="t-mut">&gt; Sort the rows by the column I click</span><br><span class="t-run">●</span> Done. The table keeps the order when you filter it.<br><span class="t-lamp">&gt;</span> Now remember it for each project
+          </div></div></div>
+          <div class="screen"><div class="sheet dialog">
+            <h4>New conversation · landing-site</h4>
+            <ul class="pick"><li><i></i><b>Work<small>In use on this machine · 1 running</small></b><span>Session <b>62%</b></span><span>Week <b class="lv-warn">84%</b></span></li><li class="is-on"><i></i><b>Personal<small>Ready</small></b><span>Session <b>12%</b></span><span>Week <b>31%</b></span></li><li><i></i><b>Team<small>Ready</small></b><span>Session <b>38%</b></span><span>Week <b>22%</b></span></li></ul>
+            <div class="foot"><span class="btn">Cancel</span><span class="btn primary">Open</span></div>
+          </div></div>
+          <div class="screen"><span class="hello"><svg class="ic" viewBox="0 0 24 24"><path d="M12 11c0 3.500-1 6.500-2.500 9M8.500 7.500A5 5 0 0 1 17 11c0 2-.3 4-1 6M5.500 9.500A8 8 0 0 1 19 7M14 11c0 1.600-.2 3.200-.6 4.700M6 13.500c.3-2.600 2.600-4.500 5-4.500"/></svg>Unlock with Windows Hello</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="projects" id="projects">
+  <div class="wrap">
+    <div class="pair-top">
+      <h2 data-words>Every conversation of every project</h2>
+      <p data-arrive>One table for every folder. Filter, star, resume.</p>
+    </div>
+    <div class="table" data-arrive aria-hidden="true">
+      <div class="group"><i style="background:#b8563c">SA</i><b>sample-app</b><code>C:\Users\owner\code\sample-app</code><span class="btn sm">+ New</span></div>
+      <div class="row"><i class="live"></i><span>Filter and sort the table</span><code>develop</code><time>14:02</time><span class="btn sm">Resume</span></div>
+      <div class="row"><i class="dot"></i><span>Fix the sign-in error</span><code>fix/sign-in</code><time>11:47</time><span class="btn sm">Resume</span></div>
+      <div class="row"><i class="dot"></i><span>Read the orders faster</span><code>feat/orders</code><time>Yesterday</time><span class="btn sm">Resume</span></div>
+      <div class="group"><i style="background:#2f6fb5">LS</i><b>landing-site</b><code>C:\Users\owner\code\landing-site</code><span class="btn sm">+ New</span></div>
+      <div class="row"><i class="live"></i><span>New home page</span><code>main</code><time>13:20</time><span class="btn sm">Resume</span></div>
+      <div class="row"><i class="dot"></i><span>Pictures load late</span><code>main</code><time>22/12</time><span class="btn sm">Resume</span></div>
+    </div>
+    <div class="more">
+      <article class="branch" data-arrive>
+        <h3>Branch from any turn</h3>
+        <p>Turn 4 went wrong? Start again from turn 3. The original stays.</p>
+        <svg viewBox="0 0 560 190" role="img" aria-label="Turns 1 to 5, and a branch after turn 3 that goes on with 6 and 7">
+          <path class="old" d="M40 50H520" pathLength="1"/><path class="new" d="M280 50C340 50 330 140 400 140H520" pathLength="1"/>
+          <g><circle cx="40" cy="50" r="20"/><text x="40" y="56">1</text></g><g><circle cx="160" cy="50" r="20"/><text x="160" y="56">2</text></g><g class="is-from"><circle cx="280" cy="50" r="20"/><text x="280" y="56">3</text></g><g class="is-past"><circle cx="400" cy="50" r="20"/><text x="400" y="56">4</text></g><g class="is-past"><circle cx="520" cy="50" r="20"/><text x="520" y="56">5</text></g>
+          <g class="is-new"><circle cx="400" cy="140" r="20"/><text x="400" y="146">6</text></g><g class="is-new"><circle cx="520" cy="140" r="20"/><text x="520" y="146">7</text></g>
+        </svg>
+      </article>
+      <article data-arrive>
+        <h3>What Claude Code reads here</h3>
+        <ul class="files"><li>CLAUDE.md<small>2.1 KB</small></li><li>AGENTS.md<small>9.4 KB</small></li><li>.claude/rules<small>5</small></li><li>.claude/skills<small>4</small></li><li>.claude/agents<small>2</small></li><li>.claude/settings.json<small>1.3 KB</small></li></ul>
+      </article>
+      <article class="cache" data-arrive>
+        <div><h3>Know before the cache goes cold</h3>
+          <p>A status line shows how long the cache lasts, and stops a prompt that would write it all again.</p></div>
+        <div class="terminal"><div><span class="t-run">●</span> cache warm · 42 min left · 690K<br><span class="t-lamp">◐</span> cache expires in 3 min<br><span class="t-mut">○</span> cache cold · next turn rewrites 664K</div></div>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="seasons" id="seasons">
+  <div class="scene" id="season-scene"></div>
+  <div class="wrap seasons-in">
+    <div class="seasons-text"><h2 data-words>The island dresses for the season</h2>
+      <p data-arrive>The app follows the real month, with quiet music of its own. Try one.</p></div>
+    <div class="season-bar" data-arrive>
+      <div class="season-keys" id="season-keys" role="group" aria-label="Season"></div>
+      <div class="season-music"><span aria-hidden="true">Music</span><music-key></music-key></div>
+    </div>
+  </div>
+</section>
+<section class="tokens" id="tokens">
+  <div class="wrap">
+    <h2 data-words>How it handles your tokens</h2>
+    <dl>
+      <div data-arrive><dt>Moved, never copied</dt><dd>Two copies of a token break each other. Each one is in a single place, always.</dd></div>
+      <div data-arrive><dt>All of it, or none of it</dt><dd>Files are saved first. After a power cut, the switch is finished or undone.</dd></div>
+      <div data-arrive><dt>It stays on your PC</dt><dd>No server, no sign-up. It runs on <code>localhost</code> and never hands out a token.</dd></div>
+      <div data-arrive><dt>Deleting needs Windows Hello</dt><dd>What cannot be undone waits for your PIN, finger or face.</dd></div>
+    </dl>
+  </div>
+</section>
+<section class="install" id="install">
+  <div class="wrap install-in">
+    <div>
+      <h2 data-words>Install it on Windows</h2>
+      <p data-arrive>Run four commands, open <code>localhost:4317</code>, type the code from the console.</p>
+      <ul class="needs" data-arrive><li>Windows 10 / 11, Windows Hello</li><li>Node.js 24 or later</li><li>Claude Code installed</li><li>Edge or Chrome</li></ul>
+    </div>
+    <div data-arrive>
+      <div class="terminal"><header>PowerShell<button type="button" id="copy-install"><span class="do">Copy</span><span class="done">Copied</span></button></header>
+        <pre id="install-code" tabindex="0">git clone https://github.com/khnguyen0211/claude-dashboard.git
+cd claude-dashboard
+npm install
+npm start</pre></div>
+      <a class="go" href="https://github.com/khnguyen0211/claude-dashboard">Read the source on GitHub</a>
+    </div>
+  </div>
+</section>
+  </main>
+<footer class="close">
+  <div class="scene" id="close-scene"></div>
+  <div class="wrap close-in">
+    <p class="close-line" data-words>The next watch is yours.</p>
+    <a class="key" href="#install">Install it</a>
+    <p class="legal"><span>An independent project, not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic.</span> <a id="other-language" hreflang="vi" href="vi.html">Vietnamese</a></p>
+  </div>
+</footer>
+</body>
+</html>
