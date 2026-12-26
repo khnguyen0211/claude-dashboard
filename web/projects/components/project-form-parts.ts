@@ -6,9 +6,7 @@ import type { PathInspection, ProjectView } from '../../shared/api-types.ts';
 import type { DialogStatus } from '../../shared/dialog-status.ts';
 import { splitFolder } from '../../shared/project-format.ts';
 import { tr } from '../../shared/i18n.ts';
-
-/** The six colours of src/domain/project/project.ts (the server refuses any other). */
-export const PROJECT_COLORS = ['#c96442', '#3d6fd1', '#2f9e6e', '#8f5fd6', '#d6a12f', '#d64f7f'] as const;
+import { PROJECT_COLORS } from '../project-colors.ts';
 
 const FOLDER_ICON = html`<svg
   viewBox="0 0 24 24"

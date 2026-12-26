@@ -20,9 +20,6 @@ export type HarnessRow =
     }
   | { readonly kind: 'note'; readonly text: string };
 
-const PARTS = ['rules', 'skills', 'agents', 'commands'] as const;
-const SETTINGS = /^settings(\.local)?\.json$/i;
-
 const entriesOf = (dirs: ReadonlyMap<string, DirLoad>, dir: string): readonly ProjectEntryView[] => {
   const load = dirs.get(dir);
   return load?.status === 'ok' ? load.entries : [];
@@ -31,8 +28,11 @@ const find = (entries: readonly ProjectEntryView[], name: string) => entries.fin
 
 const size = (bytes: number | null | undefined) => (bytes === null || bytes === undefined ? '' : formatSize(bytes));
 
-/** The `.claude` folder's real name in the project (its case), or null without one. */
-export const claudeDir = (dirs: ReadonlyMap<string, DirLoad>): string | null => find(entriesOf(dirs, ''), '.claude')?.name ?? null;
+/** Claude Code's own folder in the project (the server says which one it is), or null without one. */
+export const claudeDir = (dirs: ReadonlyMap<string, DirLoad>): string | null =>
+  entriesOf(dirs, '').find((e) => e.kind === 'dir' && e.ai === 'claude')?.name ?? null;
+
+const isPart = (key: string): key is Exclude<keyof NonNullable<ClaudeSetup['folder']>, 'settings'> => key !== 'settings';
 
 export function harnessRows(claude: ClaudeSetup | null, dirs: ReadonlyMap<string, DirLoad>, expanded: ReadonlySet<string>): HarnessRow[] {
   if (!claude) return [];
@@ -56,7 +56,7 @@ export function harnessRows(claude: ClaudeSetup | null, dirs: ReadonlyMap<string
   }
   rows.push({ kind: 'group', label: tr('.claude folder', 'Thư mục .claude') });
   const inside = entriesOf(dirs, dir);
-  for (const part of PARTS) {
+  for (const part of Object.keys(claude.folder).filter(isPart)) {
     const count = claude.folder[part];
     const entry = find(inside, part);
     const path = count > 0 ? `${dir}/${entry?.name ?? part}` : null;
@@ -85,7 +85,7 @@ export function harnessRows(claude: ClaudeSetup | null, dirs: ReadonlyMap<string
       }
     }
   }
-  for (const e of inside.filter((x) => x.kind === 'file' && SETTINGS.test(x.name))) {
+  for (const e of inside.filter((x) => claude.settingsFiles.includes(x.name))) {
     rows.push({ kind: 'item', path: `${dir}/${e.name}`, name: e.name, meta: size(e.size), dir: false, depth: 0, expanded: false });
   }
   return rows;

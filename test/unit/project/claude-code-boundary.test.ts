@@ -23,6 +23,14 @@ export const CLAUDE_CODE_VOCABULARY = [
   'hasCompletedOnboarding',
   'autoMemoryDirectory',
   'CLAUDE_CONFIG_DIR',
+  // what it reads in a project folder (texts for the owner may name them)
+  `'claude.md'`,
+  `'claude.local.md'`,
+  `'.claude'`,
+  `'.mcp.json'`,
+  `'agents.md'`,
+  `'settings.json'`,
+  'settings(\\.local)',
   // transcripts
   'sdk-cli',
   'claude-vscode',

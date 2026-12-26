@@ -68,8 +68,11 @@ export function formatSize(bytes: number): string {
 /** "src/app/main.ts" -> ["src", "app", "main.ts"] for the breadcrumb. */
 export const crumbs = (path: string): string[] => path.split('/').filter(Boolean);
 
-/** First file to show when the tab opens: the project's README, else its CLAUDE.md; null = nothing chosen. */
+/** First file to show when the tab opens: the project's README, else its instructions for Claude Code; null = nothing chosen. */
 export function defaultFile(root: readonly ProjectEntryView[]): string | null {
-  const find = (name: string) => root.find((e) => e.kind === 'file' && e.name.toLowerCase() === name)?.name;
-  return find('readme.md') ?? find('claude.md') ?? null;
+  const files = root.filter((e) => e.kind === 'file');
+  const readme = files.find((e) => e.name.toLowerCase() === 'readme.md');
+  // The shared instructions have the shortest name; the owner's private ones next to them a longer one
+  const instructions = files.filter((e) => e.ai === 'claude' && /\.md$/i.test(e.name)).sort((a, b) => a.name.length - b.name.length)[0];
+  return (readme ?? instructions)?.name ?? null;
 }

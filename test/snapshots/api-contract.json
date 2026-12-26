@@ -541,7 +541,8 @@
     "files": [
      "string"
     ],
-    "folder": "null"
+    "folder": "null",
+    "settingsFiles": []
    },
    "dir": "string",
    "entries": [

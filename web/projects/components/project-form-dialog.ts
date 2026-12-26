@@ -10,7 +10,8 @@ import { StoreController } from '../../shared/store.ts';
 import { errorMessage, type Toast } from '../../shared/toast.ts';
 import type { ProjectsState, ProjectsStore } from '../projects-store.ts';
 import { folderSuggestionList } from './folder-suggestion-list.ts';
-import { PROJECT_COLORS, detailsFields, folderField, formActions, gitHint, inspectionStatus, openingStatus } from './project-form-parts.ts';
+import { PROJECT_COLORS } from '../project-colors.ts';
+import { detailsFields, folderField, formActions, gitHint, inspectionStatus, openingStatus } from './project-form-parts.ts';
 import { tr } from '../../shared/i18n.ts';
 
 export interface ProjectFormDeps {
@@ -145,13 +146,9 @@ export class ProjectFormDialog extends WiredElement<ProjectFormDeps> {
       this.#close();
       this.deps.onDone();
     } catch (err) {
-      this.#failed(err);
+      this.#status = { text: errorMessage(err), kind: 'error' };
+      this.requestUpdate();
     }
-  }
-
-  #failed(err: unknown): void {
-    this.#status = { text: errorMessage(err), kind: 'error' };
-    this.requestUpdate();
   }
 
   protected override render(): TemplateResult | typeof nothing {

@@ -52,6 +52,7 @@ test('sizes with a Vietnamese decimal comma; breadcrumb; README first, then CLAU
   assert.deepEqual([830, 1736, 41200, 3.2 * 1024 * 1024].map(formatSize), ['830 B', '1,7 KB', '40 KB', '3,2 MB']);
   assert.deepEqual(crumbs('src/app/main.ts'), ['src', 'app', 'main.ts']);
   assert.equal(defaultFile([dir('readme.md'), file('CLAUDE.md'), file('Readme.MD')]), 'Readme.MD');
-  assert.equal(defaultFile([file('CLAUDE.md')]), 'CLAUDE.md');
+  const read = (name: string): ProjectEntryView => ({ ...file(name), ai: 'claude' });
+  assert.equal(defaultFile([read('.mcp.json'), read('CLAUDE.local.md'), read('CLAUDE.md')]), 'CLAUDE.md');
   assert.equal(defaultFile([file('a.ts')]), null);
 });

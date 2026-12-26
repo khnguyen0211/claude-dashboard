@@ -5,6 +5,7 @@
 import type { ConversationView } from '../../shared/api-types.ts';
 import { lastUsedLabel } from '../../shared/project-format.ts';
 import { plural, tr } from '../../shared/i18n.ts';
+import { WEEKDAYS, twoDigits } from '../../shared/date-parts.ts';
 
 export interface DayGroup {
   readonly label: string;
@@ -12,8 +13,6 @@ export interface DayGroup {
 }
 
 const DAY_MS = 86_400_000;
-const WEEKDAYS = tr('Sun Mon Tue Wed Thu Fri Sat', 'CN T2 T3 T4 T5 T6 T7').split(' ');
-const pad = (n: number) => String(n).padStart(2, '0');
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
 /** Whole days between the day of `iso` and today (0 = today); null when unknown. */
@@ -45,7 +44,7 @@ export function rowTime(iso: string | null, now = new Date()): string {
   const days = daysAgo(iso, now);
   if (!iso || days === null) return '';
   const d = new Date(iso);
-  const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const time = `${twoDigits(d.getHours())}:${twoDigits(d.getMinutes())}`;
   if (days <= 1) return time;
   if (days < 7) return `${WEEKDAYS[d.getDay()]} ${time}`;
   return lastUsedLabel(iso, now) ?? '';

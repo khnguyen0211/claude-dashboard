@@ -1,5 +1,7 @@
 // When a scenery is on by itself: by month, between two days of the year, or by the lunar calendar (the browser's own, no table here).
 // Pure: test/unit/web/scenery.test.ts.
+import { twoDigits } from '../shared/date-parts.ts';
+
 type When = (date: Date) => boolean;
 
 /** 1 = January. */
@@ -11,7 +13,7 @@ export const inMonths =
 /** Both days included, "MM-DD"; it may go over New Year. */
 export function betweenDays(from: string, to: string): When {
   return (date) => {
-    const day = `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const day = `${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
     return from <= to ? day >= from && day <= to : day >= from || day <= to;
   };
 }

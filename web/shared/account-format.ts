@@ -4,8 +4,8 @@
 // would be ambiguous (3 Sep vs 9 Mar).
 import type { Activation, UsageLimit, WindowProgress } from './api-types.ts';
 import { tr } from './i18n.ts';
+import { twoDigits } from './date-parts.ts';
 
-const pad = (n: number): string => String(n).padStart(2, '0');
 const DAY_MS = 86_400_000;
 
 /** "PRO", "MAX 5x", "MAX 20x", "TEAM"… from the Claude profile. */
@@ -18,13 +18,13 @@ export function planLabel(a: { subscriptionType?: string | null; rateLimitTier?:
 
 /** "13:29" */
 export function clockTime(d: Date): string {
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${twoDigits(d.getHours())}:${twoDigits(d.getMinutes())}`;
 }
 
 /** "05/10/2026" */
 export function formatDate(ts: number | string | Date): string {
   const d = new Date(ts);
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  return `${twoDigits(d.getDate())}/${twoDigits(d.getMonth() + 1)}/${d.getFullYear()}`;
 }
 
 /** "13:29 05/10/2026" */
@@ -37,7 +37,7 @@ export function activationLabel(act: Pick<Activation, 'at'> | null | undefined, 
   if (!act?.at) return '';
   const d = new Date(act.at);
   if (d.toDateString() === now.toDateString()) return tr(`${clockTime(d)} today`, `${clockTime(d)} hôm nay`);
-  return `${clockTime(d)} · ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+  return `${clockTime(d)} · ${twoDigits(d.getDate())}/${twoDigits(d.getMonth() + 1)}`;
 }
 
 /** Reset instant -> "13:29 today" / "08:59 tomorrow" / "08:59 · 07/10". */
@@ -46,7 +46,7 @@ export function resetLabel(iso: string | null | undefined, now = new Date()): st
   const d = new Date(iso);
   if (d.toDateString() === now.toDateString()) return tr(`${clockTime(d)} today`, `${clockTime(d)} hôm nay`);
   if (d.toDateString() === new Date(now.getTime() + DAY_MS).toDateString()) return tr(`${clockTime(d)} tomorrow`, `${clockTime(d)} mai`);
-  return `${clockTime(d)} · ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+  return `${clockTime(d)} · ${twoDigits(d.getDate())}/${twoDigits(d.getMonth() + 1)}`;
 }
 
 /** Live countdown to a reset Claude reported: "03:11:59", "3d 21:59:59"; "" once it is reached. */
@@ -56,7 +56,7 @@ export function countdownLabel(iso: string | null | undefined, now = new Date())
   if (s <= 0) return '';
   const days = Math.floor(s / 86_400);
   s %= 86_400;
-  const clock = `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+  const clock = `${twoDigits(Math.floor(s / 3600))}:${twoDigits(Math.floor((s % 3600) / 60))}:${twoDigits(s % 60)}`;
   return days ? tr(`${days}d ${clock}`, `${days} ngày ${clock}`) : clock;
 }
 
@@ -73,8 +73,8 @@ export function progressLabel(p: WindowProgress | undefined): string {
   if (!p) return '';
   if (p.unit === 'day') return tr(`day ${p.elapsed}/${p.total}`, `ngày ${p.elapsed}/${p.total}`);
   return tr(
-    `${Math.floor(p.elapsed / 60)}h${pad(p.elapsed % 60)} of ${p.total / 60}h passed`,
-    `đã qua ${Math.floor(p.elapsed / 60)}h${pad(p.elapsed % 60)} / ${p.total / 60}h`,
+    `${Math.floor(p.elapsed / 60)}h${twoDigits(p.elapsed % 60)} of ${p.total / 60}h passed`,
+    `đã qua ${Math.floor(p.elapsed / 60)}h${twoDigits(p.elapsed % 60)} / ${p.total / 60}h`,
   );
 }
 

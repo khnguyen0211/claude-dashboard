@@ -12,13 +12,22 @@ export interface Badge {
   readonly title?: string;
 }
 
+/** The word for a state, everywhere. */
+export const STATE_WORDS: Readonly<Record<AccountState, string>> = {
+  active: tr('In use', 'Đang dùng'),
+  ready: tr('Ready', 'Sẵn sàng'),
+  disconnected: tr('Signed out', 'Mất kết nối'),
+  mismatch: tr('Wrong account', 'Sai account'),
+  draft: tr('Signed out', 'Mất kết nối'),
+};
+
 const BADGES: { readonly [S in Exclude<AccountState, 'draft'>]: Badge } = {
   active: { cls: 'active', text: tr('● IN USE', '● ĐANG DÙNG') },
-  ready: { cls: 'ok', text: tr('Ready', 'Sẵn sàng') },
-  disconnected: { cls: 'warn', text: tr('Signed out', 'Mất kết nối') },
+  ready: { cls: 'ok', text: STATE_WORDS.ready },
+  disconnected: { cls: 'warn', text: STATE_WORDS.disconnected },
   mismatch: {
     cls: 'warn',
-    text: tr('Wrong account', 'Sai account'),
+    text: STATE_WORDS.mismatch,
     title: tr(
       'The token vault holds another Claude account. Press Reconnect and pick the right account.',
       'Kho token đang đăng nhập một account Claude khác. Bấm Kết nối lại và chọn đúng account.',

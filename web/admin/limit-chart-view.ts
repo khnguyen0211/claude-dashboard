@@ -2,8 +2,8 @@
 // of the SAME window (session / week) the last figure is held as a step; where the window was reset meanwhile the line
 // breaks: nothing is drawn that was not read (AGENTS.md rule 2). Coordinates: x 0..1000, y 0..100 (0 = 100% used).
 // Pure: no DOM, no Lit, unit-tested in Node (test/unit/web/admin-limit-chart.test.ts).
-import { tr } from '../shared/i18n.ts';
 import type { LimitsReading, UsageLimit } from '../shared/api-types.ts';
+import { WEEKDAYS, twoDigits } from '../shared/date-parts.ts';
 
 export type ChartRange = 'day' | 'week';
 
@@ -68,9 +68,6 @@ export function nearestDot(chart: LimitChart, fraction: number): LimitChart['dot
   );
 }
 
-const pad = (n: number) => String(n).padStart(2, '0');
-const WEEKDAYS = tr('Sun Mon Tue Wed Thu Fri Sat', 'CN T2 T3 T4 T5 T6 T7').split(' ');
-
 /** Labels under the axis: every 4 hours of a day ("08:00"), every day of a week ("T3 23"). */
 export function chartTicks(
   { from, to }: Pick<LimitChart, 'from' | 'to'>,
@@ -84,7 +81,7 @@ export function chartTicks(
   for (; d.getTime() < to; range === 'week' ? d.setDate(d.getDate() + 1) : d.setHours(d.getHours() + 4)) {
     const x = ((d.getTime() - from) / (to - from)) * 1000;
     if (x > 25 && x < 975)
-      ticks.push({ x, label: range === 'week' ? `${WEEKDAYS[d.getDay()]} ${d.getDate()}` : `${pad(d.getHours())}:00` });
+      ticks.push({ x, label: range === 'week' ? `${WEEKDAYS[d.getDay()]} ${d.getDate()}` : `${twoDigits(d.getHours())}:00` });
   }
   return ticks;
 }

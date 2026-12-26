@@ -6,6 +6,7 @@ import type { EntryFilter } from '../../domain/project/entry-filter.ts';
 import { assertProjectAllowed, projectState } from '../../domain/project/project-policy.ts';
 import type { Project } from '../../domain/project/project.ts';
 import { DomainError } from '../../domain/shared/domain-error.ts';
+import type { AgentSetup, ReadBy, SetupPart } from '../ports/agent-setup.ts';
 import type { FileContent, FileEntry, FileOpener, OpenApp, ProjectFiles } from '../ports/project-files.ts';
 import type { ProjectFolders } from '../ports/project-folders.ts';
 import type { ProjectRepository } from '../ports/project-repository.ts';
@@ -15,26 +16,18 @@ export const MAX_ENTRIES = 500;
 /** Larger files are opened in VS Code instead. */
 export const MAX_VIEW_BYTES = 200 * 1024;
 
-/** Files agents read (shown first in the tab): Claude Code's own, and AGENTS.md (the cross-agent convention). */
-const AI_FILES: Readonly<Record<string, 'claude' | 'agents'>> = {
-  'claude.md': 'claude',
-  'claude.local.md': 'claude',
-  '.claude': 'claude',
-  '.mcp.json': 'claude',
-  'agents.md': 'agents',
-};
-const CLAUDE_PARTS = ['rules', 'skills', 'agents', 'commands'] as const;
-
 export interface ProjectEntryView extends FileEntry {
   /** Read by Claude Code ('claude') or by agents in general ('agents'); only at the project root. */
-  readonly ai: 'claude' | 'agents' | null;
+  readonly ai: ReadBy | null;
 }
 
 export interface ClaudeSetup {
-  /** CLAUDE.md, AGENTS.md, .mcp.json… present at the root (their real names). */
+  /** The files agents read at the root (their real names). */
   readonly files: readonly string[];
-  /** Entries in .claude/rules, skills, agents, commands, and settings*.json files; null without .claude/. */
-  readonly folder: { readonly [K in (typeof CLAUDE_PARTS)[number] | 'settings']: number } | null;
+  /** How many entries each part of Claude Code's own folder has, and how many settings files; null without that folder. */
+  readonly folder: { readonly [K in SetupPart | 'settings']: number } | null;
+  /** The settings files in it (their real names). */
+  readonly settingsFiles: readonly string[];
 }
 
 export interface ProjectDirView {
@@ -57,6 +50,7 @@ export interface BrowseProjectDeps {
   readonly files: ProjectFiles;
   readonly opener: FileOpener;
   readonly filter: EntryFilter;
+  readonly setup: AgentSetup;
 }
 
 const byKindThenName = (a: FileEntry, b: FileEntry) =>
@@ -73,9 +67,7 @@ export class BrowseProject {
     const p = this.#project(id);
     const segments = await this.#visible(p, dir, 'dir');
     const visible = await this.#visibleEntries(p, segments);
-    const entries = visible
-      .slice(0, MAX_ENTRIES)
-      .map((e) => ({ ...e, ai: segments.length ? null : (AI_FILES[e.name.toLowerCase()] ?? null) }));
+    const entries = visible.slice(0, MAX_ENTRIES).map((e) => ({ ...e, ai: segments.length ? null : this.#d.setup.readBy(e.name) }));
     const view = { dir: segments.join('/'), entries, truncated: visible.length - entries.length };
     return segments.length ? view : { ...view, claude: await this.#claudeSetup(p, entries) };
   }
@@ -121,15 +113,16 @@ export class BrowseProject {
 
   async #claudeSetup(p: Project, root: readonly ProjectEntryView[]): Promise<ClaudeSetup> {
     const files = root.filter((e) => e.ai && e.kind === 'file').map((e) => e.name);
-    const dir = root.find((e) => e.kind === 'dir' && e.name.toLowerCase() === '.claude');
-    if (!dir) return { files, folder: null };
+    const { setup } = this.#d;
+    const dir = root.find((e) => e.kind === 'dir' && setup.isSetupFolder(e.name));
+    if (!dir) return { files, folder: null, settingsFiles: [] };
     const inside = await this.#visibleEntries(p, [dir.name]);
-    const count = async (part: string) => {
+    const settingsFiles = inside.filter((e) => e.kind === 'file' && setup.isSettings(e.name)).map((e) => e.name);
+    const folder = { rules: 0, skills: 0, agents: 0, commands: 0, settings: settingsFiles.length };
+    for (const part of setup.parts) {
       const sub = inside.find((e) => e.kind === 'dir' && e.name.toLowerCase() === part);
-      return sub ? (await this.#visibleEntries(p, [dir.name, sub.name])).length : 0;
-    };
-    const [rules, skills, agents, commands] = await Promise.all(CLAUDE_PARTS.map(count));
-    const settings = inside.filter((e) => e.kind === 'file' && /^settings(\.local)?\.json$/i.test(e.name)).length;
-    return { files, folder: { rules: rules ?? 0, skills: skills ?? 0, agents: agents ?? 0, commands: commands ?? 0, settings } };
+      if (sub) folder[part] = (await this.#visibleEntries(p, [dir.name, sub.name])).length;
+    }
+    return { files, folder, settingsFiles };
   }
 }

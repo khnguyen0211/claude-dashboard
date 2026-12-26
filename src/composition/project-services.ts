@@ -15,6 +15,7 @@ import { ProjectQueries } from '../application/projects/project-queries.ts';
 import { RemoveProject } from '../application/projects/remove-project.ts';
 import { UpdateProject } from '../application/projects/update-project.ts';
 import { EntryFilter } from '../domain/project/entry-filter.ts';
+import { loadAgentSetup } from '../infrastructure/claude-code/project-setup-files.ts';
 import { fsProjectFiles, loadExcludedEntries } from '../infrastructure/project-files/fs-project-files.ts';
 
 export interface ProjectServiceDeps {
@@ -42,6 +43,7 @@ export function composeProjectServices(d: ProjectServiceDeps) {
       files: fsProjectFiles,
       opener: d.fileOpener,
       filter: new EntryFilter(loadExcludedEntries()),
+      setup: loadAgentSetup(),
     }),
   };
 }

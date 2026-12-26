@@ -192,7 +192,7 @@ test('tree: one level, folders first; secrets, noise and git-ignored entries nev
     [['.claude', 'dir', 'claude'], ['src', 'dir', null], ['.env.example', 'file', null], ['.gitignore', 'file', null], ['AGENTS.md', 'file', 'agents'], ['big.json', 'file', null], ['CLAUDE.md', 'file', 'claude'], ['logo.png', 'file', null]],
   );
   assert.equal(root.truncated, 0);
-  assert.deepEqual(root.claude, { files: ['AGENTS.md', 'CLAUDE.md'], folder: { rules: 2, skills: 1, agents: 0, commands: 0, settings: 1 } });
+  assert.deepEqual(root.claude, { files: ['AGENTS.md', 'CLAUDE.md'], folder: { rules: 2, skills: 1, agents: 0, commands: 0, settings: 1 }, settingsFiles: ['settings.json'] });
   const src = (await app.get(`/api/projects/${id}/tree?dir=src`)).body;
   assert.deepEqual([src.dir, src.entries.map((e) => [e.name, e.size, e.ai]), 'claude' in src], ['src', [['app', null, null], ['main.ts', 19, null]], false]);
   assert.match(src.entries[1].modifiedAt, /^\d{4}-\d\d-\d\dT/);

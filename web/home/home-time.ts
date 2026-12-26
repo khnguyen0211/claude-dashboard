@@ -6,8 +6,7 @@ import { LightElement } from '../shared/light-element.ts';
 import { locale, tr } from '../shared/i18n.ts';
 import { greetingAt } from '../shared/time-of-day.ts';
 import { digitGroup } from './digit-group.ts';
-
-const pad = (n: number): string => String(n).padStart(2, '0');
+import { twoDigits } from '../shared/date-parts.ts';
 
 export class HomeTime extends LightElement {
   #groups: ReadonlyArray<(value: string, animate: boolean) => void> = [];
@@ -27,7 +26,9 @@ export class HomeTime extends LightElement {
   /** Each tick waits for the start of the next second, so the digits change exactly on time. */
   #tick(animate: boolean): void {
     const now = new Date();
-    [now.getHours(), now.getMinutes(), now.getSeconds()].forEach((n, i) => this.#groups[i]?.(pad(n), animate && !this.#still.matches));
+    [now.getHours(), now.getMinutes(), now.getSeconds()].forEach((n, i) =>
+      this.#groups[i]?.(twoDigits(n), animate && !this.#still.matches),
+    );
     if (now.getSeconds() === 0) this.requestUpdate(); // the date and the greeting
     this.#timer = setTimeout(() => this.#tick(true), 1000 - (Date.now() % 1000));
   }

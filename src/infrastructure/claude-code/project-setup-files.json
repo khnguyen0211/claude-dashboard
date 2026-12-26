@@ -1,0 +1,13 @@
+{
+  "comment": "What Claude Code reads in a project folder (docs: memory, settings, skills, subagents, slash commands, MCP), by name, lower case. Checked with 2.1.358, 26/12/2026. AGENTS.md is the convention other agents share. The order of `parts` is the order the Harness tab shows.",
+  "readBy": {
+    "claude.md": "claude",
+    "claude.local.md": "claude",
+    ".claude": "claude",
+    ".mcp.json": "claude",
+    "agents.md": "agents"
+  },
+  "folder": ".claude",
+  "parts": ["rules", "skills", "agents", "commands"],
+  "settings": ["settings.json", "settings.local.json"]
+}

@@ -1,4 +1,5 @@
 // Where the camera stands in each part of the landing page (plan 17), and at what hour. Pure: tested in Node.
+import { twoDigits } from '../../shared/date-parts.ts';
 
 /** Everything that can move in a frame. A frame sends these numbers to another stand once, then rests. */
 export interface Stand {
@@ -43,6 +44,5 @@ export const NIGHT: readonly Stand[] = [
 /** "19:30" */
 export function clockOf(hour: number): string {
   const minutes = ((Math.round(hour * 60) % 1440) + 1440) % 1440;
-  const two = (n: number): string => String(n).padStart(2, '0');
-  return `${two(Math.floor(minutes / 60))}:${two(minutes % 60)}`;
+  return `${twoDigits(Math.floor(minutes / 60))}:${twoDigits(minutes % 60)}`;
 }

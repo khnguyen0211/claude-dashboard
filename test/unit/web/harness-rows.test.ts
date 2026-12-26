@@ -6,10 +6,15 @@ import { harnessRows } from '../../../web/project-detail/harness/harness-rows.ts
 import type { DirLoad } from '../../../web/project-detail/tree-rows.ts';
 
 const file = (name: string, size: number) => ({ name, kind: 'file', size }) as unknown as ProjectEntryView;
-const dir = (name: string) => ({ name, kind: 'dir' }) as unknown as ProjectEntryView;
+const dir = (name: string) =>
+  ({ name, kind: 'dir', ai: name.toLowerCase() === '.claude' ? 'claude' : null }) as unknown as ProjectEntryView;
 const ok = (...entries: ProjectEntryView[]): DirLoad => ({ status: 'ok', entries, truncated: 0 });
 
-const SETUP: ClaudeSetup = { files: ['CLAUDE.md', 'AGENTS.md'], folder: { rules: 2, skills: 0, agents: 0, commands: 0, settings: 1 } };
+const SETUP: ClaudeSetup = {
+  files: ['CLAUDE.md', 'AGENTS.md'],
+  folder: { rules: 2, skills: 0, agents: 0, commands: 0, settings: 1 },
+  settingsFiles: ['settings.json'],
+};
 
 test('guides first, then .claude parts with their counts (empty ones faded), then the settings files', () => {
   const dirs = new Map<string, DirLoad>([
@@ -45,7 +50,7 @@ test('an opened .claude part lists its files below it (the Source tree has it op
 });
 
 test('nothing for Claude Code in the project: one note; not listed yet: no rows', () => {
-  const rows = harnessRows({ files: [], folder: null }, new Map([['', ok(file('README.md', 1))]]), new Set());
+  const rows = harnessRows({ files: [], folder: null, settingsFiles: [] }, new Map([['', ok(file('README.md', 1))]]), new Set());
   assert.deepEqual(
     rows.map((r) => r.kind),
     ['note'],

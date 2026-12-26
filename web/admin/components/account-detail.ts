@@ -4,7 +4,7 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import { activationLabel, planLabel } from '../../shared/account-format.ts';
 import type { AccountView } from '../../shared/api-types.ts';
-import { badgeOf, can, displayName, startWindowTitle, subtitle } from '../../dashboard/account-row-view.ts';
+import { STATE_WORDS, badgeOf, can, displayName, startWindowTitle, subtitle } from '../../dashboard/account-row-view.ts';
 import type { AccountRowContext } from '../../dashboard/components/account-row-context.ts';
 import { commandButton } from '../../dashboard/components/command-button.ts';
 import { loginPanel } from '../../dashboard/components/login-panel.ts';
@@ -35,16 +35,8 @@ const NOTES: Partial<Record<AccountView['state'], string>> = {
 };
 
 /** "● In use": the state of an account, a dot and a word. */
-export const stateMark = (a: AccountView): TemplateResult => {
-  const text = {
-    active: tr('In use', 'Đang dùng'),
-    ready: tr('Ready', 'Sẵn sàng'),
-    disconnected: tr('Signed out', 'Mất kết nối'),
-    mismatch: tr('Wrong account', 'Sai account'),
-    draft: tr('Signed out', 'Mất kết nối'),
-  }[a.state];
-  return html`<span class="stt is-${a.state}" title=${badgeOf(a).title ?? nothing}><i></i>${text}</span>`;
-};
+export const stateMark = (a: AccountView): TemplateResult =>
+  html`<span class="stt is-${a.state}" title=${badgeOf(a).title ?? nothing}><i></i>${STATE_WORDS[a.state]}</span>`;
 
 const section = (title: string, note: string, body: unknown, name: string): TemplateResult =>
   html`<section class="set" data-section=${name}>

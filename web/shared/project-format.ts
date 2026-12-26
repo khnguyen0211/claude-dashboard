@@ -3,37 +3,37 @@
 // Pure: no DOM, no Lit, unit-tested in Node (test/unit/web/project-format.test.ts).
 import type { LaunchResult, ProjectAction, ProjectView } from './api-types.ts';
 import { tr } from './i18n.ts';
+import { twoDigits } from './date-parts.ts';
 
 export const canProject = (p: Pick<ProjectView, 'allowedActions'>, action: ProjectAction): boolean => p.allowedActions.includes(action);
 
+/** "Café" -> "Cafe" (the server's rule, src/domain/shared/text.ts: `shared-with-server.test.ts` keeps them equal). */
+export const plainLetters = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+
 /** "CRM · web" -> "CW", "landing-2026" -> "L2", "Café Noir" -> "CN" (first letters of the first two words). */
 export function initials(name: string): string {
-  const words = name
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .replace(/[đĐ]/g, 'D')
+  const words = plainLetters(name)
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean);
   const letters = words.length > 1 ? words.slice(0, 2).map((w) => w[0]) : [...(words[0] ?? '?')].slice(0, 2);
   return letters.join('').toUpperCase();
 }
 
-const pad = (n: number) => String(n).padStart(2, '0');
 const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString();
 
 /** "Last activity" of a card: "16:05" today, "Yesterday 22:40", "15/10" this year, "15/10/2025" before; null = never. */
 export function lastUsedLabel(iso: string | null, now = new Date()): string | null {
   if (!iso) return null;
   const d = new Date(iso);
-  const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const time = `${twoDigits(d.getHours())}:${twoDigits(d.getMinutes())}`;
   if (sameDay(d, now)) return time;
   if (sameDay(d, new Date(now.getTime() - 86_400_000))) return tr(`Yesterday ${time}`, `Hôm qua ${time}`);
-  const day = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+  const day = `${twoDigits(d.getDate())}/${twoDigits(d.getMonth() + 1)}`;
   return d.getFullYear() === now.getFullYear() ? day : `${day}/${d.getFullYear()}`;
 }
 
 /** Lower case without diacritics: "Café" and "cafe" match. */
-export const searchKey = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase();
+export const searchKey = (text: string): string => plainLetters(text).toLowerCase();
 
 /** Projects matching the quick-launcher query: name start > name contains > folder contains; ready ones only. */
 export function findProjects(projects: readonly ProjectView[], query: string, limit = 8): ProjectView[] {
