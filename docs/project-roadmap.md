@@ -57,7 +57,7 @@ _Cập nhật: 26/12/2026._
 | **Design system** | Gom mọi màu / bo góc / chuyển động thành token, trang mẫu UI (còn: icon SVG thay ký tự ▶ ⑂ ★ ở trang project) |
 
 ## Việc dở / nợ kỹ thuật
-- `npm run test:real-claude`: chạy lại đủ bộ sau khi account của máy đăng nhập lại (26/12/2026: 2 / 7 file xanh ở bước 5, trước khi sửa theo reviewer; 5 file còn lại chưa chạy được).
+- `test/real-claude/parallel-accounts.real.js` chưa chạy lại trên code của plan 18: cần account thứ hai khác account của máy (`CAD_REAL_SECOND_ACCOUNT=<id>`). 6 file còn lại xanh 26/12/2026 (2.1.358).
 - `claude-switch` sang account mất đăng nhập đóng session rồi mới từ chối (plan 18, nhật ký).
 - Switch tắt cứng Claude Code: nếu đúng lúc nó đổi token thì account có thể mất đăng nhập. Chưa có cách chặn.
 - Eval agent: chạy lại khi đổi luật / model; kịch bản B có điểm yếu đã biết ở `docs/agent-evals.md` (mỗi kịch bản 1–2 lượt mỗi model là ít để kết luận chắc).

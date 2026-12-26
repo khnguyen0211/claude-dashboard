@@ -61,8 +61,9 @@ async function ask(target, prompt, args = []) {
 const authOf = async (target) => JSON.parse((await cli.run(target, ['auth', 'status'], { timeoutMs: 20_000 })).stdout);
 const transcript = (sid) => transcriptsOf(root).find((f) => path.basename(f) === `${sid}.jsonl`) ?? '';
 
-before(() => {
+before(async () => {
   if (SKIP) return;
+  await renewTokenFirst(B); // its terminal is killed too
   fs.mkdirSync(parent, { recursive: true });
   root = fs.mkdtempSync(path.join(parent, 'cad-parallel-real-'));
   const token = fs.statSync(other.credentialsFile).mtimeMs;
