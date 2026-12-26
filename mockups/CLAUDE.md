@@ -5,6 +5,8 @@
 
 **Icon của app** (quyết định 77): `app-icon-v1/v8/` "Pixel" được chọn, trong app là `public/icons/app.svg`. Mockup mới dùng file này, không dùng logo "Meter" nữa.
 
+**Landing page** (quyết định 94): `landing-page-v1/v1/` "Một đêm trực" được chọn, trong project là `landing/` + `web/landing/`. Sửa trang thật ở đó, không sửa mockup.
+
 **Đọc `review-log.md` trước tiên**: nhận xét của chủ dự án qua các vòng và danh sách những điều phải TRÁNH.
 
 Mỗi lần chủ dự án yêu cầu mockup = **một thư mục mới cho một vòng**; trong đó mỗi phương án là **một thư mục con độc lập**;

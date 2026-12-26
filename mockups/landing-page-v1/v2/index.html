@@ -1,0 +1,134 @@
+<!doctype html>
+<!-- v2 "The archipelago": every island is an account, one of them has the light. The opening is a map that works. -->
+<html lang="en" data-default="light" data-title-vi="Claude Account Dashboard: quần đảo">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude Account Dashboard: every account on one map</title>
+  <meta name="description" content="See every Claude Code account on your Windows PC at once, and hand the machine from one to the next." />
+  <link rel="icon" href="../../../public/icons/app.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../shared/fonts/fonts.css" />
+  <link rel="stylesheet" href="../shared/landing-base.css" />
+  <link rel="stylesheet" href="../shared/product-ui.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="../shared/page-core.js"></script>
+</head>
+<body>
+  <a class="skip" href="#tide" data-vi="Tới nội dung">Skip to the content</a>
+  <header class="bar">
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="../../../public/icons/app.svg" alt="" width="32" height="32" /><b>Claude Account Dashboard</b></a>
+      <nav aria-label="Page" data-vi-label="Trang">
+        <a href="#tide" data-vi="Hạn mức">Limits</a>
+        <a href="#boats" data-vi="Song song">Side by side</a>
+        <a href="#route" data-vi="Conversation">Conversations</a>
+        <a href="#questions" data-vi="Hỏi đáp">Questions</a>
+        <a href="#install" data-vi="Cài đặt">Install</a>
+      </nav>
+      <span class="seg" role="group" aria-label="Language" data-vi-label="Ngôn ngữ"><button type="button" data-set-lang="en">EN</button><button type="button" data-set-lang="vi">VI</button></span>
+      <button class="round" type="button" data-theme-key aria-label="Light or dark" data-vi-label="Sáng hoặc tối"><svg class="ic moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg><svg class="ic sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg></button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="map" data-section="The map">
+      <div class="scene" id="map-scene"></div>
+      <div class="wrap map-in">
+        <h1 data-words data-vi="Mọi account Claude Code trên một tấm bản đồ">Every Claude Code account on one map</h1>
+        <p data-in style="--d:700ms" data-vi="Mỗi hòn đảo là một account. Đảo có đèn đang làm việc cho cả máy Windows của bạn. Bấm một đảo khác, ánh đèn sẽ bay sang.">Each island is an account. The one with the light works for your whole Windows PC. Press another island and the light moves over.</p>
+        <a class="key" data-in style="--d:900ms" href="#install" data-vi="Cài đặt">Install it</a>
+      </div>
+      <div class="pins" id="pins"></div>
+    </section>
+
+    <section class="tide" id="tide" data-section="Limits">
+      <div class="wrap tide-in">
+        <div class="tide-view">
+          <div class="scene" id="tide-scene"></div>
+          <div class="gauge" aria-hidden="true"><i></i><b id="gauge">0%</b></div>
+        </div>
+        <div class="tide-text">
+          <h2 data-words data-vi="Hạn mức vơi rồi đầy, như thuỷ triều">Limits go out and come back, like the tide</h2>
+          <p data-in data-vi="Với từng account, app hiện phần đã dùng của phiên 5 giờ và của tuần, đúng con số <code>/usage</code> trả về, cùng giờ reset. Bạn thấy đảo nào còn nhiều nước trước khi đổi.">For each account the app shows how much of the 5-hour session and of the week is used, as <code>/usage</code> reports it, and when it resets. You see who has water left before you change.</p>
+          <div class="tide-table" data-in><div data-ui="table" data-count="4"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cross" id="cross" data-section="What moves">
+      <div class="wrap">
+        <h2 data-words data-vi="Chỉ ánh đèn sang đảo mới. Mọi thứ khác ở lại.">Only the light crosses over. The rest stays ashore.</h2>
+        <div class="cross-in">
+          <div class="cross-go" data-in><h3 data-vi="Đi sang">Crosses over</h3><ul><li data-vi="Token đăng nhập">Sign-in token</li><li data-vi="Hồ sơ account">Account profile</li></ul></div>
+          <svg class="cross-map" id="crossing" viewBox="0 0 420 300" aria-hidden="true">
+            <g class="isle"><path d="M36 214c-14-30 10-62 46-66s76 14 74 44-34 50-70 48-42-8-50-26z"/><path d="M20 220c-20-44 16-88 64-92s100 18 96 62-46 68-92 66-58-16-68-36z"/></g>
+            <g class="isle"><path d="M272 104c-8-28 16-50 48-52s62 14 60 40-26 42-58 42-44-10-50-30z"/><path d="M256 110c-14-40 20-72 66-76s88 20 84 58-38 60-80 60-60-16-70-42z"/></g>
+            <path class="way" d="M104 176C136 60 236 10 312 74" pathLength="100"/><g transform="translate(96 226) scale(1.15)"><g class="tower"><path d="M-7 0h14l-3-34h-8z"/><path class="band" d="M-6.200 -9h12.400l-.8-9h-10.800z"/><path d="M-5 -36h10v-8h-10z" class="lamp"/><path class="band" d="M-7 -44h14l-7-8z"/></g></g><g class="to" transform="translate(322 128) scale(1.15)"><g class="tower"><path d="M-7 0h14l-3-34h-8z"/><path class="band" d="M-6.200 -9h12.400l-.8-9h-10.800z"/><path d="M-5 -36h10v-8h-10z" class="lamp"/><path class="band" d="M-7 -44h14l-7-8z"/></g></g>
+          </svg>
+          <div class="cross-stay" data-in style="--i:1"><h3 data-vi="Ở lại, mọi account dùng chung">Stays, shared by all accounts</h3><ul><li data-vi="Lịch sử conversation">Conversation history</li><li>Memory</li><li data-vi="Quyền tin cậy thư mục">Folder trust</li><li>MCP servers</li><li>Settings</li><li>Skills, plugins</li><li>CLAUDE.md</li></ul></div>
+        </div>
+        <p class="cross-note" data-in data-vi="Vì thế đổi account xong, <code>claude --continue</code> vẫn mở đúng conversation bạn đang làm. App hiện trước danh sách tiến trình Claude Code sẽ bị đóng.">So after a switch <code>claude --continue</code> still opens the conversation you were in. Before it, the app shows which Claude Code processes will close.</p>
+      </div>
+    </section>
+
+    <section class="boats" id="boats" data-section="Side by side">
+      <div class="wrap">
+        <div class="boats-top"><h2 data-words data-vi="Hai project ra khơi từ hai đảo">Two projects sail from two islands</h2>
+        <p data-in data-vi="Khi mở một project, bạn chọn account cho terminal đó. Account khác chạy song song, dùng hạn mức riêng. Ánh đèn của máy vẫn ở chỗ cũ.">When you open a project you choose the account for that terminal. Another one runs beside it and spends its own limits. The machine’s light stays where it is.</p></div>
+      </div>
+      <div class="boats-view"><div class="scene" id="boats-scene"></div><div class="wrap"><div class="boats-card" data-in style="--d:500ms"><div data-ui="launch"></div></div></div></div>
+    </section>
+
+    <section class="route" id="route" data-section="Conversations">
+      <div class="wrap route-in">
+        <div class="route-text"><h2 data-words data-vi="Quay lại bất kỳ điểm nào của một conversation">Go back to any point of a conversation</h2>
+          <p data-in data-vi="App gom conversation của mọi project vào một bảng. Mở một conversation, đọc lại từng lượt, rồi rẽ nhánh từ lượt bạn muốn. Nhánh mới chỉ chứa các lượt tới đó, bản gốc giữ nguyên.">The app keeps the conversations of all projects in one table. Open one, read its turns again and branch from the turn you want. The new one holds the turns up to there, and the first stays as it was.</p></div>
+        <figure class="chart"><svg id="chart" viewBox="0 0 1200 520" role="img" aria-label="A chart: a route of five turns, and a second route that leaves it after turn 3" data-vi-label="Hải đồ: tuyến gồm năm lượt, và tuyến thứ hai rời đi sau lượt 3">
+          <g class="depth"></g><g class="grid"></g>
+          <path class="r1" d="M90 372C210 300 250 330 340 280S520 170 600 196 760 250 850 190 1010 90 1110 110" pathLength="100"/><path class="r2" d="M600 196C690 226 700 380 830 404S1000 392 1100 352" pathLength="100"/>
+          <g class="marks"></g>
+        </svg></figure>
+        <div class="route-list" data-in><div data-ui="projects"></div></div>
+      </div>
+    </section>
+
+    <section class="year" id="year" data-section="Seasons">
+      <div class="wrap"><div class="year-top"><h2 data-words data-vi="Một hòn đảo, bốn mùa">One island, four seasons</h2>
+        <p data-in data-vi="App thay màu theo tháng thật, và mỗi mùa có một bản nhạc nền do trình duyệt tự đàn, không cần file âm thanh. Bấm để nghe.">The app changes its colours with the real month. Each season has quiet music that the browser plays by itself, with no sound file. Press one to listen.</p></div>
+        <div class="year-row" id="year-row"></div></div>
+    </section>
+
+    <section class="questions" id="questions" data-section="Questions">
+      <div class="wrap questions-in">
+        <h2 data-words data-vi="Câu hỏi trước khi cài">Questions before you install</h2>
+        <div class="qa" data-in>
+          <details open><summary data-vi="App có gửi token của tôi đi đâu không?">Does it send my token anywhere?</summary><p data-vi="Không. Dashboard chạy trên máy bạn ở <code>localhost</code>, không có máy chủ và không có đăng ký. Không API nào của app trả token ra.">No. The dashboard runs on your PC at <code>localhost</code>. There is no server and no sign-up, and none of its APIs returns a token.</p></details>
+          <details><summary data-vi="Session đang chạy sẽ ra sao khi tôi đổi account?">What happens to running sessions when I switch?</summary><p data-vi="Chúng được đóng lại, sau khi bạn đã xem danh sách và đồng ý. Conversation được ghi liên tục nên bạn mở lại và làm tiếp. App Claude Desktop không bị đụng tới.">They are closed, after you have seen the list and agreed. Conversations are written as they go, so you open them again and carry on. The Claude desktop app is left alone.</p></details>
+          <details><summary data-vi="Mất điện giữa chừng thì sao?">What if the power goes out half way?</summary><p data-vi="App chụp lại mọi file trước khi đổi. Lần chạy sau nó hoàn tất việc chuyển, hoặc trả lại đúng như cũ.">Every file is saved before the change. At the next start the app finishes the switch, or puts everything back as it was.</p></details>
+          <details><summary data-vi="Có chạy trên macOS hay Linux không?">Does it run on macOS or Linux?</summary><p data-vi="Chưa. App cần Windows 10 hoặc 11: khoá bằng Windows Hello, và cách Claude Code cất token trên macOS khác hẳn nên việc đổi account bị chặn ở đó.">Not today. It needs Windows 10 or 11: it is locked with Windows Hello, and Claude Code keeps its token in another way on macOS, so switching is blocked there.</p></details>
+          <details><summary data-vi="Các con số lấy từ đâu?">Where do the figures come from?</summary><p data-vi="Từ chính Claude Code: lệnh <code>/usage</code> và số token trong log. App không ước tính con số nào.">From Claude Code itself: its <code>/usage</code> command and the token counts in its logs. The app estimates nothing.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="install" id="install" data-section="Install">
+      <div class="wrap install-in">
+        <div><h2 data-words data-vi="Bốn lệnh là xong">Four commands to install</h2>
+        <p data-in data-vi="Cần Windows 10 hoặc 11 có Windows Hello, Node.js 24 trở lên và Claude Code. Chạy xong, mở <code>localhost:4317</code> và nhập mã setup 6 số in trong cửa sổ lệnh.">You need Windows 10 or 11 with Windows Hello, Node.js 24 or later, and Claude Code. Then open <code>localhost:4317</code> and type the 6-digit setup code from the console.</p>
+        <a class="go" href="https://github.com/khnguyen0211/claude-dashboard" target="_blank" rel="noopener" data-vi="Xem mã nguồn trên GitHub">Read the source on GitHub</a></div>
+        <div data-in><div data-ui="install"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="close"><div class="scene" id="close-scene"></div>
+    <div class="wrap"><p class="legal" data-vi="Dự án độc lập, không thuộc Anthropic. Claude và Claude Code là nhãn hiệu của Anthropic.">An independent project, not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic.</p></div></footer>
+
+  <script src="../shared/kit/app-parts.js"></script>
+  <script src="../shared/product-ui.js"></script>
+  <script src="../shared/gl-stage.js"></script>
+  <script src="map-shader.js"></script>
+  <script src="map-scene.js"></script>
+  <script src="page.js"></script>
+</body>
+</html>

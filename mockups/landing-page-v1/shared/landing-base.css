@@ -1,0 +1,58 @@
+/* Every landing page of this round: the app's own colours (public/styles/tokens.css, "Lighthouse"), resets, top bar, keys, the way text
+   arrives, and the light / dark tide. Layout belongs to each version. */
+:root {
+  --bg: #cfe4e3; --p1: #fafdfb; --p2: #e7f2f0; --p3: #d5e8e6; --field: #fff; --raise: #fff; --line: #dbe9e6; --line2: #aac8c5; --track: #cfe1de;
+  --ink: #0e2b33; --mut: #47666b; --acc: #0b6470; --data: #0b6470; --acc-t: #0a5b66; --on-acc: #fff; --acc2: #c8452f; --c2: #6fa3a5; --run: #1d8064; --warn: #8a5600; --bad: #b3332a;
+  --seg-on: #fafdfb; --lamp: #ffc46b; --on-lamp: #2b1a00; --pop: 0 0 0 1px rgb(14 43 51 / .08), 0 30px 70px -24px rgb(14 43 51 / .5);
+  --r: 16px; --rb: 10px; --f: 'Be Vietnam Pro', 'Segoe UI', sans-serif; --mono: 'JetBrains Mono', Consolas, monospace; --display: var(--f);
+  --ease: cubic-bezier(.22, 1, .36, 1); --pad: clamp(20px, 4.4vw, 84px); --wide: 1480px; color-scheme: light; }
+:root[data-theme="dark"] {
+  --bg: #071a26; --p1: #0f2735; --p2: #173443; --p3: #204354; --field: #0a202c; --raise: #163140; --line: #1c3a49; --line2: #3a6072; --track: #1f3f4e;
+  --ink: #e9f3f2; --mut: #9dbcc2; --acc: #ffc46b; --data: #ffc46b; --acc-t: #ffcd80; --on-acc: #2b1a00; --acc2: #ff8a66; --c2: #4f8c98; --run: #6fd0ab; --warn: #ffb648; --bad: #ff8d7c;
+  --seg-on: #315a6c; --pop: 0 0 0 1px #2d5263, 0 34px 80px -20px #000; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 88px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--f); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; list-style: none; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; text-wrap: balance; } p { text-wrap: pretty; }
+a { color: inherit; text-decoration: none; } i, em { font-style: normal; } b { font-weight: 600; } small { font-size: 13px; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+code, .mono { font-family: var(--mono); letter-spacing: -.02em; font-variant-ligatures: none; } code { font-size: .88em; }
+[hidden] { display: none !important; } ::selection { background: color-mix(in srgb, var(--acc) 30%, transparent); }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: min(100% - 2 * var(--pad), var(--wide)); margin-inline: auto; }
+.ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.skip { position: fixed; z-index: 60; left: 16px; top: -80px; padding: 12px 18px; border-radius: var(--rb); background: var(--ink); color: var(--p1); } .skip:focus { top: 14px; }
+
+/* ---- Top bar: on the picture first, on a sheet of its own once the opening is left ---- */
+.bar { position: fixed; z-index: 30; inset: 0 0 auto; color: var(--bar-ink, var(--ink)); transition: color .3s; }
+.bar::before { content: ""; position: absolute; inset: 0; background: var(--bg); border-bottom: 1px solid var(--line); opacity: 0; transition: opacity .3s; }
+.bar.is-off { --bar-ink: var(--ink); } .bar.is-off::before { opacity: 1; }
+.bar .wrap { position: relative; display: flex; align-items: center; gap: 8px; height: 72px; }
+.brand { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; white-space: nowrap; } .brand img { display: block; width: 32px; height: 32px; }
+.bar nav { display: flex; gap: 4px; margin-left: auto; margin-right: 10px; } .bar nav a { display: flex; align-items: center; min-height: 44px; padding: 0 13px; font-size: 15.5px; white-space: nowrap; background: linear-gradient(currentColor, currentColor) 13px calc(50% + 13px) / 0 1.5px no-repeat; transition: background-size .26s var(--ease); } .bar nav a:hover { background-size: calc(100% - 26px) 1.5px; }
+.seg { display: inline-flex; flex: none; padding: 3px; border-radius: var(--rb); background: var(--track); color: var(--mut); } .seg button { min-width: 38px; height: 34px; padding: 0 9px; border-radius: 8px; text-align: center; font-size: 14px; font-weight: 500; transition: background .16s, color .16s; } .seg button:hover { color: var(--ink); } .seg [aria-pressed="true"] { background: var(--seg-on); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
+.round { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--rb); background: var(--track); color: var(--mut); transition: color .16s, background .16s, translate .1s; } .round:hover { color: var(--ink); background: var(--p3); } .round:active { translate: 0 1px; }
+[data-theme-key] .sun, [data-theme="dark"] [data-theme-key] .moon { display: none; } [data-theme="dark"] [data-theme-key] .sun { display: block; }
+
+/* ---- Keys ---- */
+.key { display: inline-flex; align-items: center; justify-content: center; gap: 11px; min-height: 54px; padding: 0 26px; border-radius: 13px; font-weight: 600; font-size: 17px; white-space: nowrap; background: var(--key, var(--acc)); color: var(--on-key, var(--on-acc)); transition: background .18s, color .18s, translate .12s, box-shadow .18s; }
+.key:hover { background: color-mix(in srgb, var(--key, var(--acc)) 86%, #fff); } .key:active { translate: 0 2px; }
+.key .ic { transition: translate .25s var(--ease); } .key:hover .ic { translate: 0 2px; }
+.key.is-lamp { --key: var(--lamp); --on-key: var(--on-lamp); }
+.key.is-plain { background: none; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; } .key.is-plain:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.go { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; color: var(--acc-t); background: linear-gradient(currentColor, currentColor) 0 calc(50% + 13px) / 0 1.5px no-repeat; transition: background-size .28s var(--ease); } .go:hover { background-size: 100% 1.5px; }
+
+/* ---- Text arrives: words rise, blocks fade up; only with a script, and never for who asked for less motion ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-words] .w { display: inline-block; opacity: 0; translate: 0 .36em; transition: opacity .7s ease, translate .9s var(--ease); transition-delay: calc(var(--w) * 45ms + var(--d, 0ms)); } .js [data-words].is-in .w { opacity: 1; translate: 0 0; }
+  .js [data-in] { opacity: 0; translate: 0 18px; transition: opacity .8s ease, translate .9s var(--ease); transition-delay: calc(var(--i, 0) * 90ms + var(--d, 0ms)); } .js [data-in].is-in { opacity: 1; translate: 0 0; }
+}
+/* A framed picture: colour of its own until it is drawn, and without WebGL */
+.scene { position: relative; overflow: hidden; background: var(--p2) center / cover no-repeat; } .scene > canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s ease; } .scene.is-drawn > canvas { opacity: 1; }
+html[data-pass="theme"]::view-transition-new(root) { animation: tide .9s cubic-bezier(.4, 0, .1, 1); } html[data-pass="theme"]::view-transition-old(root) { animation: none; } @keyframes tide { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+
+@media (max-width: 1080px) { .bar nav { display: none; } .bar .seg { margin-left: auto; } .seg button { height: 44px; min-width: 44px; } .seg { padding: 2px; } .round { width: 48px; height: 48px; } }
+@media (max-width: 640px) { body { font-size: 16.5px; } .bar .wrap { height: 64px; } .brand b { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; } .bar .gh { display: none; } .key { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition: none !important; } }

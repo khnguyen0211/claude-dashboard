@@ -93,3 +93,5 @@ một điều trong mục "Tránh" là làm lại từ đầu. Vòng mới: thê
 | 25/12/2026 | app-icon-v1 · v8 Pixel | **CHỌN.** "Chọn icon số 8 - pixel apply vào đi" (quyết định 77): một file cho mọi nơi trong app |
 | 25/12/2026 | yêu cầu tiếp: thêm 5 bản (v4–v8), 5 vibe | Bố cục nói chung đã ổn và hay. Cần một điểm nhấn khiến người dùng ấn tượng và chọn nó, tinh tế, không spam hiệu ứng; màu phong phú hơn. *(Ghi chú của agent: lúc chấm v1–v3, mọi cú bấm trong mockup bị hỏng nên chưa thấy được cảnh mở khoá; đã sửa cùng ngày)* |
 | 25/12/2026 | theme-music-v1 · v1 | **CHỌN.** Ba bài mẫu trình duyệt tự tạo: "rất hay, hãy follow theo cách này", nhưng nhẹ nhàng, êm ả để tập trung làm việc, không phải nhạc để nghe hay để quẩy (quyết định 85) |
+| 26/12/2026 | landing-page-v1 (vòng mới) | Yêu cầu landing page để quảng cáo, đẹp hơn UI của app chứ không tệ hơn, đúng vibe, 3 bản, EN / VI: v1 Một đêm trực, v2 Quần đảo, v3 Thấu kính |
+| 26/12/2026 | landing-page-v1 · v1 Một đêm trực | **CHỌN.** "Tôi thấy V1 là ổn áp nhất. Giờ apply vào project chính", deploy bằng GitHub Pages (quyết định 94) |

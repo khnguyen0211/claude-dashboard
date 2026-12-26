@@ -1,0 +1,176 @@
+<!doctype html>
+<!-- v1 "The watch": one night at the lighthouse. The light never goes out, only the keeper changes: that is what the product does. -->
+<html lang="en" data-default="dark" data-title-vi="Claude Account Dashboard: một đêm trực">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Claude Account Dashboard: one night on watch</title>
+  <meta name="description" content="A dashboard on your own Windows PC for several Claude Code accounts: real limits, a safe switch, every conversation kept." />
+  <link rel="icon" href="../../../public/icons/app.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="../shared/fonts/fonts.css" />
+  <link rel="stylesheet" href="../shared/landing-base.css" />
+  <link rel="stylesheet" href="../shared/product-ui.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="../shared/page-core.js"></script>
+</head>
+<body>
+  <a class="skip" href="#watch" data-vi="Tới nội dung">Skip to the content</a>
+  <header class="bar">
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="../../../public/icons/app.svg" alt="" width="32" height="32" /><b>Claude Account Dashboard</b></a>
+      <nav aria-label="Page" data-vi-label="Trang">
+        <a href="#watch" data-vi="Một đêm trực">One night</a>
+        <a href="#desk" data-vi="Dự án">Projects</a>
+        <a href="#seasons" data-vi="Bốn mùa">Seasons</a>
+        <a href="#tokens">Token</a>
+        <a href="#install" data-vi="Cài đặt">Install</a>
+      </nav>
+      <span class="seg" role="group" aria-label="Language" data-vi-label="Ngôn ngữ"><button type="button" data-set-lang="en">EN</button><button type="button" data-set-lang="vi">VI</button></span>
+      <button class="round" type="button" data-theme-key aria-label="Light or dark" data-vi-label="Sáng hoặc tối"><svg class="ic moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg><svg class="ic sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg></button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" data-section="Opening">
+      <div class="scene" id="hero-scene"></div>
+      <div class="wrap hero-in">
+        <div class="hero-text">
+          <h1><span data-words data-vi="Đèn vẫn sáng.">The light stays on.</span> <span data-words style="--d:1300ms" data-vi="Chỉ đổi account trực.">Only the account changes.</span></h1>
+          <p data-in style="--d:1900ms" data-vi="Dashboard chạy trên chính máy Windows của bạn, cho người dùng nhiều account Claude Code. Mỗi lúc một account trực cho cả máy. Xem từng account còn bao nhiêu, đổi ca, và giữ lại mọi conversation.">A dashboard on your own Windows PC for several Claude Code accounts. One at a time is on duty for the whole machine. See what each has left, change the watch, keep every conversation.</p>
+          <div class="hero-keys" data-in style="--d:2200ms"><a class="key is-lamp" href="#install" data-vi="Cài đặt">Install it</a><a class="key is-plain" href="#watch" data-vi="Xem một đêm trực">See one night</a></div>
+        </div>
+        <div class="dock" data-in style="--d:2700ms">
+          <div data-ui="now"></div>
+          <div data-ui="others" data-count="3"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="watch" id="watch" data-section="One night">
+      <div class="wrap watch-in">
+        <div class="watch-text">
+          <header class="lead">
+            <h2 data-words data-vi="Một đêm trực, một chiếc máy">One night on watch, one machine</h2>
+            <p data-in data-vi="Năm thời điểm của một đêm làm việc. Màn hình bên cạnh là app thật, dữ liệu mẫu.">Five moments of a working night. The screens beside them are the app’s own, with sample data.</p>
+          </header>
+          <article class="chapter" data-at="0"><time>19:30</time>
+            <h3 data-vi="Bạn thấy trước khi hết hạn mức">You see the limit coming</h3>
+            <p data-vi="Hạn mức phiên và tuần của mọi account, đúng con số lệnh <code>/usage</code> của Claude Code trả về, kèm giờ reset. Từ 80% thanh chuyển màu hổ phách. App không tự đoán con số nào.">Session and week limits of every account, exactly as Claude Code’s own <code>/usage</code> reports them, with the time they reset. From 80% the bar turns amber. The app never estimates a figure.</p>
+            <div class="slot"></div></article>
+          <article class="chapter" data-at="1"><time>21:05</time>
+            <h3 data-vi="Đổi ca">You change the watch</h3>
+            <p data-vi="Bấm <b>Dùng</b> ở account khác. App liệt kê mọi tiến trình Claude Code sẽ bị đóng, bạn đồng ý, và account mới nhận cả máy: terminal, VS Code, mọi session mở sau đó.">Press <b>Use</b> on another account. The app lists every Claude Code process it will close, you agree, and the new account takes the whole machine: terminals, VS Code, each session opened after that.</p>
+            <div class="slot"></div></article>
+          <article class="chapter" data-at="2"><time>21:06</time>
+            <h3 data-vi="Làm tiếp đúng câu đang dở">You go on in mid-sentence</h3>
+            <p data-vi="Lịch sử, memory, quyền tin cậy thư mục, MCP, settings và skills nằm ở một chỗ, dùng chung cho mọi account. <code>claude --continue</code> mở lại đúng conversation vừa đóng.">History, memory, folder trust, MCP servers, settings and skills live in one place that all accounts share. <code>claude --continue</code> opens the conversation you were in.</p>
+            <div class="slot"></div></article>
+          <article class="chapter" data-at="3"><time>23:30</time>
+            <h3 data-vi="Hai project, hai account, cùng lúc">Two projects, two accounts, side by side</h3>
+            <p data-vi="Mở một project bằng account khác trong terminal riêng. Mỗi bên dùng hạn mức của mình, account trực của máy không đổi.">Open one project with another account in a terminal of its own. Each side spends its own limits, and the account on duty stays where it is.</p>
+            <div class="slot"></div></article>
+          <article class="chapter" data-at="4"><time>06:20</time>
+            <h3 data-vi="Sáng ra, vẫn khoá">In the morning it is still locked</h3>
+            <p data-vi="Trang quản lý tự khoá khi bạn rời máy. Windows Hello mở lại bằng PIN, vân tay hoặc khuôn mặt. Khi đang khoá, trang chủ không hiện gì về account.">The managed pages lock themselves when you leave. Windows Hello opens them with your PIN, finger or face. While locked, the home page shows nothing about your accounts.</p>
+            <div class="slot"></div></article>
+        </div>
+        <div class="watch-view">
+          <div class="scene" id="watch-scene">
+            <div class="sky-clock" aria-hidden="true"><b id="sky-time">19:30</b></div>
+            <div class="panels">
+              <div class="panel" data-at="0"><div data-ui="now" data-keys="no"></div></div>
+              <div class="panel" data-at="1"><div data-ui="switch"></div></div>
+              <div class="panel" data-at="2"><div data-ui="resume"></div></div>
+              <div class="panel" data-at="3"><div data-ui="launch"></div></div>
+              <div class="panel" data-at="4"><span class="hello"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11c0 3.500-1 6.500-2.500 9M8.500 7.500A5 5 0 0 1 17 11c0 2-.3 4-1 6M5.500 9.500A8 8 0 0 1 19 7M14 11c0 1.600-.2 3.200-.6 4.700M6 13.500c.3-2.600 2.600-4.500 5-4.500"/></svg><span data-vi="Mở khoá bằng Windows Hello">Unlock with Windows Hello</span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="desk" id="desk" data-section="Projects">
+      <div class="wrap">
+        <div class="desk-top">
+          <h2 data-words data-vi="Mọi conversation của mọi project">Every conversation of every project</h2>
+          <p data-in data-vi="Một bảng cho tất cả thư mục bạn dùng với Claude Code. Lọc không cần gõ dấu, đánh dấu sao, mở lại đúng conversation trong đúng thư mục.">One table for all the folders you use with Claude Code. Filter it, star what matters, and resume the right conversation in the right folder.</p>
+        </div>
+        <div class="desk-view" data-in><div data-ui="projects"></div></div>
+        <div class="desk-more">
+          <article class="branch" data-in>
+            <div><h3 data-vi="Rẽ nhánh từ bất kỳ lượt nào">Branch from any turn</h3>
+            <p data-vi="Lượt 4 đi sai hướng? Tạo conversation mới chỉ gồm các lượt tới hết lượt 3. Bản gốc giữ nguyên.">Did turn 4 go the wrong way? Start a new conversation that holds the turns up to 3. The first one stays as it was.</p></div>
+            <svg id="branch" viewBox="0 0 560 190" role="img" aria-label="Turns 1 to 5, and a branch after turn 3 that goes on with 6 and 7" data-vi-label="Các lượt 1 đến 5, và một nhánh sau lượt 3 đi tiếp với 6 và 7">
+              <path class="old" d="M40 50H520" pathLength="1"/><path class="new" d="M280 50C340 50 330 140 400 140H520" pathLength="1"/>
+              <g class="n"><circle cx="40" cy="50" r="20"/><text x="40" y="56">1</text></g><g class="n"><circle cx="160" cy="50" r="20"/><text x="160" y="56">2</text></g><g class="n is-from"><circle cx="280" cy="50" r="20"/><text x="280" y="56">3</text></g><g class="n is-past"><circle cx="400" cy="50" r="20"/><text x="400" y="56">4</text></g><g class="n is-past"><circle cx="520" cy="50" r="20"/><text x="520" y="56">5</text></g>
+              <g class="n is-new"><circle cx="400" cy="140" r="20"/><text x="400" y="146">6</text></g><g class="n is-new"><circle cx="520" cy="140" r="20"/><text x="520" y="146">7</text></g>
+            </svg>
+          </article>
+          <article class="reads" data-in style="--i:1">
+            <h3 data-vi="Claude Code đọc gì ở đây">What Claude Code reads here</h3>
+            <div data-ui="files"></div>
+          </article>
+          <article class="cache" data-in style="--i:2">
+            <div><h3 data-vi="Biết trước khi cache nguội">Know before the cache goes cold</h3>
+            <p data-vi="Một thanh trạng thái trong Claude Code báo cache còn bao lâu, và giữ prompt lại khi lượt tới phải ghi lại cả một context lớn.">A status line inside Claude Code says how long the cache lasts, and holds a prompt back when the next turn would write a large context again.</p></div>
+            <div data-ui="cache"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="seasons" id="seasons" data-section="Seasons">
+      <div class="scene" id="season-scene"></div>
+      <div class="wrap seasons-in">
+        <div><h2 data-words data-vi="Hòn đảo thay áo theo mùa">The island dresses for the season</h2>
+        <p data-in data-vi="Trang chủ của app đi theo giờ thật và tháng thật. Ngày lễ có cảnh riêng, mỗi mùa một bản nhạc nền do trình duyệt tự đàn. Chọn thử một mùa.">The app’s home page follows the real hour and the real month. Festivals have scenes of their own, and each season has quiet music that the browser plays by itself. Try one.</p></div>
+        <div class="season-keys" data-in>
+          <div class="season-row" id="season-keys" role="group" aria-label="Season" data-vi-label="Mùa"></div>
+          <button class="music" id="music" type="button" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5M21 9.500l-5 5"/></svg><span data-vi="Nhạc của mùa">Music</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="tokens" id="tokens" data-section="Tokens">
+      <div class="wrap">
+        <h2 data-words data-vi="Cách app giữ token của bạn">How it handles your tokens</h2>
+        <dl>
+          <div data-in><dt data-vi="Chuyển đi, không bao giờ chép">Moved, never copied</dt><dd data-vi="Claude Code đổi mới token liên tục, nên hai bản sao sẽ làm hỏng một bản. Mỗi token chỉ nằm ở một chỗ: trong máy đang dùng, hoặc trong kho của account đó.">Claude Code renews a token as it works, so of two copies one would stop working. Each token is in one place only: in use, or in the vault of its account.</dd></div>
+          <div data-in><dt data-vi="Trọn vẹn, hoặc như chưa có gì">All of it, or none of it</dt><dd data-vi="Mọi file bị đụng tới được chụp lại trước. Mất điện giữa chừng thì lần chạy sau hoàn tất việc chuyển, hoặc trả lại đúng như cũ.">Every file it touches is saved first. If the power fails half way, the next start finishes the switch or puts everything back.</dd></div>
+          <div data-in><dt data-vi="Không rời khỏi máy bạn">It stays on your PC</dt><dd data-vi="Không máy chủ, không tài khoản đăng ký, không gửi dữ liệu đi đâu. Dashboard chạy ở <code>localhost</code> và không bao giờ trả token qua API nào.">No server, no sign-up, nothing sent anywhere. The dashboard runs on <code>localhost</code>, and none of its APIs ever returns a token.</dd></div>
+          <div data-in><dt data-vi="Xoá account cần Windows Hello">Deleting needs Windows Hello</dt><dd data-vi="Thao tác không lấy lại được phải được bạn xác nhận bằng PIN, vân tay hoặc khuôn mặt, cho đúng account đó.">What cannot be undone is confirmed with your PIN, finger or face, for that one account.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="install" id="install" data-section="Install">
+      <div class="wrap install-in">
+        <div>
+          <h2 data-words data-vi="Cài trên máy Windows">Install it on Windows</h2>
+          <p data-in data-vi="Bốn lệnh trong PowerShell. Sau đó mở <code>localhost:4317</code>, nhập mã setup 6 số in trong cửa sổ lệnh, và Windows Hello tạo passkey cho bạn.">Four commands in PowerShell. Then open <code>localhost:4317</code>, type the 6-digit setup code from the console, and Windows Hello makes your passkey.</p>
+          <ul class="needs" data-in>
+            <li>Windows 10 / 11, Windows Hello</li><li data-vi="Node.js 24 trở lên">Node.js 24 or later</li><li data-vi="Claude Code đã cài">Claude Code installed</li><li data-vi="Edge hoặc Chrome">Edge or Chrome</li>
+          </ul>
+        </div>
+        <div data-in style="--i:1"><div data-ui="install"></div><a class="go" href="https://github.com/khnguyen0211/claude-dashboard" target="_blank" rel="noopener" data-vi="Xem mã nguồn trên GitHub">Read the source on GitHub</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="close">
+    <div class="scene" id="close-scene"></div>
+    <div class="wrap close-in">
+      <p class="close-line" data-words data-vi="Ca trực tới là của bạn.">The next watch is yours.</p>
+      <a class="key is-lamp" href="#install" data-vi="Cài đặt">Install it</a>
+      <p class="legal" data-vi="Dự án độc lập, không thuộc Anthropic. Claude và Claude Code là nhãn hiệu của Anthropic.">An independent project, not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic.</p>
+    </div>
+  </footer>
+
+  <script src="../shared/kit/app-parts.js"></script>
+  <script src="../shared/product-ui.js"></script>
+  <script src="../shared/gl-stage.js"></script>
+  <script src="../shared/weather.js"></script>
+  <script src="watch-scene.js"></script>
+  <script src="page.js"></script>
+</body>
+</html>
