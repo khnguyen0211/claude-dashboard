@@ -8,10 +8,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CHROME_BRIDGE, type ClaudeSession, type ClaudeSessionList } from '../../application/ports/claude-session-manager.ts';
 import { listAllProcesses, type ProcessRecord } from '../os/process-list.ts';
+import { ProcessTree } from '../os/process-tree.ts';
 import { homeDir } from '../system/home-dir.ts';
 import { readClaudeAgents, type ClaudeAgent } from './claude-agents-reader.ts';
 import type { ClaudeCliRunner } from './claude-cli-runner.ts';
-import { ancestorPids, claudeCodeProcess, isChromeBridge } from './claude-process-detection.ts';
+import { ancestorPids, claudeCodeProcess, isChromeBridge, runsUnderAnotherName } from './claude-process-detection.ts';
 
 export interface ClaudeCodeSessionList extends ClaudeSessionList {
   /** The process snapshot the sessions come from (the termination plan needs the tree). */
@@ -38,7 +39,7 @@ type DescribedAgent = ClaudeAgent & { readonly account?: ClaudeSession['account'
 
 /**
  * Pure merge of the two sources. A process Claude Code itself reports is always one of its sessions, wherever its program is;
- * the known places only add those it does not report (the Chrome bridge, `claude -p`…).
+ * the known places only add those it does not report (the Chrome bridge, `claude -p`…), but not the helpers a listed one started.
  */
 export function buildSessionInventory({
   processes,
@@ -51,9 +52,15 @@ export function buildSessionInventory({
 }): ClaudeSession[] {
   const agentByPid = new Map(agents.map((a) => [a.pid, a]));
   const ancestors = ancestorPids([...processes], selfPid);
-  return processes
+  const found = processes
     .map((p) => ({ p, isClaude: agentByPid.has(p.ProcessId) ? ('yes' as const) : claudeCodeProcess(p) }))
-    .filter(({ p, isClaude }) => p.ProcessId !== selfPid && isClaude !== 'no')
+    .filter(({ p, isClaude }) => p.ProcessId !== selfPid && isClaude !== 'no');
+  const pids = new Set(found.map(({ p }) => p.ProcessId));
+  const tree = new ProcessTree(processes);
+  const isHelper = (p: ProcessRecord) =>
+    !agentByPid.has(p.ProcessId) && runsUnderAnotherName(p) && pids.has(tree.parentOf(p.ProcessId) ?? 0);
+  return found
+    .filter(({ p }) => !isHelper(p))
     .map(({ p, isClaude }) => {
       const agent = agentByPid.get(p.ProcessId);
       return {

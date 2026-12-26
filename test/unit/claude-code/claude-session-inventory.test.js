@@ -69,3 +69,14 @@ test('other accounts are asked only when their folder has session files (no proc
   const half = { run: async (target) => (target.envConfigDir ? { code: 1, stdout: '', stderr: 'boom' } : { code: 0, stdout: '[]', stderr: '' }) };
   assert.deepEqual((await listClaudeCodeSessions(half, { others })).unread, ['busy']);
 });
+
+test('B14: the search helper a session starts under its own program (2.1.358) is not a session of its own', () => {
+  const exe = 'C:\\Users\\u\\.local\\bin\\claude.exe';
+  const helper = (ProcessId, ParentProcessId) => ({ ...proc(ProcessId, ParentProcessId), ExecutablePath: exe, CommandLine: 'rg --ant-search-server' });
+  const session = { ...proc(70, 1), ExecutablePath: exe, CommandLine: `"${exe}" --dangerously-skip-permissions` };
+  const nested = { ...proc(71, 70), ExecutablePath: exe, CommandLine: 'claude -p hi' };
+  const list = (processes, agents = []) => buildSessionInventory({ processes, agents, selfPid: 12 }).map((s) => s.pid);
+  assert.deepEqual(list([session, nested, helper(72, 70)]), [70, 71], 'a claude started by a session is still one');
+  assert.deepEqual(list([helper(72, 9999)]), [72], 'nobody it belongs to: shown, never ignored in silence');
+  assert.deepEqual(list([session, helper(72, 70)], [{ pid: 72, sessionId: 's' }]), [70, 72], 'what Claude Code reports always counts');
+});

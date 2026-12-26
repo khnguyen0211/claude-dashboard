@@ -40,6 +40,16 @@ export function claudeCodeProcess(p: Identity): 'yes' | 'no' | 'unknown' {
   return 'no';
 }
 
+/**
+ * Started under another program's name ("rg --ant-search-server": the search a session runs, seen with 2.1.358). It holds no
+ * token and ends with the session that started it, so it is not one more thing to close. Judged by the name only, not by what
+ * the helper is: another one Claude Code adds later is covered too.
+ */
+export const runsUnderAnotherName = (p: Pick<ProcessRecord, 'CommandLine'>): boolean => {
+  const name = /^[\w.-]+(?=\s|$)/.exec(p.CommandLine ?? '')?.[0].toLowerCase();
+  return name !== undefined && !name.startsWith('claude') && !name.startsWith('node');
+};
+
 /** The Claude in Chrome bridge (`claude --chrome-native-host`): Chrome starts it again on demand. */
 export const isChromeBridge = (p: Pick<ProcessRecord, 'CommandLine'>): boolean => norm(p.CommandLine).includes('--chrome-native-host');
 
