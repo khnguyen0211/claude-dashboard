@@ -63,6 +63,9 @@ Vision, users, non-goals: `docs/project-overview-pdr.md`.
   **Before any mockup read `mockups/review-log.md`**: the owner's verdicts so far and what to AVOID (safe SaaS layouts, warm/"AI" palettes, reskins of a liked option).
   **The top bar (nav, account chip, buttons) is identical on every managed page and never
   moves**; a change to one page never changes the top bar, the `.page` frame or other pages (`docs/design-guidelines.md` §5).
+- **Work directly in this folder** (decision 93): read, edit, experiment and run every test here. Never clone, copy or snapshot
+  the project somewhere else (scratchpad, Temp, `git worktree`…), not even for a review or to spare a running server: after
+  `npm run test:ui` rebuilt the bundle, tell the owner to restart it (`restart.bat`).
 - **Test first for bugs**: reproduce with a failing test, then fix. Never weaken a test or a layout rule to get green.
 - **Small modules**: < 200 lines per file (checked), one responsibility, kebab-case descriptive names.
 
