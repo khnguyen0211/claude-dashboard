@@ -70,4 +70,4 @@ _Cập nhật: 25/12/2026._
    `lastPlanModeUse`, `passesLastSeenRemaining`, `passesUpsellSeenCount`, `promoStartupStatusCache`.
 2. Trang chủ sẽ thành "workspace" nhiều ứng dụng? (`docs/project-overview-pdr.md` § Hướng phát triển)
 3. Tên / email git và nơi sao lưu repo.
-4. **Trước khi quảng bá landing page** (`plans/17-landing-page.md`): tên sản phẩm ("Claude" là nhãn hiệu của Anthropic); file LICENSE (repo public nhưng chưa có, người khác chưa có quyền rõ ràng để dùng); đọc lại điều khoản hiện hành của Anthropic về dùng nhiều account và công cụ bên thứ ba.
+4. **Trước khi quảng bá landing page** (`plans/17-landing-page.md`): tên sản phẩm ("Claude" là nhãn hiệu của Anthropic); đọc lại điều khoản hiện hành của Anthropic về dùng nhiều account và công cụ bên thứ ba.

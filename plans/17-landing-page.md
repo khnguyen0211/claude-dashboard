@@ -41,4 +41,4 @@ Ngoài phạm vi: form liên hệ, đo lượt xem, tên miền riêng, tải b�
 2. Push `develop`. Tab Actions chạy "Landing page"; xong thì địa chỉ ở trên mở được.
 
 ## 5. Còn chờ quyết định
-Tên sản phẩm (nhãn hiệu "Claude"), file LICENSE, đọc lại điều khoản Anthropic về dùng nhiều account: xem `docs/project-roadmap.md`.
+Tên sản phẩm (nhãn hiệu "Claude"), đọc lại điều khoản Anthropic về dùng nhiều account: xem `docs/project-roadmap.md`.

@@ -235,3 +235,7 @@ Trạng thái của dashboard nằm **ngoài thư mục code** (không đồng b
 | `docs/project-roadmap.md` | Đã xong / tiếp theo / câu hỏi mở |
 | `docs/codebase-summary.md` | File nào làm gì |
 | `docs/deployment-guide.md` | Chạy, phát triển, sandbox, sự cố |
+
+## Giấy phép
+
+MIT, © 2026 Nguyen Pham: xem file LICENSE. Font đi kèm theo SIL Open Font License 1.1 (`public/fonts/README.md`). Dự án độc lập, không thuộc Anthropic; Claude và Claude Code là nhãn hiệu của Anthropic.

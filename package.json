@@ -2,6 +2,7 @@
   "name": "claude-account-dashboard",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Local dashboard for multiple Claude Code accounts: one active account per machine, account switching, /usage limits and token usage",
   "type": "module",
   "scripts": {
