@@ -64,3 +64,6 @@ Thứ tự chung: **19-A → 18 → 19-B**. Mỗi bước xong khi `npm run chec
 - **4.2, trên máy chủ dự án**: `npm run dev` của chủ dự án đang chạy trên dữ liệu thật nên tự nạp code đang viết và đã nâng `app.db` lên v7 lúc 14:37. Đã kiểm chỉ đọc: `integrity_check` ok, số dòng mọi bảng khớp bản sao lưu v6; `memory_shares` vốn rỗng.
 - **4.3**: không gỡ token / model trong index conversation và `brief` của dòng tool: đang được lưu, không gây sai; gỡ thì phải đổi bảng thêm lần nữa.
 - **4.5**: đo trên Edge headless, màn hình 144 Hz: cảnh tuyết ở trang Projects để yên bận 31,7% → 12,3% luồng chính (tắt cảnh: 5,3%). Nguyên nhân chính: vẽ 144 lần mỗi giây. Đo lại: `node test/perf/scenery.perf.js`.
+
+- **T10, lỗi mới (bước 5.1)**: tiến trình bị tắt cứng giữa lúc ghi file tạm và đổi tên thì bản sao thứ hai của token nằm lại mãi ở `.credentials.json.<pid>.tmp` (có từ trước plan này). Giờ lúc khởi động (server và CLI) xoá file ghi dở của tiến trình đã chết: `src/infrastructure/persistence/half-written-files.ts`.
+- **5.1**: `test/e2e/` (`npm run test:e2e`, ~30 s, nằm trong `npm run check`): tiến trình thật bị giết trước **từng** thao tác file: switch 31 điểm (20 lần về account cũ, 11 lần sang account mới), xoá account 6 điểm (4 còn nguyên, 2 mất hẳn), không lần nào dở dang. Server và CLI chạy cùng lúc, bấm switch từ hai bên cùng thời điểm: token không lẫn.

@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { isProcessAlive } from '../os/process-alive.ts';
 import { processStartedAt } from '../os/process-start-time.ts';
 
 export interface LockHolder {
@@ -44,15 +45,6 @@ const TRUST_PID_MS = 2 * 60_000;
 /** An unreadable file this young may be a lock being made by an older version. */
 const BEING_MADE_MS = 10_000;
 
-const defaultIsProcessAlive = (pid: number): boolean => {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (err) {
-    return (err as NodeJS.ErrnoException).code === 'EPERM'; // exists but belongs to another user
-  }
-};
-
 export interface MachineLockOptions {
   readonly isProcessAlive?: (pid: number) => boolean;
   /** When the process with this pid started (epoch ms); null = not known. Only asked about an old lock. */
@@ -71,7 +63,7 @@ export class MachineLock {
   constructor(file: string, options: MachineLockOptions = {}) {
     this.#file = file;
     this.#options = {
-      isProcessAlive: defaultIsProcessAlive,
+      isProcessAlive,
       startedAt: processStartedAt,
       now: Date.now,
       bootAt: () => Date.now() - os.uptime() * 1000,

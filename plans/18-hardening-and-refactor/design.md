@@ -58,6 +58,7 @@ Năm cột giữa là năm câu hỏi bắt buộc của mọi hành vi (plan 19
 | T6 | Kho bị giữ → `VAULT_IN_USE`, account còn nguyên | KAD: đổi tên thành công hoặc không | Lần hai → không tìm thấy | `.removing` được xử lý lúc khởi động | 401 | `test/unit/application/connect-and-remove-account.test.ts` |
 | T7 | Khoá đang giữ → từ chối | Chủ `~/.claude` đổi → từ chối | Hai terminal như nay | Nhánh đã tạo vẫn nằm trong danh sách | 401 | `test/unit/application/launch-account.test.ts` |
 | T8 | Ghi lỗi → file cũ còn nguyên | KAD: `fsync` lỗi là lỗi | Tên tạm riêng mỗi lần ghi | File cũ còn nguyên | KAD: không qua web | `test/unit/persistence/json-file-and-app-paths.test.ts` |
+| T10 | Không xoá được → lần khởi động sau thử lại | Tiến trình còn sống → để yên | Hai lần khởi động cùng lúc: xoá là xoá | Chính là ca này: bản sao token bị bỏ lại được dọn | KAD: lúc khởi động | `test/unit/persistence/half-written-files.test.ts`, `test/e2e/hard-kill.e2e.js` |
 | LOGOUT | Lệnh lỗi → báo lý do | Không đếm được → `SESSIONS_UNKNOWN` | Lần hai → account đã đăng xuất | Session mới sau khi hỏi → hỏi lại với số mới | 401 | `test/characterization/faults.test.js`, `test/ui/accounts.ui.js` |
 | B1 | Tải account lỗi → nút bật lại | Chưa có số liệu → vẫn mở | Hai cú bấm → một popup, nút hai không kẹt | Đóng popup = huỷ | Về trang chủ | `test/ui/launch-account.ui.js` |
 | B2 | Mất mạng → nói mất kết nối | Không hiện form đăng ký | Một lần hỏi | Mạng về → bấm lại được | KAD: đang khoá | `test/ui/home.ui.js` |

@@ -40,6 +40,7 @@ import { VaultIdentityGuard } from '../infrastructure/claude-code/vault-identity
 import { JsonOperationJournal } from '../infrastructure/persistence/json-operation-journal.ts';
 import { importJsonState } from '../infrastructure/persistence/sqlite/json-to-sqlite-import.ts';
 import { MIGRATIONS } from '../infrastructure/persistence/sqlite/migrations.ts';
+import { removeHalfWritten } from '../infrastructure/persistence/half-written-files.ts';
 import { SqliteAccountRepository } from '../infrastructure/persistence/sqlite/sqlite-account-repository.ts';
 import { SqliteActivationRepository } from '../infrastructure/persistence/sqlite/sqlite-activation-repository.ts';
 import { SqliteAppSettings } from '../infrastructure/persistence/sqlite/sqlite-app-settings.ts';
@@ -156,6 +157,12 @@ export function composeAppServices({
       events,
     }),
     recoverSwitch: new RecoverPendingSwitch({ configs, vault, journal, lock }),
+    /** Startup: files a killed process was writing (json-file.ts), next to every token and in the journal. */
+    removeHalfWritten: () => {
+      for (const { credentialsFile, stateFile } of vaultLocations())
+        for (const f of [credentialsFile, stateFile]) removeHalfWritten(path.dirname(f), [path.basename(f)]);
+      removeHalfWritten(file('operations'));
+    },
     compatibility: new CompatibilityProbe({
       cli,
       locations: vaultLocations,
