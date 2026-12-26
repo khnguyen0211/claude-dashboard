@@ -156,3 +156,14 @@ test('a file that replaces another one is flushed to the disk first', () => {
   const renaming = APP.filter((f) => /\bfs\.(?:promises\.)?rename(?:Sync)?\(/.test(withoutComments(f.text))).map((f) => f.path);
   assert.deepEqual(renaming.sort(), Object.keys(RENAMES).sort());
 });
+
+test('what the tests nobody runs every day import exists (real Claude, performance, evals)', () => {
+  const rare = sourceFiles(['test/real-claude', 'test/perf', 'test/agent-evals', 'test/e2e', 'scripts'], ['.js', '.mjs', '.ts']);
+  const lost = rare.flatMap((f) =>
+    [...f.text.matchAll(/(?:from|import\() ?'(\.\.?\/[^']+)'/g)]
+      .map((m) => path.posix.join(path.posix.dirname(f.path), m[1] as string))
+      .filter((target) => !exists(target))
+      .map((target) => `${f.path}: ${target}`),
+  );
+  assert.deepEqual(lost, []);
+});

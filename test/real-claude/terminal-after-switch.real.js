@@ -14,7 +14,9 @@ import { openWindowsTerminalTab } from '../../src/infrastructure/os/open-windows
 import { listAllProcesses } from '../../src/infrastructure/os/process-list.ts';
 import { ProcessTree } from '../../src/infrastructure/os/process-tree.ts';
 import { restoreConsoleModes } from '../../src/infrastructure/os/restore-console-modes.ts';
-import { SKIP_UNLESS_WINDOWS as SKIP, findWindowShell, killTree, removeDir, waitFor } from './real-claude-helpers.js';
+import { SKIP_UNLESS_WINDOWS as SKIP, findWindowShell, killTree, removeDir, waitFor, renewTokenFirst } from './real-claude-helpers.js';
+
+if (process.platform === 'win32') await renewTokenFirst(); // these tests kill the Claude Code they open
 
 const PROBE = path.resolve(import.meta.dirname, '..', 'fixtures', 'terminal-modes-probe.mjs').replace(/\\/g, '/');
 /** Claude's screen is up well before this (it switches the modes on first); nothing to wait on from outside. */

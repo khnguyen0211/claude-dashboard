@@ -14,9 +14,11 @@ import { ClaudeCliRunner } from '../../src/infrastructure/claude-code/claude-cli
 import { currentLayout } from '../../src/infrastructure/claude-code/claude-config-layout.ts';
 import { projectDirsFor, projectSlug } from '../../src/infrastructure/claude-code/claude-project-dirs.ts';
 import { sanitizeTranscript } from './fixture-sanitizer.js';
-import { SKIP_UNLESS_WINDOWS as SKIP, removeDir } from './real-claude-helpers.js';
+import { SKIP_UNLESS_WINDOWS as SKIP, removeDir, renewTokenFirst } from './real-claude-helpers.js';
 import { readLines, transcriptsOf } from './interactive-claude-window.js';
 import { createScenarios, removeTranscriptDirs } from './transcript-scenarios.js';
+
+if (process.platform === 'win32') await renewTokenFirst(); // these tests kill the Claude Code they open
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MARK = 'cad-transcript-fixture';

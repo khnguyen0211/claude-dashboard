@@ -15,7 +15,9 @@ import { ancestorPids } from '../../src/infrastructure/claude-code/claude-proces
 import { listAllProcesses } from '../../src/infrastructure/os/process-list.ts';
 import { openClaudeSession } from '../../src/infrastructure/claude-code/claude-session-opener.ts';
 import { ClaudeCliRunner } from '../../src/infrastructure/claude-code/claude-cli-runner.ts';
-import { SKIP_UNLESS_WINDOWS as SKIP, isAlive, killTree, removeDir, waitFor, findWindowShell } from './real-claude-helpers.js';
+import { SKIP_UNLESS_WINDOWS as SKIP, isAlive, killTree, removeDir, waitFor, findWindowShell, renewTokenFirst } from './real-claude-helpers.js';
+
+if (process.platform === 'win32') await renewTokenFirst(); // these tests kill the Claude Code they open
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PROBE = path.join(HERE, '..', 'fixtures', 'stop-ancestor-claude-probe.mjs').replace(/\\/g, '/');

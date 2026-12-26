@@ -1,6 +1,7 @@
 // Shared helpers for the opt-in tests against real Claude Code (test/real-claude/*.real.js).
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import { ClaudeCliRunner } from '../../src/infrastructure/claude-code/claude-cli-runner.ts';
 
 export const SKIP_UNLESS_WINDOWS = process.platform !== 'win32' && 'Windows only';
 
@@ -12,6 +13,18 @@ export const isAlive = (pid) => {
     return false;
   }
 };
+
+/**
+ * Before any test that KILLS a Claude Code it opened on the owner's own account: one short run that is left to finish. Claude renews
+ * its token at a start when it is about to end; killed in that second, the old token is used up and the new one was never saved,
+ * and the account is signed out (what most likely happened on 26/12/2026 at 15:04). After this run there is nothing to renew for
+ * hours. Not signed in, or no answer = the test does not start at all.
+ */
+export async function renewTokenFirst(target = { envConfigDir: null }) {
+  const { code, stdout, stderr } = await new ClaudeCliRunner().run(target, ['-p', '/usage', '--no-session-persistence'], { timeoutMs: 90_000 });
+  // Signed out it exits 0 all the same, only without any limit ("Current session: 12% used")
+  if (code !== 0 || !/\d+%/.test(stdout)) throw new Error(`Real tests need a signed-in account. claude -p /usage said: ${(stdout || stderr).trim().slice(0, 120)}`);
+}
 
 export function killTree(pid) {
   try {

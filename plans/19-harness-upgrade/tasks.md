@@ -1,13 +1,13 @@
 # Plan 19: Nâng cấp harness — Việc cần làm
 
 ## 19-A: trước khi sửa code (cùng bước 0 của plan 18)
-- [ ] A1 Đồ nghề gây lỗi
-- [ ] A2 `route-kinds.test.js`
-- [ ] A3 Luật 13 trong `AGENTS.md`, `docs/feature-workflow.md`, `.claude/rules/`
-- [ ] A4 `static-gates.test.ts`
-- [ ] A5 `plan-matrix.test.ts`, mẫu plan ba file
-- [ ] A6 Hook dừng: so bằng git, không bao giờ chặn quá một lần
-- [ ] A7 `run-ui-tests.mjs`
+- [x] A1 Đồ nghề gây lỗi
+- [x] A2 `route-kinds.test.js`
+- [x] A3 Luật 13 trong `AGENTS.md`, `docs/feature-workflow.md`, `.claude/rules/`
+- [x] A4 `static-gates.test.ts`
+- [x] A5 `plan-matrix.test.ts`, mẫu plan ba file
+- [x] A6 Hook dừng: so bằng git, không bao giờ chặn quá một lần
+- [x] A7 `run-ui-tests.mjs`
 - Xong khi: mỗi cổng đã đỏ trên code chưa sửa ở đúng lỗi nó phải bắt (ghi ở bảng dưới)
 
 ## 19-B: sau khi sửa xong

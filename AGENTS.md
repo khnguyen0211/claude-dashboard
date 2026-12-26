@@ -41,6 +41,10 @@ Vision, users, non-goals: `docs/project-overview-pdr.md`.
 12. **One way per concern, plan ↔ test ↔ review** (`docs/feature-workflow.md`): reuse the existing pattern for each concern
    (use case, policy, store, adapter, route, page); the plan has a behaviour ↔ test matrix that the tests match; before
    saying "done", self-review against its checklist and report what was checked and what is still unsure.
+13. **"Not known" is never "none"** and every behaviour answers five questions before it is built: it **fails** · it is **not known** ·
+   it happens **twice at once** · it is **cut off** midway · the **session is over**. A list that could not be read, a process nobody
+   recognises, a server that does not answer: refuse, ask or say so, never carry on as if there were nothing. The answers are the five
+   columns of the plan's matrix (`docs/feature-workflow.md` §1), checked by `test/unit/project/plan-matrix.test.ts`.
 
 ## How to work here
 - **Before planning**: read `README.md` (what the app does) and the doc for your area:
@@ -65,7 +69,9 @@ Vision, users, non-goals: `docs/project-overview-pdr.md`.
   moves**; a change to one page never changes the top bar, the `.page` frame or other pages (`docs/design-guidelines.md` §5).
 - **Work directly in this folder** (decision 93): read, edit, experiment and run every test here. Never clone, copy or snapshot
   the project somewhere else (scratchpad, Temp, `git worktree`…), not even for a review or to spare a running server: after
-  `npm run test:ui` rebuilt the bundle, tell the owner to restart it (`restart.bat`).
+  `npm run test:ui` rebuilt the bundle, tell the owner to restart it (`restart.bat`). Only exception: the evals (decision 100).
+- **The owner may have `npm run dev` open on the real data**: every file you save in `src/` runs there at once. Look first (`node …
+  scripts/dev.mjs` in the process list); then save a schema change or anything that runs at startup only once it is whole and tested.
 - **Test first for bugs**: reproduce with a failing test, then fix. Never weaken a test or a layout rule to get green.
 - **Small modules**: < 200 lines per file (checked), one responsibility, kebab-case descriptive names.
 
@@ -90,6 +96,7 @@ npm run dev          # build web/ on change + restart server on src/ change + li
 npm start            # build once, run (owner's daily use)
 npm run check        # everything below, run before saying "done" (check:fast = all but UI tests)
 npm test             # unit + characterization (sandbox home + fake `claude`, never a real one)
+npm run test:e2e     # the real server and CLI as processes, killed before each of their file changes (30 s)
 npm run test:ui      # real Edge/Chrome, real API on a sandbox, 4 widths; screenshots in test-output/ui/
 npm run test:real-claude   # against the real Claude Code (costs cents; only processes it starts)
 node test/ui/compare-screenshots.mjs <baseline-dir>   # pixel diff when a change must look identical

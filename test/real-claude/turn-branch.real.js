@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CachedRunningSessions } from '../../src/infrastructure/claude-code/cached-running-sessions.ts';
+import { SharedSessionList } from '../../src/infrastructure/claude-code/shared-session-list.ts';
 import { ClaudeCliRunner } from '../../src/infrastructure/claude-code/claude-cli-runner.ts';
 import { currentLayout } from '../../src/infrastructure/claude-code/claude-config-layout.ts';
 import { projectDirsFor, projectSlug } from '../../src/infrastructure/claude-code/claude-project-dirs.ts';
@@ -30,8 +30,10 @@ import { SdkTurnBrancher } from '../../src/infrastructure/claude-code/turn-branc
 import { listAllProcesses } from '../../src/infrastructure/os/process-list.ts';
 import { sanitizeTranscript } from './fixture-sanitizer.js';
 import { readLines, runInteractive, transcriptsOf, turnEnded } from './interactive-claude-window.js';
-import { SKIP_UNLESS_WINDOWS as SKIP, findWindowShell, killTree, removeDir, waitFor } from './real-claude-helpers.js';
+import { SKIP_UNLESS_WINDOWS as SKIP, findWindowShell, killTree, removeDir, waitFor, renewTokenFirst } from './real-claude-helpers.js';
 import { removeTranscriptDirs } from './transcript-scenarios.js';
+
+if (process.platform === 'win32') await renewTokenFirst(); // these tests kill the Claude Code they open
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MARK = 'cad-turn-branch-real';
@@ -115,7 +117,7 @@ test('turn branch: real Claude Code resumes a branch made at a chosen turn (K1â€
     const sessions = defaultClaudeSessionManager(process.env, new ClaudeCliRunner());
     await openClaudeSession({ target: LIVE, session: { kind: 'resume', sessionId: sid }, cwd: root, title: marker('running'), terminal: 'powershell' });
     try {
-      await waitFor(async () => (await new CachedRunningSessions(sessions).bySessionId()).get(sid) ?? false, 60_000, 'original running');
+      await waitFor(async () => (await new SharedSessionList(sessions).bySessionId()).get(sid) ?? false, 60_000, 'original running');
       const k6 = await branchAt(1);
       assert.equal((await reader.page(fileOf(k6.sessionId), null, 50)).total, 2, 'K6: the branch holds turns 0..1');
     } finally {
@@ -127,7 +129,7 @@ test('turn branch: real Claude Code resumes a branch made at a chosen turn (K1â€
     // E2E, the terminal step: the dashboard's own launcher opens a branch exactly as LaunchProject does (resume <branch>)
     await openClaudeSession({ target: LIVE, session: { kind: 'resume', sessionId: k1.sessionId }, cwd: root, title: marker('open-branch'), terminal: 'powershell' });
     try {
-      const kind = await waitFor(async () => (await new CachedRunningSessions(sessions).bySessionId()).get(k1.sessionId) ?? false, 60_000, 'branch running');
+      const kind = await waitFor(async () => (await new SharedSessionList(sessions).bySessionId()).get(k1.sessionId) ?? false, 60_000, 'branch running');
       assert.equal(kind, 'interactive', 'claude agents --json names the branch running in the window the dashboard opened');
       t.diagnostic(`E2E: the dashboard's launcher opened ${k1.sessionId}: ${kind}`);
     } finally {

@@ -19,8 +19,10 @@ import { OsClaudeSessionManager } from '../../src/infrastructure/claude-code/cla
 import { openClaudeSession } from '../../src/infrastructure/claude-code/claude-session-opener.ts';
 import { listAllProcesses } from '../../src/infrastructure/os/process-list.ts';
 import { readLines, runInteractive, transcriptsOf, turnEnded } from './interactive-claude-window.js';
-import { SKIP_UNLESS_WINDOWS, findWindowShell, killTree, removeDir, waitFor } from './real-claude-helpers.js';
+import { SKIP_UNLESS_WINDOWS, findWindowShell, killTree, removeDir, waitFor, renewTokenFirst } from './real-claude-helpers.js';
 import { removeTranscriptDirs } from './transcript-scenarios.js';
+
+if (process.platform === 'win32') await renewTokenFirst(); // these tests kill the Claude Code they open
 
 const configs = new AclClaudeConfigs();
 const live = configs.live();
