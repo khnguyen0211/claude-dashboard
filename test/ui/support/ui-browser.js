@@ -14,6 +14,24 @@ export const WIDTHS = [
   { name: 'phone-390', width: 390, height: 844 },
 ];
 
+/** CAD_UI_STILL=1: pictures for compare-screenshots.mjs, without what differs between two runs of the same code. */
+const STILL = process.env.CAD_UI_STILL === '1';
+
+/** Runs in the page: animations at their end, drawn scenery hidden, clock times and the sandbox's random name made equal. */
+function holdStill() {
+  for (const a of document.getAnimations()) {
+    try {
+      a.finish();
+    } catch {
+      a.cancel(); // an endless one
+    }
+  }
+  document.head.append(Object.assign(document.createElement('style'), { textContent: 'canvas, home-time, .plot { visibility: hidden !important; } * { caret-color: transparent !important; }' }));
+  const same = (s) => s.replace(/cad-sandbox-\w{6}/g, 'cad-sandbox-000000').replace(/\d{1,2}:\d{2}(:\d{2})?/g, (t) => t.replace(/\d/g, '0')).replace(/\b\d{1,2}\/\d{1,2}\b/g, '00/00').replace(/\d+( ngày|d) 0/g, '0$1 0').replace(/Hôm qua |Yesterday |T\d |CN /g, '');
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) if (same(n.data) !== n.data) n.data = same(n.data);
+}
+
 const SHOT_DIR = path.resolve(import.meta.dirname, '..', '..', '..', 'test-output', 'ui');
 
 export async function launchBrowser() {
@@ -69,6 +87,7 @@ export async function openPage(
       await page.evaluate(() => document.fonts.ready);
       const problems = await page.evaluate(auditLayout);
       fs.mkdirSync(SHOT_DIR, { recursive: true });
+      if (STILL) await page.evaluate(holdStill);
       await page.screenshot({ path: path.join(SHOT_DIR, `${label}.png`), fullPage: true });
       const all = [...errors.splice(0), ...problems];
       if (all.length) throw new Error(`${label}:\n  - ${all.join('\n  - ')}`);
