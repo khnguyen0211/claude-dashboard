@@ -81,9 +81,10 @@ export class MachineLock {
 
   /** Current live holder, or null. Synchronous: safe to check right before a spawn. */
   holder(): LockHolder | null {
-    const record = this.#read();
-    if (record) return this.#isStale(record) ? null : record;
-    return this.#age() < BEING_MADE_MS ? { pid: 0, purpose: 'starting' } : null;
+    const seen = this.#look();
+    if (seen === 'none' || seen === 'broken') return null;
+    if (seen === 'busy') return { pid: 0, purpose: 'starting' };
+    return this.#isStale(seen) ? null : seen;
   }
 
   /** Acquire now or throw LockBusyError. */
@@ -117,25 +118,24 @@ export class MachineLock {
   }
 
   /**
-   * Takes the stale file away by renaming it: of two processes that both found it stale only one gets it. If what it got is a
-   * lock made in between, that lock is put back.
+   * Removes a stale lock. One process at a time, looking again once it is its turn: what was stale a moment ago may have been
+   * replaced by a live lock, and removing that one would let two holders in (seen under load, 26/12/2026).
    */
   #clearStale(): void {
-    const aside = `${this.#file}.${crypto.randomUUID()}`;
+    const turn = `${this.#file}.clearing`;
     try {
-      fs.renameSync(this.#file, aside);
+      fs.closeSync(fs.openSync(turn, 'wx'));
     } catch {
-      return; // the other process was first
+      if (this.#age(turn) > BEING_MADE_MS) fs.rmSync(turn, { force: true }); // left by a process that died right here
+      return;
     }
-    const taken = this.#read(aside);
-    if (taken && !this.#isStale(taken)) {
-      try {
-        fs.linkSync(aside, this.#file);
-      } catch {
-        // yet another one is there: it holds the lock now
-      }
+    try {
+      // Only what was just read and is stale: "no file" may be a live lock by the time it is removed
+      const seen = this.#look();
+      if (seen === 'broken' || (typeof seen === 'object' && this.#isStale(seen))) fs.rmSync(this.#file, { force: true });
+    } finally {
+      fs.rmSync(turn, { force: true });
     }
-    fs.rmSync(aside, { force: true });
   }
 
   #isStale({ pid, bootAt, acquiredAt, token }: LockRecord): boolean {
@@ -153,23 +153,32 @@ export class MachineLock {
     return gone;
   }
 
-  #read(file = this.#file): LockRecord | null {
+  /** busy = there, but it cannot be told yet whose it is: another program has it open, or it is being made. */
+  #look(): LockRecord | 'none' | 'broken' | 'busy' {
+    let text: string;
     try {
-      const record = JSON.parse(fs.readFileSync(file, 'utf8')) as LockRecord | null;
-      return Number.isInteger(record?.pid) ? record : null;
-    } catch {
-      return null;
+      text = fs.readFileSync(this.#file, 'utf8');
+    } catch (err) {
+      return (err as NodeJS.ErrnoException).code === 'ENOENT' ? 'none' : 'busy';
     }
+    try {
+      const record = JSON.parse(text) as LockRecord | null;
+      if (record && Number.isInteger(record.pid)) return record;
+    } catch {
+      // not a lock of this app
+    }
+    return this.#age() < BEING_MADE_MS ? 'busy' : 'broken';
   }
 
-  /** Age of the lock file in ms; Infinity without one. */
-  #age(): number {
-    const stat = fs.statSync(this.#file, { throwIfNoEntry: false });
+  /** Age of the file in ms; Infinity without one. */
+  #age(file = this.#file): number {
+    const stat = fs.statSync(file, { throwIfNoEntry: false });
     return stat ? this.#options.now() - stat.mtimeMs : Infinity;
   }
 
   /** Only the owner (matching token) removes the file. */
   #release(token: string): void {
-    if (this.#read()?.token === token) fs.rmSync(this.#file, { force: true });
+    const seen = this.#look();
+    if (typeof seen === 'object' && seen.token === token) fs.rmSync(this.#file, { force: true });
   }
 }
