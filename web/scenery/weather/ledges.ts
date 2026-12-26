@@ -10,6 +10,8 @@ import { SnowPile } from './snow-pile.ts';
 
 const WHERE = '[data-ledge], [data-ledges] .btn.primary';
 const GROW_EVERY = 0.9;
+/** How often the page is searched for ledges; where the known ones are is looked at every time. */
+const LOOK_EVERY = 0.2;
 const LIE_SECONDS = 45;
 const FADE_SECONDS = 4;
 const APPEAR_SECONDS = 0.8;
@@ -50,6 +52,7 @@ export class Ledges {
   readonly #shields: boolean;
   readonly #known = new Map<Element, Ledge>();
   #sinceGrown = 0;
+  #sinceLooked = LOOK_EVERY;
 
   /** Pieces nearer than `restsFrom` come to rest; `shields` = the others end there too, so nothing falls over the text below. */
   constructor(air: Air, restsFrom: number, shields: boolean) {
@@ -60,34 +63,45 @@ export class Ledges {
 
   /** The ledges as they are now; one that left the page is forgotten with its snow. */
   measure(seconds: number): void {
-    const found = new Set(document.querySelectorAll(WHERE));
-    for (const el of this.#known.keys()) if (!found.has(el)) this.#known.delete(el);
+    this.#sinceLooked += seconds;
+    if (this.#sinceLooked >= LOOK_EVERY) this.#look();
     this.#sinceGrown += seconds;
     const grow = this.#air.rest === 'piles' && this.#sinceGrown > GROW_EVERY ? this.#sinceGrown : 0;
     if (grow) this.#sinceGrown = 0;
-    for (const el of found) {
-      const box = el.getBoundingClientRect();
-      const ledge = this.#known.get(el) ?? {
-        ...{ box, scroller: scrollerOf(el), most: mostOf(el) },
-        ...{ pile: new SnowPile(), cap: new SnowCap(), lying: [], age: 0 },
-      };
-      this.#known.set(el, ledge);
-      ledge.box = box;
+    for (const [el, ledge] of this.#known) {
+      ledge.box = el.getBoundingClientRect(); // one that has just left the page has no width: nothing is drawn or caught there
       ledge.age += seconds;
       if (grow) ledge.pile.grow(grow);
     }
     for (const { box, pile, most } of this.#known.values()) pile.fit(box.width, Math.min(most || byWidth(box.width), this.#room(box)));
   }
 
+  #look(): void {
+    this.#sinceLooked = 0;
+    const found = new Set(document.querySelectorAll(WHERE));
+    for (const el of this.#known.keys()) if (!found.has(el)) this.#known.delete(el);
+    for (const el of found) {
+      if (this.#known.has(el)) continue;
+      const box = el.getBoundingClientRect();
+      this.#known.set(el, {
+        ...{ box, scroller: scrollerOf(el), most: mostOf(el) },
+        ...{ pile: new SnowPile(), cap: new SnowCap(), lying: [], age: 0 },
+      });
+    }
+  }
+
   /** How high snow may lie before it covers what stands right above (the keys of a phone). */
   #room(box: DOMRect): number {
-    const above = [...this.#known.values()].filter((l) => l.box.bottom <= box.top && l.box.left < box.right && l.box.right > box.left);
-    return Math.max(3, box.top - Math.max(0, ...above.map((l) => l.box.bottom)) + 2);
+    let above = 0;
+    for (const { box: b } of this.#known.values())
+      if (b.bottom <= box.top && b.left < box.right && b.right > box.left && b.bottom > above) above = b.bottom;
+    return Math.max(3, box.top - above + 2);
   }
 
   /** In front of the text of a key or a card: nothing is drawn there. */
   covers(x: number, y: number): boolean {
-    return [...this.#known.values()].some(({ box }) => x > box.left && x < box.right && y > box.top && y < box.bottom);
+    for (const { box } of this.#known.values()) if (x > box.left && x < box.right && y > box.top && y < box.bottom) return true;
+    return false;
   }
 
   /** Where the page lets somebody sit: towards the right end of the first such ledge. */

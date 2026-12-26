@@ -57,27 +57,27 @@ export class ProjectQueries {
   }
 
   /** Pinned first, then most recently used, then by name. */
-  list(): ProjectView[] {
+  async list(): Promise<ProjectView[]> {
     const last = this.#deps.launches.lastByProject();
-    const views = this.#deps.projects.findAll().map((p) => this.#view(p, last));
+    const views = await Promise.all(this.#deps.projects.findAll().map((p) => this.#view(p, last)));
     return views.sort(
       (a, b) =>
         Number(b.pinned) - Number(a.pinned) || (b.lastUsedAt ?? '').localeCompare(a.lastUsedAt ?? '') || a.name.localeCompare(b.name),
     );
   }
 
-  get(id: string): ProjectView {
+  async get(id: string): Promise<ProjectView> {
     const project = this.#deps.projects.findById(id);
     if (!project) throw new DomainError('PROJECT_NOT_FOUND');
     return this.#view(project, this.#deps.launches.lastByProject());
   }
 
   /** Folders Claude Code was opened in that are not projects yet (still existing), most recent first. */
-  suggestions(): FolderSuggestion[] {
+  async suggestions(): Promise<FolderSuggestion[]> {
     const { folders, projects } = this.#deps;
     const taken = new Set(projects.findAll().map((p) => folders.keyOf(p.path)));
     const seen = new Set<string>();
-    const out: FolderSuggestion[] = [];
+    const found: string[] = [];
     for (const raw of folders.launchedFolders()) {
       let info;
       try {
@@ -87,8 +87,9 @@ export class ProjectQueries {
       }
       if (taken.has(info.pathKey) || seen.has(info.pathKey)) continue;
       seen.add(info.pathKey);
-      out.push({ path: info.path, lastUsedAt: folders.lastConversationAt(info.path) });
+      found.push(info.path);
     }
+    const out = await Promise.all(found.map(async (path) => ({ path, lastUsedAt: await folders.lastConversationAt(path) })));
     return out.sort((a, b) => (b.lastUsedAt ?? '').localeCompare(a.lastUsedAt ?? '')).slice(0, MAX_SUGGESTIONS);
   }
 
@@ -120,7 +121,7 @@ export class ProjectQueries {
     return counts;
   }
 
-  #view(p: Project, last: ReturnType<LaunchLog['lastByProject']>): ProjectView {
+  async #view(p: Project, last: ReturnType<LaunchLog['lastByProject']>): Promise<ProjectView> {
     const { folders, accounts } = this.#deps;
     const state = projectState(folders.exists(p.path));
     const launch = last.get(p.id) ?? null;
@@ -134,7 +135,7 @@ export class ProjectQueries {
       state,
       allowedActions: allowedProjectActions(state),
       branch: ready ? folders.gitInfo(p.path).branch : null,
-      lastUsedAt: newest(ready ? folders.lastConversationAt(p.path) : null, launch?.launchedAt ?? null),
+      lastUsedAt: newest(ready ? await folders.lastConversationAt(p.path) : null, launch?.launchedAt ?? null),
       lastLaunch: launch
         ? {
             at: launch.launchedAt,

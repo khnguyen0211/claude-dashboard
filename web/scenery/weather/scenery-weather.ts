@@ -7,12 +7,13 @@ import type { Air } from '../scenery.ts';
 import type { Sky } from './falling.ts';
 import { placeOf, type Place } from './places.ts';
 import { WeatherLayer, type Pens } from './weather-layer.ts';
+import { isDarkPage } from '../../shared/page-theme.ts';
 
 const LONGEST_STEP = 0.05;
+/** Drawn at most 60 times a second: on a 144 Hz screen the rest is work nobody sees (a little under 1/60, a frame is never on the dot). */
+const SHORTEST_STEP_MS = 15;
 /** Without motion: how often the still picture looks whether the page under it moved. */
 const LOOK_AGAIN_MS = 500;
-
-const isDark = (): boolean => document.documentElement.dataset['theme'] === 'dark';
 
 export class SceneryWeather extends HTMLElement {
   readonly #still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -71,7 +72,7 @@ export class SceneryWeather extends HTMLElement {
   /** The layer of the scenery on screen now; the one before begins to leave. */
   #choose(): Air | null {
     const scenery = currentScenery();
-    const air = scenery && scenery.air[isDark() ? 'dark' : 'light'];
+    const air = scenery && scenery.air[isDarkPage() ? 'dark' : 'light'];
     if (this.dataset['air'] === (air?.sprite ?? 'none') && this.#layers.at(-1)?.air === (air ?? undefined)) return air;
     this.dataset['air'] = air?.sprite ?? 'none';
     for (const layer of this.#layers) layer.leave();
@@ -96,7 +97,7 @@ export class SceneryWeather extends HTMLElement {
       const scale = this.#clear();
       const air = this.#choose();
       this.#layers = air ? this.#layers.slice(-1) : [];
-      if (this.#pens) for (const layer of this.#layers) layer.drawStill(this.#pens, this.#sky, scale, isDark());
+      if (this.#pens) for (const layer of this.#layers) layer.drawStill(this.#pens, this.#sky, scale, isDarkPage());
     });
   };
 
@@ -111,6 +112,10 @@ export class SceneryWeather extends HTMLElement {
   }
 
   readonly #step = (now: number): void => {
+    if (now - this.#last < SHORTEST_STEP_MS) {
+      this.#frame = requestAnimationFrame(this.#step);
+      return;
+    }
     const [sky, seconds] = [this.#sky, Math.min(LONGEST_STEP, (now - this.#last) / 1000)];
     this.#last = now;
     this.#wind += seconds;
@@ -119,7 +124,7 @@ export class SceneryWeather extends HTMLElement {
     const scale = this.#clear();
     for (const layer of this.#layers) {
       layer.step(sky, seconds, gust);
-      if (this.#pens) layer.draw(this.#pens, sky, scale, isDark(), this.#pointer, seconds);
+      if (this.#pens) layer.draw(this.#pens, sky, scale, isDarkPage(), this.#pointer, seconds);
     }
     this.#layers = this.#layers.filter((layer) => !layer.gone);
     this.#frame = this.#layers.length ? requestAnimationFrame(this.#step) : 0;

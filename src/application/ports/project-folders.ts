@@ -26,5 +26,5 @@ export interface ProjectFolders {
   /** Folders Claude Code has been launched in (from its own state file). */
   launchedFolders(): string[];
   /** ISO time Claude Code last wrote a conversation of exactly this folder; null when none. */
-  lastConversationAt(path: string): string | null;
+  lastConversationAt(path: string): Promise<string | null>;
 }

@@ -97,7 +97,7 @@ test('add: default name from the folder, rotating colour, one shortcut per folde
   );
 });
 
-test("update: rename / pin / colour; a moved folder can be fixed; another project's folder is refused", () => {
+test("update: rename / pin / colour; a moved folder can be fixed; another project's folder is refused", async () => {
   const t = setup();
   const crm = t.add.execute({ path: 'C:\\work\\crm' });
   const landing = t.add.execute({ path: 'C:\\work\\landing' });
@@ -108,9 +108,9 @@ test("update: rename / pin / colour; a moved folder can be fixed; another projec
   );
   assert.throws(() => t.update.execute(crm, { path: 'C:\\work\\landing' }), { code: 'PROJECT_ALREADY_ADDED' });
   t.folders.existing.delete('c:/work/landing'); // folder moved away
-  assert.equal(t.queries.get(landing).state, 'missing');
+  assert.equal((await t.queries.get(landing)).state, 'missing');
   t.update.execute(landing, { path: 'C:\\work\\other' });
-  assert.equal(t.queries.get(landing).state, 'ready');
+  assert.equal((await t.queries.get(landing)).state, 'ready');
   assert.throws(() => t.update.execute('p-99999999', { name: 'x' }), { code: 'PROJECT_NOT_FOUND' });
 });
 
@@ -135,7 +135,7 @@ test('list: pinned first then most recent; lastUsedAt = newest of Claude Code ac
   await t.launch.execute(landing, { mode: 'new' }); // 03:00
   t.folders.existing.delete('c:/work/other');
 
-  const list = t.queries.list();
+  const list = await t.queries.list();
   assert.deepEqual(
     list.map((p) => p.id),
     [other, crm, landing],
@@ -150,12 +150,12 @@ test('list: pinned first then most recent; lastUsedAt = newest of Claude Code ac
   assert.deepEqual(c?.allowedActions, ['launch', 'viewConversations', 'browseFiles', 'edit', 'remove']);
 });
 
-test('suggestions: folders Claude Code opened that are not projects, still usable, most recent first, no duplicates', () => {
+test('suggestions: folders Claude Code opened that are not projects, still usable, most recent first, no duplicates', async () => {
   const t = setup();
   t.add.execute({ path: 'C:\\work\\crm' });
   t.folders.launched = ['C:\\work\\crm', 'C:\\work\\landing', 'c:\\WORK\\landing', 'C:\\gone', 'C:\\Users\\me', 'C:\\work\\other'];
   t.folders.lastConversation.set('c:/work/other', '2026-10-19T09:00:00.000Z');
-  assert.deepEqual(t.queries.suggestions(), [
+  assert.deepEqual(await t.queries.suggestions(), [
     { path: 'C:\\work\\other', lastUsedAt: '2026-10-19T09:00:00.000Z' },
     { path: 'C:\\work\\landing', lastUsedAt: null },
   ]);

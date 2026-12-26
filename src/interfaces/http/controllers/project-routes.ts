@@ -29,10 +29,10 @@ const OPEN_APPS = new Set(['vscode', 'explorer']);
 export function registerProjectRoutes(router: Router, d: ProjectRouteDeps): void {
   router
     // List (state, allowedActions, branch, last used) | running sessions per project (slower: loaded after)
-    .get('/api/projects', () => ok(d.projectQueries.list()))
+    .get('/api/projects', async () => ok(await d.projectQueries.list()))
     .get('/api/projects/running', async () => ok(await d.projectQueries.running()))
     // The add form: folders Claude Code opened, and a check of the folder being typed
-    .get('/api/projects/suggestions', () => ok(d.projectQueries.suggestions()))
+    .get('/api/projects/suggestions', async () => ok(await d.projectQueries.suggestions()))
     // The computer's folder dialog (instead of typing a path); { path: null } = cancelled
     .post('/api/projects/pick-folder', async (ctx) => ok(await d.pickProjectFolder.execute(optionalString(await ctx.body(), 'start'))))
     .post('/api/projects/inspect', async (ctx) => ok(d.projectQueries.inspectPath(requiredString(await ctx.body(), 'path'))))
@@ -53,7 +53,7 @@ export function registerProjectRoutes(router: Router, d: ProjectRouteDeps): void
         color: optionalString(body, 'color'),
         pinned: maybeBoolean(body, 'pinned'),
       });
-      return ok(d.projectQueries.get(id));
+      return ok(await d.projectQueries.get(id));
     })
     .post('/api/projects/:id/update', async (ctx) => {
       const body = await ctx.body();
@@ -64,7 +64,7 @@ export function registerProjectRoutes(router: Router, d: ProjectRouteDeps): void
         color: optionalString(body, 'color'),
         pinned: maybeBoolean(body, 'pinned'),
       });
-      return ok(d.projectQueries.get(id));
+      return ok(await d.projectQueries.get(id));
     })
     .post('/api/projects/:id/remove', (ctx) => {
       d.removeProject.execute(ctx.params.id as string);

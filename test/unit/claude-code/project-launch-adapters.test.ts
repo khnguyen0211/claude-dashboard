@@ -102,7 +102,7 @@ test('git branch read from files: repository, sub-folder, worktree, detached hea
   assert.equal(readGitHead(plain).branch, null);
 });
 
-test('project folders: usable folder check, last conversation time of exactly that folder', (t) => {
+test('project folders: usable folder check, last conversation time of exactly that folder', async (t) => {
   const home = tempDir(t);
   const layout = new ClaudeConfigLayout(home);
   const folders = new FsProjectFolders(() => layout);
@@ -112,7 +112,7 @@ test('project folders: usable folder check, last conversation time of exactly th
   assert.throws(() => folders.inspect(homeDir()), { code: 'PROJECT_DIR_IS_HOME' });
   assert.throws(() => folders.inspect(path.dirname(homeDir())), { code: 'PROJECT_DIR_IS_HOME' }, 'a folder that contains the home folder');
   assert.throws(() => folders.inspect(path.parse(homeDir()).root), { code: 'PROJECT_DIR_IS_DRIVE_ROOT' });
-  assert.equal(folders.lastConversationAt(project), null);
+  assert.equal(await folders.lastConversationAt(project), null);
 
   const slugDir = path.join(home, '.claude', 'projects', projectSlug(project));
   fs.mkdirSync(slugDir, { recursive: true });
@@ -122,5 +122,5 @@ test('project folders: usable folder check, last conversation time of exactly th
   fs.writeFileSync(empty, '{"type":"user"}\n');
   fs.utimesSync(real, new Date('2026-10-19T01:00:00Z'), new Date('2026-10-19T01:00:00Z'));
   fs.utimesSync(empty, new Date('2026-10-19T02:00:00Z'), new Date('2026-10-19T02:00:00Z'));
-  assert.equal(folders.lastConversationAt(project), '2026-10-19T02:00:00.000Z');
+  assert.equal(await folders.lastConversationAt(project), '2026-10-19T02:00:00.000Z');
 });

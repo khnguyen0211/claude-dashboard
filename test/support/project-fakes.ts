@@ -2,7 +2,7 @@
 import type { Launch, LaunchLog } from '../../src/application/ports/launch-log.ts';
 import type { FolderInfo, GitInfo, ProjectFolders } from '../../src/application/ports/project-folders.ts';
 import type { ProjectRepository } from '../../src/application/ports/project-repository.ts';
-import type { ConfigOwner } from '../../src/application/ports/project-memory.ts';
+import type { ConfigOwner } from '../../src/application/ports/config-owner.ts';
 import { LaunchAccounts } from '../../src/application/projects/launch-account.ts';
 import { LaunchProject, type LaunchProjectDeps } from '../../src/application/projects/launch-project.ts';
 import { TerminalOpening, type TerminalOpeningDeps } from '../../src/application/projects/terminal-opening.ts';
@@ -62,7 +62,7 @@ export class FakeFolders implements ProjectFolders {
   launchedFolders() {
     return this.launched;
   }
-  lastConversationAt(path: string) {
+  async lastConversationAt(path: string) {
     return this.lastConversation.get(key(path)) ?? null;
   }
 }
