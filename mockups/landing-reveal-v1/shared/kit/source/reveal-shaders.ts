@@ -12,7 +12,7 @@ export const SEA_SHADER = withChanges(WATCH_SHADER, [
   ['tw<40.?map(vec3(p.x,.02,p.z)).x:9.', '9.'],
 ]);
 
-/** One shader for each way, so that a page compiles only its own. mode: 1 mist, 2 the lamp calls the tower, 3 focus, 4 the light comes up, 5 sailing in. uShown 0..1. */
+/** One shader for each way, so that a page compiles only its own. mode: 1 mist, 2 the lamp calls the tower, 3 focus, 4 the light comes up, 5 sailing in, 6 sailing in by night (4 + 5). uShown 0..1. */
 export const revealShader = (mode: number): string => `#define uMode ${mode}.
 precision highp float;uniform sampler2D uSeaOnly,uWhole;uniform vec2 uRes,uLampAt;uniform vec3 uMist;
 uniform float uShown,uTime,uShore,uRoof,uMid,uHalf,uHasWhole,uBright;
@@ -40,5 +40,12 @@ if(uMode<1.5){
   // the island is there before the eye can tell: the light comes up over all of it
   float e=smoothstep(.12,1.,s); c=both(p,uHasWhole*smoothstep(0.,.22,s));
   vec3 night=c*c*vec3(.5,.55,.8)+c*vec3(.1,.12,.2),day=mix(c,vec3(.95,.95,.93),.72); c=mix(uBright>.5?day:night,c,e);
-}else c=both(p,uHasWhole*s);
+}else if(uMode<5.5){ c=both(p,uHasWhole*s);
+}else{
+  // 4 + 5: the island joins far away in the dark, the light comes up all along the way, the lamp is lit while it is still rather dark
+  float e=s; c=both(p,uHasWhole*smoothstep(0.,.07,s));
+  vec3 night=c*c*vec3(.5,.55,.8)+c*vec3(.1,.12,.2),day=mix(c,vec3(.95,.95,.93),.72);
+  float lit=length((p-uLampAt)*vec2(asp,1.))/(uRoof-uShore); // the lamp keeps its own colour, also its white middle
+  night=mix(night,c,max(smoothstep(.22,.48,c.r-c.b)*smoothstep(.5,.78,c.r),smoothstep(.16,.05,lit)*smoothstep(.76,.94,c.r))); c=mix(uBright>.5?day:night,c,e);
+}
 gl_FragColor=vec4(c+(h2(gl_FragCoord.xy)-.5)/200.,1.);}`;

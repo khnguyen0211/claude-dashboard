@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Review page of the round "landing-reveal-v1" (asked 26/12/2026: how the lighthouse appears when the public landing page opens). Shows v1–v5 of the
+<!-- Review page of the round "landing-reveal-v1" (asked 26/12/2026: how the lighthouse appears when the public landing page opens). Shows v1–v6 of the
      real landing page in one frame; only the opening differs. Built by shared/kit/source/build.mjs. Notes and ratings stay in this browser. -->
 <html lang="vi">
 <head>
@@ -33,7 +33,7 @@
     <span class="seg" id="lang" role="group" aria-label="Ngôn ngữ"><button data-v="index">EN</button><button data-v="vi">VI</button></span>
     <span class="seg" id="width" role="group" aria-label="Độ rộng"><button data-v="0">Vừa khung</button><button data-v="1920">1920</button><button data-v="1366">1366</button><button data-v="768">768</button><button data-v="390">390</button></span>
     <span class="sp"></span>
-    <button class="plain" id="toggle">Ghi chú và chấm điểm</button>
+    <button class="plain" id="toggle">Ghi chú</button>
   </div>
   <main><div class="stage" id="stage"><iframe id="frame" title="Phương án"></iframe></div><aside id="notes"></aside></main>
   <script>
@@ -43,15 +43,16 @@
       v3: { name: '3 Lấy nét', en: 'Focus pull', see: 'Lúc chờ: biển mờ mềm như ống kính chưa bắt nét, chữ vẫn sắc. Tháp hiện trong vùng mờ, rồi cả cảnh nét lại cùng lúc.', good: 'Giống phim nhất, êm, không có mép hiện.', cost: 'Mạng chậm thì phải nhìn cảnh mờ lâu hơn.' },
       v4: { name: '4 Trời sáng dần', en: 'Exposure fade', see: 'Lúc chờ: biển rất tối (giao diện Sáng: sương trắng). Ánh trăng lên dần, cả đảo và biển hiện ra cùng nhau.', good: 'Kín đáo nhất: không thấy tháp “được thêm vào”.', cost: 'Ít điểm nhấn nhất; vài giây đầu hơi tối.' },
       v5: { name: '5 Cập đảo', en: 'Sail in', see: 'Tháp hiện nhỏ xíu ở chân trời, rồi người xem đi thuyền lại gần. Tới nơi thì đèn sáng.', good: 'Ấn tượng nhất, có chiều sâu.', cost: 'Chuyển động nhiều và lâu nhất (khoảng 6 giây); hay reload có thể thấy dài.' },
+      v6: { name: '6 Cập đảo trong đêm', en: 'Night approach (4 + 5)', see: 'Đêm tối, ngọn tháp nhỏ xíu ở chân trời. Thuyền tiến lại gần, trời sáng dần suốt đường đi, đèn bật sáng giữa chừng.', good: 'Có đủ mở đầu, hành trình và cao trào; bóng tối giấu lúc tháp xuất hiện.', cost: 'Lần đầu dài khoảng 4,5 giây. Reload có bản ngắn khoảng 2,5 giây, bắt đầu từ gần hơn.' },
     };
     const KEY = 'landing-reveal-v1.review';
     const $ = (id) => document.getElementById(id);
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch {}
     const state = { v: 'v2', wait: '2000', theme: 'dark', lang: 'index', width: '0', ...saved.state, ...Object.fromEntries(new URLSearchParams(location.hash.slice(1))) };
-    if (!VERSIONS[state.v]) state.v = 'v2';
+    if (!VERSIONS[state.v] || !saved.v6) state.v = 'v6'; // the newest first, once
     const marks = saved.marks ?? {};
-    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ state, marks })); } catch {} };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ state, marks, v6: true })); } catch {} };
     $('v').innerHTML = Object.entries(VERSIONS).map(([id, v]) => `<button data-v="${id}">${v.name}</button>`).join('');
     function fit() {
       const box = $('stage').getBoundingClientRect(), w = Number(state.width) || box.width, s = Math.min(1, box.width / w);
@@ -61,7 +62,7 @@
       const v = VERSIONS[state.v], m = (marks[state.v] ??= {});
       $('notes').innerHTML = `<h2>${v.name}</h2><p class="muted">${v.en}</p><h3>Bạn sẽ thấy</h3><p>${v.see}</p><h3>Mạnh</h3><p>${v.good}</p><h3>Đánh đổi</h3><p>${v.cost}</p>
         <h3>Chấm điểm</h3><div class="rate">${Array.from({ length: 10 }, (_, i) => `<button data-rate="${i + 1}" aria-pressed="${m.rate === i + 1}">${i + 1}</button>`).join('')}</div><h3><label for="say">Nhận xét</label></h3><textarea id="say"></textarea><p style="margin-top:8px"><button class="plain" id="copy">Sao chép mọi nhận xét</button></p>
-        <h3>Giống nhau ở cả năm</h3><p>Trang thật, chỉ khác lúc mở đầu. Biển, trăng và núi được vẽ thật ngay từ đầu, không dùng ảnh chụp. Hiệu ứng chạy một lần rồi nghỉ. Bật “giảm chuyển động” thì tháp hiện ngay.</p>`;
+        <h3>Giống nhau ở mọi kiểu</h3><p>Trang thật, chỉ khác lúc mở đầu. Biển, trăng và núi được vẽ thật ngay từ đầu, không dùng ảnh chụp. Hiệu ứng chạy một lần rồi nghỉ. Bật “giảm chuyển động” thì tháp hiện ngay.</p>`;
       $('say').value = m.say ?? '';
       $('say').oninput = (e) => { m.say = e.target.value; save(); };
     }

@@ -22,11 +22,13 @@ const patch = (source, changes) =>
 const PATCHES = {
   'watch-frame.ts': [
     ['  seen = false;\n', '  seen = false;\n  shown = 1;\n  born = 0;\n'],
+    // v6: the way is travelled at the pace the eye sees (1 / distance), so the tower grows from the first moment
+    ['    this.#tracks = this.#tracks.filter((t) => now - t.start < t.ms);', "    const way = document.documentElement.dataset['reveal'] === '6' ? this.#tracks.find((t) => t.key === 'z') : undefined;\n    if (way) values.z = 1 / (1 / way.from + (1 / way.to - 1 / way.from) * glide(Math.min(1, Math.max(0, (now - way.start) / way.ms))));\n    this.#tracks = this.#tracks.filter((t) => now - t.start < t.ms);"],
     ['if (this.seen) this.touch();\n    }).observe(host);', "if (this.seen) this.touch();\n    }, { rootMargin: '40% 0px' }).observe(host);"],
   ],
   'watch-stage.ts': [
     ['import { WatchFrame }', `import { SEA_SHADER, revealShader } from ${shaders};\nimport { placeInFrame } from './watch-uniforms.ts';\nimport { linear, skyAt } from '../../scene/lighthouse-palette.ts';\nimport { WatchFrame }`],
-    ['const FRAME_MS = 30;', "const FRAME_MS = 30;\nconst MODE = Number(document.documentElement.dataset['reveal'] ?? 1);\nconst REVEAL_MS = [0, 2600, 3000, 2300, 2800, 1100][MODE] ?? 2600;\nconst WAIT_MS = Number(new URLSearchParams(location.search).get('wait') ?? 0);\nconst [SEA_UNIT, WHOLE_UNIT] = [6, 7];"],
+    ['const FRAME_MS = 30;', "const FRAME_MS = 30;\nconst MODE = Number(document.documentElement.dataset['reveal'] ?? 1);\nconst SHORT = new URLSearchParams(location.search).get('wait') === '0';\nconst REVEAL_MS = [0, 2600, 3000, 2300, 2800, 1100, SHORT ? 2500 : 4400][MODE] ?? 2600;\nconst WAIT_MS = Number(new URLSearchParams(location.search).get('wait') ?? 0);\nconst [SEA_UNIT, WHOLE_UNIT] = [6, 7];"],
     ['  readonly water: Layer;\n}', '  readonly water: Layer;\n  readonly sea: Program;\n  readonly reveal: Program;\n  readonly seaOnly: Layer;\n  readonly whole: Layer;\n}'],
     ['  #ready = false;\n', '  #ready = false;\n  #early = false;\n'],
     ['const parts = { gl, scene:', 'const [sea, reveal] = [new Program(gl, SEA_SHADER), new Program(gl, revealShader(MODE))];\n    const parts = { gl, sea, reveal, seaOnly: new Layer(gl, SEA_UNIT), whole: new Layer(gl, WHOLE_UNIT), scene:'],
@@ -72,12 +74,12 @@ const PATCHES = {
   ],
   // When the lamp is lit and its word glows, how long the camera travels, and from how far
   'main.ts': [
-    ['const LIGHT_MS = 3600;', "const LIGHT_MS = 3600;\nconst [LIT, LAMP, COME, FAR] = [[0, 0, 0, 0], [1500, 1700, 5100, 1.7], [700, 0, 5600, 1.7], [1700, 1900, 5000, 1.7], [1700, 1900, 5200, 1.7], [3700, 3900, 6200, 23]][Number(document.documentElement.dataset['reveal'] ?? 1)] as [number, number, number, number];"],
+    ['const LIGHT_MS = 3600;', "const LIGHT_MS = 3600;\nconst [LIT, LAMP, COME, FAR] = [[0, 0, 0, 0], [1500, 1700, 5100, 1.7], [700, 0, 5600, 1.7], [1700, 1900, 5000, 1.7], [1700, 1900, 5200, 1.7], [3700, 3900, 6200, 23], new URLSearchParams(location.search).get('wait') === '0' ? [850, 350, 2800, 9] : [1600, 1000, 4500, 23]][Number(document.documentElement.dataset['reveal'] ?? 1)] as [number, number, number, number];"],
     ["  need('.opening').classList.add('is-lit');\n", "  setTimeout(() => need('.opening').classList.add('is-lit'), stage.calm ? 0 : LIT);\n"],
     ['LIGHT_MS, 500)', 'LIGHT_MS, LAMP)'],
     ['COME_MS, 200)', 'COME, 200)'],
     ['const COME_MS = 4200;\n', ''],
-    ['z: OPENING.z + 1.7,', 'z: OPENING.z + FAR,'],
+    ['z: OPENING.z + 1.7,', "z: OPENING.z + (matchMedia('(max-width: 900px)').matches ? Math.min(FAR, 4.5) : FAR),"],
   ],
 };
 
@@ -96,10 +98,10 @@ const ground = (theme, hour, over = '') => {
 const on = (theme, extra = '') => `.js:not(.no-webgl)${theme}${extra}`;
 const dark = '[data-theme="dark"]';
 const rule = (t, x, bg) => `${on(t, x)} .scene,${on(t, x)} .opening .scene{background:${bg}}`;
-fs.appendFileSync(path.join(KIT, 'landing.css'), `\n${rule('', '', ground('light', 7.1))}\n${rule(dark, '', ground('dark', 19.5))}\n${rule('', '[data-reveal="4"]', ground('light', 7.1, '#f2f2ee'))}\n${rule(dark, '[data-reveal="4"]', ground('dark', 19.5, '#0b0a16'))}\n.scene>canvas:first-child{transition-duration:.45s}\n`);
+fs.appendFileSync(path.join(KIT, 'landing.css'), `\n${rule('', '', ground('light', 7.1))}\n${rule(dark, '', ground('dark', 19.5))}\n${[4, 6].map((n) => `${rule('', `[data-reveal="${n}"]`, ground('light', 7.1, '#f2f2ee'))}\n${rule(dark, `[data-reveal="${n}"]`, ground('dark', 19.5, '#0b0a16'))}`).join('\n')}\n/* v6: the word of the lamp has its colour from the start, its glow comes with the lamp */\n.js:not(.no-webgl)[data-reveal="6"] .opening:not(.is-lit) .lit{color:var(--lit)}\n.scene>canvas:first-child{transition-duration:.45s}\n`);
 const early = `<script>try{var t=new URLSearchParams(location.search).get('theme');if(t)localStorage.setItem('landing.mode',t)}catch(e){}</script>`;
 for (const [file, name] of [['index.html', 'index.html'], ['vi/index.html', 'vi.html']])
-  for (const n of [1, 2, 3, 4, 5]) {
+  for (const n of [1, 2, 3, 4, 5, 6]) {
     const page = fs.readFileSync(path.join(site, file), 'utf8')
       .replace(/^\s*<(link rel="(canonical|alternate)"|meta (property|name)="(og|twitter):).*\n/gm, '')
       .replace('<html ', `<html data-reveal="${n}" `).replaceAll(/"(\.\.?\/)assets\//g, '"../shared/kit/')
