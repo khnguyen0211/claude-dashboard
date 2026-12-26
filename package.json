@@ -17,6 +17,7 @@
     "test:ui": "node scripts/run-ui-tests.mjs",
     "pretest:ui": "npm run build",
     "test:e2e": "node --test \"test/e2e/*.e2e.js\"",
+    "test:mutation": "node test/mutation/token-area.mjs",
     "test:real-claude": "node --test --test-concurrency=1 \"test/real-claude/*.real.js\"",
     "typecheck": "tsc -p . && tsc -p web",
     "lint": "eslint .",

@@ -144,3 +144,42 @@ test('never touches anything while another process holds the switch lock; unknow
     t.cleanup();
   }
 });
+
+test('a vault that got another login after the crash keeps it: only the token the switch moved is taken away', () => {
+  // Both ways: 5 = the switch was done but for the clearing of b's vault; 3 = a's token was parked, the live one never replaced
+  for (const [crashAt, who, outcome] of [
+    [5, 'B', 'completed'],
+    [3, 'A', 'rolled-back'],
+  ] as const) {
+    const t = setup();
+    try {
+      crashingSwitch(t, crashAt);
+      write(path.join(t[who].vaultDir, '.credentials.json'), creds(`${who}-newer`)); // the owner signed in again there
+      const vault = new FileTokenVault({ live: () => t.live });
+      const [report] = new RecoverPendingSwitch({ configs: t.configs, vault, journal: t.journal, lock: NO_LOCK }).execute();
+      assert.deepEqual([report?.outcome, where(t)[`vault${who}`]], [outcome, `rt-${who}-newer`]);
+    } finally {
+      t.cleanup();
+    }
+  }
+});
+
+test('nobody was signed in before the switch, and it died before anything was written: back to nobody', () => {
+  const t = setup();
+  try {
+    fs.rmSync(t.live.credentialsFile);
+    const vault = new FileTokenVault({ live: () => t.live });
+    t.journal.begin<SwitchRecord>({
+      type: 'switch',
+      id: 'op-1',
+      startedAt: '2026-10-10T00:00:00Z',
+      from: null,
+      to: { accountId: 'b', vaultDir: t.B.vaultDir, fingerprint: vault.fingerprint(t.layout.vault(t.B.vaultDir)) ?? '' },
+    });
+    const [report] = new RecoverPendingSwitch({ configs: t.configs, vault, journal: t.journal, lock: NO_LOCK }).execute();
+    assert.equal(report?.outcome, 'rolled-back');
+    assert.deepEqual([where(t).live, where(t).vaultB], [null, 'rt-B']);
+  } finally {
+    t.cleanup();
+  }
+});

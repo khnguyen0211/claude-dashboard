@@ -203,4 +203,5 @@ test('T6: a folder in use: the account stays, nothing is signed out, no event; a
   cut.lock.held = null;
   cut.remove.recoverInterrupted();
   assert.deepEqual([cut.vaults.exists('/home/.claude-b'), cut.vaults.interrupted()], [true, []]);
+  assert.equal(cut.vaults.exists('/home/.claude-gone'), false, 'the vault of an account that is gone does not come back');
 });

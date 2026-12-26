@@ -141,3 +141,49 @@ test('T9: many processes at once, over a stale lock: one after the other, never 
   assert.equal(fs.readFileSync(counter, 'utf8'), '90');
   t.clean();
 });
+
+test('T9: clearing a dead lock is done by one process at a time, on what it has just read', () => {
+  // Another process is clearing right now: this one takes nothing away and says busy
+  const t = leftLock({ bootAt: 1 });
+  fs.writeFileSync(`${t.file}.clearing`, '');
+  const during = (now) => t.lock({ now: () => now });
+  assert.throws(() => during(Date.now()).acquire('x'), LockBusyError);
+  assert.equal(JSON.parse(fs.readFileSync(t.file, 'utf8')).token, 'theirs', 'left alone');
+  // …one that died while clearing does not block for good
+  during(Date.now() + 60_000).acquire('x').release();
+  assert.deepEqual(fs.readdirSync(path.dirname(t.file)), []);
+  t.clean();
+
+  // Dead when it was looked at, replaced by a live one before it could be removed: the live one stays
+  const s = leftLock({ pid: 1111 });
+  const live = JSON.stringify({ pid: 2222, purpose: 'switch to c', acquiredAt: new Date(s.now).toISOString(), token: 'live' });
+  const lock = s.lock({ isProcessAlive: (pid) => (pid === 1111 ? (fs.writeFileSync(s.file, live), false) : true) });
+  assert.throws(() => lock.acquire('x'), (err) => err instanceof LockBusyError && err.holder.pid === 2222);
+  assert.equal(fs.readFileSync(s.file, 'utf8'), live);
+  s.clean();
+});
+
+test('a lock that cannot be read counts as held; a disk that refuses the write says so, not "busy"', (t) => {
+  const l = leftLock();
+  const failing = (name, code) => t.mock.method(fs, name, () => { throw Object.assign(new Error(code), { code }); });
+  const read = failing('readFileSync', 'EBUSY');
+  assert.equal(l.lock().holder().purpose, 'starting');
+  assert.throws(() => l.lock().acquire('x'), LockBusyError);
+  read.mock.restore();
+  fs.rmSync(l.file);
+  const link = failing('linkSync', 'EPERM');
+  assert.throws(() => l.lock().acquire('x'), { code: 'EPERM' });
+  link.mock.restore();
+  l.clean();
+});
+
+test('something else under the name of the lock (no pid in it): not a lock, cleared once it is old', () => {
+  for (const text of ['{}', 'null', '{"pid":"12"}', '[]']) {
+    const t = leftLock();
+    fs.writeFileSync(t.file, text);
+    const lock = t.lock({ now: () => Date.now() + 60_000 });
+    assert.equal(lock.holder(), null, text);
+    lock.acquire('x').release();
+    t.clean();
+  }
+});
