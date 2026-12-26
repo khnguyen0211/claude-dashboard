@@ -155,6 +155,7 @@ const RENAMES: Readonly<Record<string, string>> = {
 test('a file that replaces another one is flushed to the disk first', () => {
   const renaming = APP.filter((f) => /\bfs\.(?:promises\.)?rename(?:Sync)?\(/.test(withoutComments(f.text))).map((f) => f.path);
   assert.deepEqual(renaming.sort(), Object.keys(RENAMES).sort());
+  assert.match(APP.find((f) => f.path.endsWith('/json-file.ts'))?.text ?? '', /fs\.fsyncSync\(/, 'the one that flushes does');
 });
 
 test('what the tests nobody runs every day import exists (real Claude, performance, evals)', () => {
