@@ -1,12 +1,12 @@
 // "These checks were green on exactly this code" (plan 19): a hash of the code the checks look at, written when they pass.
 // The Stop hook compares it, so it sees every way a file can change (an editor tool, a shell command, a generator) and does
 // not run again what already passed.
-//   node scripts/check-stamp.mjs write fast|ui
+//   node scripts/checks/check-stamp.mjs write fast|ui
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
 /** What each check depends on. */
 const LOOKS_AT = {
   fast: ['src', 'web', 'test', 'scripts', 'dashboard', 'public', 'landing', 'docs', 'plans', '.claude', 'database', 'server.js', 'package.json', 'AGENTS.md', 'CLAUDE.md', 'README.md', '.dependency-cruiser.cjs', 'eslint.config.js', 'tsconfig.json'],

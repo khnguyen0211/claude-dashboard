@@ -20,7 +20,7 @@ const at = (body) => new RegExp(AT_CMD + body, 'i');
 
 /** Commands that start this app's server or CLI against whatever home the environment points at. */
 const SERVER_LAUNCH = [
-  at(NODE + String.raw`(?:server\.js|scripts[\\/]dev\.mjs)\b`),
+  at(NODE + String.raw`(?:server\.js|scripts[\\/](?:build[\\/])?dev\.mjs)\b`),
   at(String.raw`npm(?:\.cmd)?\s+(?:start|run\s+(?:start|dev))\b`),
 ];
 const CLI_LAUNCH = [

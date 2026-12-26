@@ -1,11 +1,11 @@
-# Publishes the landing page (plans/17-landing-page.md) to GitHub Pages: https://khnguyen0211.github.io/claude-dashboard/
+# Publishes the landing page to GitHub Pages: https://khnguyen0211.github.io/claude-dashboard/
 # Once, by the owner: Settings > Pages > Source: GitHub Actions.
 name: Landing page
 
 on:
   push:
     branches: [develop]
-    paths: ['landing/**', 'web/**', 'public/**', 'scripts/build-landing.mjs', 'src/interfaces/http/appearance-html.ts', 'package-lock.json', '.github/workflows/landing.yml']
+    paths: ['landing/**', 'web/**', 'public/**', 'scripts/build/build-landing.mjs', 'src/interfaces/http/appearance-html.ts', 'package-lock.json', '.github/workflows/landing.yml']
   workflow_dispatch:
 
 permissions:

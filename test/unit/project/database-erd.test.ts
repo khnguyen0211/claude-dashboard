@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ERD_SQL_FILE, renderErdSql } from '../../../scripts/write-erd-sql.mjs';
+import { ERD_SQL_FILE, renderErdSql } from '../../../scripts/build/write-erd-sql.mjs';
 import { MIGRATIONS } from '../../../src/infrastructure/persistence/sqlite/migrations.ts';
 import { SqliteDatabase } from '../../../src/infrastructure/persistence/sqlite/sqlite-database.ts';
 

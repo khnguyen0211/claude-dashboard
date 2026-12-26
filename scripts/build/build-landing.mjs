@@ -1,13 +1,13 @@
 // Builds the landing page (plan 17) into landing/dist/, the folder GitHub Pages serves (.github/workflows/landing.yml):
 //   index.html (English), vi/index.html (Vietnamese), assets/ (scripts, one stylesheet, fonts, pictures)
-//   node scripts/build-landing.mjs     then open landing/dist/index.html: every address is relative, no server needed
+//   node scripts/build/build-landing.mjs     then open landing/dist/index.html: every address is relative, no server needed
 // The words are in landing/page.html and landing/sections/, both languages side by side as on every page of the app.
 import fs from 'node:fs';
 import path from 'node:path';
 import * as esbuild from 'esbuild';
-import { applyAppearance } from '../src/interfaces/http/appearance-html.ts';
+import { applyAppearance } from '../../src/interfaces/http/appearance-html.ts';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const FROM = path.join(ROOT, 'landing');
 const PUBLIC = path.join(ROOT, 'public');
 /** The app's own styles first (colours, keys, limit bars), then the page's, in reading order. */

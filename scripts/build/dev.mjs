@@ -6,7 +6,7 @@ import path from 'node:path';
 import * as esbuild from 'esbuild';
 import { BUILDS } from './build-web.mjs';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
 
 const contexts = await Promise.all(BUILDS.map((options) => esbuild.context({ ...options, logLevel: 'info' })));
 await Promise.all(contexts.map((ctx) => ctx.watch())); // first builds finish before the server serves anything

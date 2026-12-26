@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildLanding } from '../../../scripts/build-landing.mjs';
+import { buildLanding } from '../../../scripts/build/build-landing.mjs';
 
 const PAGES = ['index.html', 'vi/index.html'];
 const SITE = 'https://khnguyen0211.github.io/claude-dashboard/';

@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { writeStamp } from './check-stamp.mjs';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const CHECKS = ['typecheck', 'lint', 'format:check', 'depcruise', 'test'];
 const TAIL_LINES = 60;
 

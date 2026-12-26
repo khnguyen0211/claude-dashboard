@@ -1,12 +1,12 @@
 // Bundles the browser code in web/ (TypeScript + Lit) with esbuild (plan 02 D2): the managed pages into
 // dashboard/dist/ (served under /manage/, session only), the home page into public/dist/ (public).
-//   node scripts/build-web.mjs           one build (npm start / test:ui run it first)
-//   node scripts/build-web.mjs --watch   rebuild on every change (npm run dev)
+//   node scripts/build/build-web.mjs           one build (npm start / test:ui run it first)
+//   node scripts/build/build-web.mjs --watch   rebuild on every change (npm run dev)
 // dashboard/dist/ and public/dist/ are generated: never edit them, never commit them.
 import path from 'node:path';
 import * as esbuild from 'esbuild';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
 
 /** @type {import('esbuild').BuildOptions} */
 const COMMON = {

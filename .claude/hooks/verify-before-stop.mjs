@@ -1,12 +1,12 @@
 // Stop hook (registered in `.claude/settings.json`): Definition of Done made deterministic. When the code is not the one the
 // checks last passed on, run `npm run check:fast`; red = the turn is handed back to the AGENT, with the failure. It never
 // waits for a person and never hands back twice (`stop_hook_active`): the owner is often away (26/12/2026).
-// Whether code changed is asked of the files themselves (scripts/check-stamp.mjs), so an edit made by a shell command counts
+// Whether code changed is asked of the files themselves (scripts/checks/check-stamp.mjs), so an edit made by a shell command counts
 // too. UI tests take minutes, so they are not run here: changed pages without a green UI run are only said, once.
 // Anything unexpected (unreadable input, no git, a timeout) lets the agent stop.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import { isGreen } from '../../scripts/check-stamp.mjs';
+import { isGreen } from '../../scripts/checks/check-stamp.mjs';
 import { failureTail, mayHaveChangedCode } from './stop-check-rules.mjs';
 
 const handBack = (reason) => process.stdout.write(JSON.stringify({ decision: 'block', reason }));

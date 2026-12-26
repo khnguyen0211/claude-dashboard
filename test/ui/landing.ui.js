@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { buildLanding } from '../../scripts/build-landing.mjs';
+import { buildLanding } from '../../scripts/build/build-landing.mjs';
 import { auditLayout } from './support/layout-audit.js';
 import { WIDTHS, launchBrowser, openPage } from './support/ui-browser.js';
 

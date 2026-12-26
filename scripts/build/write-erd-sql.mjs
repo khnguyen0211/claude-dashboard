@@ -5,9 +5,9 @@
 // The live database stays in <data>/app.db (%LOCALAPPDATA%\claude-account-dashboard), never in the repo.
 import fs from 'node:fs';
 import path from 'node:path';
-import { MIGRATIONS } from '../src/infrastructure/persistence/sqlite/migrations.ts';
+import { MIGRATIONS } from '../../src/infrastructure/persistence/sqlite/migrations.ts';
 
-export const ERD_SQL_FILE = path.join(import.meta.dirname, '..', 'database', 'erd.sql');
+export const ERD_SQL_FILE = path.join(import.meta.dirname, '..', '..', 'database', 'erd.sql');
 
 export function renderErdSql(migrations = MIGRATIONS) {
   const header = [

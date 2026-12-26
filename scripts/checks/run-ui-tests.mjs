@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { writeStamp } from './check-stamp.mjs';
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const DIR = path.join(ROOT, 'test', 'ui');
 const TIMES = path.join(ROOT, 'test-output', '.ui-test-times.json');
 const UNKNOWN_MS = 60_000;

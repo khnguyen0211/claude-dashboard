@@ -33,6 +33,7 @@ test('rule 8: running the server or claude-switch by hand without a sandbox is d
     'npm start',
     'npm run dev',
     'node scripts/dev.mjs',
+    'node scripts/build/dev.mjs',
     'node scripts/claude-switch.mjs doctor',
     'node scripts\\claude-switch.mjs list',
     'cd claude-account-dashboard && npm start',

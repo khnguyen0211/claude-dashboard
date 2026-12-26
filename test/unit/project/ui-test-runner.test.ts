@@ -1,4 +1,4 @@
-// The runner of the UI tests (scripts/run-ui-tests.mjs, plan 19 UIRUN): which files a change can affect, and in which order they go.
+// The runner of the UI tests (scripts/checks/run-ui-tests.mjs, plan 19 UIRUN): which files a change can affect, and in which order they go.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -8,7 +8,7 @@ type Runner = {
   affectedTests: (changed: readonly string[], tests: readonly string[]) => string[];
   inOrder: (tests: readonly string[], times: Readonly<Record<string, number>>) => string[];
 };
-const file = path.resolve(import.meta.dirname, '..', '..', '..', 'scripts', 'run-ui-tests.mjs');
+const file = path.resolve(import.meta.dirname, '..', '..', '..', 'scripts', 'checks', 'run-ui-tests.mjs');
 const { affectedTests, inOrder } = (await import(pathToFileURL(file).href)) as Runner;
 
 const TESTS = ['accounts.ui.js', 'home.ui.js', 'landing.ui.js', 'scenery.ui.js', 'scenery-music.ui.js'];
