@@ -9,8 +9,8 @@ import {
   rowMeta,
   rowTime,
   sourceLabel,
-} from '../../../web/project-detail/conversations/conversation-row-view.ts';
-import { DEFAULT_TAB, searchWithTab, tabFromSearch } from '../../../web/project-detail/page-tabs.ts';
+} from '../../../web/project/conversations/conversation-row-view.ts';
+import { DEFAULT_TAB, searchWithTab, tabFromSearch } from '../../../web/project/page-tabs.ts';
 
 const NOW = new Date(2026, 9, 20, 15, 0); // Tue 20/10/2026 15:00 local
 const at = (day: number, h: number, m = 0) => new Date(2026, 9, day, h, m).toISOString();

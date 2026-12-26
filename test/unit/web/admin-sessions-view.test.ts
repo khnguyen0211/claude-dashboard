@@ -12,7 +12,7 @@ import {
   sessionGroups,
   type ProjectSessions,
   type SessionGroup,
-} from '../../../web/admin/sessions-view.ts';
+} from '../../../web/manage/sessions-view.ts';
 import type { ConversationView } from '../../../src/application/conversations/conversation-view.ts';
 import type { ProjectView } from '../../../src/application/projects/project-queries.ts';
 

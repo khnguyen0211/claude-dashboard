@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ProjectEntryView } from '../../../src/application/projects/browse-project.ts';
-import { crumbs, defaultFile, formatSize, treeRows, type DirLoad } from '../../../web/project-detail/tree-rows.ts';
+import { crumbs, defaultFile, formatSize, treeRows, type DirLoad } from '../../../web/project/tree-rows.ts';
 
 const dir = (name: string): ProjectEntryView => ({ name, kind: 'dir', size: null, modifiedAt: '2026-10-20T00:00:00Z', ai: null });
 const file = (name: string, size = 10): ProjectEntryView => ({ name, kind: 'file', size, modifiedAt: '2026-10-20T00:00:00Z', ai: null });

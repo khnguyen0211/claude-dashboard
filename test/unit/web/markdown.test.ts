@@ -2,9 +2,9 @@
 // broken syntax staying text, HTML staying text, only safe links; the cache returns the same tree and stays bounded.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseBlocks } from '../../../web/project-detail/conversations/markdown/markdown-blocks.ts';
-import { MarkdownCache } from '../../../web/project-detail/conversations/markdown/markdown-cache.ts';
-import { parseInline } from '../../../web/project-detail/conversations/markdown/markdown-inline.ts';
+import { parseBlocks } from '../../../web/project/conversations/markdown/markdown-blocks.ts';
+import { MarkdownCache } from '../../../web/project/conversations/markdown/markdown-cache.ts';
+import { parseInline } from '../../../web/project/conversations/markdown/markdown-inline.ts';
 
 const t = (text: string) => ({ kind: 'text', text });
 

@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="/manage/styles/conversations.css">
   <!-- Light / dark and the folded menu before the first paint (plan 08, 11); the server already put the language and data-mode on <html> -->
   <script src="/dist/appearance-boot.js"></script>
-  <!-- Built from web/admin/ by `npm run build`. blocking=render: the menu is there at the first paint, so changing page never flashes -->
+  <!-- Built from web/manage/ by `npm run build`. blocking=render: the menu is there at the first paint, so changing page never flashes -->
   <script type="module" src="/manage/dist/admin-project.js" blocking="render"></script>
 </head>
 <body data-page="project">
@@ -35,7 +35,7 @@
       <button id="lock" class="icon-btn" type="button" title="{{Lock and go to the homepage|Khoá và về trang chủ}}" aria-label="{{Lock|Khoá}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></button>
     </header>
     <main class="ad-main">
-      <!-- web/project-detail/ -->
+      <!-- web/project/ -->
       <div class="pd-work">
         <aside class="pd-side ad-panel" data-in style="--i:0">
           <project-side-head></project-side-head>

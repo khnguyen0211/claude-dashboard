@@ -1,7 +1,7 @@
-// The app's own sea and lighthouse (web/admin/scene/lighthouse-shader.ts) for the landing page (plan 17): the same shader with a camera
+// The app's own sea and lighthouse (web/scene/lighthouse-shader.ts) for the landing page (plan 17): the same shader with a camera
 // that can stand anywhere, a moon with a face and a lantern that holds from near. Nothing is copied: each change replaces one
 // known piece, and a piece that is no longer there throws (test/unit/web/landing-scene.test.ts), never a wrong picture.
-import { LIGHTHOUSE_SHADER } from '../../admin/scene/lighthouse-shader.ts';
+import { LIGHTHOUSE_SHADER } from '../../scene/lighthouse-shader.ts';
 
 type Change = readonly [from: string, to: string];
 

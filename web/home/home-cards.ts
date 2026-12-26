@@ -3,17 +3,17 @@
 import { html, nothing, type TemplateResult } from 'lit';
 import type { AccountView } from '../shared/api-types.ts';
 import { tr } from '../shared/i18n.ts';
-import { badgeOf, can, displayName, subtitle } from '../dashboard/account-row-view.ts';
-import type { AccountRowContext } from '../dashboard/components/account-row-context.ts';
-import { commandButton } from '../dashboard/components/command-button.ts';
-import { mainLimits } from '../dashboard/components/limit-views.ts';
-import { staleKey } from '../dashboard/dashboard-store.ts';
-import { conversationLabel } from '../project-detail/conversations/conversation-row-view.ts';
-import { icon, type IconName } from '../admin/admin-icons.ts';
-import { PAGES, accountUrl, sessionUrl } from '../admin/admin-urls.ts';
-import { mainAction } from '../admin/components/account-table.ts';
-import { limitBar, limitBlocks, limitPercent } from '../admin/components/limit-parts.ts';
-import { sessionTime, type SessionRow } from '../admin/sessions-view.ts';
+import { badgeOf, can, displayName, subtitle } from '../accounts/account-row-view.ts';
+import type { AccountRowContext } from '../accounts/components/account-row-context.ts';
+import { commandButton } from '../accounts/components/command-button.ts';
+import { mainLimits } from '../accounts/components/limit-views.ts';
+import { staleKey } from '../accounts/dashboard-store.ts';
+import { conversationLabel } from '../project/conversations/conversation-row-view.ts';
+import { icon, type IconName } from '../manage/admin-icons.ts';
+import { PAGES, accountUrl, sessionUrl } from '../manage/admin-urls.ts';
+import { mainAction } from '../manage/components/account-table.ts';
+import { limitBar, limitBlocks, limitPercent } from '../manage/components/limit-parts.ts';
+import { sessionTime, type SessionRow } from '../manage/sessions-view.ts';
 
 export interface HomeApp {
   readonly id: string;

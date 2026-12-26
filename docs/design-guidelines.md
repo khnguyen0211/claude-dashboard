@@ -34,7 +34,7 @@ Khi thiết kế mới, làm mockup trước, chủ dự án duyệt rồi mới
 - **Sáng / tối chỉ đọc `:root[data-theme="dark"]`**, không bao giờ `@media (prefers-color-scheme)` (nó bỏ qua lựa chọn của chủ máy).
 - **Custom property chỉ được giải ở chỗ nó được khai báo**: biến dẫn xuất phải khai báo ngay trên phần tử có biến gốc, nếu không nó rỗng mà
   không luật layout nào báo.
-- **Icon**: SVG nét, `stroke="currentColor"` (`web/admin/admin-icons.ts`). Icon của app là **một file** `public/icons/app.svg` ("Pixel", quyết định 77), chỉ hiện ở
+- **Icon**: SVG nét, `stroke="currentColor"` (`web/manage/admin-icons.ts`). Icon của app là **một file** `public/icons/app.svg` ("Pixel", quyết định 77), chỉ hiện ở
   16 / 32 / 48 px; tự vẽ, không dùng logo Claude chính thức (quy định thương hiệu Anthropic).
 
 ### 3.1 "Hải đăng" (plan 11, 12)
@@ -49,7 +49,7 @@ Khi thiết kế mới, làm mockup trước, chủ dự án duyệt rồi mới
 - **Màu** (gốc, khi không chọn cảnh nào; mùa / lễ thay sắc độ của các token này, quyết định 83, `web/scenery/colours/`: code chỉ dùng token, không viết mã màu): xanh biển = giao diện, đỏ tín hiệu = hải đăng và chỗ đang đứng (`--acc2`), vàng đèn = ánh sáng (nút chính ở Tối, phím mở khoá). Sáng = trời sớm trong;
   Tối = biển đêm đậm màu, không xám. Token: `public/styles/tokens.css`; nút, ô nhập, popup, hạn mức,
   khung cảnh: `public/styles/` (dùng chung với trang chủ); khung và từng trang: `dashboard/styles/`. Chữ: Be Vietnam Pro, JetBrains Mono.
-- **Cảnh** (`web/admin/scene/`): một shader, biên dịch nền; trong lúc đợi hoặc không có WebGL thì hiện bức vẽ lần trước hoặc trời và biển bằng CSS **cùng màu với cảnh** (`first-picture.ts`),
+- **Cảnh** (`web/scene/`): một shader, biên dịch nền; trong lúc đợi hoặc không có WebGL thì hiện bức vẽ lần trước hoặc trời và biển bằng CSS **cùng màu với cảnh** (`first-picture.ts`),
   không bao giờ một màu khác. **Không vật nào bị mép khung cắt dở** (chóp hải đăng, trăng, bờ đảo) ở mọi khổ: `test/unit/web/lighthouse-frame.test.ts` tính từ chính hình trong shader; đổi camera thì tăng số trong `first-picture.ts`. Lúc nghỉ chỉ vẽ lại nước (~5 ms một khung ở 1920×1080 trên Iris Xe). Mỗi hàm nặng chỉ gọi một chỗ (trình biên dịch D3D chép
   mọi lời gọi: từng làm hình đầu tiên đợi hơn 10 giây). Màu theo giờ là bảng thuần có test (`lighthouse-palette.ts`).
 - **Hai ngôn ngữ**: chữ Việt thường dài hơn chữ Anh, bố cục phải đứng được với cả hai (`test/ui/english.ui.js` chạy lại mọi trang bằng tiếng Anh).

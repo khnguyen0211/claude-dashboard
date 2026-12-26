@@ -1,6 +1,6 @@
 // Puts the scenery's colours on the page (plan 13 §4): one stylesheet of its own after tokens.css, holding both light and dark, so that the
 // page's own switch keeps working. Before the first paint from appearance-boot.ts; then whenever the choice or the day changes, and
-// then the old colours turn into the new ones while the scene does the same (web/admin/scene/lighthouse-scene.ts).
+// then the old colours turn into the new ones while the scene does the same (web/scene/lighthouse-scene.ts).
 import { currentScenery, SCENERY_ATTRIBUTE } from '../current.ts';
 import type { Scenery } from '../scenery.ts';
 import { pageColours, plainColours, type Tokens } from './page-colours.ts';

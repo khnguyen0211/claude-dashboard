@@ -1,5 +1,5 @@
 // The contract of a scenery (plan 13): everything a season or a festival says about itself. A pack (packs/*.ts) is only data of this shape;
-// the scene (web/admin/scene/), the weather in front of it (weather/), the key in the bar and the server know no pack by name.
+// the scene (web/scene/), the weather in front of it (weather/), the key in the bar and the server know no pack by name.
 // A new one = a file in packs/ + its line in registry.ts. Nothing here touches the page or its CSS.
 
 /** How one falling piece is drawn: sprites/sprites.ts. */

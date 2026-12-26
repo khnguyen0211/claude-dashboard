@@ -1,4 +1,4 @@
-/* The Usage page (plans 11, 12; web/admin/pages/usage-page.ts) — totals, 14 days as bars, four small tables. */
+/* The Usage page (plans 11, 12; web/manage/pages/usage-page.ts) — totals, 14 days as bars, four small tables. */
 .tot { flex-direction: row; gap: 40px; padding-bottom: 22px; border-bottom: 1px solid var(--line); } .tot > div { flex: 1; display: grid; justify-items: start; gap: 2px; min-width: 0; } .num { font: 500 34px/1.2 var(--f); letter-spacing: -.02em; } .num.is-none { color: var(--mut); }
 .ch .pb { height: clamp(210px, 28vh, 340px); flex: none; padding-top: 10px; }
 .dbars { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 12px; height: 100%; border-radius: var(--rb); } .dbars > div { display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; text-align: center; white-space: nowrap; }

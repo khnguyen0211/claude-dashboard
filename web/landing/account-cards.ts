@@ -1,8 +1,8 @@
 // The two cards under the opening (plan 17), as on the app's home page: the account in use and the others. "Use" hands the machine over,
 // here among sample accounts; the page's scene answers to it.
 import { html, render, type TemplateResult } from 'lit';
-import { icon } from '../admin/admin-icons.ts';
-import { limitBar, limitBlock, limitPercent } from '../admin/components/limit-parts.ts';
+import { icon } from '../manage/admin-icons.ts';
+import { limitBar, limitBlock, limitPercent } from '../manage/components/limit-parts.ts';
 import { tr } from '../shared/i18n.ts';
 import { SAMPLE_ACCOUNTS, type SampleAccount } from './sample-accounts.ts';
 

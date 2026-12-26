@@ -110,10 +110,10 @@ Không chỗ nào đoán "conversation mới nhất" (quyết định 53): chưa
 - TypeScript, esbuild đóng gói: các trang quản lý → `dashboard/dist/` (cần session), trang chủ → `public/dist/`.
 - Mọi trang: Lit light DOM, Store quan sát được, nút theo `allowedActions`.
   `<quick-launcher>` (Ctrl K) ở `web/shared/` dùng chung cho mọi trang quản lý. Trang của một project
-  (`web/project-detail/`, mockup v4): tab Conversations / Source / Harness trong URL, một store của trang. Source đọc thư mục qua `BrowseProject` → port `ProjectFiles`; luật
+  (`web/project/`, mockup v4): tab Conversations / Source / Harness trong URL, một store của trang. Source đọc thư mục qua `BrowseProject` → port `ProjectFiles`; luật
   lọc ở domain (`EntryFilter`), danh sách là dữ liệu (`excluded-entries.json`); Harness dựng từ cùng dữ liệu cây
   (`ClaudeSetup`); Conversations đọc `/api/projects/:id/conversations`.
-- Account (`web/dashboard/`): `Store` (`web/dashboard/dashboard-store.ts`), `ApiClient` mỗi endpoint một method có kiểu, `ActionRegistry`
+- Account (`web/accounts/`): `Store` (`web/accounts/dashboard-store.ts`), `ApiClient` mỗi endpoint một method có kiểu, `ActionRegistry`
   (nút → lệnh → hành động policy), dữ liệu nạp ở `dashboard-data.ts`, số liệu lần trước ở `last-known-figures.ts`.
 - Dùng chung mọi trang (`web/shared/`): API client, store, định dạng, lời chào, ngôn ngữ, sáng / tối, passkey. CSS: `public/styles/` (mọi
   trang) và `dashboard/styles/` (trang quản lý).
@@ -129,9 +129,9 @@ Không chỗ nào đoán "conversation mới nhất" (quyết định 53): chưa
   (cùng module với các trang quản lý). CSS dùng chung với trang chủ nằm ở `public/styles/` vì `/manage/` cần phiên.
 - **Cảnh theo mùa / lễ** (plan 13): `web/scenery/`. Gói (`packs/`, chỉ dữ liệu) → danh sách (`registry.ts`) → máy chạy (`weather/`, `sprites/`, cảnh hải đăng). Cài đặt `scenery` = mã gói, server không biết
   có gói nào; ai hiển thị thì theo dõi `<html data-scenery>` nên đổi cảnh không tải lại trang.
-- **Trang quản lý** (`dashboard/`, code `web/admin/`): một entry và **một document** cho 4 trang (`main.ts`; `page-host.ts` đổi trang tại chỗ bằng `history.pushState`,
-  giữ component đã mở; quyết định 76), một cho trang project (`project-page.ts` bọc `web/project-detail/wire-project-detail.ts`). Lệnh + popup account nối ở
-  `web/dashboard/account-actions-wiring.ts`, dùng chung với trang chủ. `tab-memory.ts` giữ danh sách trong `sessionStorage` khi sang document khác
+- **Trang quản lý** (`dashboard/`, code `web/manage/`): một entry và **một document** cho 4 trang (`main.ts`; `page-host.ts` đổi trang tại chỗ bằng `history.pushState`,
+  giữ component đã mở; quyết định 76), một cho trang project (`project-page.ts` bọc `web/project/wire-project-detail.ts`). Lệnh + popup account nối ở
+  `web/accounts/account-actions-wiring.ts`, dùng chung với trang chủ. `tab-memory.ts` giữ danh sách trong `sessionStorage` khi sang document khác
   (xoá khi khoá / hết phiên) để không nháy khung trống.
 - **Memory dùng chung** còn use case, API `/api/memory-shares/*` và test, **không còn màn hình** (quyết định 79).
 - **Chọn account khi mở** (`web/launching/launch-dialog.ts`, luật thuần `web/launching/launch-view.ts`): mọi chỗ mở terminal của project gọi `pick()` trước rồi mới gọi API.

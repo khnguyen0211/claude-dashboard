@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { progressLabel } from '../../../web/shared/account-format.ts';
-import { contributorsInfo, groupLabel, periodLabel, periodTotals } from '../../../web/dashboard/usage-contributors-view.ts';
+import { contributorsInfo, groupLabel, periodLabel, periodTotals } from '../../../web/accounts/usage-contributors-view.ts';
 
 test('window progress: hours and minutes, day of the week window, nothing when not reported', () => {
   assert.equal(progressLabel({ unit: 'minute', elapsed: 11, total: 300 }), 'đã qua 0h11 / 5h');

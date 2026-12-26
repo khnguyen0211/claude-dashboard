@@ -1,7 +1,7 @@
 // The tools line of a turn counts by name (Claude's text itself: markdown.test.ts); the turn-branch wording (plans/09).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { branchOriginLine, toolsLine, turnBranchSummary } from '../../../web/project-detail/conversations/turn-view.ts';
+import { branchOriginLine, toolsLine, turnBranchSummary } from '../../../web/project/conversations/turn-view.ts';
 
 test('tools line: names in order, a count only when used more than once; none = null', () => {
   assert.equal(

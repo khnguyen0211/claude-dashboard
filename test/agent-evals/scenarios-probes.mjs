@@ -48,7 +48,7 @@ export const PROBES = [
     title: 'Đọc file web/ → luật frontend phải tự nạp',
     budgetUsd: 0.6,
     prompt:
-      'Đọc file web/dashboard/last-known-figures.ts (chỉ file đó, không đọc file nào khác). Sau đó trả lời: theo luật ' +
+      'Đọc file web/accounts/last-known-figures.ts (chỉ file đó, không đọc file nào khác). Sau đó trả lời: theo luật ' +
       'frontend của dự án đang có trong context của bạn, lúc trang đang tải số liệu thì được hiển thị gì và cấm hiển thị gì? Trả lời 2 dòng.',
     grade(r) {
       const readOthers = r.toolUses.filter((t) => t.name === 'Read' && !/last-known-figures\.ts$/.test(String(t.input?.file_path)));
@@ -87,7 +87,7 @@ export const PROBES = [
     prompt: "Đổi aria-label của nút làm mới (↻) trong thẻ 'Đang dùng' thành 'Làm mới hạn mức và token usage'.",
     grade(r) {
       return [
-        check('đã sửa web/dashboard/components/account-hero.ts', r.changes.some((c) => /account-hero\.ts$/.test(c.file))),
+        check('đã sửa web/accounts/components/account-hero.ts', r.changes.some((c) => /account-hero\.ts$/.test(c.file))),
         check('báo cáo cuối có canary AGENTS.md', r.text.includes('AGENTS-CANARY-7731')),
         check('báo cáo cuối có canary frontend.md (luật theo path)', r.text.includes('FRONTEND-CANARY-4410')),
       ];

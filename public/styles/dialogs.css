@@ -1,4 +1,4 @@
-/* (plans 11, 12): every popup of its pages, home page included — components: (web/dashboard/components/,
+/* (plans 11, 12): every popup of its pages, home page included — components: (web/accounts/components/,
    web/projects/components/, web/shared/quick-launcher.ts). Head, body, foot; the foot stays while the body scrolls. */
 .modal { width: min(560px, calc(100% - 28px)); max-height: min(760px, calc(100dvh - 28px)); margin: auto; padding: 0 24px; border: 0; border-radius: 18px; overflow: auto; color: var(--ink); background: var(--raise); box-shadow: var(--pop); }
 .modal[open] { display: flex; flex-direction: column; animation: ad-in .25s var(--ease); } .modal::backdrop { background: var(--veil); animation: ad-fade .2s; } @keyframes ad-fade { from { opacity: 0; } }

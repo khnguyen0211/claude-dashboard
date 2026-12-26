@@ -3,8 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { assertSettingValue } from '../../../src/domain/settings/app-settings.ts';
-import { brightness, skyAt } from '../../../web/admin/scene/lighthouse-palette.ts';
-import { fullLook, lookUniforms, mixLooks, scenerySky } from '../../../web/admin/scene/scenery-look.ts';
+import { brightness, skyAt } from '../../../web/scene/lighthouse-palette.ts';
+import { fullLook, lookUniforms, mixLooks, scenerySky } from '../../../web/scene/scenery-look.ts';
 import { betweenDays, inLunarMonth } from '../../../web/scenery/dates.ts';
 import { AUTO, FESTIVALS, OFF, SEASONS, isSceneryChoice, sceneryOf } from '../../../web/scenery/registry.ts';
 import type { Scenery } from '../../../web/scenery/scenery.ts';

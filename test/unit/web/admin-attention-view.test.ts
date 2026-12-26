@@ -1,7 +1,7 @@
 // Plan 11 row 5: what "Cần chú ý" lists, from the API's states and Claude's figures only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { attentionItems } from '../../../web/admin/attention-view.ts';
+import { attentionItems } from '../../../web/manage/attention-view.ts';
 import type { UsageLimit, UsageLimitsReport } from '../../../src/application/ports/usage-sources.ts';
 
 const NOW = new Date(2026, 11, 25, 10, 0);

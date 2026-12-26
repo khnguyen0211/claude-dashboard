@@ -2,7 +2,7 @@
 // the tower and the island are whole in every picture that shows them whole, the moon is never cut, and the clock tells the chapter's time.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fullLook } from '../../../web/admin/scene/scenery-look.ts';
+import { fullLook } from '../../../web/scene/scenery-look.ts';
 import { CLOSE, NIGHT, OPENING, SEASON, clockOf } from '../../../web/landing/scene/stands.ts';
 import { WATCH_SHADER, withChanges } from '../../../web/landing/scene/watch-shader.ts';
 import { cameraOf, horizonOf, placeInFrame, watchUniforms, type Room } from '../../../web/landing/scene/watch-uniforms.ts';

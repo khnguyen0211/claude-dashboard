@@ -58,8 +58,8 @@ export const CLAUDE_CODE_VOCABULARY = [
 
 /** Reviewed exceptions: [file, word, why]. Each one is a deliberate choice, never a way to get green. */
 const EXCEPTIONS: ReadonlyArray<readonly [string, string, string]> = [
-  ['web/dashboard/components/project-memory-dialog.ts', 'autoMemoryDirectory', 'tells the owner which documented setting is written'],
-  ['web/dashboard/components/switch-account-dialog.ts', '--continue', 'tells the owner the documented command that reopens a conversation'],
+  ['web/accounts/components/project-memory-dialog.ts', 'autoMemoryDirectory', 'tells the owner which documented setting is written'],
+  ['web/accounts/components/switch-account-dialog.ts', '--continue', 'tells the owner the documented command that reopens a conversation'],
 ];
 
 function walk(dir: string): string[] {

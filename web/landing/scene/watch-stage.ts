@@ -1,10 +1,10 @@
 // One WebGL context for all framed pictures of the landing page (plan 17): a hidden canvas draws for whichever frames are on screen and the
 // result is copied into them. A frame that moves is drawn whole with fewer pixels; at rest it is drawn once with many, then only its water,
-// about 30 times a second (as web/admin/scene/shader-canvas.ts does for the one picture of the app). Hidden tab or less motion: nothing
+// about 30 times a second (as web/scene/shader-canvas.ts does for the one picture of the app). Hidden tab or less motion: nothing
 // runs. No WebGL, or a refused shader: the pictures of the page's CSS stay.
-import { Layer, Program, useTriangle } from '../../admin/scene/gl-parts.ts';
-import { seaDrift } from '../../admin/scene/sea-drift.ts';
-import { fit, isSoftware, screenScale, type Size } from '../../admin/scene/shader-canvas.ts';
+import { Layer, Program, useTriangle } from '../../scene/gl-parts.ts';
+import { seaDrift } from '../../scene/sea-drift.ts';
+import { fit, isSoftware, screenScale, type Size } from '../../scene/shader-canvas.ts';
 import type { Theme } from '../../shared/appearance-modes.ts';
 import type { Stand } from './stands.ts';
 import { WatchFrame } from './watch-frame.ts';

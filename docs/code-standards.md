@@ -57,7 +57,7 @@ Thêm:
 - **Thao tác mới trên account:** `AccountAction` + dòng trong `ALLOWED`
   (`src/domain/account/account-policy.ts`) → use case trong `src/application/accounts/` gọi `assertAllowed`
   → đăng ký ở `src/composition/app-services.ts` → route → method trong `web/shared/api-client.ts` →
-  `register(...)` trong `web/dashboard/account-commands.ts` (nút tự ẩn/hiện theo `allowedActions`).
+  `register(...)` trong `web/accounts/account-commands.ts` (nút tự ẩn/hiện theo `allowedActions`).
 - **Thao tác nguy hiểm mới:** use case nhận `StepUpVerifier`, gọi `stepUp.verify(assertion,
   stepUpPurpose(action, id))` **sau** các kiểm tra có thể từ chối; thêm tên vào `STEP_UP_ACTIONS`
   (`src/domain/shared/step-up-purpose.ts`); giao diện dùng `confirmWithPasskey` (`web/shared/passkey-step-up.ts`).
@@ -67,7 +67,7 @@ Thêm:
   bước cũ) → `npm run db:erd` (sinh lại `database/erd.sql`) → mô tả bảng/cột/khoá ngoại trong khối `#schema` của
   `database/erd.html` ✔ (`test/unit/project/database-erd.test.ts` đỏ nếu quên). Adapter `Sqlite*` mới chỉ dùng `SqliteDatabase`.
 - **Phản ứng khi có chuyện với account:** subscriber trên `EventBus`, không sửa use case.
-- **Chỉ số usage mới:** `src/domain/usage/usage-summary.ts` + test → render ở `web/admin/pages/usage-page.ts`.
+- **Chỉ số usage mới:** `src/domain/usage/usage-summary.ts` + test → render ở `web/manage/pages/usage-page.ts`.
 - **Hiểu biết mới về Claude Code:** chỉ trong `src/infrastructure/claude-code/`, ghi version đã kiểm, đổi sang khái niệm của dashboard;
   theo đúng 2 tiêu chí và quy trình của `docs/claude-code-integration.md` (từ vựng mới thêm vào `test/unit/project/claude-code-boundary.test.ts`).
 - **Mỗi feature:** plan có ma trận hành vi ↔ test, dùng đúng mẫu của từng việc, tự review trước khi báo xong: `docs/feature-workflow.md`.

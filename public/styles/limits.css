@@ -1,6 +1,6 @@
 /* (plan 12): the figures and the picture its pages share with the home page — a limit as a bar, a percent or a block
-   (web/admin/components/limit-parts.ts), the marks of an account and a conversation, and the lighthouse's frame
-   (web/admin/scene/lighthouse-scene.ts). */
+   (web/manage/components/limit-parts.ts), the marks of an account and a conversation, and the lighthouse's frame
+   (web/scene/lighthouse-scene.ts). */
 .mtr { display: block; height: var(--bh, 6px); border-radius: 9px; background: var(--track); overflow: hidden; } .mtr i { display: block; height: 100%; border-radius: inherit; background: var(--c2); transition: width .8s var(--ease); animation: ad-wide 1s .16s var(--ease) backwards; } @keyframes ad-wide { from { width: 0; } }
 :is(.use, .now) .mtr i { background: var(--data); } .mtr.lv-warn i { background: var(--warn); } .mtr.lv-critical i { background: var(--bad); }
 .pc { font-weight: 600; } .pc.lv-warn { color: var(--warn); } .pc.lv-critical { color: var(--bad); } .pc.is-none { color: var(--mut); font-weight: 400; }
@@ -15,6 +15,6 @@
 .ad-mark { display: block; width: 32px; height: 32px; flex: none; }
 [data-in] { animation: ad-in .4s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 60ms); } @keyframes ad-in { from { opacity: 0; transform: translateY(10px); } }
 
-/* ---- The lighthouse; until it is drawn, and without WebGL: the background web/admin/scene/first-picture.ts gives it ---- */
+/* ---- The lighthouse; until it is drawn, and without WebGL: the background web/scene/first-picture.ts gives it ---- */
 lighthouse-scene { display: block; position: relative; overflow: hidden; }
 lighthouse-scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .7s ease; } lighthouse-scene.is-ready canvas { opacity: 1; }

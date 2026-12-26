@@ -5,9 +5,9 @@ import { allowedActions } from '../../../src/domain/account/account-policy.ts';
 import type { AccountState } from '../../../src/domain/account/account-state.ts';
 import type { AccountView } from '../../../src/application/accounts/account-reader.ts';
 import { activationLabel, countdownLabel, formatTokens, planLabel, resetLabel } from '../../../web/shared/account-format.ts';
-import { badgeOf, stateText, subtitle } from '../../../web/dashboard/account-row-view.ts';
-import { ActionRegistry, type AccountCommandId } from '../../../web/dashboard/action-registry.ts';
-import { sessionRows } from '../../../web/dashboard/session-list-view.ts';
+import { badgeOf, stateText, subtitle } from '../../../web/accounts/account-row-view.ts';
+import { ActionRegistry, type AccountCommandId } from '../../../web/accounts/action-registry.ts';
+import { sessionRows } from '../../../web/accounts/session-list-view.ts';
 
 function view(state: AccountState, over: Partial<AccountView> = {}): AccountView {
   return {

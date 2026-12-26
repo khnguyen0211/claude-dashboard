@@ -1,4 +1,4 @@
-/* A project's page (plans 11, 12) — its components: web/project-detail/: list at the left, what is
+/* A project's page (plans 11, 12) — its components: web/project/: list at the left, what is
    chosen at the right; here the frame, the head with its tabs, the Source tree and the file view. Conversations, Harness:
    conversations.css. */
 .pd-work { flex: 1 !important; display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: 0; } [data-page="project"] .ad-main { padding: 0; } .pd-side { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); border-right: 1px solid var(--line); } .pd-pane, .pd-main { display: grid; min-width: 0; min-height: 0; } .pd-pane { grid-template-rows: auto minmax(0, 1fr); } .pd-pane:is([data-tab="source"], [data-tab="harness"]) { grid-template-rows: minmax(0, 1fr); }

@@ -17,7 +17,9 @@ test('a burst of changes in one area is reported once', async () => {
   const stop = watchFrontendFiles({ dashboard: dir, missing: path.join(dir, 'nope') }, (areas) => reports.push(areas));
   try {
     for (let i = 0; i < 5; i++) fs.writeFileSync(path.join(dir, `f${i}.js`), String(i));
-    await new Promise((r) => setTimeout(r, 600));
+    // Windows tells about a change when it has time to: wait for the report, then a moment more for one too many
+    for (let i = 0; i < 100 && !reports.length; i++) await new Promise((r) => setTimeout(r, 100));
+    await new Promise((r) => setTimeout(r, 400));
     assert.deepEqual(reports, [['dashboard']]);
   } finally {
     stop();

@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { ClaudeSetup, ProjectEntryView } from '../../../web/shared/api-types.ts';
-import { harnessRows } from '../../../web/project-detail/harness/harness-rows.ts';
-import type { DirLoad } from '../../../web/project-detail/tree-rows.ts';
+import { harnessRows } from '../../../web/project/harness/harness-rows.ts';
+import type { DirLoad } from '../../../web/project/tree-rows.ts';
 
 const file = (name: string, size: number) => ({ name, kind: 'file', size }) as unknown as ProjectEntryView;
 const dir = (name: string) =>

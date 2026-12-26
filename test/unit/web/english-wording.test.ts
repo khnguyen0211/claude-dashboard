@@ -7,11 +7,11 @@ import assert from 'node:assert/strict';
 const { language, plural } = await import('../../../web/shared/i18n.ts');
 const account = await import('../../../web/shared/account-format.ts');
 const project = await import('../../../web/shared/project-format.ts');
-const { dayGroups, rowTime } = await import('../../../web/project-detail/conversations/conversation-row-view.ts');
-const { sessionTime } = await import('../../../web/admin/sessions-view.ts');
-const { stateText } = await import('../../../web/dashboard/account-row-view.ts');
-const { formatSize } = await import('../../../web/project-detail/tree-rows.ts');
-const { chartTicks, limitChart } = await import('../../../web/admin/limit-chart-view.ts');
+const { dayGroups, rowTime } = await import('../../../web/project/conversations/conversation-row-view.ts');
+const { sessionTime } = await import('../../../web/manage/sessions-view.ts');
+const { stateText } = await import('../../../web/accounts/account-row-view.ts');
+const { formatSize } = await import('../../../web/project/tree-rows.ts');
+const { chartTicks, limitChart } = await import('../../../web/manage/limit-chart-view.ts');
 
 const NOW = new Date(2026, 11, 25, 14, 0);
 const at = (day: number, hour: number): string => new Date(2026, 11, day, hour, 5).toISOString();

@@ -21,7 +21,7 @@ const COMMON = {
 
 /** One build per output folder: a page's bundle must be served from where its HTML is allowed. */
 export const BUILDS = [
-  { ...COMMON, entryPoints: { admin: 'web/admin/main.ts', 'admin-project': 'web/admin/project-page.ts' }, outdir: 'dashboard/dist' },
+  { ...COMMON, entryPoints: { admin: 'web/manage/main.ts', 'admin-project': 'web/manage/project-page.ts' }, outdir: 'dashboard/dist' },
   { ...COMMON, entryPoints: { home: 'web/home/main.ts' }, outdir: 'public/dist' },
   // Classic (non-module) script loaded first in <head> of every page: light / dark before the first paint (plan 08)
   { ...COMMON, format: 'iife', entryPoints: { 'appearance-boot': 'web/appearance-boot.ts' }, outdir: 'public/dist' },

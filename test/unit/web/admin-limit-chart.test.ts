@@ -1,7 +1,7 @@
 // Plan 11 row 7: the limit chart only draws what `/usage` said, and breaks where a window was reset.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chartTicks, limitChart, nearestDot } from '../../../web/admin/limit-chart-view.ts';
+import { chartTicks, limitChart, nearestDot } from '../../../web/manage/limit-chart-view.ts';
 import type { LimitsReading } from '../../../src/application/ports/usage-limit-history.ts';
 
 const NOW = new Date(2026, 11, 25, 12, 0).getTime();

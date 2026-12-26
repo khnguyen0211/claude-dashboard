@@ -1,7 +1,7 @@
 // Plan 12 row 12: the water moves at a steady speed, never jumps, and its place never grows without end.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { seaDrift } from '../../../web/admin/scene/sea-drift.ts';
+import { seaDrift } from '../../../web/scene/sea-drift.ts';
 
 const HOUR = 3600;
 const step = (a: readonly [number, number], b: readonly [number, number]) => Math.hypot(b[0] - a[0], b[1] - a[1]);

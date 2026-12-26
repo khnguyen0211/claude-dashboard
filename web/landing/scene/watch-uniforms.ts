@@ -1,8 +1,8 @@
 // The shader's values for one frame of the landing page (plan 17): the camera of its stand, the colours of the hour and the season, how lit
-// the lamp is and where its beam points. Colours are the app's (web/admin/scene/). Pure: tested in Node.
-import { linear, skyAt } from '../../admin/scene/lighthouse-palette.ts';
-import { lookUniforms, scenerySky, type FullLook } from '../../admin/scene/scenery-look.ts';
-import type { Uniforms } from '../../admin/scene/uniforms.ts';
+// the lamp is and where its beam points. Colours are the app's (web/scene/). Pure: tested in Node.
+import { linear, skyAt } from '../../scene/lighthouse-palette.ts';
+import { lookUniforms, scenerySky, type FullLook } from '../../scene/scenery-look.ts';
+import type { Uniforms } from '../../scene/uniforms.ts';
 import type { Theme } from '../../shared/appearance-modes.ts';
 import type { Stand } from './stands.ts';
 
@@ -25,7 +25,7 @@ export interface WatchMoment {
   readonly look: FullLook;
 }
 
-/** The depth of the shader's ray, and the island at the water: its two ends and the shore in front (web/admin/scene/lighthouse-shader.ts). */
+/** The depth of the shader's ray, and the island at the water: its two ends and the shore in front (web/scene/lighthouse-shader.ts). */
 const LENS = 1.72;
 type Point = readonly [x: number, y: number, z: number];
 const ENDS: readonly Point[] = [

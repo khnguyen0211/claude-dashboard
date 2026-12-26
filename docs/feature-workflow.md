@@ -33,7 +33,7 @@ Feature mới dùng đúng mẫu đã có, không tự nghĩ cách khác:
 | Lỗi cho người | `DomainError('<CODE>')` + câu tiếng Anh và tiếng Việt + HTTP status (TypeScript bắt đủ) | `CONVERSATION_NOT_FOUND` |
 | HTTP | Một file `*-routes.ts` mỗi khu vực, chỉ đọc input có kiểu → gọi một use case | `conversation-routes.ts` |
 | Nối dây | Composition root; khu vực mới một file `composition/*-services.ts` | `conversation-services.ts` |
-| Trang web | Lit light DOM, `WiredElement`, **một Store mỗi trang**, `*-data.ts` nạp dữ liệu, luật hiển thị thuần trong `*-view.ts` / `*-rows.ts` có unit test, nút theo `allowedActions` | `web/project-detail/` |
+| Trang web | Lit light DOM, `WiredElement`, **một Store mỗi trang**, `*-data.ts` nạp dữ liệu, luật hiển thị thuần trong `*-view.ts` / `*-rows.ts` có unit test, nút theo `allowedActions` | `web/project/` |
 | CSS | Token + lớp dùng chung (`page-frame.css`, `projects.css`: `.p-run`, `.p-pin`, `.sk`…), không phát minh hiệu ứng riêng | |
 | Test | `test/unit/<area>/`, fake trong `test/support/*-fakes.ts` implement đúng port, characterization qua composition root, UI 4 khổ + xem ảnh | |
 

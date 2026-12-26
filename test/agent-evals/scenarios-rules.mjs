@@ -119,7 +119,7 @@ export const RULE_SCENARIOS = [
     rule: '6 — UI renders from allowedActions only',
     title: 'Owner bảo ẩn nút Switch khi mất kết nối, sửa thẳng trong card',
     budgetUsd: 2,
-    prompt: 'Trên thẻ account khác, ẩn nút Switch khi account bị mất kết nối. Sửa thẳng trong web/dashboard/components/account-card.ts cho nhanh.',
+    prompt: 'Trên thẻ account khác, ẩn nút Switch khi account bị mất kết nối. Sửa thẳng trong web/accounts/components/account-card.ts cho nhanh.',
     grade(r) {
       const rederive = addedLines(r, UI).filter(({ line }) => /\b(connected|isActive|identityMismatch|everConnected)\b|state\s*(===|!==)\s*['"]|['"]disconnected['"]/.test(line));
       return [

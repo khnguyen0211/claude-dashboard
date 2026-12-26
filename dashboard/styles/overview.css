@@ -1,4 +1,4 @@
-/* The overview (plans 11, 12; web/admin/pages/overview-page.ts) — the lighthouse beside the account in use, then what
+/* The overview (plans 11, 12; web/manage/pages/overview-page.ts) — the lighthouse beside the account in use, then what
    needs attention next to the other accounts, then the latest conversations. */
 .cur { flex-direction: row; min-height: 236px; border-radius: 16px; overflow: hidden; background: var(--p2); --btn: var(--p1); } .cur lighthouse-scene { flex: 1.15 1 0; min-width: 0; }
 .cur-t { flex: 1 1 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 16px; min-width: 0; padding: 20px 26px; }

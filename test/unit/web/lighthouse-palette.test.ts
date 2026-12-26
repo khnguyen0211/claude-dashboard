@@ -1,7 +1,7 @@
 // Plan 12 row 6: the colours of the sky and the sea follow the hour, round midnight without a jump; the dark theme is dark all day.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { linear, skyAt } from '../../../web/admin/scene/lighthouse-palette.ts';
+import { linear, skyAt } from '../../../web/scene/lighthouse-palette.ts';
 
 const luminance = (hex: string): number => {
   const [r = 0, g = 0, b = 0] = linear(hex);

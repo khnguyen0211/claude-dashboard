@@ -1,4 +1,4 @@
-/* (plans 11, 12): its tables (web/admin/components/session-table.ts, account-table.ts, the usage tables). Column widths are fixed so a table never moves when its rows change; the frame: shell.css. */
+/* (plans 11, 12): its tables (web/manage/components/session-table.ts, account-table.ts, the usage tables). Column widths are fixed so a table never moves when its rows change; the frame: shell.css. */
 .tb { width: 100%; border-collapse: collapse; } .tb :is(th, td) { padding: 7px 14px 7px 0; text-align: left; vertical-align: middle; } .tb :is(th, td):last-child { padding-right: 0; }
 .tb th { font-size: 13px; font-weight: 500; color: var(--mut); white-space: nowrap; } .tb td { border-top: 1px solid var(--line); } .tb td > small, .tb td > a + small { display: block; line-height: 1.35; } .tb .k-ghost { height: 34px; }
 .tb thead th { position: sticky; top: 0; z-index: 2; background: var(--p1); box-shadow: inset 0 -1px 0 var(--line2); } .tb thead + tbody tr:first-child td { border-top: 0; }

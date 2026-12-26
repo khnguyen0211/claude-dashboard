@@ -1,7 +1,7 @@
 // The previous visit's figures (shown dimmed while fresh ones load): only real figures, kept a week.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LastKnownFiguresCache, type KeyValueStorage } from '../../../web/dashboard/last-known-figures.ts';
+import { LastKnownFiguresCache, type KeyValueStorage } from '../../../web/accounts/last-known-figures.ts';
 import type { UsageLimitsReport } from '../../../src/application/ports/usage-sources.ts';
 import type { TokenUsageSummary } from '../../../src/domain/usage/usage-summary.ts';
 

@@ -1,6 +1,6 @@
 // <home-time>: the clock on the sky of the home page (plan 12) — hours and minutes, small seconds, the date and a greeting. The
 // digits roll (digit-group.ts); the text's colour follows the sky behind it
-// (data-on-sky, web/admin/scene/lighthouse-scene.ts).
+// (data-on-sky, web/scene/lighthouse-scene.ts).
 import { html, type TemplateResult } from 'lit';
 import { LightElement } from '../shared/light-element.ts';
 import { locale, tr } from '../shared/i18n.ts';

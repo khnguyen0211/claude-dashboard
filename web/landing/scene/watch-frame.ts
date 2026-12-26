@@ -1,7 +1,7 @@
 // One framed picture of the landing page (plan 17): a plain 2D canvas in its place in the layout, the numbers of its stand and how they
 // travel. Every journey happens once and rests. Drawing is the stage's work (watch-stage.ts).
-import { fullLook, mixLooks, type FullLook } from '../../admin/scene/scenery-look.ts';
-import { glide } from '../../admin/scene/scene-values.ts';
+import { fullLook, mixLooks, type FullLook } from '../../scene/scenery-look.ts';
+import { glide } from '../../scene/scene-values.ts';
 import type { Scenery } from '../../scenery/scenery.ts';
 import type { Stand } from './stands.ts';
 import type { Room } from './watch-uniforms.ts';

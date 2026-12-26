@@ -20,7 +20,7 @@
   <!-- Light / dark and the folded menu before the first paint (plan 08, 11); the server already put the language and data-mode on <html> -->
   <script src="/dist/appearance-boot.js"></script>
   <script src="/vendor/simplewebauthn-browser.js" defer></script>
-  <!-- Built from web/admin/ by `npm run build`. blocking=render: the menu is there at the first paint, so changing page never flashes -->
+  <!-- Built from web/manage/ by `npm run build`. blocking=render: the menu is there at the first paint, so changing page never flashes -->
   <script type="module" src="/manage/dist/admin.js" blocking="render"></script>
 </head>
 <body data-page="projects">
@@ -41,11 +41,11 @@
     </header>
     <main class="ad-main" tabindex="-1">
       <compatibility-banner></compatibility-banner>
-      <!-- The page itself goes here: web/admin/page-host.ts, one document for the four pages with tables -->
+      <!-- The page itself goes here: web/manage/page-host.ts, one document for the four pages with tables -->
     </main>
   </div>
 
-  <!-- Popups, (web/dashboard/components/, web/projects/components/) -->
+  <!-- Popups, (web/accounts/components/, web/projects/components/) -->
   <connect-account-dialog></connect-account-dialog>
   <delete-account-dialog></delete-account-dialog>
   <switch-account-dialog></switch-account-dialog>

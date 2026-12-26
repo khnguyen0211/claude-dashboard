@@ -3,9 +3,9 @@
 // cut off, in every scenery. The heights are read from the shader itself, so a taller tower fails here too.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LIGHTHOUSE_SHADER } from '../../../web/admin/scene/lighthouse-shader.ts';
-import { fullLook } from '../../../web/admin/scene/scenery-look.ts';
-import { heightInFrame, sceneUniforms } from '../../../web/admin/scene/scene-uniforms.ts';
+import { LIGHTHOUSE_SHADER } from '../../../web/scene/lighthouse-shader.ts';
+import { fullLook } from '../../../web/scene/scenery-look.ts';
+import { heightInFrame, sceneUniforms } from '../../../web/scene/scene-uniforms.ts';
 import { midAutumn } from '../../../web/scenery/packs/mid-autumn.ts';
 
 /** The ball on the roof: its centre above the foot of the tower, its radius, and the foot of the tower. */

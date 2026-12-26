@@ -1,9 +1,9 @@
 // Serves the dashboard's own static files (pages, scripts, styles) from disk. The HTTP layer only
-// knows the StaticFiles shape (src/interfaces/http/http-response.ts); this is its file-system side.
+// knows the StaticFiles shape (src/application/ports/static-files.ts); this is its file-system side.
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ServerResponse } from 'node:http';
-import type { ServeFileOptions, StaticFiles } from '../../interfaces/http/http-response.ts';
+import type { ServeFileOptions, StaticFiles } from '../../application/ports/static-files.ts';
 
 const MIME: Readonly<Record<string, string>> = {
   '.html': 'text/html; charset=utf-8',

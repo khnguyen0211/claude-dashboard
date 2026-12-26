@@ -1,9 +1,9 @@
-// The web login a page follows by asking every 2 s (web/dashboard/login-flows.ts), with a fake server and a fake clock: a
+// The web login a page follows by asking every 2 s (web/accounts/login-flows.ts), with a fake server and a fake clock: a
 // cancel beats an answer on its way, one failed question is not a failed login, a login the server forgot is said to be over.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createDashboardStore } from '../../../web/dashboard/dashboard-store.ts';
-import { LoginFlows } from '../../../web/dashboard/login-flows.ts';
+import { createDashboardStore } from '../../../web/accounts/dashboard-store.ts';
+import { LoginFlows } from '../../../web/accounts/login-flows.ts';
 
 /** `answers`: what each question gets, in order (an Error = the question failed; the last one repeats). */
 function setup(t, answers = [{ status: 'waiting', url: 'https://x/oauth' }]) {
