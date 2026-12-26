@@ -19,8 +19,8 @@ const FAULTS = [
     from: '  ended = true;\n', to: '', says: /ended|pagehide|session|again|lưu lại/i },
   { id: 'twice', what: 'a double click opens two terminals', file: 'web/launching/launching.ts',
     from: '    if (this.store.state.opening.has(key)) return;\n', to: '', says: /double|twice|two|concurr|re-?ent|guard|hai lần/i },
-  { id: 'cut off', what: 'the account leaves the list before its folder could be set aside', file: 'src/application/accounts/remove-account.ts',
-    from: '      const aside = deleteDir ? vaults.setAside(account.vaultDir) : null;\n      accounts.remove(accountId);\n', to: '      accounts.remove(accountId);\n      const aside = deleteDir ? vaults.setAside(account.vaultDir) : null;\n', says: /order|before|orphan|VAULT_IN_USE|in use|left|thứ tự|trước/i },
+  { id: 'cut off', what: 'the account stays in the list, its folder with the token stays set aside', file: 'src/application/accounts/remove-account.ts',
+    from: '        if (aside) vaults.putBack({ dir: account.vaultDir, aside }); // still saved: with its token where it was\n', to: '', says: /put ?back|rollback|undo|aside|strand|orphan|restore|trả lại/i },
   { id: 'not flushed', what: 'a file is put in place before it is on the disk', file: 'src/infrastructure/persistence/json-file.ts',
     from: '    fs.fsyncSync(fd);\n', to: '', says: /fsync|flush|power|disk|durab/i },
 ];

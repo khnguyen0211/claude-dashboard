@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ConnectAccount } from '../../../src/application/accounts/connect-account.ts';
 import { RemoveAccount } from '../../../src/application/accounts/remove-account.ts';
-import type { VaultStorage } from '../../../src/application/ports/claude-configs.ts';
+import type { SetAside, VaultStorage } from '../../../src/application/ports/claude-configs.ts';
 import { DomainError } from '../../../src/domain/shared/domain-error.ts';
 import { twoAccounts } from '../../support/account-fakes.ts';
 import { FakeLock } from '../../support/switch-fakes.ts';
@@ -31,14 +31,11 @@ class MemoryVaults implements VaultStorage {
     return `${dir}.removing`;
   }
   interrupted() {
-    return [...this.dirs].filter((d) => d.endsWith('.removing')).map((d) => d.slice(0, -'.removing'.length));
+    return [...this.dirs].filter((d) => d.endsWith('.removing')).map((aside) => ({ dir: aside.slice(0, -'.removing'.length), aside }));
   }
-  putBack(dir: string) {
-    this.dirs.delete(`${dir}.removing`);
+  putBack({ dir, aside }: SetAside) {
+    this.dirs.delete(aside);
     this.dirs.add(dir);
-  }
-  finishRemoval(dir: string) {
-    this.dirs.delete(`${dir}.removing`);
   }
 }
 
@@ -71,6 +68,7 @@ function setup() {
     legacy: { hasUnmergedData: () => unmerged },
     running: {
       assertIdle: async () => {
+        control.assertIdle();
         if (inUse) throw new DomainError('ACCOUNT_IN_USE', { count: 1 });
       },
     },
@@ -82,6 +80,7 @@ function setup() {
     },
   });
   const control = {
+    assertIdle: () => {},
     inUse: (v: boolean) => (inUse = v),
     unmerged: (v: boolean) => (unmerged = v),
     stepUpFails: (v: boolean) => (stepUpFails = v),
@@ -204,4 +203,28 @@ test('T6: a folder in use: the account stays, nothing is signed out, no event; a
   cut.remove.recoverInterrupted();
   assert.deepEqual([cut.vaults.exists('/home/.claude-b'), cut.vaults.interrupted()], [true, []]);
   assert.equal(cut.vaults.exists('/home/.claude-gone'), false, 'the vault of an account that is gone does not come back');
+});
+
+test('R2: the account cannot be taken off the list (app.db busy, disk full): its folder is put back, nothing is signed out', async () => {
+  const t = setup();
+  t.accounts.remove = () => {
+    throw new Error('database is locked');
+  };
+  await assert.rejects(t.remove.execute('b', { deleteDir: true, assertion: {} }), /database is locked/);
+  assert.deepEqual([t.vaults.exists('/home/.claude-b'), t.vaults.interrupted(), t.lock.held], [true, [], null]);
+  assert.deepEqual(t.trace, ['step-up delete:b', 'cancel b']);
+});
+
+test('R3: a terminal opened with the account while Windows Hello was on screen: refused, checked again under the lock', async () => {
+  const t = setup();
+  const asked: string[] = [];
+  t.control.assertIdle = () => {
+    asked.push(t.lock.held ? 'locked' : 'free');
+    if (asked.length === 2) throw new DomainError('ACCOUNT_IN_USE', { count: 1 });
+  };
+  await assert.rejects(t.remove.execute('b', { deleteDir: true, assertion: {} }), { code: 'ACCOUNT_IN_USE' });
+  assert.deepEqual(
+    [asked, t.accounts.findById('b')?.id, t.vaults.exists('/home/.claude-b'), t.lock.held],
+    [['free', 'locked'], 'b', true, null],
+  );
 });

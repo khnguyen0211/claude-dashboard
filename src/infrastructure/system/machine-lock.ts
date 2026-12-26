@@ -42,6 +42,10 @@ export class LockBusyError extends Error {
 const SAME_START_MS = 5 * 60_000;
 /** Work under the lock takes seconds: past this the pid is no longer trusted alone. */
 const TRUST_PID_MS = 2 * 60_000;
+/** The start of a process could not be told: asked again after this. */
+const ASK_AGAIN_MS = 30_000;
+const RELEASE_TRIES = 10;
+const RELEASE_WAIT_MS = 50;
 /** An unreadable file this young may be a lock being made by an older version. */
 const BEING_MADE_MS = 10_000;
 
@@ -57,8 +61,10 @@ export interface MachineLockOptions {
 export class MachineLock {
   readonly #file: string;
   readonly #options: Required<MachineLockOptions>;
-  /** Token of an old lock -> is its holder gone (asked once: it costs a PowerShell). */
-  readonly #asked = new Map<string, boolean>();
+  /** Token of an old lock -> is its holder gone (asked once: it costs a PowerShell); "until" = not known, ask again then. */
+  readonly #asked = new Map<string, boolean | { readonly until: number }>();
+  /** Locks this process is done with, although the file could not be removed. */
+  readonly #released = new Set<string>();
 
   constructor(file: string, options: MachineLockOptions = {}) {
     this.#file = file;
@@ -125,6 +131,8 @@ export class MachineLock {
       // Only what was just read and is stale: "no file" may be a live lock by the time it is removed
       const seen = this.#look();
       if (seen === 'broken' || (typeof seen === 'object' && this.#isStale(seen))) fs.rmSync(this.#file, { force: true });
+    } catch {
+      // held by another program: the caller says busy
     } finally {
       fs.rmSync(turn, { force: true });
     }
@@ -132,17 +140,16 @@ export class MachineLock {
 
   #isStale({ pid, bootAt, acquiredAt, token }: LockRecord): boolean {
     const o = this.#options;
-    if (!o.isProcessAlive(pid)) return true;
+    if (this.#released.has(token) || !o.isProcessAlive(pid)) return true;
     if (bootAt !== undefined && Math.abs(bootAt - o.bootAt()) > SAME_START_MS) return true;
     const since = acquiredAt ? Date.parse(acquiredAt) : NaN;
     if (Number.isNaN(since) || o.now() - since < TRUST_PID_MS) return false;
-    let gone = this.#asked.get(token);
-    if (gone === undefined) {
-      const started = o.startedAt(pid);
-      gone = started !== null && started > since;
-      this.#asked.set(token, gone);
-    }
-    return gone;
+    const known = this.#asked.get(token);
+    if (typeof known === 'boolean') return known;
+    if (known && o.now() < known.until) return false;
+    const started = o.startedAt(pid);
+    this.#asked.set(token, started === null ? { until: o.now() + ASK_AGAIN_MS } : started > since);
+    return started !== null && started > since;
   }
 
   /** busy = there, but it cannot be told yet whose it is: another program has it open, or it is being made. */
@@ -168,9 +175,22 @@ export class MachineLock {
     return stat ? this.#options.now() - stat.mtimeMs : Infinity;
   }
 
-  /** Only the owner (matching token) removes the file. */
+  /**
+   * Only the owner (matching token) removes the file. Another program (antivirus, OneDrive) may have it open for a moment: tried
+   * again; for longer: this process treats it as gone and the next lock clears it. Never throws: the work under the lock is done.
+   */
   #release(token: string): void {
-    const seen = this.#look();
-    if (typeof seen === 'object' && seen.token === token) fs.rmSync(this.#file, { force: true });
+    this.#released.add(token);
+    for (let attempt = 0; attempt < RELEASE_TRIES; attempt++) {
+      if (attempt) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, RELEASE_WAIT_MS);
+      const seen = this.#look();
+      if (seen === 'busy') continue;
+      if (typeof seen !== 'object' || seen.token !== token) return;
+      try {
+        return fs.rmSync(this.#file, { force: true });
+      } catch {
+        // held: once more
+      }
+    }
   }
 }

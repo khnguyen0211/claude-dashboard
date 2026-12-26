@@ -11,7 +11,8 @@ const KEPT_MS = 5000;
 export class SharedSessionList implements Pick<ClaudeSessionManager, 'list'>, RunningSessions {
   readonly #sessions: Pick<ClaudeSessionManager, 'list'>;
   readonly #now: () => number;
-  #kept: { readonly at: number; readonly list: Promise<ClaudeSessionList> } | null = null;
+  /** `at`: when the answer came; null = still being read, shared by whoever asks. */
+  #kept: { at: number | null; readonly list: Promise<ClaudeSessionList> } | null = null;
 
   constructor(sessions: Pick<ClaudeSessionManager, 'list'>, now: () => number = Date.now) {
     this.#sessions = sessions;
@@ -19,13 +20,15 @@ export class SharedSessionList implements Pick<ClaudeSessionManager, 'list'>, Ru
   }
 
   list(): Promise<ClaudeSessionList> {
-    const at = this.#now();
-    if (this.#kept && at - this.#kept.at < KEPT_MS) return this.#kept.list;
-    const kept = { at, list: this.#sessions.list() };
+    if (this.#kept && (this.#kept.at === null || this.#now() - this.#kept.at < KEPT_MS)) return this.#kept.list;
+    const kept: { at: number | null; readonly list: Promise<ClaudeSessionList> } = { at: null, list: this.#sessions.list() };
     this.#kept = kept;
-    kept.list.catch(() => {
-      if (this.#kept === kept) this.#kept = null; // a failed read is not kept
-    });
+    kept.list.then(
+      () => (kept.at = this.#now()),
+      () => {
+        if (this.#kept === kept) this.#kept = null; // a failed read is not kept
+      },
+    );
     return kept.list;
   }
 

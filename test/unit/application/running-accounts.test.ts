@@ -67,3 +67,28 @@ test('log out an account whose terminal is running: refused, its token is not to
   assert.equal(await actions.logout('b'), 'bye');
   assert.equal(loggedOut.length, 1);
 });
+
+test('R1: a switch that ends while the sessions are being counted: the account asked for is signed out, never the new one', async () => {
+  const t = twoAccounts(); // a is the machine's account
+  const loggedOut: (string | null)[] = [];
+  const unused = () => {
+    throw new Error('not part of this test');
+  };
+  let switched = false;
+  const list = async () => {
+    if (!switched) t.configs.logIn('/home/.claude', 'u-b').logIn('/home/.claude-a', 'u-a').logOut('/home/.claude-b');
+    switched = true;
+    return { sessions: [], unread: [] };
+  };
+  const actions = new AccountSessionActions({
+    reader: t.reader,
+    events: t.events,
+    cli: { logout: async (target) => (loggedOut.push(target.envConfigDir), 'bye') },
+    logins: { start: unused, submitCode: unused, status: unused, cancel: unused },
+    terminal: { openLogin: unused },
+    lock: { holder: () => null },
+    running: new RunningAccounts({ sessions: { list }, shown: { list }, owner: () => ({ id: 'a', email: null }) }),
+  });
+  await actions.logout('a');
+  assert.deepEqual(loggedOut, ['/home/.claude-a']);
+});

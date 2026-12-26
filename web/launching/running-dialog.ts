@@ -15,7 +15,7 @@ export class RunningDialog extends LightElement {
     return Boolean(this.querySelector('dialog')?.open);
   }
 
-  /** null = cancelled. */
+  /** null = cancelled. The `close` event of an older question comes when the next one is open already: it says nothing about that one. */
   async ask(where: 'terminal' | 'background'): Promise<IfRunning | null> {
     this.#close(null); // one question at a time: the older one counts as cancelled
     this.#background = where === 'background';
@@ -35,7 +35,7 @@ export class RunningDialog extends LightElement {
 
   protected override render(): TemplateResult {
     const background = this.#background;
-    return html`<dialog class="modal" id="running-dialog" aria-labelledby="rd-title" @close=${() => this.#close(null)}>
+    return html`<dialog class="modal" id="running-dialog" aria-labelledby="rd-title" @close=${() => !this.isOpen() && this.#close(null)}>
       <h2 id="rd-title">
         ${background ? tr('The conversation is running in the background', 'Conversation đang chạy nền') : tr('The conversation is running in another terminal', 'Conversation đang chạy ở terminal khác')}
       </h2>

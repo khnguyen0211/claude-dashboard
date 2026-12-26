@@ -12,7 +12,7 @@ import { ProcessTree } from '../os/process-tree.ts';
 import { homeDir } from '../system/home-dir.ts';
 import { readClaudeAgents, type ClaudeAgent } from './claude-agents-reader.ts';
 import type { ClaudeCliRunner } from './claude-cli-runner.ts';
-import { ancestorPids, claudeCodeProcess, isChromeBridge, runsUnderAnotherName } from './claude-process-detection.ts';
+import { ancestorPids, claudeCodeProcess, isChromeBridge, isQuestionToClaude, runsUnderAnotherName } from './claude-process-detection.ts';
 
 export interface ClaudeCodeSessionList extends ClaudeSessionList {
   /** The process snapshot the sessions come from (the termination plan needs the tree). */
@@ -54,7 +54,7 @@ export function buildSessionInventory({
   const ancestors = ancestorPids([...processes], selfPid);
   const found = processes
     .map((p) => ({ p, isClaude: agentByPid.has(p.ProcessId) ? ('yes' as const) : claudeCodeProcess(p) }))
-    .filter(({ p, isClaude }) => p.ProcessId !== selfPid && isClaude !== 'no');
+    .filter(({ p, isClaude }) => p.ProcessId !== selfPid && isClaude !== 'no' && !isQuestionToClaude(p));
   const pids = new Set(found.map(({ p }) => p.ProcessId));
   const tree = new ProcessTree(processes);
   const isHelper = (p: ProcessRecord) =>

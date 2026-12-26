@@ -81,11 +81,11 @@ test('T6: the folder of b is in use: nothing is removed, and it says so; free ag
 
 test('T6: a removal cut off half-way is finished or taken back at the next start', async () => {
   setup();
-  const removing = (id) => `${sandbox.vault(id).dir}.removing`;
+  const removing = (id) => `${sandbox.vault(id).dir}.removing-999999999`;
   fs.renameSync(sandbox.vault('b').dir, removing('b')); // stopped before the account left the list
   fs.mkdirSync(removing('gone')); // stopped after
   const next = await startTestServer({ sessionManager: sessions });
   await next.close();
   assert.equal(readJson(sandbox.vault('b').credentialsFile).claudeAiOauth.refreshToken, 'rt-ub', 'taken back');
-  assert.deepEqual(fs.readdirSync(sandbox.home).filter((n) => n.endsWith('.removing')), [], 'finished');
+  assert.deepEqual(fs.readdirSync(sandbox.home).filter((n) => n.includes('.removing')), [], 'finished');
 });

@@ -2,15 +2,16 @@
 // a fresh Windows Hello assertion for "delete:<id>". Refused before asking for Windows Hello: its vault still holds pre-vault data
 // that was never merged into ~/.claude (a switch merges it safely, with sessions stopped), or terminals of its own run (plans/16).
 // The change itself, under the machine lock (rule 1), with the state read again (Windows Hello takes as long as the owner takes):
-//   the vault is set aside (refused while a program uses it: nothing was removed yet) -> the account leaves the list
-//   -> lock released -> signed out (best effort) and deleted from there
+//   still no terminal of its own (none can be opened from here on: that needs the lock too)
+//   -> the vault is set aside (refused while a program uses it: nothing was removed yet) -> the account leaves the list, or the
+//   vault is put back -> lock released -> signed out (best effort) and deleted from there
 // Cut off in between: `recoverInterrupted` at the next start puts the vault back, or deletes it when the account is gone.
 import { assertAllowed } from '../../domain/account/account-policy.ts';
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import type { AccountRepository } from '../ports/account-repository.ts';
 import type { ActivationRepository } from '../ports/activation-repository.ts';
 import type { ClaudeCli } from '../ports/claude-cli.ts';
-import type { ClaudeConfigs, VaultStorage } from '../ports/claude-configs.ts';
+import type { ClaudeConfigs, SetAside, VaultStorage } from '../ports/claude-configs.ts';
 import type { ClaudeLogins } from '../ports/claude-logins.ts';
 import type { EventPublisher } from '../ports/event-bus.ts';
 import type { LegacyConfigMerge } from '../ports/legacy-config-merge.ts';
@@ -54,7 +55,7 @@ export class RemoveAccount {
     await running.assertIdle(accountId);
     await stepUp.verify(assertion, stepUpPurpose('delete', accountId));
 
-    const { aside, loggedIn } = this.#takeOut(accountId, deleteDir);
+    const { aside, loggedIn } = await this.#takeOut(accountId, deleteDir);
     if (aside) {
       if (loggedIn) await this.#deps.cli.logout(this.#deps.configs.vault(aside)).catch(() => {}); // the folder goes anyway
       vaults.delete(aside);
@@ -63,30 +64,45 @@ export class RemoveAccount {
     return { ok: true, deletedDir: deleteDir };
   }
 
-  /** Startup. Left alone while another process holds the lock: that removal is alive, not cut off. */
+  /** Startup. One that is still going on in another process is not in the list; under the lock, so none begins meanwhile. */
   recoverInterrupted(): void {
     const { vaults, accounts, lock } = this.#deps;
-    if (lock.holder()) return;
-    for (const dir of vaults.interrupted()) {
-      try {
-        if (accounts.findAll().some((a) => a.vaultDir === dir)) vaults.putBack(dir);
-        else vaults.finishRemoval(dir);
-      } catch (err) {
-        console.warn(`[accounts] could not finish a removal: ${err instanceof Error ? err.message : String(err)}`); // next start
-      }
+    const cutOff = vaults.interrupted();
+    if (!cutOff.length || lock.holder()) return;
+    const handle = lock.acquire('finish a removal');
+    try {
+      const saved = new Set(accounts.findAll().map((a) => a.vaultDir));
+      for (const one of cutOff) this.#finish(one, saved.has(one.dir));
+    } finally {
+      handle.release();
+    }
+  }
+
+  #finish(one: SetAside, isSaved: boolean): void {
+    try {
+      if (isSaved) this.#deps.vaults.putBack(one);
+      else this.#deps.vaults.delete(one.aside);
+    } catch (err) {
+      console.warn(`[accounts] could not finish a removal: ${err instanceof Error ? err.message : String(err)}`); // next start
     }
   }
 
   /** The part that must not meet a switch. Returns where the vault is now, when it is to be deleted. */
-  #takeOut(accountId: string, deleteDir: boolean): { aside: string | null; loggedIn: boolean } {
-    const { reader, accounts, activations, vaults, logins, lock } = this.#deps;
+  async #takeOut(accountId: string, deleteDir: boolean): Promise<{ aside: string | null; loggedIn: boolean }> {
+    const { reader, accounts, activations, vaults, logins, lock, running } = this.#deps;
     const handle = lock.acquire(`remove ${accountId}`);
     try {
+      await running.assertIdle(accountId); // a terminal may have been opened while Windows Hello was on the screen
       const { account, state, report } = reader.entry(accountId);
       assertAllowed(state, 'remove');
       logins.cancel(accountId);
       const aside = deleteDir ? vaults.setAside(account.vaultDir) : null;
-      accounts.remove(accountId);
+      try {
+        accounts.remove(accountId);
+      } catch (err) {
+        if (aside) vaults.putBack({ dir: account.vaultDir, aside }); // still saved: with its token where it was
+        throw err;
+      }
       activations.forget(accountId);
       return { aside, loggedIn: report.loggedIn };
     } finally {

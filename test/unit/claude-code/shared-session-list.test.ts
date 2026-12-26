@@ -67,3 +67,21 @@ test('by session id: only what Claude Code named, background told apart', async 
     ],
   );
 });
+
+test('R10: a reading that takes longer than it is kept is still shared by whoever asks meanwhile', async () => {
+  let now = 0;
+  let reads = 0;
+  let answer: (list: { sessions: ClaudeSession[]; unread: never[] }) => void = () => {};
+  const shared = new SharedSessionList({ list: () => (reads++, new Promise((resolve) => (answer = resolve))) }, () => now);
+  const first = shared.list();
+  now = 12_000;
+  const second = shared.list();
+  answer({ sessions: [session(1)], unread: [] });
+  assert.deepEqual([(await first).sessions.length, (await second).sessions.length, reads], [1, 1, 1]);
+  now = 16_000;
+  await shared.list();
+  assert.equal(reads, 1, 'kept 5 s from the answer on');
+  now = 17_001;
+  void shared.list();
+  assert.equal(reads, 2);
+});

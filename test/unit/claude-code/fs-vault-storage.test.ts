@@ -15,13 +15,14 @@ function setup(t: Context) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cad-vaults-'));
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
   const layout = new ClaudeConfigLayout(home);
-  const vaults = new FsVaultStorage({ layout: () => layout });
+  const alive = new Set<number>();
+  const vaults = new FsVaultStorage({ layout: () => layout, isAlive: (pid) => alive.has(pid) });
   const at = (...parts: string[]) => path.join(home, ...parts);
   const put = (file: string, text = 'x') => {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, text);
   };
-  return { home, layout, vaults, at, put, names: () => fs.readdirSync(home).sort() };
+  return { home, layout, alive, vaults, at, put, names: () => fs.readdirSync(home).sort() };
 }
 
 test("removing a vault whose folders are links to the owner's: the shared conversations stay", (t) => {
@@ -53,21 +54,30 @@ test('only a vault is ever deleted or set aside: never ~/.claude, never another 
   assert.deepEqual(s.names(), ['.claude', '.claude-b', 'Documents']);
 });
 
-test('set aside, then put back or finished; an older leftover makes room; only vaults are looked for', (t) => {
+test('set aside, then put back; one that is there already is not replaced; only vaults are looked for', (t) => {
   const s = setup(t);
   s.put(s.at('.claude-b', 'token'), 'new');
-  s.put(s.at('.claude-b.removing', 'token'), 'left by an older removal');
-  s.put(s.at('notes.removing', 'file'));
-  assert.equal(s.vaults.setAside(s.at('.claude-b')), s.at('.claude-b.removing'));
-  assert.deepEqual([s.names(), s.vaults.interrupted()], [['.claude-b.removing', 'notes.removing'], [s.at('.claude-b')]]);
-  s.vaults.putBack(s.at('.claude-b'));
+  s.put(s.at('notes.removing-1', 'file'));
+  const aside = s.at(`.claude-b.removing-${process.pid}`);
+  assert.equal(s.vaults.setAside(s.at('.claude-b')), aside);
+  assert.deepEqual(s.vaults.interrupted(), [{ dir: s.at('.claude-b'), aside }]);
+  s.vaults.putBack({ dir: s.at('.claude-b'), aside });
   assert.equal(fs.readFileSync(s.at('.claude-b', 'token'), 'utf8'), 'new');
 
-  s.put(s.at('.claude-b.removing', 'token'), 'old');
-  s.vaults.putBack(s.at('.claude-b')); // there is one already: it is not replaced
+  s.put(path.join(aside, 'token'), 'old');
+  s.vaults.putBack({ dir: s.at('.claude-b'), aside });
   assert.equal(fs.readFileSync(s.at('.claude-b', 'token'), 'utf8'), 'new');
-  s.vaults.finishRemoval(s.at('.claude-b'));
-  assert.deepEqual(s.names(), ['.claude-b', 'notes.removing']);
+  s.vaults.delete(aside);
+  assert.deepEqual(s.names(), ['.claude-b', 'notes.removing-1']);
+});
+
+test('R8: a removal that is still going on in another process (signing out takes seconds) is not an interrupted one', (t) => {
+  const s = setup(t);
+  s.put(s.at('.claude-b.removing-77', 'token'));
+  s.alive.add(77);
+  assert.deepEqual(s.vaults.interrupted(), []);
+  s.alive.delete(77);
+  assert.equal(s.vaults.interrupted().length, 1);
 });
 
 test('a folder a program holds for a moment is waited for; held for good: VAULT_IN_USE; another error is not called that', (t) => {
@@ -82,9 +92,9 @@ test('a folder a program holds for a moment is waited for; held for good: VAULT_
     });
   };
   let held = failing(2, 'EBUSY');
-  assert.equal(s.vaults.setAside(s.at('.claude-b')), s.at('.claude-b.removing'));
+  assert.equal(s.vaults.setAside(s.at('.claude-b')), s.at(`.claude-b.removing-${process.pid}`));
   held.mock.restore();
-  s.vaults.putBack(s.at('.claude-b'));
+  s.vaults.putBack({ dir: s.at('.claude-b'), aside: s.at(`.claude-b.removing-${process.pid}`) });
   held = failing(99, 'EPERM');
   assert.throws(() => s.vaults.setAside(s.at('.claude-b')), { code: 'VAULT_IN_USE', params: { dir: s.at('.claude-b') } });
   held.mock.restore();

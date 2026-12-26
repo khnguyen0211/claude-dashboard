@@ -187,3 +187,44 @@ test('something else under the name of the lock (no pid in it): not a lock, clea
     t.clean();
   }
 });
+
+test('R4: the lock file is held by another program (antivirus, OneDrive) when it is released: free all the same', (t) => {
+  const { dir, file } = tempLockFile();
+  const lock = new MachineLock(file);
+  const busy = (name, times) => {
+    const real = fs[name];
+    let left = times;
+    return t.mock.method(fs, name, (...args) => {
+      if (args[0] === file && left-- > 0) throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' });
+      return real(...args);
+    });
+  };
+  for (const [name, times] of [['readFileSync', 3], ['rmSync', 3]]) {
+    const handle = lock.acquire('x');
+    const held = busy(name, times);
+    handle.release();
+    held.mock.restore();
+    assert.equal(fs.existsSync(file), false, name);
+  }
+  // Held for longer than it is worth waiting: this process knows it is done with it, and never reports a failure for it
+  const handle = lock.acquire('x');
+  const held = busy('rmSync', 1000);
+  assert.doesNotThrow(() => handle.release());
+  held.mock.restore();
+  assert.equal(lock.holder(), null);
+  lock.acquire('y').release();
+  assert.deepEqual(fs.readdirSync(path.dirname(file)), []);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('R5: the start of the process could not be told once (a busy machine): asked again a little later, not held for good', () => {
+  const t = leftLock({ acquiredAt: '2026-12-26T09:00:00.000Z' });
+  let [now, answer, asked] = [t.now, null, 0];
+  const lock = t.lock({ now: () => now, startedAt: () => (asked++, answer) });
+  assert.equal(lock.holder().pid, 4242);
+  answer = Date.parse('2026-12-26T09:30:00Z'); // another program has the pid
+  assert.deepEqual([lock.holder()?.pid, asked], [4242, 1], 'not at every look: it costs a PowerShell');
+  now += 60_000;
+  assert.equal(lock.holder(), null);
+  t.clean();
+});

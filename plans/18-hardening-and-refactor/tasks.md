@@ -67,3 +67,18 @@ Thứ tự chung: **19-A → 18 → 19-B**. Mỗi bước xong khi `npm run chec
 
 - **T10, lỗi mới (bước 5.1)**: tiến trình bị tắt cứng giữa lúc ghi file tạm và đổi tên thì bản sao thứ hai của token nằm lại mãi ở `.credentials.json.<pid>.tmp` (có từ trước plan này). Giờ lúc khởi động (server và CLI) xoá file ghi dở của tiến trình đã chết: `src/infrastructure/persistence/half-written-files.ts`.
 - **5.1**: `test/e2e/` (`npm run test:e2e`, ~30 s, nằm trong `npm run check`): tiến trình thật bị giết trước **từng** thao tác file: switch 31 điểm (20 lần về account cũ, 11 lần sang account mới), xoá account 6 điểm (4 còn nguyên, 2 mất hẳn), không lần nào dở dang. Server và CLI chạy cùng lúc, bấm switch từ hai bên cùng thời điểm: token không lẫn.
+
+- **Reviewer độc lập** (ngữ cảnh mới, 26/12/2026) tìm thêm 11 điểm, tái hiện được 9; tôi đối chiếu từng điểm với code rồi sửa cả 11, mỗi điểm có test (R1–R10):
+  | # | Lỗi | Sửa |
+  |---|---|---|
+  | R1 | Đăng xuất A đúng lúc switch A→B vừa xong: `claude auth logout` chạy vào `~/.claude`, lúc này là token của B | Đếm session xong thì xem lại account nằm ở đâu |
+  | R2 | Xoá account mà ghi DB lỗi: token kẹt trong thư mục đã đổi tên | Trả thư mục về chỗ cũ |
+  | R3 | Mở terminal bằng account đó khi hộp thoại Windows Hello đang hiện | Kiểm lại dưới khoá (snapshot `effect-order` đổi: danh sách đóng mục 3) |
+  | R4 | Phần mềm khác giữ file khoá đúng lúc nhả: khoá kẹt tới khi khởi động lại server | Thử lại; tiến trình nhớ mình đã nhả |
+  | R5 | Không hỏi được giờ bắt đầu tiến trình một lần thì coi là "đang giữ" mãi | Hỏi lại sau 30 giây |
+  | R6 | Bấm "Tiếp tục" hai conversation đang chạy liên tiếp: cả hai câu hỏi cùng biến mất | Sự kiện đóng của câu cũ không đóng câu mới |
+  | R7 | Ghi file lỗi để lại bản tạm (có thể chứa token) | Xoá ngay |
+  | R8 | Khởi động CLI lúc dashboard đang xoá account | Tên thư mục ghi PID; tiến trình còn sống thì để yên; việc dọn giữ khoá |
+  | R9 | `claude agents --json` do chính app chạy bị tính là session | Bỏ các lệnh hỏi đáp |
+  | R10 | Quét tiến trình lâu hơn 5 giây thì không dùng chung được | Tính 5 giây từ lúc có kết quả |
+  | — | CLI in "This closes…" trong khi không đóng gì | Đổi câu |

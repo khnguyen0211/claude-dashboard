@@ -50,6 +50,13 @@ export const runsUnderAnotherName = (p: Pick<ProcessRecord, 'CommandLine'>): boo
   return name !== undefined && !name.startsWith('claude') && !name.startsWith('node');
 };
 
+/**
+ * `claude agents --json`, `claude --version`: Claude Code answering a question of this app (or of another copy of it), gone in a
+ * second, without a token. The list is made while they run, so they would be found in it.
+ */
+export const isQuestionToClaude = (p: Pick<ProcessRecord, 'CommandLine'>): boolean =>
+  /^("[^"]+"|\S+)\s+(agents\s+--json|--version)\s*$/i.test(p.CommandLine ?? '');
+
 /** The Claude in Chrome bridge (`claude --chrome-native-host`): Chrome starts it again on demand. */
 export const isChromeBridge = (p: Pick<ProcessRecord, 'CommandLine'>): boolean => norm(p.CommandLine).includes('--chrome-native-host');
 

@@ -124,6 +124,30 @@ test('C1, C2: "Resume" on a conversation that runs asks right there, on the over
   }
 });
 
+test('R6: a second conversation that runs is resumed before the first answer came: its question stays, and is answered', async () => {
+  Object.assign(sessionManager, { processes: [claudeProcess(4100), claudeProcess(4101)], agents: [S(3), S(1)].map((sessionId, i) => ({ pid: 4100 + i, sessionId, kind: 'interactive' })) });
+  await seedDay(app, sandbox, [ACCOUNTS.active]); // one account: which one is not asked
+  const runs = async () => (await app.get(`/api/projects/${(await app.get('/api/projects')).body.find((p) => p.name === 'sample-app').id}/conversations`)).body.items.filter((c) => c.running).length;
+  for (let i = 0; i < 40 && (await runs()) < 2; i++) await new Promise((r) => setTimeout(r, 200));
+  await on('/manage/projects/', 'two-questions', async (ui) => {
+    const { page } = ui;
+    const answers = []; // each question to the server waits until the test lets it through
+    await page.route('**/launch', async (r) => (await new Promise((resolve) => answers.push(resolve)), r.continue()));
+    for (const [n, sid] of [S(3), S(1)].entries()) {
+      await page.locator(`tr[data-session="${sid}"] [data-cmd="resume"]`).first().click();
+      for (let i = 0; i < 50 && answers.length <= n; i++) await page.waitForTimeout(50);
+    }
+    answers[0]();
+    await page.locator('#running-dialog[open]').waitFor();
+    answers[1]();
+    await page.waitForTimeout(600); // the second answer closes and opens the dialog: whatever goes wrong has gone wrong by now
+    await page.unroute('**/launch');
+    await page.locator('#running-dialog[open] [data-cmd="open"]').click({ timeout: 3000 });
+    await toast(ui, 'Tiếp tục');
+    ui.errors.length = 0;
+  });
+});
+
 test('LOGOUT: the account in use with sessions running: how many, then the owner says yes or no (decision 96)', () =>
   on('/manage/accounts/', 'logout-active', async (ui) => {
     const asked = [];

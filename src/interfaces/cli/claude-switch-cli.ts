@@ -44,8 +44,12 @@ function list(app: ClaudeSwitchApp, io: CliIo): number {
   return 0;
 }
 
-function printSessions(sessions: readonly ClaudeSession[], io: CliIo): void {
-  io.say(`This closes ${sessions.length} Claude Code process(es):`);
+function printSessions(
+  sessions: readonly ClaudeSession[],
+  io: CliIo,
+  title = `This closes ${sessions.length} Claude Code process(es):`,
+): void {
+  io.say(title);
   for (const s of sessions) {
     const label = [s.kind, s.name, s.account?.email].filter(Boolean).join(' ');
     io.say(`  - pid ${s.pid}  ${label}${s.isAncestor ? '  (this terminal runs inside it)' : ''}`);
@@ -94,7 +98,7 @@ async function switchCommand(app: ClaudeSwitchApp, rest: readonly string[], io: 
   } catch (err) {
     if (!DomainError.is(err, 'SESSIONS_CHANGED')) throw err;
     io.say(formatErrorAscii(err));
-    printSessions((err.details?.sessions ?? []) as ClaudeSession[], io);
+    printSessions((err.details?.sessions ?? []) as ClaudeSession[], io, 'Running now (nothing was switched):');
     return 4;
   }
 }

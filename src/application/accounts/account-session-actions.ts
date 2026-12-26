@@ -73,6 +73,8 @@ export class AccountSessionActions {
       const count = await this.#deps.running.onMachineAccount();
       if (count > confirmedSessions) throw new DomainError('ACTIVE_SESSIONS_RUNNING', { count }, { details: { count } });
     } else await this.#deps.running.assertIdle(accountId);
+    // Counting takes seconds: a switch may have ended meanwhile, and the config looked at first may hold another account by now
+    if (this.#deps.reader.entry(accountId).location.dir !== entry.location.dir) return this.logout(accountId, { confirmedSessions });
     const message = await this.#deps.cli.logout(entry.location);
     this.#deps.events.publish({ type: 'AccountLoggedOut', accountId });
     return message;

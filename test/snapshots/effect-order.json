@@ -97,7 +97,8 @@
    200
   ],
   "trace": [
-   "list processes [free] live:ua a:- b:ub"
+   "list processes [free] live:ua a:- b:ub",
+   "list processes [locked] live:ua a:- b:ub"
   ],
   "claude": [
    "auth logout (vault)"
@@ -112,7 +113,8 @@
    200
   ],
   "trace": [
-   "list processes [free] live:ua a:- b:ub"
+   "list processes [free] live:ua a:- b:ub",
+   "list processes [locked] live:ua a:- b:ub"
   ],
   "claude": [],
   "events": [

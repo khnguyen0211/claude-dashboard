@@ -80,3 +80,10 @@ test('B14: the search helper a session starts under its own program (2.1.358) is
   assert.deepEqual(list([helper(72, 9999)]), [72], 'nobody it belongs to: shown, never ignored in silence');
   assert.deepEqual(list([session, helper(72, 70)], [{ pid: 72, sessionId: 's' }]), [70, 72], 'what Claude Code reports always counts');
 });
+
+test("R9: Claude Code asked for its own list (by this app, or another copy of it) is not a session", () => {
+  const exe = 'C:\\Users\\u\\.local\\bin\\claude.exe';
+  const run = (ProcessId, args) => ({ ...proc(ProcessId, 12), ExecutablePath: exe, CommandLine: `"${exe}" ${args}` });
+  const processes = [run(80, 'agents --json'), run(81, '--version'), run(82, '-p "how do agents work" --json-schema x'), run(83, 'auth login')];
+  assert.deepEqual(buildSessionInventory({ processes, agents: [], selfPid: 12 }).map((s) => s.pid), [82, 83]);
+});

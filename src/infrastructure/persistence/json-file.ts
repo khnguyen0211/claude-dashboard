@@ -64,7 +64,12 @@ function writeFlushed(file: string, content: string | Uint8Array): void {
 export function writeFileAtomic(file: string, content: string | Uint8Array): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  writeFlushed(tmp, content);
+  try {
+    writeFlushed(tmp, content);
+  } catch (err) {
+    fs.rmSync(tmp, { force: true }); // half a file, and maybe a token: never left behind
+    throw err;
+  }
   for (let attempt = 0; ; attempt++) {
     try {
       fs.renameSync(tmp, file);

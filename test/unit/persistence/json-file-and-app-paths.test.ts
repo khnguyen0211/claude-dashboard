@@ -98,3 +98,15 @@ test('T8: the content is flushed to the disk before the file gets its name; a fa
   assert.equal(fs.readFileSync(file, 'utf8'), 'new');
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('R7: a write that fails leaves no half-written copy next to the file (it may hold a token)', (t) => {
+  const dir = tempDir();
+  const file = path.join(dir, '.credentials.json');
+  fs.writeFileSync(file, 'old');
+  t.mock.method(fs, 'fsyncSync', () => {
+    throw new Error('disk gone');
+  });
+  assert.throws(() => writeFileAtomic(file, 'new token'), /disk gone/);
+  assert.deepEqual([fs.readdirSync(dir), fs.readFileSync(file, 'utf8')], [['.credentials.json'], 'old']);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
