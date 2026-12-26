@@ -10,6 +10,8 @@ const HOOK = path.join(import.meta.dirname, 'eval-safety-hook.mjs');
 
 function claudeExe() {
   if (process.env.CLAUDE_BIN) return process.env.CLAUDE_BIN;
+  const native = path.join(os.homedir(), '.local', 'bin', 'claude.exe');
+  if (fs.existsSync(native)) return native; // Claude Code's own installer
   const where = execFileSync('where', ['claude.cmd'], { encoding: 'utf8' }).trim().split(/\r?\n/)[0];
   return path.join(path.dirname(where), 'node_modules', '@anthropic-ai', 'claude-code', 'bin', 'claude.exe');
 }

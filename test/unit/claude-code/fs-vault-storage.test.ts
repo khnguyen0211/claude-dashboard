@@ -1,6 +1,6 @@
 // Vault folders on a real disk (a temp home): what is shared with ~/.claude survives the removal of a vault, only vaults are ever
 // deleted, and a removal is whole or not at all (src/infrastructure/claude-code/fs-vault-storage.ts).
-import { test } from 'node:test';
+import { mock, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -31,14 +31,10 @@ test("removing a vault whose folders are links to the owner's: the shared conver
   fs.symlinkSync(s.at('.claude', 'projects'), s.at('.claude-b', 'projects'), 'junction');
   // Unlinked first, whatever a recursive delete does with a junction
   const real = fs.rmSync;
-  const mocked = (t as unknown as { mock: { method: typeof import('node:test').mock.method } }).mock.method(
-    fs,
-    'rmSync',
-    (dir: string, options: fs.RmOptions) => {
-      assert.equal(fs.existsSync(path.join(dir, 'projects')), false, 'no link left when the folder is deleted');
-      real(dir, options);
-    },
-  );
+  const mocked = mock.method(fs, 'rmSync', (dir: string, options: fs.RmOptions) => {
+    assert.equal(fs.existsSync(path.join(dir, 'projects')), false, 'no link left when the folder is deleted');
+    real(dir, options);
+  });
   s.vaults.delete(s.at('.claude-b'));
   mocked.mock.restore();
   assert.deepEqual(s.names(), ['.claude']);
@@ -77,7 +73,6 @@ test('set aside, then put back or finished; an older leftover makes room; only v
 test('a folder a program holds for a moment is waited for; held for good: VAULT_IN_USE; another error is not called that', (t) => {
   const s = setup(t);
   s.put(s.at('.claude-b', 'token'));
-  const { mock } = t as unknown as { mock: typeof import('node:test').mock };
   const rename = fs.renameSync;
   const failing = (times: number, code: string) => {
     let left = times;
