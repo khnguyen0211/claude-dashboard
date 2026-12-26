@@ -1,0 +1,173 @@
+{
+ "overview": {
+  "opened": {
+   "requests": {
+    "GET /api/accounts": 2,
+    "GET /api/accounts/a/limits": 1,
+    "GET /api/accounts/a/usage": 1,
+    "GET /api/accounts/b/limits": 1,
+    "GET /api/accounts/c/limits": 1,
+    "GET /api/accounts/limits/latest": 1,
+    "GET /api/projects": 1,
+    "GET /api/projects/:id/conversations": 2,
+    "GET /api/projects/running": 1,
+    "GET /api/settings": 1,
+    "GET /api/system/compatibility": 1
+   },
+   "processLists": 2
+  },
+  "refreshed": {
+   "requests": {
+    "GET /api/accounts": 2,
+    "GET /api/accounts/a/limits": 1,
+    "GET /api/accounts/a/usage": 1,
+    "GET /api/accounts/b/limits": 1,
+    "GET /api/accounts/c/limits": 1,
+    "GET /api/accounts/limits/latest": 1,
+    "GET /api/projects": 1,
+    "GET /api/projects/:id/conversations": 2,
+    "GET /api/projects/running": 1
+   },
+   "processLists": 2
+  }
+ },
+ "accounts": {
+  "opened": {
+   "requests": {
+    "GET /api/accounts": 2,
+    "GET /api/accounts/a/limits": 1,
+    "GET /api/accounts/a/limits/history": 2,
+    "GET /api/accounts/a/usage": 1,
+    "GET /api/accounts/b/limits": 1,
+    "GET /api/accounts/c/limits": 1,
+    "GET /api/accounts/limits/latest": 1,
+    "GET /api/projects": 1,
+    "GET /api/projects/running": 1,
+    "GET /api/settings": 1,
+    "GET /api/system/compatibility": 1
+   },
+   "processLists": 1
+  },
+  "refreshed": {
+   "requests": {
+    "GET /api/accounts": 2,
+    "GET /api/accounts/a/limits": 1,
+    "GET /api/accounts/a/usage": 1,
+    "GET /api/accounts/b/limits": 1,
+    "GET /api/accounts/c/limits": 1,
+    "GET /api/accounts/limits/latest": 1,
+    "GET /api/projects": 1,
+    "GET /api/projects/running": 1
+   },
+   "processLists": 1
+  }
+ },
+ "projects": {
+  "opened": {
+   "requests": {
+    "GET /api/accounts": 2,
+    "GET /api/accounts/limits/latest": 2,
+    "GET /api/projects": 1,
+    "GET /api/projects/:id/conversations": 2,
+    "GET /api/projects/running": 1,
+    "GET /api/projects/suggestions": 1,
+    "GET /api/settings": 1,
+    "GET /api/system/compatibility": 1
+   },
+   "processLists": 2
+  },
+  "refreshed": {
+   "requests": {
+    "GET /api/accounts": 2,
+    "GET /api/accounts/limits/latest": 2,
+    "GET /api/projects": 1,
+    "GET /api/projects/:id/conversations": 2,
+    "GET /api/projects/running": 1
+   },
+   "processLists": 2
+  }
+ },
+ "usage": {
+  "opened": {
+   "requests": {
+    "GET /api/accounts": 2,
+    "GET /api/accounts/a/limits": 1,
+    "GET /api/accounts/a/usage": 1,
+    "GET /api/accounts/b/limits": 1,
+    "GET /api/accounts/c/limits": 1,
+    "GET /api/accounts/limits/latest": 1,
+    "GET /api/projects": 1,
+    "GET /api/projects/running": 1,
+    "GET /api/settings": 1,
+    "GET /api/system/compatibility": 1
+   },
+   "processLists": 1
+  },
+  "refreshed": {
+   "requests": {
+    "GET /api/accounts": 2,
+    "GET /api/accounts/a/limits": 1,
+    "GET /api/accounts/a/usage": 1,
+    "GET /api/accounts/b/limits": 1,
+    "GET /api/accounts/c/limits": 1,
+    "GET /api/accounts/limits/latest": 1,
+    "GET /api/projects": 1,
+    "GET /api/projects/running": 1
+   },
+   "processLists": 1
+  }
+ },
+ "project page": {
+  "opened": {
+   "requests": {
+    "GET /api/accounts": 2,
+    "GET /api/accounts/limits/latest": 2,
+    "GET /api/projects": 2,
+    "GET /api/projects/:id/conversations": 1,
+    "GET /api/projects/:id/conversations/:sid": 1,
+    "GET /api/projects/running": 2,
+    "GET /api/settings": 1
+   },
+   "processLists": 3
+  },
+  "refreshed": {
+   "requests": {
+    "GET /api/accounts": 2,
+    "GET /api/accounts/limits/latest": 2,
+    "GET /api/projects": 2,
+    "GET /api/projects/:id/conversations": 1,
+    "GET /api/projects/running": 2
+   },
+   "processLists": 3
+  }
+ },
+ "home": {
+  "opened": {
+   "requests": {
+    "GET /api/accounts": 1,
+    "GET /api/accounts/a/limits": 1,
+    "GET /api/accounts/a/usage": 1,
+    "GET /api/accounts/b/limits": 1,
+    "GET /api/accounts/c/limits": 1,
+    "GET /api/auth/status": 1,
+    "GET /api/projects": 1,
+    "GET /api/projects/:id/conversations": 2,
+    "GET /api/projects/running": 1
+   },
+   "processLists": 2
+  },
+  "refreshed": {
+   "requests": {
+    "GET /api/accounts": 1,
+    "GET /api/accounts/a/limits": 1,
+    "GET /api/accounts/a/usage": 1,
+    "GET /api/accounts/b/limits": 1,
+    "GET /api/accounts/c/limits": 1,
+    "GET /api/projects": 1,
+    "GET /api/projects/:id/conversations": 2,
+    "GET /api/projects/running": 1
+   },
+   "processLists": 2
+  }
+ }
+}

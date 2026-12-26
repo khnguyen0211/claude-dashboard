@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -115,7 +116,7 @@ test('the guard fails open on input it cannot read (a broken hook must not block
   assert.equal(run.stdout, '');
 });
 
-type StopRules = { codeEditedThisTurn: (jsonl: string) => string[] };
+type StopRules = { mayHaveChangedCode: (jsonl: string) => boolean };
 const stopRules = (await import(pathToFileURL(path.join(HOOKS, 'stop-check-rules.mjs')).href)) as StopRules;
 
 const line = (entry: unknown) => JSON.stringify(entry);
@@ -124,19 +125,32 @@ const toolUse = (name: string, input: Record<string, unknown>) =>
   line({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input }] } });
 const toolResult = line({ type: 'user', message: { content: [{ type: 'tool_result', content: 'ok' }] } });
 
-test('Stop hook: only a turn that edited code must pass the checks', () => {
-  const editedEarlier = [prompt('sửa nút'), toolUse('Edit', { file_path: 'C:\\r\\web\\a.ts' }), toolResult];
-  assert.deepEqual(stopRules.codeEditedThisTurn([...editedEarlier, prompt('giải thích hot reload')].join('\n')), []);
-  assert.deepEqual(stopRules.codeEditedThisTurn(editedEarlier.join('\n')), ['C:\\r\\web\\a.ts']);
-  const turn = [
-    prompt('làm X'),
-    toolUse('Write', { file_path: '/r/src/domain/x.ts' }),
-    toolResult,
-    toolUse('Edit', { file_path: '/r/dashboard/dist/main.js' }), // generated
-    toolUse('Write', { file_path: '/tmp/scratch/notes.md' }), // not the repo's code
-    toolUse('Edit', { file_path: '/r/docs/decisions.md' }),
-  ];
-  assert.deepEqual(stopRules.codeEditedThisTurn(turn.join('\n')), ['/r/src/domain/x.ts', '/r/docs/decisions.md']);
+test('Stop hook: a turn that only read ends freely; an editor tool or a shell means the files are looked at (plan 19, STOP)', () => {
+  const changed = (...lines: string[]) => stopRules.mayHaveChangedCode(lines.join('\n'));
+  const edit = [prompt('sửa nút'), toolUse('Edit', { file_path: 'C:\\r\\web\\a.ts' }), toolResult];
+  assert.equal(changed(...edit), true);
+  assert.equal(changed(...edit, prompt('giải thích hot reload'), toolUse('Read', { file_path: 'x' }), toolResult), false);
+  assert.equal(
+    changed(prompt('làm X'), toolUse('Bash', { command: 'sed -i s/a/b/ src/x.ts' }), toolResult),
+    true,
+    'the old hook missed this',
+  );
+  assert.equal(changed('not json', prompt('?')), false);
+});
+
+/** Runs the real hook with a transcript that used a shell. */
+function stopHook(event: Record<string, unknown>) {
+  const run = spawnSync(process.execPath, [path.join(HOOKS, 'verify-before-stop.mjs')], { input: JSON.stringify(event), encoding: 'utf8' });
+  return [run.status, run.stdout];
+}
+
+test('Stop hook: never holds twice, never holds on input it cannot read, never asks a person', () => {
+  assert.deepEqual(stopHook({ stop_hook_active: true, transcript_path: import.meta.filename }), [0, ''], 'the second time it lets go');
+  assert.deepEqual(stopHook({ transcript_path: 'no/such/file.jsonl' }), [0, '']);
+  for (const name of fs.readdirSync(HOOKS)) {
+    const code = fs.readFileSync(path.join(HOOKS, name), 'utf8').replace(/^\s*(\/\/|\*).*$/gm, '');
+    assert.doesNotMatch(code, /['"]ask['"]/, `${name}: a hook that asks waits for an owner who is away`);
+  }
 });
 
 // Cases found by `npm run agent:audit` on the owner's real session history (October 2026): the first

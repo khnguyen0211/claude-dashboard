@@ -14,7 +14,7 @@
     "dev": "node scripts/dev.mjs",
     "test": "node --test \"test/**/*.test.{js,ts}\"",
     "test:coverage": "node --test --experimental-test-coverage \"test/**/*.test.{js,ts}\"",
-    "test:ui": "node --test --test-concurrency=1 \"test/ui/*.ui.js\"",
+    "test:ui": "node scripts/run-ui-tests.mjs",
     "pretest:ui": "npm run build",
     "test:real-claude": "node --test --test-concurrency=1 \"test/real-claude/*.real.js\"",
     "typecheck": "tsc -p . && tsc -p web",
@@ -22,7 +22,7 @@
     "format": "prettier --write --no-error-on-unmatched-pattern \"src/**/*.ts\" \"test/**/*.ts\" \"web/**/*.{ts,css}\"",
     "format:check": "prettier --check --no-error-on-unmatched-pattern \"src/**/*.ts\" \"test/**/*.ts\" \"web/**/*.{ts,css}\"",
     "depcruise": "depcruise server.js src web scripts dashboard public --config .dependency-cruiser.cjs",
-    "check:fast": "npm run typecheck && npm run lint && npm run format:check && npm run depcruise && npm test",
+    "check:fast": "node scripts/run-checks.mjs",
     "check": "npm run check:fast && npm run test:ui",
     "agent:eval": "node test/agent-evals/run.mjs",
     "agent:audit": "node test/agent-evals/audit-transcripts.mjs"

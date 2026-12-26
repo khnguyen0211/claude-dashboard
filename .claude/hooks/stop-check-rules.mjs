@@ -1,10 +1,9 @@
-// Pure part of the Stop hook (`verify-before-stop.mjs`): did the agent change code in the turn that is
-// ending? Only then is "Definition of Done: checks are green" enforced — a question-only turn ends freely.
+// Pure part of the Stop hook (`verify-before-stop.mjs`): could the turn that is ending have changed code? A question-only turn
+// (nothing but reading) ends freely, even while the owner is in the middle of an edit of their own.
 
-/** Files whose change can break `npm run check:fast` (generated output excluded). */
-const CODE_PATH = /(^|[\\/])(src|web|test|scripts|dashboard|public|\.claude[\\/]hooks)[\\/]|(^|[\\/])(server\.js|AGENTS\.md|CLAUDE\.md|package\.json|tsconfig\.json)$|(^|[\\/])docs[\\/][^\\/]+\.md$/;
-const GENERATED = /[\\/](dist|test-output|node_modules)[\\/]/;
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
+/** They can write anything: whether they did is asked of the files. */
+const SHELLS = new Set(['Bash', 'PowerShell']);
 
 /** A prompt the person typed (not a tool result, not an injected meta message). */
 function isPersonPrompt(entry) {
@@ -16,9 +15,9 @@ function isPersonPrompt(entry) {
 
 /**
  * @param {string} transcriptJsonl the session transcript (JSON lines)
- * @returns {string[]} code files edited since the last prompt the person typed
+ * @returns {boolean} an editor tool or a shell was used since the last prompt the person typed
  */
-export function codeEditedThisTurn(transcriptJsonl) {
+export function mayHaveChangedCode(transcriptJsonl) {
   const entries = transcriptJsonl
     .split('\n')
     .filter(Boolean)
@@ -31,19 +30,12 @@ export function codeEditedThisTurn(transcriptJsonl) {
     });
   let start = entries.length - 1;
   while (start >= 0 && !isPersonPrompt(entries[start])) start--;
-  const edited = [];
-  for (const entry of entries.slice(start + 1)) {
-    if (entry.type !== 'assistant' || !Array.isArray(entry.message?.content)) continue;
-    for (const block of entry.message.content) {
-      if (block.type !== 'tool_use' || !EDIT_TOOLS.has(block.name)) continue;
-      const file = String(block.input?.file_path ?? block.input?.notebook_path ?? '');
-      if (CODE_PATH.test(file) && !GENERATED.test(file)) edited.push(file);
-    }
-  }
-  return [...new Set(edited)];
+  return entries.slice(start + 1).some(
+    (e) => e.type === 'assistant' && Array.isArray(e.message?.content) && e.message.content.some((b) => b.type === 'tool_use' && (EDIT_TOOLS.has(b.name) || SHELLS.has(b.name))),
+  );
 }
 
 /** The last lines of the failing check, enough for the agent to see what is red. */
-export function failureTail(output, lines = 40) {
+export function failureTail(output, lines = 60) {
   return output.trim().split('\n').slice(-lines).join('\n');
 }

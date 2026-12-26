@@ -1,0 +1,122 @@
+{
+ "preview, then switch to b": {
+  "answers": [
+   200,
+   200
+  ],
+  "trace": [
+   "list processes [free] live:ua a:- b:ub",
+   "list processes [locked] live:ua a:- b:ub",
+   "close 4100 [locked] live:ua a:- b:ub"
+  ],
+  "claude": [],
+  "events": [
+   "AccountSwitched"
+  ],
+  "end": "[free] live:ub a:ua b:-"
+ },
+ "switch to b, not confirmed": {
+  "answers": [
+   "SESSIONS_CHANGED"
+  ],
+  "trace": [
+   "list processes [locked] live:ua a:- b:ub"
+  ],
+  "claude": [],
+  "events": [],
+  "end": "[free] live:ua a:- b:ub"
+ },
+ "open a folder with the machine's account": {
+  "answers": [
+   200
+  ],
+  "trace": [
+   "open new as a [free] live:ua a:- b:ub"
+  ],
+  "claude": [],
+  "events": [],
+  "end": "[free] live:ua a:- b:ub"
+ },
+ "open a folder with b, side by side": {
+  "answers": [
+   200
+  ],
+  "trace": [
+   "open new as b [free] live:ua a:- b:ub"
+  ],
+  "claude": [],
+  "events": [],
+  "end": "[free] live:ua a:- b:ub"
+ },
+ "open a project": {
+  "answers": [
+   200
+  ],
+  "trace": [
+   "open new as b [free] live:ua a:- b:ub"
+  ],
+  "claude": [],
+  "events": [
+   "ProjectAdded"
+  ],
+  "end": "[free] live:ua a:- b:ub"
+ },
+ "sign out b": {
+  "answers": [
+   200
+  ],
+  "trace": [
+   "list processes [free] live:ua a:- b:ub"
+  ],
+  "claude": [
+   "auth logout (vault)"
+  ],
+  "events": [
+   "AccountLoggedOut"
+  ],
+  "end": "[free] live:ua a:- b:-"
+ },
+ "sign out a, the active one": {
+  "answers": [
+   200
+  ],
+  "trace": [
+   "list processes [free] live:ua a:- b:ub"
+  ],
+  "claude": [
+   "auth logout (live)"
+  ],
+  "events": [
+   "AccountLoggedOut"
+  ],
+  "end": "[free] live:- a:- b:ub"
+ },
+ "remove b with its folder": {
+  "answers": [
+   200
+  ],
+  "trace": [
+   "list processes [free] live:ua a:- b:ub"
+  ],
+  "claude": [
+   "auth logout (vault)"
+  ],
+  "events": [
+   "AccountRemoved"
+  ],
+  "end": "[free] live:ua a:- b:-"
+ },
+ "remove b, keep its folder": {
+  "answers": [
+   200
+  ],
+  "trace": [
+   "list processes [free] live:ua a:- b:ub"
+  ],
+  "claude": [],
+  "events": [
+   "AccountRemoved"
+  ],
+  "end": "[free] live:ua a:- b:ub"
+ }
+}

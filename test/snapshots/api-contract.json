@@ -1,0 +1,1006 @@
+{
+ "GET /api/accounts": {
+  "status": 200,
+  "body": [
+   {
+    "accountUuid": "string",
+    "allowedActions": [
+     "string"
+    ],
+    "configDir": "string",
+    "connected": "boolean",
+    "displayName": "string",
+    "email": "string",
+    "id": "string",
+    "lastActivation": "null",
+    "organizationName": "string",
+    "rateLimitTier": "string",
+    "state": "string",
+    "subscriptionType": "string",
+    "vaultDir": "string"
+   }
+  ]
+ },
+ "GET /api/accounts (locked)": "401",
+ "GET /api/accounts/:id/limits [active]": {
+  "status": 200,
+  "body": {
+   "contributors": "null",
+   "fetchedAt": "string",
+   "limits": [
+    {
+     "kind": "string",
+     "label": "string",
+     "percent": "number",
+     "resetsAt": "string",
+     "resetsText": "string",
+     "scope": "null"
+    }
+   ],
+   "note": "string",
+   "raw": "string"
+  }
+ },
+ "GET /api/accounts/:id/limits [ready]": {
+  "status": 200,
+  "body": {
+   "contributors": "null",
+   "fetchedAt": "string",
+   "limits": [
+    {
+     "kind": "string",
+     "label": "string",
+     "percent": "number",
+     "resetsAt": "string",
+     "resetsText": "string",
+     "scope": "null"
+    }
+   ],
+   "note": "string",
+   "raw": "string"
+  }
+ },
+ "GET /api/accounts/:id/limits [out]": "409 ACCOUNT_NOT_CONNECTED",
+ "GET /api/accounts/:id/limits [wrong]": "409 ACCOUNT_NOT_CONNECTED",
+ "GET /api/accounts/:id/limits [draft]": "409 ACCOUNT_NOT_CONNECTED",
+ "GET /api/accounts/:id/limits [nobody]": "404 ACCOUNT_NOT_FOUND",
+ "GET /api/accounts/:id/limits (locked)": "401",
+ "GET /api/accounts/:id/limits/history [active]": {
+  "status": 200,
+  "body": [
+   {
+    "fetchedAt": "string",
+    "limits": [
+     {
+      "kind": "string",
+      "label": "string",
+      "percent": "number",
+      "resetsAt": "string",
+      "resetsText": "string",
+      "scope": "null"
+     }
+    ]
+   }
+  ]
+ },
+ "GET /api/accounts/:id/limits/history [ready]": {
+  "status": 200,
+  "body": [
+   {
+    "fetchedAt": "string",
+    "limits": [
+     {
+      "kind": "string",
+      "label": "string",
+      "percent": "number",
+      "resetsAt": "string",
+      "resetsText": "string",
+      "scope": "null"
+     }
+    ]
+   }
+  ]
+ },
+ "GET /api/accounts/:id/limits/history [out]": "409 ACCOUNT_NOT_CONNECTED",
+ "GET /api/accounts/:id/limits/history [wrong]": "409 ACCOUNT_NOT_CONNECTED",
+ "GET /api/accounts/:id/limits/history [draft]": "409 ACCOUNT_NOT_CONNECTED",
+ "GET /api/accounts/:id/limits/history [nobody]": "404 ACCOUNT_NOT_FOUND",
+ "GET /api/accounts/:id/limits/history (locked)": "401",
+ "GET /api/accounts/:id/login [active]": {
+  "status": 200,
+  "body": {
+   "status": "string"
+  }
+ },
+ "GET /api/accounts/:id/login [ready]": {
+  "status": 200,
+  "body": {
+   "status": "string"
+  }
+ },
+ "GET /api/accounts/:id/login [out]": {
+  "status": 200,
+  "body": {
+   "status": "string"
+  }
+ },
+ "GET /api/accounts/:id/login [wrong]": {
+  "status": 200,
+  "body": {
+   "status": "string"
+  }
+ },
+ "GET /api/accounts/:id/login [draft]": {
+  "status": 200,
+  "body": {
+   "status": "string"
+  }
+ },
+ "GET /api/accounts/:id/login [nobody]": "404 ACCOUNT_NOT_FOUND",
+ "GET /api/accounts/:id/login (locked)": "401",
+ "GET /api/accounts/:id/status [active]": {
+  "status": 200,
+  "body": {
+   "accountUuid": "string",
+   "allowedActions": [
+    "string"
+   ],
+   "configDir": "string",
+   "connected": "boolean",
+   "displayName": "string",
+   "email": "string",
+   "id": "string",
+   "lastActivation": "null",
+   "organizationName": "string",
+   "rateLimitTier": "string",
+   "state": "string",
+   "subscriptionType": "string",
+   "vaultDir": "string"
+  }
+ },
+ "GET /api/accounts/:id/status [ready]": {
+  "status": 200,
+  "body": {
+   "accountUuid": "string",
+   "allowedActions": [
+    "string"
+   ],
+   "configDir": "string",
+   "connected": "boolean",
+   "displayName": "string",
+   "email": "string",
+   "id": "string",
+   "lastActivation": "null",
+   "organizationName": "string",
+   "rateLimitTier": "string",
+   "state": "string",
+   "subscriptionType": "string",
+   "vaultDir": "string"
+  }
+ },
+ "GET /api/accounts/:id/status [out]": {
+  "status": 200,
+  "body": {
+   "accountUuid": "string",
+   "allowedActions": [
+    "string"
+   ],
+   "configDir": "string",
+   "connected": "boolean",
+   "displayName": "string",
+   "email": "string",
+   "id": "string",
+   "lastActivation": "null",
+   "organizationName": "string",
+   "rateLimitTier": "string",
+   "state": "string",
+   "subscriptionType": "string",
+   "vaultDir": "string"
+  }
+ },
+ "GET /api/accounts/:id/status [wrong]": {
+  "status": 200,
+  "body": {
+   "accountUuid": "string",
+   "allowedActions": [
+    "string"
+   ],
+   "configDir": "string",
+   "connected": "boolean",
+   "displayName": "string",
+   "email": "string",
+   "id": "string",
+   "lastActivation": "null",
+   "organizationName": "string",
+   "rateLimitTier": "string",
+   "state": "string",
+   "subscriptionType": "string",
+   "vaultDir": "string"
+  }
+ },
+ "GET /api/accounts/:id/status [draft]": {
+  "status": 200,
+  "body": {
+   "accountUuid": "null",
+   "allowedActions": [
+    "string"
+   ],
+   "configDir": "string",
+   "connected": "boolean",
+   "displayName": "null",
+   "email": "null",
+   "id": "string",
+   "lastActivation": "null",
+   "organizationName": "null",
+   "rateLimitTier": "null",
+   "state": "string",
+   "subscriptionType": "null",
+   "vaultDir": "string"
+  }
+ },
+ "GET /api/accounts/:id/status [nobody]": "404 ACCOUNT_NOT_FOUND",
+ "GET /api/accounts/:id/status (locked)": "401",
+ "GET /api/accounts/:id/switch-preview [active]": {
+  "status": 200,
+  "body": {
+   "alreadyActive": "boolean",
+   "sessions": [],
+   "targetId": "string"
+  }
+ },
+ "GET /api/accounts/:id/switch-preview [ready]": {
+  "status": 200,
+  "body": {
+   "alreadyActive": "boolean",
+   "sessions": [
+    {
+     "account": "null",
+     "commandLine": "string",
+     "cwd": "string",
+     "isAncestor": "boolean",
+     "kind": "string",
+     "name": "null",
+     "pid": "number",
+     "sessionId": "string",
+     "status": "null"
+    }
+   ],
+   "targetId": "string"
+  }
+ },
+ "GET /api/accounts/:id/switch-preview [out]": {
+  "status": 200,
+  "body": {
+   "alreadyActive": "boolean",
+   "sessions": [
+    {
+     "account": "null",
+     "commandLine": "string",
+     "cwd": "string",
+     "isAncestor": "boolean",
+     "kind": "string",
+     "name": "null",
+     "pid": "number",
+     "sessionId": "string",
+     "status": "null"
+    }
+   ],
+   "targetId": "string"
+  }
+ },
+ "GET /api/accounts/:id/switch-preview [wrong]": {
+  "status": 200,
+  "body": {
+   "alreadyActive": "boolean",
+   "sessions": [
+    {
+     "account": "null",
+     "commandLine": "string",
+     "cwd": "string",
+     "isAncestor": "boolean",
+     "kind": "string",
+     "name": "null",
+     "pid": "number",
+     "sessionId": "string",
+     "status": "null"
+    }
+   ],
+   "targetId": "string"
+  }
+ },
+ "GET /api/accounts/:id/switch-preview [draft]": "404 ACCOUNT_NOT_FOUND",
+ "GET /api/accounts/:id/switch-preview [nobody]": "404 ACCOUNT_NOT_FOUND",
+ "GET /api/accounts/:id/switch-preview (locked)": "401",
+ "GET /api/accounts/:id/usage [active]": {
+  "status": 200,
+  "body": {
+   "byModel7d": [
+    {
+     "apiResponses": "number",
+     "cacheRead": "number",
+     "cacheWrite": "number",
+     "excludingCacheRead": "number",
+     "input": "number",
+     "model": "string",
+     "output": "number",
+     "sessions": "number"
+    }
+   ],
+   "daily": [
+    {
+     "apiResponses": "number",
+     "cacheRead": "number",
+     "cacheWrite": "number",
+     "date": "string",
+     "excludingCacheRead": "number",
+     "input": "number",
+     "output": "number",
+     "sessions": "number"
+    }
+   ],
+   "firstActivity": "number",
+   "generatedAt": "number",
+   "lastActivity": "number",
+   "windows": {
+    "last30d": {
+     "apiResponses": "number",
+     "cacheRead": "number",
+     "cacheWrite": "number",
+     "excludingCacheRead": "number",
+     "input": "number",
+     "output": "number",
+     "sessions": "number"
+    },
+    "last7d": {
+     "apiResponses": "number",
+     "cacheRead": "number",
+     "cacheWrite": "number",
+     "excludingCacheRead": "number",
+     "input": "number",
+     "output": "number",
+     "sessions": "number"
+    },
+    "today": {
+     "apiResponses": "number",
+     "cacheRead": "number",
+     "cacheWrite": "number",
+     "excludingCacheRead": "number",
+     "input": "number",
+     "output": "number",
+     "sessions": "number"
+    }
+   }
+  }
+ },
+ "GET /api/accounts/:id/usage [ready]": "409 USAGE_ONLY_FOR_ACTIVE",
+ "GET /api/accounts/:id/usage [out]": "409 USAGE_ONLY_FOR_ACTIVE",
+ "GET /api/accounts/:id/usage [wrong]": "409 USAGE_ONLY_FOR_ACTIVE",
+ "GET /api/accounts/:id/usage [draft]": "409 USAGE_ONLY_FOR_ACTIVE",
+ "GET /api/accounts/:id/usage [nobody]": "404 ACCOUNT_NOT_FOUND",
+ "GET /api/accounts/:id/usage (locked)": "401",
+ "GET /api/accounts/limits/latest": {
+  "status": 200,
+  "body": {
+   "active": {
+    "fetchedAt": "string",
+    "limits": [
+     {
+      "kind": "string",
+      "label": "string",
+      "percent": "number",
+      "resetsAt": "string",
+      "resetsText": "string",
+      "scope": "null"
+     }
+    ]
+   },
+   "ready": {
+    "fetchedAt": "string",
+    "limits": [
+     {
+      "kind": "string",
+      "label": "string",
+      "percent": "number",
+      "resetsAt": "string",
+      "resetsText": "string",
+      "scope": "null"
+     }
+    ]
+   }
+  }
+ },
+ "GET /api/accounts/limits/latest (locked)": "401",
+ "GET /api/accounts/running": {
+  "status": 200,
+  "body": {
+   "active": "number"
+  }
+ },
+ "GET /api/accounts/running (locked)": "401",
+ "GET /api/auth/status": {
+  "status": 200,
+  "body": {
+   "authenticated": "boolean",
+   "registered": "boolean"
+  }
+ },
+ "GET /api/auth/status (locked)": "200 open",
+ "GET /api/memory-shares": {
+  "status": 200,
+  "body": {
+   "enabled": [],
+   "suggestions": []
+  }
+ },
+ "GET /api/memory-shares (locked)": "401",
+ "GET /api/projects": {
+  "status": 200,
+  "body": [
+   {
+    "allowedActions": [
+     "string"
+    ],
+    "branch": "null",
+    "color": "string",
+    "id": "string",
+    "lastLaunch": "null",
+    "lastUsedAt": "null|string",
+    "name": "string",
+    "path": "string",
+    "pinned": "boolean",
+    "state": "string"
+   }
+  ]
+ },
+ "GET /api/projects (locked)": "401",
+ "GET /api/projects/:id/conversations [here]": {
+  "status": 200,
+  "body": {
+   "indexing": "null",
+   "items": [
+    {
+     "allowedActions": [
+      "string"
+     ],
+     "branch": "string",
+     "branchedFrom": "null",
+     "cwdRel": "string",
+     "hidden": "boolean",
+     "lastActivityAt": "string",
+     "lastLaunch": "null",
+     "running": "boolean",
+     "sessionId": "string",
+     "source": "string",
+     "starred": "boolean",
+     "state": "string",
+     "title": "string",
+     "turns": "number"
+    }
+   ]
+  }
+ },
+ "GET /api/projects/:id/conversations [gone]": "400 WORK_DIR_NOT_FOUND",
+ "GET /api/projects/:id/conversations [p-00000000]": "404 PROJECT_NOT_FOUND",
+ "GET /api/projects/:id/conversations (locked)": "401",
+ "GET /api/projects/:id/conversations/:sid [here]": {
+  "status": 200,
+  "body": {
+   "hasMore": "boolean",
+   "total": "number",
+   "turns": [
+    {
+     "at": "string",
+     "branchPoint": "null|string",
+     "compacted": "boolean",
+     "cut": "boolean",
+     "index": "number",
+     "prompt": "string",
+     "reply": [
+      "string"
+     ],
+     "tools": [
+      {
+       "count": "number",
+       "name": "string"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "GET /api/projects/:id/conversations/:sid [gone]": "400 WORK_DIR_NOT_FOUND",
+ "GET /api/projects/:id/conversations/:sid [p-00000000]": "404 PROJECT_NOT_FOUND",
+ "GET /api/projects/:id/conversations/:sid (locked)": "401",
+ "GET /api/projects/:id/file [here] ?path=CLAUDE.md": {
+  "status": 200,
+  "body": {
+   "content": {
+    "kind": "string",
+    "text": "string"
+   },
+   "kind": "string",
+   "modifiedAt": "string",
+   "name": "string",
+   "path": "string",
+   "size": "number"
+  }
+ },
+ "GET /api/projects/:id/file [here] ?path=.env": "404 PROJECT_ENTRY_NOT_FOUND",
+ "GET /api/projects/:id/file [gone] ?path=CLAUDE.md": "400 WORK_DIR_NOT_FOUND",
+ "GET /api/projects/:id/file [gone] ?path=.env": "400 WORK_DIR_NOT_FOUND",
+ "GET /api/projects/:id/file [p-00000000] ?path=CLAUDE.md": "404 PROJECT_NOT_FOUND",
+ "GET /api/projects/:id/file [p-00000000] ?path=.env": "404 PROJECT_NOT_FOUND",
+ "GET /api/projects/:id/file (locked)": "401",
+ "GET /api/projects/:id/tree [here]": {
+  "status": 200,
+  "body": {
+   "claude": {
+    "files": [
+     "string"
+    ],
+    "folder": "null"
+   },
+   "dir": "string",
+   "entries": [
+    {
+     "ai": "string",
+     "kind": "string",
+     "modifiedAt": "string",
+     "name": "string",
+     "size": "number"
+    }
+   ],
+   "truncated": "number"
+  }
+ },
+ "GET /api/projects/:id/tree [here] ?dir=nope": "404 PROJECT_ENTRY_NOT_FOUND",
+ "GET /api/projects/:id/tree [gone]": "400 WORK_DIR_NOT_FOUND",
+ "GET /api/projects/:id/tree [gone] ?dir=nope": "400 WORK_DIR_NOT_FOUND",
+ "GET /api/projects/:id/tree [p-00000000]": "404 PROJECT_NOT_FOUND",
+ "GET /api/projects/:id/tree [p-00000000] ?dir=nope": "404 PROJECT_NOT_FOUND",
+ "GET /api/projects/:id/tree (locked)": "401",
+ "GET /api/projects/running": {
+  "status": 200,
+  "body": {}
+ },
+ "GET /api/projects/running (locked)": "401",
+ "GET /api/projects/suggestions": {
+  "status": 200,
+  "body": []
+ },
+ "GET /api/projects/suggestions (locked)": "401",
+ "GET /api/settings": {
+  "status": 200,
+  "body": {
+   "language": "string",
+   "mode": "string",
+   "scenery": "string",
+   "terminal": "string"
+  }
+ },
+ "GET /api/settings (locked)": "401",
+ "GET /api/system/compatibility": {
+  "status": 200,
+  "body": {
+   "checkedAt": "string",
+   "claudeVersion": "string",
+   "issues": [],
+   "switchAllowed": "boolean",
+   "verifiedUpTo": "string"
+  }
+ },
+ "GET /api/system/compatibility (locked)": "401",
+ "POST /api/accounts": {
+  "status": 200,
+  "body": {
+   "id": "string",
+   "log": [
+    "string"
+   ]
+  }
+ },
+ "POST /api/accounts (locked)": "401",
+ "POST /api/accounts/:id/activate [active]": "409 ACCOUNT_NOT_CONNECTED",
+ "POST /api/accounts/:id/activate [ready]": {
+  "status": 200,
+  "body": {
+   "at": "string",
+   "model": "string",
+   "reply": "string"
+  }
+ },
+ "POST /api/accounts/:id/activate [out]": "409 ACCOUNT_NOT_CONNECTED",
+ "POST /api/accounts/:id/activate [wrong]": "409 ACCOUNT_NOT_CONNECTED",
+ "POST /api/accounts/:id/activate [draft]": "409 ACCOUNT_NOT_CONNECTED",
+ "POST /api/accounts/:id/activate [nobody]": "404 ACCOUNT_NOT_FOUND",
+ "POST /api/accounts/:id/activate (locked)": "401",
+ "POST /api/accounts/:id/commit [active]": "409 ACCOUNT_ALREADY_SAVED",
+ "POST /api/accounts/:id/commit [ready]": "409 ACCOUNT_ALREADY_SAVED",
+ "POST /api/accounts/:id/commit [out]": "409 ACCOUNT_ALREADY_SAVED",
+ "POST /api/accounts/:id/commit [wrong]": "409 ACCOUNT_ALREADY_SAVED",
+ "POST /api/accounts/:id/commit [draft]": "409 DRAFT_NOT_CONNECTED",
+ "POST /api/accounts/:id/commit [nobody]": "404 ACCOUNT_NOT_FOUND",
+ "POST /api/accounts/:id/commit (locked)": "401",
+ "POST /api/accounts/:id/delete [active] {\"deleteDir\":true}": "409 ACTIVE_ACCOUNT_CANNOT_BE_REMOVED",
+ "POST /api/accounts/:id/delete [active] {\"deleteDir\":true,\"assertion\":{\"ok\":true}}": "409 ACTIVE_ACCOUNT_CANNOT_BE_REMOVED",
+ "POST /api/accounts/:id/delete [ready] {\"deleteDir\":true}": "403 STEP_UP_REQUIRED",
+ "POST /api/accounts/:id/delete [ready] {\"deleteDir\":true,\"assertion\":{\"ok\":true}}": {
+  "status": 200,
+  "body": {
+   "deletedDir": "boolean",
+   "ok": "boolean"
+  }
+ },
+ "POST /api/accounts/:id/delete [out] {\"deleteDir\":true}": "403 STEP_UP_REQUIRED",
+ "POST /api/accounts/:id/delete [out] {\"deleteDir\":true,\"assertion\":{\"ok\":true}}": {
+  "status": 200,
+  "body": {
+   "deletedDir": "boolean",
+   "ok": "boolean"
+  }
+ },
+ "POST /api/accounts/:id/delete [wrong] {\"deleteDir\":true}": "403 STEP_UP_REQUIRED",
+ "POST /api/accounts/:id/delete [wrong] {\"deleteDir\":true,\"assertion\":{\"ok\":true}}": {
+  "status": 200,
+  "body": {
+   "deletedDir": "boolean",
+   "ok": "boolean"
+  }
+ },
+ "POST /api/accounts/:id/delete [draft] {\"deleteDir\":true}": "409 ACTION_NOT_ALLOWED",
+ "POST /api/accounts/:id/delete [draft] {\"deleteDir\":true,\"assertion\":{\"ok\":true}}": "409 ACTION_NOT_ALLOWED",
+ "POST /api/accounts/:id/delete [nobody] {\"deleteDir\":true}": "404 ACCOUNT_NOT_FOUND",
+ "POST /api/accounts/:id/delete [nobody] {\"deleteDir\":true,\"assertion\":{\"ok\":true}}": "404 ACCOUNT_NOT_FOUND",
+ "POST /api/accounts/:id/delete (locked)": "401",
+ "POST /api/accounts/:id/discard [active]": "409 NOT_A_DRAFT",
+ "POST /api/accounts/:id/discard [ready]": "409 NOT_A_DRAFT",
+ "POST /api/accounts/:id/discard [out]": "409 NOT_A_DRAFT",
+ "POST /api/accounts/:id/discard [wrong]": "409 NOT_A_DRAFT",
+ "POST /api/accounts/:id/discard [draft]": {
+  "status": 200,
+  "body": {
+   "ok": "boolean"
+  }
+ },
+ "POST /api/accounts/:id/discard [nobody]": "404 ACCOUNT_NOT_FOUND",
+ "POST /api/accounts/:id/discard (locked)": "401",
+ "POST /api/accounts/:id/login/cancel [active]": {
+  "status": 200,
+  "body": {
+   "status": "string"
+  }
+ },
+ "POST /api/accounts/:id/login/cancel [ready]": {
+  "status": 200,
+  "body": {
+   "status": "string"
+  }
+ },
+ "POST /api/accounts/:id/login/cancel [out]": {
+  "status": 200,
+  "body": {
+   "status": "string"
+  }
+ },
+ "POST /api/accounts/:id/login/cancel [wrong]": {
+  "status": 200,
+  "body": {
+   "status": "string"
+  }
+ },
+ "POST /api/accounts/:id/login/cancel [draft]": {
+  "status": 200,
+  "body": {
+   "status": "string"
+  }
+ },
+ "POST /api/accounts/:id/login/cancel [nobody]": "404 ACCOUNT_NOT_FOUND",
+ "POST /api/accounts/:id/login/cancel (locked)": "401",
+ "POST /api/accounts/:id/login/code [active] {\"code\":\"abc\"}": "409 LOGIN_NOT_PENDING",
+ "POST /api/accounts/:id/login/code [ready] {\"code\":\"abc\"}": "409 LOGIN_NOT_PENDING",
+ "POST /api/accounts/:id/login/code [out] {\"code\":\"abc\"}": "409 LOGIN_NOT_PENDING",
+ "POST /api/accounts/:id/login/code [wrong] {\"code\":\"abc\"}": "409 LOGIN_NOT_PENDING",
+ "POST /api/accounts/:id/login/code [draft] {\"code\":\"abc\"}": "409 LOGIN_NOT_PENDING",
+ "POST /api/accounts/:id/login/code [nobody] {\"code\":\"abc\"}": "404 ACCOUNT_NOT_FOUND",
+ "POST /api/accounts/:id/login/code (locked)": "401",
+ "POST /api/accounts/:id/login/terminal [active]": "409 ACTIVE_ACCOUNT_LOGIN",
+ "POST /api/accounts/:id/login/terminal [ready]": "409 ACTION_NOT_ALLOWED",
+ "POST /api/accounts/:id/login/terminal [out]": {
+  "status": 200,
+  "body": {
+   "ok": "boolean"
+  }
+ },
+ "POST /api/accounts/:id/login/terminal [wrong]": {
+  "status": 200,
+  "body": {
+   "ok": "boolean"
+  }
+ },
+ "POST /api/accounts/:id/login/terminal [draft]": {
+  "status": 200,
+  "body": {
+   "ok": "boolean"
+  }
+ },
+ "POST /api/accounts/:id/login/terminal [nobody]": "404 ACCOUNT_NOT_FOUND",
+ "POST /api/accounts/:id/login/terminal (locked)": "401",
+ "POST /api/accounts/:id/logout [active]": {
+  "status": 200,
+  "body": {
+   "message": "string"
+  }
+ },
+ "POST /api/accounts/:id/logout [ready]": {
+  "status": 200,
+  "body": {
+   "message": "string"
+  }
+ },
+ "POST /api/accounts/:id/logout [out]": "409 ACCOUNT_NOT_CONNECTED",
+ "POST /api/accounts/:id/logout [wrong]": "409 ACCOUNT_NOT_CONNECTED",
+ "POST /api/accounts/:id/logout [draft]": "409 ACCOUNT_NOT_CONNECTED",
+ "POST /api/accounts/:id/logout [nobody]": "404 ACCOUNT_NOT_FOUND",
+ "POST /api/accounts/:id/logout (locked)": "401",
+ "POST /api/accounts/:id/switch [active] {\"confirmedPids\":[4100]}": {
+  "status": 200,
+  "body": {
+   "changed": "boolean",
+   "from": "string",
+   "stopped": "number",
+   "to": "string"
+  }
+ },
+ "POST /api/accounts/:id/switch [active] {\"confirmedPids\":[]}": {
+  "status": 200,
+  "body": {
+   "changed": "boolean",
+   "from": "string",
+   "stopped": "number",
+   "to": "string"
+  }
+ },
+ "POST /api/accounts/:id/switch [active] {}": "400 CONFIRMED_SESSIONS_MISSING",
+ "POST /api/accounts/:id/switch [ready] {\"confirmedPids\":[4100]}": {
+  "status": 200,
+  "body": {
+   "changed": "boolean",
+   "from": "string",
+   "stopped": "number",
+   "to": "string"
+  }
+ },
+ "POST /api/accounts/:id/switch [ready] {\"confirmedPids\":[]}": "409 SESSIONS_CHANGED",
+ "POST /api/accounts/:id/switch [ready] {}": "400 CONFIRMED_SESSIONS_MISSING",
+ "POST /api/accounts/:id/switch [out] {\"confirmedPids\":[4100]}": "409 TARGET_NOT_LOGGED_IN",
+ "POST /api/accounts/:id/switch [out] {\"confirmedPids\":[]}": "409 SESSIONS_CHANGED",
+ "POST /api/accounts/:id/switch [out] {}": "400 CONFIRMED_SESSIONS_MISSING",
+ "POST /api/accounts/:id/switch [wrong] {\"confirmedPids\":[4100]}": "409 VAULT_HOLDS_OTHER_ACCOUNT",
+ "POST /api/accounts/:id/switch [wrong] {\"confirmedPids\":[]}": "409 SESSIONS_CHANGED",
+ "POST /api/accounts/:id/switch [wrong] {}": "400 CONFIRMED_SESSIONS_MISSING",
+ "POST /api/accounts/:id/switch [draft] {\"confirmedPids\":[4100]}": "404 ACCOUNT_NOT_FOUND",
+ "POST /api/accounts/:id/switch [draft] {\"confirmedPids\":[]}": "404 ACCOUNT_NOT_FOUND",
+ "POST /api/accounts/:id/switch [draft] {}": "400 CONFIRMED_SESSIONS_MISSING",
+ "POST /api/accounts/:id/switch [nobody] {\"confirmedPids\":[4100]}": "404 ACCOUNT_NOT_FOUND",
+ "POST /api/accounts/:id/switch [nobody] {\"confirmedPids\":[]}": "404 ACCOUNT_NOT_FOUND",
+ "POST /api/accounts/:id/switch [nobody] {}": "400 CONFIRMED_SESSIONS_MISSING",
+ "POST /api/accounts/:id/switch (locked)": "401",
+ "POST /api/auth/login/options": "409 PASSKEY_NOT_REGISTERED",
+ "POST /api/auth/login/options (locked)": "409 PASSKEY_NOT_REGISTERED",
+ "POST /api/auth/login/verify": "403 STEP_UP_REQUIRED",
+ "POST /api/auth/login/verify (locked)": "403 STEP_UP_REQUIRED",
+ "POST /api/auth/logout": {
+  "status": 200,
+  "body": {
+   "ok": "boolean"
+  }
+ },
+ "POST /api/auth/logout (locked)": "200 open",
+ "POST /api/auth/register/options": "403 SETUP_CODE_INVALID",
+ "POST /api/auth/register/options (locked)": "403 SETUP_CODE_INVALID",
+ "POST /api/auth/register/verify": "500 INTERNAL",
+ "POST /api/auth/register/verify (locked)": "500 INTERNAL",
+ "POST /api/auth/step-up/options {\"action\":\"delete\",\"accountId\":\"ready\"}": "409 PASSKEY_NOT_REGISTERED",
+ "POST /api/auth/step-up/options {\"action\":\"nope\",\"accountId\":\"x\"}": "400 INVALID_REQUEST",
+ "POST /api/auth/step-up/options (locked)": "401",
+ "POST /api/folders/open {\"path\":\"<dir>\",\"mode\":\"new\"}": "400 PROJECT_DIR_NOT_FOUND",
+ "POST /api/folders/open {\"path\":\"<dir>\",\"mode\":\"choose\",\"accountId\":\"ready\"}": "400 PROJECT_DIR_NOT_FOUND",
+ "POST /api/folders/open {\"path\":\"<home>\",\"mode\":\"new\"}": "400 PROJECT_DIR_IS_HOME",
+ "POST /api/folders/open {\"path\":\"<dir>\",\"mode\":\"x\"}": "400 INVALID_REQUEST",
+ "POST /api/folders/open (locked)": "401",
+ "POST /api/memory-shares/disable {\"path\":\"<dir>\"}": "400 PROJECT_DIR_NOT_FOUND",
+ "POST /api/memory-shares/disable (locked)": "401",
+ "POST /api/memory-shares/enable {\"path\":\"<dir>\"}": "400 PROJECT_DIR_NOT_FOUND",
+ "POST /api/memory-shares/enable (locked)": "401",
+ "POST /api/memory-shares/status {\"path\":\"<dir>\"}": "400 PROJECT_DIR_NOT_FOUND",
+ "POST /api/memory-shares/status (locked)": "401",
+ "POST /api/projects {\"path\":\"<dir>\"}": "400 PROJECT_DIR_NOT_FOUND",
+ "POST /api/projects {\"path\":\"relative\"}": "400 PROJECT_PATH_NOT_ABSOLUTE",
+ "POST /api/projects {}": "400 INVALID_REQUEST",
+ "POST /api/projects (locked)": "401",
+ "POST /api/projects/:id/conversations/:sid/mark [here] {\"starred\":true}": {
+  "status": 200,
+  "body": {
+   "allowedActions": [
+    "string"
+   ],
+   "branch": "string",
+   "branchedFrom": "null",
+   "cwdRel": "string",
+   "hidden": "boolean",
+   "lastActivityAt": "string",
+   "lastLaunch": "null",
+   "running": "boolean",
+   "sessionId": "string",
+   "source": "string",
+   "starred": "boolean",
+   "state": "string",
+   "title": "string",
+   "turns": "number"
+  }
+ },
+ "POST /api/projects/:id/conversations/:sid/mark [here] {\"hidden\":\"x\"}": "400 INVALID_REQUEST",
+ "POST /api/projects/:id/conversations/:sid/mark [gone] {\"starred\":true}": "400 WORK_DIR_NOT_FOUND",
+ "POST /api/projects/:id/conversations/:sid/mark [gone] {\"hidden\":\"x\"}": "400 INVALID_REQUEST",
+ "POST /api/projects/:id/conversations/:sid/mark [p-00000000] {\"starred\":true}": "404 PROJECT_NOT_FOUND",
+ "POST /api/projects/:id/conversations/:sid/mark [p-00000000] {\"hidden\":\"x\"}": "400 INVALID_REQUEST",
+ "POST /api/projects/:id/conversations/:sid/mark (locked)": "401",
+ "POST /api/projects/:id/launch [here] {\"mode\":\"new\"}": {
+  "status": 200,
+  "body": {
+   "accountEmail": "string",
+   "branchedFrom": "null",
+   "cwd": "string",
+   "forkedFrom": "null",
+   "mode": "string",
+   "sessionId": "string",
+   "terminal": "string"
+  }
+ },
+ "POST /api/projects/:id/launch [here] {\"mode\":\"new\",\"accountId\":\"ready\"}": {
+  "status": 200,
+  "body": {
+   "accountEmail": "string",
+   "branchedFrom": "null",
+   "cwd": "string",
+   "forkedFrom": "null",
+   "mode": "string",
+   "sessionId": "string",
+   "terminal": "string"
+  }
+ },
+ "POST /api/projects/:id/launch [here] {\"mode\":\"resume\",\"sessionId\":\"00000001-0000-4000-8000-000000000000\"}": {
+  "status": 200,
+  "body": {
+   "accountEmail": "string",
+   "branchedFrom": "null",
+   "cwd": "string",
+   "forkedFrom": "null",
+   "mode": "string",
+   "sessionId": "string",
+   "terminal": "string"
+  }
+ },
+ "POST /api/projects/:id/launch [here] {\"mode\":\"fork\",\"sessionId\":\"00000001-0000-4000-8000-000000000000\"}": {
+  "status": 200,
+  "body": {
+   "accountEmail": "string",
+   "branchedFrom": "null",
+   "cwd": "string",
+   "forkedFrom": "string",
+   "mode": "string",
+   "sessionId": "string",
+   "terminal": "string"
+  }
+ },
+ "POST /api/projects/:id/launch [here] {\"mode\":\"turn-branch\",\"sessionId\":\"00000001-0000-4000-8000-000000000000\",\"branchPoint\":\"00000077-0000-4000-8000-000000000000\"}": "409 TURN_BRANCH_POINT_NOT_FOUND",
+ "POST /api/projects/:id/launch [here] {\"mode\":\"resume\",\"sessionId\":\"00000055-0000-4000-8000-000000000000\"}": "404 CONVERSATION_NOT_FOUND",
+ "POST /api/projects/:id/launch [here] {\"mode\":\"nope\"}": "400 INVALID_REQUEST",
+ "POST /api/projects/:id/launch [gone] {\"mode\":\"new\"}": "400 WORK_DIR_NOT_FOUND",
+ "POST /api/projects/:id/launch [gone] {\"mode\":\"new\",\"accountId\":\"ready\"}": "400 WORK_DIR_NOT_FOUND",
+ "POST /api/projects/:id/launch [gone] {\"mode\":\"resume\",\"sessionId\":\"00000001-0000-4000-8000-000000000000\"}": "400 WORK_DIR_NOT_FOUND",
+ "POST /api/projects/:id/launch [gone] {\"mode\":\"fork\",\"sessionId\":\"00000001-0000-4000-8000-000000000000\"}": "400 WORK_DIR_NOT_FOUND",
+ "POST /api/projects/:id/launch [gone] {\"mode\":\"turn-branch\",\"sessionId\":\"00000001-0000-4000-8000-000000000000\",\"branchPoint\":\"00000077-0000-4000-8000-000000000000\"}": "400 WORK_DIR_NOT_FOUND",
+ "POST /api/projects/:id/launch [gone] {\"mode\":\"resume\",\"sessionId\":\"00000055-0000-4000-8000-000000000000\"}": "400 WORK_DIR_NOT_FOUND",
+ "POST /api/projects/:id/launch [gone] {\"mode\":\"nope\"}": "400 INVALID_REQUEST",
+ "POST /api/projects/:id/launch [p-00000000] {\"mode\":\"new\"}": "404 PROJECT_NOT_FOUND",
+ "POST /api/projects/:id/launch [p-00000000] {\"mode\":\"new\",\"accountId\":\"ready\"}": "404 PROJECT_NOT_FOUND",
+ "POST /api/projects/:id/launch [p-00000000] {\"mode\":\"resume\",\"sessionId\":\"00000001-0000-4000-8000-000000000000\"}": "404 PROJECT_NOT_FOUND",
+ "POST /api/projects/:id/launch [p-00000000] {\"mode\":\"fork\",\"sessionId\":\"00000001-0000-4000-8000-000000000000\"}": "404 PROJECT_NOT_FOUND",
+ "POST /api/projects/:id/launch [p-00000000] {\"mode\":\"turn-branch\",\"sessionId\":\"00000001-0000-4000-8000-000000000000\",\"branchPoint\":\"00000077-0000-4000-8000-000000000000\"}": "404 PROJECT_NOT_FOUND",
+ "POST /api/projects/:id/launch [p-00000000] {\"mode\":\"resume\",\"sessionId\":\"00000055-0000-4000-8000-000000000000\"}": "404 PROJECT_NOT_FOUND",
+ "POST /api/projects/:id/launch [p-00000000] {\"mode\":\"nope\"}": "400 INVALID_REQUEST",
+ "POST /api/projects/:id/launch (locked)": "401",
+ "POST /api/projects/:id/open [here] {\"app\":\"vscode\"}": {
+  "status": 200,
+  "body": {
+   "ok": "boolean"
+  }
+ },
+ "POST /api/projects/:id/open [here] {\"app\":\"nope\"}": "400 INVALID_REQUEST",
+ "POST /api/projects/:id/open [here] {\"app\":\"explorer\",\"path\":\"missing.txt\"}": "404 PROJECT_ENTRY_NOT_FOUND",
+ "POST /api/projects/:id/open [gone] {\"app\":\"vscode\"}": "400 WORK_DIR_NOT_FOUND",
+ "POST /api/projects/:id/open [gone] {\"app\":\"nope\"}": "400 INVALID_REQUEST",
+ "POST /api/projects/:id/open [gone] {\"app\":\"explorer\",\"path\":\"missing.txt\"}": "400 WORK_DIR_NOT_FOUND",
+ "POST /api/projects/:id/open [p-00000000] {\"app\":\"vscode\"}": "404 PROJECT_NOT_FOUND",
+ "POST /api/projects/:id/open [p-00000000] {\"app\":\"nope\"}": "400 INVALID_REQUEST",
+ "POST /api/projects/:id/open [p-00000000] {\"app\":\"explorer\",\"path\":\"missing.txt\"}": "404 PROJECT_NOT_FOUND",
+ "POST /api/projects/:id/open (locked)": "401",
+ "POST /api/projects/:id/remove [here]": {
+  "status": 200,
+  "body": {
+   "ok": "boolean"
+  }
+ },
+ "POST /api/projects/:id/remove [gone]": {
+  "status": 200,
+  "body": {
+   "ok": "boolean"
+  }
+ },
+ "POST /api/projects/:id/remove [p-00000000]": "404 PROJECT_NOT_FOUND",
+ "POST /api/projects/:id/remove (locked)": "401",
+ "POST /api/projects/:id/update [here] {\"name\":\"Renamed\"}": {
+  "status": 200,
+  "body": {
+   "allowedActions": [
+    "string"
+   ],
+   "branch": "null",
+   "color": "string",
+   "id": "string",
+   "lastLaunch": "null",
+   "lastUsedAt": "string",
+   "name": "string",
+   "path": "string",
+   "pinned": "boolean",
+   "state": "string"
+  }
+ },
+ "POST /api/projects/:id/update [here] {\"color\":\"red\"}": "400 PROJECT_COLOR_INVALID",
+ "POST /api/projects/:id/update [here] {\"path\":\"<dir>\"}": "400 PROJECT_DIR_NOT_FOUND",
+ "POST /api/projects/:id/update [gone] {\"name\":\"Renamed\"}": {
+  "status": 200,
+  "body": {
+   "allowedActions": [
+    "string"
+   ],
+   "branch": "null",
+   "color": "string",
+   "id": "string",
+   "lastLaunch": "null",
+   "lastUsedAt": "null",
+   "name": "string",
+   "path": "string",
+   "pinned": "boolean",
+   "state": "string"
+  }
+ },
+ "POST /api/projects/:id/update [gone] {\"color\":\"red\"}": "400 PROJECT_COLOR_INVALID",
+ "POST /api/projects/:id/update [gone] {\"path\":\"<dir>\"}": "400 PROJECT_DIR_NOT_FOUND",
+ "POST /api/projects/:id/update [p-00000000] {\"name\":\"Renamed\"}": "404 PROJECT_NOT_FOUND",
+ "POST /api/projects/:id/update [p-00000000] {\"color\":\"red\"}": "404 PROJECT_NOT_FOUND",
+ "POST /api/projects/:id/update [p-00000000] {\"path\":\"<dir>\"}": "404 PROJECT_NOT_FOUND",
+ "POST /api/projects/:id/update (locked)": "401",
+ "POST /api/projects/inspect {\"path\":\"<dir>\"}": "400 PROJECT_DIR_NOT_FOUND",
+ "POST /api/projects/inspect {\"path\":\"C:\\\\\"}": "400 PROJECT_DIR_IS_DRIVE_ROOT",
+ "POST /api/projects/inspect (locked)": "401",
+ "POST /api/projects/pick-folder {}": {
+  "status": 200,
+  "body": {
+   "path": "null"
+  }
+ },
+ "POST /api/projects/pick-folder (locked)": "401",
+ "POST /api/settings {\"mode\":\"dark\"}": {
+  "status": 200,
+  "body": {
+   "language": "string",
+   "mode": "string",
+   "scenery": "string",
+   "terminal": "string"
+  }
+ },
+ "POST /api/settings {\"nope\":1}": "400 SETTING_INVALID",
+ "POST /api/settings (locked)": "401"
+}
