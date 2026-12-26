@@ -36,6 +36,17 @@ export interface VaultStorage {
   create(dir: string): void;
   /** Deletes a vault (only ~/.claude-* folders, links unlinked first); no-op when missing. */
   delete(dir: string): void;
+  /**
+   * First half of a removal: the vault gets another name, which Windows refuses while a program uses it (VAULT_IN_USE, nothing
+   * changed). Returns the new place, to be given to `delete`. No-op (null) when there is no such folder.
+   */
+  setAside(dir: string): string | null;
+  /** The vaults a removal set aside and never finished (their original places). */
+  interrupted(): string[];
+  /** Undo of `setAside`. */
+  putBack(dir: string): void;
+  /** Second half for `dir`, as `interrupted` names it. */
+  finishRemoval(dir: string): void;
   /** After a login into the vault: Claude Code must not show its onboarding again. */
   markOnboarded(dir: string): void;
 }

@@ -77,9 +77,37 @@ test('a confirmed session that ended since the preview does not abort the switch
   assert.equal((await t.useCase.execute('b', { confirmedPids: [11, 12, 77] })).stopped, 2);
 });
 
-test('without a confirmation list (CLI --yes) whatever runs is closed', async () => {
+test('T2: Claude Code that starts while the others are being closed: no token moves, the owner is asked again', async () => {
   const t = setup();
-  assert.equal((await t.useCase.execute('b', { confirmedPids: null })).stopped, 2);
+  t.sessions.appears = [session(13)];
+  await assert.rejects(t.useCase.execute('b', { confirmedPids: [11, 12] }), (err: DomainError) => {
+    assert.deepEqual([err.code, t.pids(err.details?.sessions as ClaudeSession[])], ['SESSIONS_CHANGED', [13]]);
+    return true;
+  });
+  assert.deepEqual([t.trace, t.configs.who(LIVE_DIR), t.journal.pending(), t.lock.held], [['stop 11,12'], 'u-a', [], null]);
+
+  const bridge = setup();
+  bridge.sessions.appears = [{ ...session(14), kind: 'chrome-bridge' }]; // Chrome starts it again by itself
+  assert.equal((await bridge.useCase.execute('b', { confirmedPids: [11, 12] })).changed, true);
+});
+
+test('T1: a program that is not recognised is closed or kept as the owner said; unanswered or a real session is never kept', async () => {
+  const stranger = { ...session(20), recognised: false };
+  const run = async (choice: { confirmedPids: number[]; keptPids?: number[] }) => {
+    const t = setup({ running: [session(11), stranger] });
+    const outcome = await t.useCase.execute('b', choice).then(
+      (r) => r.stopped,
+      (e: DomainError) => e.code,
+    );
+    return [outcome, t.trace.filter((l) => l.startsWith('stop'))];
+  };
+  assert.deepEqual(await run({ confirmedPids: [11] }), ['SESSIONS_CHANGED', []]);
+  assert.deepEqual(await run({ confirmedPids: [11], keptPids: [20] }), [1, ['stop 11']]);
+  assert.deepEqual(await run({ confirmedPids: [11, 20] }), [2, ['stop 11,20']]);
+  assert.deepEqual(await run({ confirmedPids: [20], keptPids: [11] }), ['SESSIONS_CHANGED', []]);
+});
+
+test('nothing runs: nothing to close', async () => {
   const quiet = setup({ running: [] });
   assert.equal((await quiet.useCase.execute('b', { confirmedPids: [] })).stopped, 0);
   assert.deepEqual(quiet.trace, ['merge a,b (running: 0)']);

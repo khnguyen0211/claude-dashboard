@@ -120,6 +120,11 @@ export function composeAppServices({
   events.subscribeAll((e) => (NOT_AUDITED.has(e.type) ? undefined : audit.record(e)));
   const turnBrancher = new SdkTurnBrancher(); // turn branches (plans/09): one instance, its probe runs at warm-up
   const { runningAccounts, launchAccounts } = composeParallelAccounts({ reader, configs, claudeSessions, legacy, lock, events });
+  const remove = new RemoveAccount({
+    ...{ reader, accounts, activations, configs, vaults, logins, legacy, stepUp, events, lock },
+    cli: commands,
+    running: runningAccounts,
+  });
   const projectArea = { db, projects, folders, launches, accounts, settings, events, launchAccounts }; // shared by the project wiring
 
   return {
@@ -127,18 +132,9 @@ export function composeAppServices({
     connect: new ConnectAccount({ accounts, reader, configs, vaults, logins, events }),
     sessions: new AccountSessionActions({ reader, logins, cli: commands, terminal, events, lock, running: runningAccounts }),
     usage: new AccountUsage({ reader, limits, transcripts, history }),
-    remove: new RemoveAccount({
-      reader,
-      accounts,
-      activations,
-      vaults,
-      logins,
-      cli: commands,
-      running: runningAccounts,
-      legacy,
-      stepUp,
-      events,
-    }),
+    remove,
+    /** Startup: an account removal that was cut off is finished, or taken back. */
+    recoverRemovals: () => remove.recoverInterrupted(),
     runningAccounts,
     startUsageWindow: new StartUsageWindow({ reader, cli: commands, activations, events }),
     switching: new SwitchAccount({

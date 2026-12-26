@@ -91,6 +91,7 @@ test('switch popup: readable kind, session name, folder; the session the dashboa
     sessionId: null,
     cwd: 'C:\\work',
     status: null,
+    recognised: true,
     isAncestor: false,
     account: null,
     commandLine: 'claude',
@@ -99,7 +100,16 @@ test('switch popup: readable kind, session name, folder; the session the dashboa
     sessionRows([
       s,
       { ...s, pid: 3, account: { id: 'b', email: 'b@example.com' } }, // its own terminal, next to the machine's account
-      { ...s, pid: 2, kind: 'chrome-bridge', name: null, cwd: null, commandLine: 'claude --chrome-native-host', isAncestor: true },
+      {
+        ...s,
+        pid: 2,
+        kind: 'chrome-bridge',
+        name: null,
+        cwd: null,
+        commandLine: 'claude --chrome-native-host',
+        recognised: true,
+        isAncestor: true,
+      },
     ]),
     [
       { title: 'Session · proj-1', where: 'C:\\work', isAncestor: false },

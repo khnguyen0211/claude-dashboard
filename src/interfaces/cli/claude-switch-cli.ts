@@ -4,7 +4,8 @@
 //   switch <email|part> [--yes]  close EVERY Claude Code process, make the account active
 //   doctor                       Claude Code compatibility + unclassified state keys
 // Which conversation to open after a switch is Claude Code's own /resume picker (claude-switch.ps1, decision 53).
-// `switch` lists the processes it will close first and asks on a terminal; without one it needs --yes.
+// `switch` lists the processes it will close first and asks on a terminal; without one it needs --yes. A program called like Claude
+// Code that is not recognised is asked for one by one; --yes does not answer for it: it is left open and named (decision 97).
 // Exit codes: 0 ok, 1 error, 2 usage, 3 cancelled, 4 sessions changed meanwhile.
 import type { AccountQueries } from '../../application/accounts/account-queries.ts';
 import type { SwitchAccount } from '../../application/accounts/switch/switch-account.ts';
@@ -52,13 +53,30 @@ function printSessions(sessions: readonly ClaudeSession[], io: CliIo): void {
   }
 }
 
+/** Pids of the programs nobody recognised that the owner wants closed. */
+async function strangersToClose(strangers: readonly ClaudeSession[], ask: boolean, io: CliIo): Promise<number[]> {
+  const close: number[] = [];
+  if (strangers.length) io.say('Not recognised as Claude Code (left open, one that is would go on with the old account):');
+  for (const s of strangers) {
+    io.say(`  - pid ${s.pid}  ${s.commandLine}`);
+    if (ask && (await io.confirm('    Close it too? [y/N] '))) close.push(s.pid);
+  }
+  return close;
+}
+
 async function switchCommand(app: ClaudeSwitchApp, rest: readonly string[], io: CliIo): Promise<number> {
   const target = app.queries.find(rest.find((r) => !r.startsWith('--')) ?? '');
   const who = target.email || target.id;
   const preview = await app.switching.preview(target.id);
-  if (preview.sessions.length) {
-    printSessions(preview.sessions, io);
-    const yes = rest.includes('--yes') || (await io.confirm('Close them and switch? [y/N] '));
+  const all = rest.includes('--yes');
+  const [known, strangers] = [true, false].map((k) => preview.sessions.filter((s) => s.recognised === k)) as [
+    ClaudeSession[],
+    ClaudeSession[],
+  ];
+  const closeToo = await strangersToClose(strangers, !all, io);
+  if (known.length) {
+    printSessions(known, io);
+    const yes = all || (await io.confirm('Close them and switch? [y/N] '));
     if (yes === null) io.say('Not a terminal: re-run with --yes to close them and switch.');
     if (!yes) {
       io.say('Cancelled, nothing changed.');
@@ -66,7 +84,11 @@ async function switchCommand(app: ClaudeSwitchApp, rest: readonly string[], io: 
     }
   }
   try {
-    const result = await app.switching.execute(target.id, { confirmedPids: preview.sessions.map((s) => s.pid), log: io.say });
+    const result = await app.switching.execute(target.id, {
+      confirmedPids: [...known.map((s) => s.pid), ...closeToo],
+      keptPids: strangers.map((s) => s.pid).filter((pid) => !closeToo.includes(pid)),
+      log: io.say,
+    });
     io.say(result.changed ? `Switched the whole machine to ${who}` : `Already using ${who}`);
     return 0;
   } catch (err) {

@@ -30,6 +30,9 @@ function setup() {
   let held = false;
   let unmerged = false;
   let prepareFails = false;
+  /** A switch of another process, begun while the conversation is looked up. */
+  let duringLookup = () => {};
+  let switching = false;
   const launcher = new RecordingLauncher();
   const launches = new MemoryLaunches();
   const events = new RecordingEvents();
@@ -56,8 +59,8 @@ function setup() {
         },
       },
     }),
-    lock: { holder: () => null },
-    conversations: { get: async () => ({ sessionId: CHOSEN, state: 'ready' }) as ConversationView },
+    lock: { holder: () => (switching ? { pid: 9, purpose: 'switch' } : null) },
+    conversations: { get: async () => (duringLookup(), { sessionId: CHOSEN, state: 'ready' }) as ConversationView },
     index: { get: () => row },
     launcher,
     launches,
@@ -75,6 +78,9 @@ function setup() {
     branches,
     brancher,
     trace,
+    configs,
+    whileLookingUp: (what: () => void) => (duringLookup = what),
+    switchRuns: (on: boolean) => (switching = on),
     isHeld: () => held,
     set: { unmerged: () => (unmerged = true), prepareFails: () => (prepareFails = true) },
   };
@@ -145,4 +151,23 @@ test('the folder cannot be prepared: no terminal (it would start with an empty s
   await assert.rejects(t.open({ mode: 'turn-branch', sessionId: CHOSEN, branchPoint: 'm-1', accountId: 'b' }), {
     code: 'TURN_BRANCH_OPEN_FAILED',
   });
+});
+
+test('T7: a switch that begins while the conversation is looked up: no terminal; a branch already made says it did not open', async () => {
+  const t = setup();
+  t.whileLookingUp(() => t.switchRuns(true));
+  await assert.rejects(t.open({ mode: 'resume', sessionId: CHOSEN }), { code: 'SWITCH_IN_PROGRESS' });
+  t.switchRuns(false);
+  await assert.rejects(t.open({ mode: 'turn-branch', sessionId: CHOSEN, branchPoint: 'm-1' }), { code: 'TURN_BRANCH_OPEN_FAILED' });
+  assert.deepEqual([t.launcher.opened, t.launches.items, t.trace], [[], [], []]);
+});
+
+test('T7: a switch that ended meanwhile: the chosen account opens where its token is NOW', async () => {
+  const t = setup();
+  t.whileLookingUp(() => t.configs.logIn(LIVE_DIR, 'u-b').logIn('/home/.claude-a', 'u-a').logOut('/home/.claude-b'));
+  const r = await t.open({ mode: 'resume', sessionId: CHOSEN, accountId: 'a' });
+  assert.deepEqual(
+    [r.accountEmail, t.launcher.opened[0]?.target.envConfigDir, t.launches.items[0]?.accountId],
+    ['u-a@x.com', '/home/.claude-a', 'a'],
+  );
 });

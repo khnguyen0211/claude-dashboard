@@ -261,6 +261,7 @@
      "kind": "string",
      "name": "null",
      "pid": "number",
+     "recognised": "boolean",
      "sessionId": "string",
      "status": "null"
     }
@@ -281,6 +282,7 @@
      "kind": "string",
      "name": "null",
      "pid": "number",
+     "recognised": "boolean",
      "sessionId": "string",
      "status": "null"
     }
@@ -301,6 +303,7 @@
      "kind": "string",
      "name": "null",
      "pid": "number",
+     "recognised": "boolean",
      "sessionId": "string",
      "status": "null"
     }
@@ -725,12 +728,7 @@
  },
  "POST /api/accounts/:id/login/terminal [nobody]": "404 ACCOUNT_NOT_FOUND",
  "POST /api/accounts/:id/login/terminal (locked)": "401",
- "POST /api/accounts/:id/logout [active]": {
-  "status": 200,
-  "body": {
-   "message": "string"
-  }
- },
+ "POST /api/accounts/:id/logout [active]": "409 ACTIVE_SESSIONS_RUNNING",
  "POST /api/accounts/:id/logout [ready]": {
   "status": 200,
   "body": {

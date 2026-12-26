@@ -2,7 +2,8 @@
 //   0. compatibility: tokens must still be files the switch can move (else locked)
 //   1. machine lock (dashboard + CLI exclude each other; no token-using `claude` may start meanwhile)
 //   2. close EVERY Claude Code session (owner's decision D6), exactly the ones the owner confirmed;
-//      a session that appeared since the preview aborts (SESSIONS_CHANGED)
+//      a session that appeared since the preview, or while they were being closed, aborts (SESSIONS_CHANGED). A program that is
+//      not recognised is closed or kept as the owner said, never by itself (decision 97)
 //   3. merge pre-vault account folders once (only now: sessions write the same files)
 //   4. move the tokens as a journaled saga: all-or-nothing in-process, recoverable after a crash
 // No Windows Hello on purpose (owner's decision 06/10/2026): switching is routine.
@@ -10,7 +11,7 @@ import { assertAllowed } from '../../../domain/account/account-policy.ts';
 import { DomainError } from '../../../domain/shared/domain-error.ts';
 import { runSaga } from '../../operations/saga-runner.ts';
 import type { ClaudeConfigs } from '../../ports/claude-configs.ts';
-import type { ClaudeSession, ClaudeSessionManager } from '../../ports/claude-session-manager.ts';
+import { CHROME_BRIDGE, type ClaudeSession, type ClaudeSessionManager } from '../../ports/claude-session-manager.ts';
 import type { EventPublisher } from '../../ports/event-bus.ts';
 import type { LegacyConfigMerge } from '../../ports/legacy-config-merge.ts';
 import type { MachineLockPort } from '../../ports/machine-lock.ts';
@@ -45,7 +46,15 @@ export interface SwitchResult {
 export interface SwitchPreview {
   readonly targetId: string;
   readonly alreadyActive: boolean;
-  readonly sessions: ClaudeSession[];
+  readonly sessions: readonly ClaudeSession[];
+}
+
+export interface SwitchChoice {
+  /** What the owner saw in the preview and agreed to close. */
+  readonly confirmedPids: readonly number[];
+  /** Programs that are not recognised and that the owner leaves alone. A recognised one is never kept (decision 3). */
+  readonly keptPids?: readonly number[];
+  readonly log?: (line: string) => void;
 }
 
 export class SwitchAccount {
@@ -60,20 +69,16 @@ export class SwitchAccount {
     const entry = this.#savedEntry(accountId);
     if (entry.state === 'active') return { targetId: accountId, alreadyActive: true, sessions: [] };
     this.#deps.assertTokensMovable(); // say so before the owner confirms closing sessions
-    return { targetId: accountId, alreadyActive: false, sessions: await this.#deps.sessions.list() };
+    return { targetId: accountId, alreadyActive: false, sessions: (await this.#deps.sessions.list()).sessions };
   }
 
-  /** `confirmedPids` = what the owner saw in the preview; null = close whatever runs (CLI --yes). */
-  async execute(
-    accountId: string,
-    { confirmedPids, log = () => {} }: { confirmedPids: readonly number[] | null; log?: (line: string) => void },
-  ): Promise<SwitchResult> {
+  async execute(accountId: string, { confirmedPids, keptPids = [], log = () => {} }: SwitchChoice): Promise<SwitchResult> {
     const entry = this.#savedEntry(accountId);
     if (entry.state === 'active') return { changed: false, from: accountId, to: accountId, stopped: 0 };
     this.#deps.assertTokensMovable();
     const handle = this.#deps.lock.acquire(`switch to ${accountId}`);
     try {
-      const stopped = await this.#stopSessions(confirmedPids, log);
+      const stopped = await this.#stopSessions(new Set(confirmedPids), new Set(keptPids), log);
       const saved = this.#deps.reader.entries().filter((e) => !e.account.draft);
       this.#deps.legacy.mergePending(
         saved.map((e) => ({ accountId: e.account.id, vaultDir: e.account.vaultDir, label: e.account.label })),
@@ -95,16 +100,21 @@ export class SwitchAccount {
     return entry;
   }
 
-  async #stopSessions(confirmedPids: readonly number[] | null, log: (line: string) => void): Promise<number> {
-    const sessions = await this.#deps.sessions.list();
-    if (confirmedPids) {
-      const confirmed = new Set(confirmedPids);
-      if (sessions.some((s) => !confirmed.has(s.pid))) throw new DomainError('SESSIONS_CHANGED', {}, { details: { sessions } });
-    }
-    if (!sessions.length) return 0;
-    log(`Closing ${sessions.length} Claude Code process(es)...`);
-    await this.#deps.sessions.stop(sessions);
-    return sessions.length;
+  async #stopSessions(confirmed: ReadonlySet<number>, kept: ReadonlySet<number>, log: (line: string) => void): Promise<number> {
+    const { sessions } = await this.#deps.sessions.list();
+    const mayStay = (s: ClaudeSession) => !s.recognised && kept.has(s.pid);
+    if (sessions.some((s) => !confirmed.has(s.pid) && !mayStay(s)))
+      throw new DomainError('SESSIONS_CHANGED', {}, { details: { sessions } });
+    const closing = sessions.filter((s) => confirmed.has(s.pid));
+    if (!closing.length) return 0;
+    log(`Closing ${closing.length} Claude Code process(es)...`);
+    await this.#deps.sessions.stop(closing);
+    // One that started meanwhile (VS Code, another terminal) holds the old token: tokens only move once none is left. Chrome
+    // starts its bridge again by itself, so waiting for that one to be gone would never end.
+    const now = (await this.#deps.sessions.list()).sessions;
+    if (now.some((s) => s.kind !== CHROME_BRIDGE && !mayStay(s)))
+      throw new DomainError('SESSIONS_CHANGED', {}, { details: { sessions: now } });
+    return closing.length;
   }
 
   async #moveTokens(accountId: string, saved: Parameters<typeof planSwitch>[3], stopped: number): Promise<SwitchResult> {

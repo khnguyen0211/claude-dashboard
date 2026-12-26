@@ -10,7 +10,7 @@ import type { StartUsageWindow } from '../../../application/accounts/start-usage
 import type { SwitchAccount } from '../../../application/accounts/switch/switch-account.ts';
 import { DomainError } from '../../../domain/shared/domain-error.ts';
 import { ok, type Router } from '../router.ts';
-import { optionalBoolean, optionalIntegerArray, optionalObject, optionalString } from '../request-fields.ts';
+import { optionalBoolean, optionalCount, optionalIntegerArray, optionalObject, optionalString } from '../request-fields.ts';
 
 export interface AccountRouteDeps {
   readonly queries: Pick<AccountQueries, 'list' | 'status'>;
@@ -63,12 +63,15 @@ export function registerAccountRoutes(router: Router, d: AccountRouteDeps): void
     .get('/api/accounts/:id/limits/history', (ctx) => ok(d.usage.limitHistory(ctx.params.id as string)))
     .get('/api/accounts/:id/usage', async (ctx) => ok(await d.usage.tokenUsage(ctx.params.id as string)))
 
-    // Switch: preview the Claude Code sessions it closes, then switch with the confirmed list
+    // Switch: preview the Claude Code sessions it closes, then switch with the confirmed list (keptPids = programs nobody
+    // recognised that the owner leaves alone)
     .get('/api/accounts/:id/switch-preview', async (ctx) => ok(await d.switching.preview(ctx.params.id as string)))
     .post('/api/accounts/:id/switch', async (ctx) => {
-      const confirmedPids = optionalIntegerArray(await ctx.body(), 'confirmedPids');
+      const body = await ctx.body();
+      const confirmedPids = optionalIntegerArray(body, 'confirmedPids');
       if (!confirmedPids) throw new DomainError('CONFIRMED_SESSIONS_MISSING');
-      return ok(await d.switching.execute(ctx.params.id as string, { confirmedPids }));
+      const keptPids = optionalIntegerArray(body, 'keptPids') ?? [];
+      return ok(await d.switching.execute(ctx.params.id as string, { confirmedPids, keptPids }));
     })
 
     // "Start session"
@@ -90,5 +93,9 @@ export function registerAccountRoutes(router: Router, d: AccountRouteDeps): void
       d.sessions.cancelLogin(ctx.params.id as string);
       return ok({ status: 'idle' });
     })
-    .post('/api/accounts/:id/logout', async (ctx) => ok({ message: await d.sessions.logout(ctx.params.id as string) }));
+    // confirmedSessions = how many running sessions the owner accepted to cut off (the machine's account)
+    .post('/api/accounts/:id/logout', async (ctx) => {
+      const confirmedSessions = optionalCount(await ctx.body(), 'confirmedSessions');
+      return ok({ message: await d.sessions.logout(ctx.params.id as string, { confirmedSessions }) });
+    });
 }

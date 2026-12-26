@@ -6,21 +6,16 @@
 //     for every other account whose config folder has session files (terminals of their own, plans/16)
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ClaudeSession } from '../../application/ports/claude-session-manager.ts';
+import { CHROME_BRIDGE, type ClaudeSession, type ClaudeSessionList } from '../../application/ports/claude-session-manager.ts';
 import { listAllProcesses, type ProcessRecord } from '../os/process-list.ts';
 import { homeDir } from '../system/home-dir.ts';
 import { readClaudeAgents, type ClaudeAgent } from './claude-agents-reader.ts';
 import type { ClaudeCliRunner } from './claude-cli-runner.ts';
-import { ancestorPids, isChromeBridge, isClaudeCodeProcess } from './claude-process-detection.ts';
+import { ancestorPids, claudeCodeProcess, isChromeBridge } from './claude-process-detection.ts';
 
-/** A running Claude Code process as the switch shows it (the port's ClaudeSession). */
-export type ClaudeCodeSession = ClaudeSession;
-
-export interface ClaudeCodeSessionList {
-  readonly sessions: ClaudeCodeSession[];
+export interface ClaudeCodeSessionList extends ClaudeSessionList {
   /** The process snapshot the sessions come from (the termination plan needs the tree). */
   readonly processes: ProcessRecord[];
-  readonly agentsError: string | null;
 }
 
 /** An account that may run next to the machine's one, with its own config folder. */
@@ -34,14 +29,17 @@ export interface OtherAccountConfig {
 function mayHaveSessions({ configDir }: OtherAccountConfig): boolean {
   try {
     return fs.readdirSync(path.join(configDir, 'sessions')).length > 0;
-  } catch {
-    return false;
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code !== 'ENOENT'; // no such folder = never used; anything else: ask
   }
 }
 
 type DescribedAgent = ClaudeAgent & { readonly account?: ClaudeSession['account'] };
 
-/** Pure merge of the two sources. */
+/**
+ * Pure merge of the two sources. A process Claude Code itself reports is always one of its sessions, wherever its program is;
+ * the known places only add those it does not report (the Chrome bridge, `claude -p`…).
+ */
 export function buildSessionInventory({
   processes,
   agents,
@@ -50,23 +48,26 @@ export function buildSessionInventory({
   processes: readonly ProcessRecord[];
   agents: readonly DescribedAgent[];
   selfPid: number;
-}): ClaudeCodeSession[] {
+}): ClaudeSession[] {
   const agentByPid = new Map(agents.map((a) => [a.pid, a]));
   const ancestors = ancestorPids([...processes], selfPid);
   return processes
-    .filter((p) => p.ProcessId !== selfPid && isClaudeCodeProcess(p))
-    .map((p) => {
+    .map((p) => ({ p, isClaude: agentByPid.has(p.ProcessId) ? ('yes' as const) : claudeCodeProcess(p) }))
+    .filter(({ p, isClaude }) => p.ProcessId !== selfPid && isClaude !== 'no')
+    .map(({ p, isClaude }) => {
       const agent = agentByPid.get(p.ProcessId);
       return {
         pid: p.ProcessId,
-        kind: agent?.kind || (isChromeBridge(p) ? 'chrome-bridge' : 'process'),
+        kind: agent?.kind || (isChromeBridge(p) ? CHROME_BRIDGE : 'process'),
         name: agent?.name ?? null,
         sessionId: agent?.sessionId ?? null,
         cwd: agent?.cwd ?? null,
         status: agent?.status ?? null,
         account: agent?.account ?? null,
         isAncestor: ancestors.has(p.ProcessId),
-        commandLine: String(p.CommandLine || p.ExecutablePath || p.Name),
+        // An unknown program is told by where it is: its command line may be only "claude"
+        commandLine: String((isClaude === 'unknown' ? p.ExecutablePath || p.CommandLine : p.CommandLine || p.ExecutablePath) || p.Name),
+        recognised: isClaude === 'yes',
       };
     })
     .sort((a, b) => a.pid - b.pid);
@@ -77,15 +78,15 @@ export async function listClaudeCodeSessions(
   cli: ClaudeCliRunner,
   { selfPid = process.pid, others = [] }: { selfPid?: number; others?: readonly OtherAccountConfig[] } = {},
 ): Promise<ClaudeCodeSessionList> {
-  const ofOther = async (o: OtherAccountConfig): Promise<DescribedAgent[]> => {
-    const { agents } = await readClaudeAgents(cli, homeDir(), { envConfigDir: o.configDir });
-    return agents.map((a) => ({ ...a, account: { id: o.id, email: o.email } }));
+  const ask = async (o: OtherAccountConfig | null) => {
+    const { agents, error } = await readClaudeAgents(cli, homeDir(), { envConfigDir: o?.configDir ?? null });
+    const described: DescribedAgent[] = o ? agents.map((a) => ({ ...a, account: { id: o.id, email: o.email } })) : agents;
+    return { id: o?.id ?? null, described, read: error === null };
   };
-  const [processes, { agents: machine, error }, ...side] = await Promise.all([
-    listAllProcesses(),
-    readClaudeAgents(cli, homeDir()),
-    ...others.filter(mayHaveSessions).map(ofOther),
-  ]);
-  const agents: DescribedAgent[] = [...machine, ...side.flat()];
-  return { sessions: buildSessionInventory({ processes, agents, selfPid }), processes, agentsError: error };
+  const [processes, ...answers] = await Promise.all([listAllProcesses(), ...[null, ...others.filter(mayHaveSessions)].map(ask)]);
+  return {
+    sessions: buildSessionInventory({ processes, agents: answers.flatMap((a) => a.described), selfPid }),
+    unread: answers.filter((a) => !a.read).map((a) => a.id),
+    processes,
+  };
 }

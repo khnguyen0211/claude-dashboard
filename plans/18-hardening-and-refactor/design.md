@@ -18,7 +18,7 @@
 | Tầng | Thay đổi |
 |---|---|
 | domain | Mã lỗi mới: `SESSIONS_UNKNOWN`, `ACTIVE_SESSIONS_RUNNING`, `VAULT_IN_USE`. Bỏ `memory-*` khỏi step-up |
-| application | `ClaudeSessionManager.list()` trả `ClaudeSessionList { sessions, complete }`; session có `recognised`; `terminal-opening.ts` dùng chung cho project và thư mục; `RemoveAccount` giữ khoá máy |
+| application | `ClaudeSessionManager.list()` trả `ClaudeSessionList { sessions, unread }`; session có `recognised`; `terminal-opening.ts` dùng chung cho project và thư mục; `RemoveAccount` giữ khoá máy |
 | infrastructure | Nhận diện tiến trình, khoá có giờ khởi động máy, `fsync`, một bộ đọc dòng, một cách giải mã UTF-8, vai trò file của Claude Code trong project là dữ liệu của ACL |
 | interfaces | `confirmed` khi đăng xuất; gỡ `/api/memory-shares/*` |
 | web | `web/launching/` (mở terminal + popup "đang chạy"), một app cho trang project, đổi tên thư mục |
@@ -34,8 +34,9 @@
 trong cả hai → `SESSIONS_CHANGED`. CLI in danh sách, hỏi từng mục; `--yes` không trả lời thay: gặp mục lạ thì giữ nguyên và in rõ.
 
 ### 2.3 Khoá máy
-Bản ghi khoá thêm `bootAt` (giờ Windows khởi động). Giờ khởi động khác bản ghi quá 1 phút → chủ khoá đã chết dù PID có tiến trình khác dùng. Cùng lần khởi động thì vẫn tin PID, nhưng
-khoá quá 30 phút coi là chết: switch dài nhất chưa tới một phút, `prepare` dưới vài giây. File khoá rỗng hoặc dở: đợi tối đa 1 s rồi đọc lại; vẫn hỏng và cũ hơn 10 s → gỡ.
+Bản ghi khoá thêm `bootAt` (giờ Windows khởi động). Lệch quá 5 phút → chủ khoá đã chết dù PID có tiến trình khác dùng. Cùng lần khởi động mà khoá cũ hơn 2 phút → hỏi Windows tiến trình mang PID
+đó bắt đầu lúc nào: sau khoá → PID bị cấp lại, khoá chết; trước khoá (máy ngủ giữa lúc switch) hoặc không rõ → vẫn giữ. File khoá hiện ra đã đầy đủ nội dung (ghi ra file tạm rồi `link`), nên
+không còn lúc "rỗng"; file hỏng cũ hơn 10 s → gỡ. Gỡ khoá chết bằng đổi tên: hai bên cùng thấy chết thì chỉ một bên gỡ được.
 
 ### 2.4 Xoá account
 Giữ khoá → đọc lại trạng thái → đổi tên kho sang `<kho>.removing` (Windows từ chối nếu có file đang mở → `VAULT_IN_USE`, chưa mất gì) → xoá khỏi DB → xoá thư mục → event.
@@ -69,6 +70,7 @@ Năm cột giữa là năm câu hỏi bắt buộc của mọi hành vi (plan 19
 | B9 | Phản hồi rác → 400 | KAD: có mã rõ ràng | Challenge dùng một lần | Quá hạn → 400, làm lại được | KAD: route công khai | `test/unit/auth/passkey-service.test.ts` |
 | B10 | KAD: chỉ thêm file dấu | KAD: có dấu hoặc không | Mở nhiều lần như nhau | Lần sau tạo lại | KAD: phía server | `test/characterization/parallel-accounts.test.js` |
 | B11 | DB hỏng → như nay | Schema mới hơn → như nay | Hai tiến trình đều mở được | Giao dịch → schema cũ nguyên | KAD: lúc khởi động | `test/unit/persistence/sqlite-database.test.ts` |
+| B13 | Dòng hỏng → bỏ qua | `logicalParentUuid` trỏ tới dòng không có → nối vào lá trước đó | KAD: chỉ đọc | KAD: chỉ đọc | KAD: chỉ đọc | `test/unit/claude-code/transcript-active-chain.test.ts` |
 | B12 | KAD: chỉ là chữ | KAD: chỉ là chữ | KAD: chỉ là chữ | KAD: chỉ là chữ | KAD: chỉ là chữ | `test/unit/web/english-wording.test.ts` |
 | C1 | Mở lỗi → nút bật lại, có lý do | Không rõ đang chạy → mở như nay | Bấm đúp → một terminal | Đóng popup → giữ nguyên | Về trang chủ | `test/ui/projects-actions.ui.js`, `test/ui/launch-account.ui.js` |
 | C2 | Như C1 | Như C1 | Như C1 | Trả lời giữ account đã chọn | Về trang chủ | `test/ui/projects-actions.ui.js` |

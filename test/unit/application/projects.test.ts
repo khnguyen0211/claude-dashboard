@@ -40,7 +40,7 @@ function setup() {
     add,
     update: new UpdateProject({ projects, folders, events, now: at('02:00') }),
     remove: new RemoveProject({ projects, folders, events }),
-    queries: new ProjectQueries({ projects, folders, launches, accounts, sessions: { list: async () => sessions } }),
+    queries: new ProjectQueries({ projects, folders, launches, accounts, sessions: { list: async () => ({ sessions, unread: [] }) } }),
     launch: new LaunchProject({
       projects,
       folders,

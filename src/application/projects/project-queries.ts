@@ -112,7 +112,7 @@ export class ProjectQueries {
     const byKey = new Map(projects.findAll().map((p) => [folders.keyOf(p.path), p.id]));
     const keys = [...byKey.keys()];
     const counts: Record<string, number> = {};
-    for (const s of await sessions.list()) {
+    for (const s of (await sessions.list()).sessions) {
       const owner = s.cwd ? owningProjectKey(folders.keyOf(s.cwd), keys) : null;
       const id = owner ? byKey.get(owner) : undefined;
       if (id) counts[id] = (counts[id] ?? 0) + 1;

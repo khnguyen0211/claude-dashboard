@@ -6,6 +6,7 @@
 //      first, a background one only copies); turn-branch = a NEW conversation cut after a chosen turn of it
 //      (launch-turn-branch.ts), then resumed -> where: the folder Claude Code keeps it under, else the project folder
 //      (Claude Code finds a session by id in any project since 2.1.223)
+//   -> still no switch (finding the conversation or branching it takes seconds) and the account as it is NOW
 //   -> another account: its config folder shares the owner's setup -> open the terminal -> record the launch (project, account, conversation) -> ProjectLaunched
 import { assertConversationAllowed, openAs, type IfRunning } from '../../domain/conversation/conversation-policy.ts';
 import { assertProjectAllowed, projectState } from '../../domain/project/project-policy.ts';
@@ -81,13 +82,14 @@ export class LaunchProject {
     const project = d.projects.findById(id);
     if (!project) throw new DomainError('PROJECT_NOT_FOUND');
     assertProjectAllowed(projectState(d.folders.exists(project.path)), 'launch', project.path);
-    const account = d.accounts.resolve(request.accountId ?? null);
+    let account = d.accounts.resolve(request.accountId ?? null);
     if (d.lock.holder()) throw new DomainError('SWITCH_IN_PROGRESS');
-    const { accountId } = account;
 
-    const { session, cwd, branch } = await this.#what(project, request, accountId);
+    const { session, cwd, branch } = await this.#what(project, request, account.accountId);
     const terminal = d.settings.all().terminal;
     try {
+      if (d.lock.holder()) throw new DomainError('SWITCH_IN_PROGRESS');
+      account = d.accounts.resolve(request.accountId ?? null);
       d.accounts.prepare(account);
       await d.launcher.open({
         target: account.target,
@@ -108,7 +110,7 @@ export class LaunchProject {
     const mode: LaunchMode = branch ? 'turn-branch' : session.kind;
     const opened = session.kind === 'fork' ? session.copyId : session.sessionId;
     const at = (d.now?.() ?? new Date()).toISOString();
-    d.launches.record({ projectId: project.id, accountId, sessionId: opened, mode, cwd, launchedAt: at });
+    d.launches.record({ projectId: project.id, accountId: account.accountId, sessionId: opened, mode, cwd, launchedAt: at });
     const forkedFrom = session.kind === 'fork' ? session.sessionId : null;
     const branchedFrom = branch && request.mode === 'turn-branch' ? { sessionId: request.sessionId, turn: branch.turn } : null;
     d.events.publish({

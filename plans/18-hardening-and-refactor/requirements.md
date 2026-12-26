@@ -37,7 +37,7 @@ Khác mốc mà không có ở đây = refactor sai, phải dừng và sửa.
 6. "Tiếp tục" conversation đang chạy: hỏi tại chỗ ở mọi trang.
 7. Mất kết nối ở trang chủ, chip account, huỷ đăng nhập, hết phiên, passkey quá hạn: báo đúng sự thật.
 8. Dữ liệu conversation đã mất transcript được dọn; token usage đếm đủ (có thể tăng nhẹ).
-9. Chữ và số tiếng Anh ở B12.
+9. Chữ và số tiếng Anh ở B12. B13 (tìm thấy lúc chạy Claude thật ở bước 0): lượt trước `/compact` hiện lại đủ.
 10. Mở thư mục bất kỳ cũng phát event mở terminal.
 11. API memory trả 404; bảng `memory_shares` bị xoá (dự án đang bật vẫn chạy, setting và file không bị đụng).
 12. Trang project gọi mỗi API một lần khi làm mới.

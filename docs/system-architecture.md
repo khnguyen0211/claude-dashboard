@@ -39,7 +39,7 @@ Luồng request: `request-guard` (chặn Host/Origin lạ, POST phải JSON) →
 `src/application/accounts/switch/switch-account.ts`:
 1. Kiểm tra tương thích (token còn là file đúng định dạng) → nếu không: khoá switch (`SWITCH_BLOCKED_INCOMPATIBLE`).
 2. Lấy `SwitchLock` (dashboard và CLI loại trừ nhau; trong lúc giữ khoá, mọi `claude` dùng token bị từ chối).
-3. Đóng **mọi** tiến trình Claude Code đã được chủ máy xác nhận; có tiến trình mới → `SESSIONS_CHANGED`.
+3. Đóng **mọi** tiến trình Claude Code đã được chủ máy xác nhận; có tiến trình mới (kể cả mở trong lúc đang đóng: quét lại sau khi đóng) → `SESSIONS_CHANGED`. `claude` ở chỗ lạ (`recognised: false`) chỉ đóng khi chủ máy chọn; không chọn thì gửi trong `keptPids`.
    Session là tổ tiên của tiến trình đang switch: đóng riêng tiến trình đó (không kèm cây con).
 4. Gộp một lần các thư mục account kiểu cũ vào `~/.claude` (chỉ an toàn khi mọi session đã đóng).
 5. Chuyển token bằng saga có journal (`token-move.ts`): snapshot → cất token hiện tại vào kho → đưa token
@@ -53,7 +53,9 @@ Tiến trình chết giữa chừng: `RecoverPendingSwitch` (lúc khởi động
 `SwitchLock` và gọi port `AccountWorkspaces` → `claude-code/account-workspace/`: junction tới các thư mục của `~/.claude`, `CLAUDE.md` import, chép
 settings + trust + MCP một chiều (danh sách là dữ liệu: `shared-config-entries.json`), không đụng token → `claude-session-opener.ts` đặt
 biến chọn config **ngay trong câu lệnh** (Windows Terminal có thể không nhận env của bên gọi). Session: `claude agents --json` chỉ thấy config đang trỏ, nên
-`claude-session-inventory.ts` hỏi thêm từng kho có file session; mỗi session mang `account`. `RunningAccounts` đếm và chặn đăng xuất / xoá.
+`claude-session-inventory.ts` hỏi thêm từng kho có file session; mỗi session mang `account`. `RunningAccounts` đếm và chặn đăng xuất / xoá; config không trả lời nằm trong `unread`, và "không biết" được xử như "có thể đang chạy" (`SESSIONS_UNKNOWN`).
+Xoá account: dưới khoá máy, đổi tên kho thành `<kho>.removing` (Windows từ chối nếu đang dùng → `VAULT_IN_USE`, chưa mất gì) → bỏ khỏi DB → nhả khoá → đăng xuất và xoá thư mục; đứt giữa chừng thì lần khởi động sau trả lại hoặc xoá nốt.
+Khoá máy (`machine-lock.ts`) ghi PID, giờ lấy và giờ Windows khởi động; PID bị Windows cấp lại cho chương trình khác thì khoá được coi là đã chết.
 Trước khi đóng tiến trình, `os/restore-console-modes.ts` trả console về bình thường (quyết định 89).
 
 ## 4. Lớp cách ly Claude Code (ACL)

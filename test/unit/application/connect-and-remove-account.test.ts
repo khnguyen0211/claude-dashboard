@@ -7,6 +7,7 @@ import { RemoveAccount } from '../../../src/application/accounts/remove-account.
 import type { VaultStorage } from '../../../src/application/ports/claude-configs.ts';
 import { DomainError } from '../../../src/domain/shared/domain-error.ts';
 import { twoAccounts } from '../../support/account-fakes.ts';
+import { FakeLock } from '../../support/switch-fakes.ts';
 
 class MemoryVaults implements VaultStorage {
   readonly dirs = new Set<string>(['/home/.claude-a', '/home/.claude-b']);
@@ -20,6 +21,25 @@ class MemoryVaults implements VaultStorage {
     this.dirs.delete(dir);
   }
   markOnboarded() {}
+  /** A folder a program works in cannot be renamed. */
+  readonly busy = new Set<string>();
+  setAside(dir: string) {
+    if (!this.dirs.has(dir)) return null;
+    if (this.busy.has(dir)) throw new DomainError('VAULT_IN_USE', { dir });
+    this.dirs.delete(dir);
+    this.dirs.add(`${dir}.removing`);
+    return `${dir}.removing`;
+  }
+  interrupted() {
+    return [...this.dirs].filter((d) => d.endsWith('.removing')).map((d) => d.slice(0, -'.removing'.length));
+  }
+  putBack(dir: string) {
+    this.dirs.delete(`${dir}.removing`);
+    this.dirs.add(dir);
+  }
+  finishRemoval(dir: string) {
+    this.dirs.delete(`${dir}.removing`);
+  }
 }
 
 function setup() {
@@ -36,13 +56,15 @@ function setup() {
   let unmerged = false;
   let inUse = false;
   let stepUpFails = false;
+  const lock = new FakeLock();
   const remove = new RemoveAccount({
     ...t,
+    lock,
     vaults,
     logins,
     cli: {
       logout: async (target) => {
-        trace.push(`logout ${target.envConfigDir}`);
+        trace.push(`logout ${target.envConfigDir} (lock: ${lock.held?.purpose ?? 'free'})`);
         throw new Error('network down'); // best effort: must not stop the removal
       },
     },
@@ -64,7 +86,7 @@ function setup() {
     unmerged: (v: boolean) => (unmerged = v),
     stepUpFails: (v: boolean) => (stepUpFails = v),
   };
-  return { ...t, vaults, trace, connect, remove, control };
+  return { ...t, vaults, trace, lock, connect, remove, control };
 }
 
 test('startDraft: next free acc-N whose folder does not exist yet, vault created', () => {
@@ -119,7 +141,7 @@ test('remove without deleteDir keeps the vault; with it, logs out (best effort) 
   const t = setup();
   t.activations.record('b', { at: 'x', model: 'm', reply: 'r' });
   assert.deepEqual(await t.remove.execute('b', { deleteDir: true, assertion: {} }), { ok: true, deletedDir: true });
-  assert.deepEqual(t.trace, ['step-up delete:b', 'cancel b', 'logout /home/.claude-b']);
+  assert.deepEqual(t.trace, ['step-up delete:b', 'cancel b', 'logout /home/.claude-b.removing (lock: free)']);
   assert.deepEqual([t.accounts.findById('b'), t.activations.get('b'), t.vaults.exists('/home/.claude-b')], [null, null, false]);
   assert.deepEqual(t.events.events, [{ type: 'AccountRemoved', accountId: 'b', deletedVault: true }]);
 
@@ -147,4 +169,38 @@ test('remove: an account with a terminal of its own running is refused before Wi
   await assert.rejects(t.remove.execute('b', { deleteDir: true, assertion: { ok: true } }), { code: 'ACCOUNT_IN_USE' });
   assert.deepEqual(t.trace, []);
   assert.ok(t.accounts.findById('b'));
+});
+
+test('T5: while a switch holds the lock nothing is removed; the state is read again after Windows Hello', async () => {
+  const t = setup();
+  t.lock.held = { pid: 9, purpose: 'switch to b' };
+  await assert.rejects(t.remove.execute('b', { deleteDir: true, assertion: {} }), { code: 'SWITCH_ALREADY_RUNNING' });
+  assert.deepEqual([t.accounts.findById('b')?.id, t.vaults.exists('/home/.claude-b')], ['b', true]);
+
+  const became = setup();
+  const acquire = became.lock.acquire.bind(became.lock);
+  became.lock.acquire = (purpose) => {
+    became.configs.logIn('/home/.claude', 'u-b'); // a switch to b ended while the owner typed the PIN
+    return acquire(purpose);
+  };
+  await assert.rejects(became.remove.execute('b', { deleteDir: true, assertion: {} }), { code: 'ACTIVE_ACCOUNT_CANNOT_BE_REMOVED' });
+  assert.deepEqual([became.accounts.findById('b')?.id, became.vaults.exists('/home/.claude-b'), became.lock.held], ['b', true, null]);
+});
+
+test('T6: a folder in use: the account stays, nothing is signed out, no event; a cut-off removal is undone or finished', async () => {
+  const t = setup();
+  t.vaults.busy.add('/home/.claude-b');
+  await assert.rejects(t.remove.execute('b', { deleteDir: true, assertion: {} }), { code: 'VAULT_IN_USE' });
+  assert.deepEqual([t.accounts.findById('b')?.id, t.vaults.exists('/home/.claude-b'), t.events.events, t.lock.held], ['b', true, [], null]);
+  assert.deepEqual(t.trace, ['step-up delete:b', 'cancel b']);
+
+  const cut = setup();
+  cut.vaults.setAside('/home/.claude-b');
+  cut.vaults.create('/home/.claude-gone.removing');
+  cut.lock.held = { pid: 9, purpose: 'remove b' };
+  cut.remove.recoverInterrupted();
+  assert.equal(cut.vaults.exists('/home/.claude-b'), false, 'alive in another process: left alone');
+  cut.lock.held = null;
+  cut.remove.recoverInterrupted();
+  assert.deepEqual([cut.vaults.exists('/home/.claude-b'), cut.vaults.interrupted()], [true, []]);
 });

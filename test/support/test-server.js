@@ -27,18 +27,23 @@ export const claudeProcess = (pid, parent = 1) => ({
 
 /** ClaudeSessionManager over a fixed process list; stopping records the plan a real stop would run. */
 /** `agents`: what `claude agents --json` would add (cwd, sessionId…) per pid. */
+/** `unread`: accounts whose sessions could not be asked for (null = the machine's), as the real one reports a failing `claude agents`. */
 export function fakeSessionManager(processes = [], agents = []) {
   const manager = {
     processes,
     agents,
+    unread: [],
     terminated: [],
     async list() {
       const { buildSessionInventory } = await import('../../src/infrastructure/claude-code/claude-session-inventory.ts');
-      return buildSessionInventory({ processes: manager.processes, agents: manager.agents, selfPid: process.pid });
+      return { sessions: buildSessionInventory({ processes: manager.processes, agents: manager.agents, selfPid: process.pid }), unread: manager.unread };
     },
     async stop(sessions) {
       const { planTermination } = await import('../../src/infrastructure/os/termination-plan.ts');
-      manager.terminated.push(...planTermination(manager.processes, sessions.map((s) => s.pid), process.pid));
+      const plan = planTermination(manager.processes, sessions.map((s) => s.pid), process.pid);
+      manager.terminated.push(...plan);
+      const closed = new Set(plan.map((s) => s.pid));
+      manager.processes = manager.processes.filter((p) => !closed.has(p.ProcessId)); // like the real one: gone from the list
     },
   };
   return manager;
@@ -64,7 +69,7 @@ export async function startTestServer({ auth = fakeAuth(), sessionManager = fake
   };
   const stepUp = { verify: (assertion, purpose) => auth.verifyStepUp(assertion, purpose) };
   // The real wiring (composition root) with fakes only where the machine would be touched
-  const app = composeServer({ port, log: () => {}, overrides: { auth, stepUp, sessionManager, terminal, folderPicker, fileOpener: { open: (path, app) => openedFiles.push({ path, app }) } } });
+  const app = composeServer({ port, log: () => {}, overrides: { auth, stepUp, ...(sessionManager ? { sessionManager } : {}), terminal, folderPicker, fileOpener: { open: (path, app) => openedFiles.push({ path, app }) } } });
   try {
     app.start();
   } catch (err) {

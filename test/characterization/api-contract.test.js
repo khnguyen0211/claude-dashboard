@@ -104,7 +104,8 @@ test('every route × every state: status, error code and shape are those of the 
           const res = method === 'GET' ? await app.get(full) : await app.post(full, variant ?? {});
           const label = [route, target && `[${target}]`, query || (variant ? JSON.stringify(variant).replaceAll(JSON.stringify(dir).slice(1, -1), '<dir>').replaceAll(JSON.stringify(sandbox.home).slice(1, -1), '<home>') : '')].filter(Boolean).join(' ');
           seen[label] = res.body?.code ? `${res.status} ${res.body.code}` : { status: res.status, body: shapeOf(res.body) };
-          if (CHANGES(route) && res.status === 200) w = await world();
+          // A refused switch may have closed the sessions before it was refused
+          if (CHANGES(route) && (res.status === 200 || url.endsWith('/switch'))) w = await world();
         }
       }
       app.auth.authenticated = false;

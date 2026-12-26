@@ -4,7 +4,7 @@
 // Behaviour per command, driven by env vars the test sets:
 //   -p /usage            FAKE_CLAUDE_USAGE (text) as the JSON result; FAKE_CLAUDE_FAIL=1 -> is_error
 //   -p Hi                { result: 'Hello!', modelUsage: { 'claude-haiku-test': {} } }
-//   agents --json        []
+//   agents --json        [] ; FAKE_CLAUDE_AGENTS: "fail" (exit 1), "garbage" (not JSON), "split" (a character cut between two writes), or the JSON to print
 //   auth login           writes a token + profile of FAKE_CLAUDE_LOGIN_AS ("<uuid>|<email>") into the config dir
 //   auth logout          removes the config dir's .credentials.json
 // Every call is appended to FAKE_CLAUDE_LOG as one JSON line { args, configDir, home }.
@@ -32,7 +32,17 @@ if (process.env.FAKE_CLAUDE_DELAY_MS) Atomics.wait(new Int32Array(new SharedArra
 if (args[0] === '--version') {
   console.log(process.env.FAKE_CLAUDE_VERSION || '2.1.295 (Claude Code)');
 } else if (args[0] === 'agents') {
-  print([]);
+  const mode = process.env.FAKE_CLAUDE_AGENTS;
+  if (mode === 'fail') {
+    console.error('fake claude: agents failed');
+    process.exit(1);
+  } else if (mode === 'garbage') console.log('Usage: claude [options]');
+  else if (mode === 'split') {
+    const bytes = Buffer.from(JSON.stringify([{ pid: 1, cwd: 'C:\\work\\Dự án' }]));
+    const cut = bytes.indexOf(0xe1) + 1;
+    process.stdout.write(bytes.subarray(0, cut));
+    setTimeout(() => process.stdout.write(bytes.subarray(cut)), 150);
+  } else print(mode ? JSON.parse(mode) : []);
 } else if (args[0] === 'auth' && args[1] === 'login') {
   const [uuid, email] = String(process.env.FAKE_CLAUDE_LOGIN_AS || '').split('|');
   if (!uuid) {

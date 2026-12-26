@@ -83,3 +83,21 @@ test('app paths: state outside the app folder, per OS; CAD_* overrides', () => {
   assert.equal(resolveAppPaths({ CAD_ACCOUNTS_FILE: 'acc.json' }, 'win32', home, 'APP').accountsFile, 'acc.json');
   assert.deepEqual(legacyStateLocations('APP'), { dataDir: path.join('APP', 'data'), accountsFile: path.join('APP', 'accounts.json') });
 });
+
+test('T8: the content is flushed to the disk before the file gets its name; a failed write leaves the old file', (t) => {
+  const dir = tempDir();
+  const order: string[] = [];
+  const file = path.join(dir, 'token.json');
+  fs.writeFileSync(file, 'old');
+  const [fsync, rename] = [fs.fsyncSync, fs.renameSync];
+  t.mock.method(fs, 'fsyncSync', (fd: number) => (order.push('flush'), fsync(fd)));
+  t.mock.method(fs, 'renameSync', (a: string, b: string) => (order.push('rename'), rename(a, b)));
+  writeFileAtomic(file, 'new');
+  assert.deepEqual([order, fs.readFileSync(file, 'utf8')], [['flush', 'rename'], 'new']);
+  t.mock.method(fs, 'fsyncSync', () => {
+    throw new Error('disk gone');
+  });
+  assert.throws(() => writeFileAtomic(file, 'half'), /disk gone/);
+  assert.equal(fs.readFileSync(file, 'utf8'), 'new');
+  fs.rmSync(dir, { recursive: true, force: true });
+});

@@ -33,6 +33,13 @@ export function optionalIntegerArray(body: JsonObject, key: string): number[] | 
   return value as number[];
 }
 
+/** A whole number ≥ 0; absent = 0. */
+export function optionalCount(body: JsonObject, key: string): number {
+  const value = body[key];
+  if (value === undefined || value === null) return 0;
+  return Number.isInteger(value) && (value as number) >= 0 ? (value as number) : invalid();
+}
+
 /** A nested JSON object passed through untouched (e.g. a WebAuthn assertion), or undefined. */
 export function optionalObject(body: JsonObject, key: string): JsonObject | undefined {
   const value = body[key];

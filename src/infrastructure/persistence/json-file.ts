@@ -1,6 +1,6 @@
 // The one place that reads and writes JSON / whole files on disk.
-// Writes are atomic (temp file + rename): a crash or power loss never leaves a half-written
-// accounts.json, passkeys.json or ~/.claude.json. Renames retry briefly because Windows (and
+// Writes are atomic (temp file, flushed to the disk, then renamed): a crash or power loss never leaves a half-written
+// passkeys.json, token file or ~/.claude.json. Without the flush Windows may keep the new name and lose the content. Renames retry briefly because Windows (and
 // OneDrive, antivirus) can hold a file for a moment.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,11 +49,22 @@ function sleepSync(ms: number): void {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
+/** Writes and waits until the content is on the disk, not only in the system's memory. */
+function writeFlushed(file: string, content: string | Uint8Array): void {
+  const fd = fs.openSync(file, 'w');
+  try {
+    fs.writeFileSync(fd, content);
+    fs.fsyncSync(fd);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
 /** Atomic write of raw content (string or Buffer, e.g. restoring a snapshot byte for byte). */
 export function writeFileAtomic(file: string, content: string | Uint8Array): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, content);
+  writeFlushed(tmp, content);
   for (let attempt = 0; ; attempt++) {
     try {
       fs.renameSync(tmp, file);

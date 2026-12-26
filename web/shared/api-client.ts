@@ -101,9 +101,12 @@ export class ApiClient {
   limitHistory = (id: string) => this.request<LimitsReading[]>(`/api/accounts/${id}/limits/history`);
   tokenUsage = (id: string) => this.request<TokenUsageSummary>(`/api/accounts/${id}/usage`);
   switchPreview = (id: string) => this.request<SwitchPreview>(`/api/accounts/${id}/switch-preview`);
-  switchTo = (id: string, confirmedPids: readonly number[]) => this.request<SwitchResult>(`/api/accounts/${id}/switch`, { confirmedPids });
+  /** `keptPids`: programs that are not recognised as Claude Code and that the owner leaves open. */
+  switchTo = (id: string, confirmedPids: readonly number[], keptPids: readonly number[]) =>
+    this.request<SwitchResult>(`/api/accounts/${id}/switch`, { confirmedPids, keptPids });
   startUsageWindow = (id: string) => this.request<Activation>(`/api/accounts/${id}/activate`, {});
-  logout = (id: string) => this.request<{ message: string }>(`/api/accounts/${id}/logout`, {});
+  /** `confirmedSessions`: how many running sessions the owner accepted to cut off (the answer to ACTIVE_SESSIONS_RUNNING). */
+  logout = (id: string, confirmedSessions = 0) => this.request<{ message: string }>(`/api/accounts/${id}/logout`, { confirmedSessions });
 
   // Web login (`claude auth login` on the server)
   loginStatus = (id: string) => this.request<LoginView>(`/api/accounts/${id}/login`);

@@ -31,7 +31,7 @@ export class CachedRunningSessions implements RunningSessions {
 
   async #read(): Promise<Running> {
     const running = new Map<string, Exclude<RunningKind, null>>();
-    for (const s of await this.#sessions.list()) {
+    for (const s of (await this.#sessions.list()).sessions) {
       if (s.sessionId) running.set(s.sessionId.toLowerCase(), s.kind === 'background' ? 'background' : 'interactive');
     }
     return running;

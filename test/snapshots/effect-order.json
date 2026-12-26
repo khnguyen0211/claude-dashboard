@@ -7,7 +7,8 @@
   "trace": [
    "list processes [free] live:ua a:- b:ub",
    "list processes [locked] live:ua a:- b:ub",
-   "close 4100 [locked] live:ua a:- b:ub"
+   "close 4100 [locked] live:ua a:- b:ub",
+   "list processes [locked] live:ua a:- b:ub"
   ],
   "claude": [],
   "events": [

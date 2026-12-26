@@ -99,22 +99,25 @@ export const session = (pid: number): ClaudeSession => ({
   isAncestor: false,
   account: null,
   commandLine: 'claude',
+  recognised: true,
 });
 
-/** Running sessions; `stop` removes them and notes the call in `trace`. */
+/** Running sessions; `stop` removes them and notes the call in `trace`. `appears` = what starts while they are being closed. */
 export class FakeSessions implements ClaudeSessionManager {
   running: ClaudeSession[];
+  appears: ClaudeSession[] = [];
+  unread: (string | null)[] = [];
   readonly #trace: string[];
   constructor(running: ClaudeSession[], trace: string[]) {
     this.running = running;
     this.#trace = trace;
   }
   async list() {
-    return [...this.running];
+    return { sessions: [...this.running], unread: this.unread };
   }
   async stop(sessions: readonly ClaudeSession[]) {
     this.#trace.push(`stop ${sessions.map((s) => s.pid).join(',')}`);
     const stopped = new Set(sessions.map((s) => s.pid));
-    this.running = this.running.filter((s) => !stopped.has(s.pid));
+    this.running = [...this.running.filter((s) => !stopped.has(s.pid)), ...this.appears];
   }
 }

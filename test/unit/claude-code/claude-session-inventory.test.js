@@ -34,6 +34,14 @@ test('lists every running Claude Code process, described by claude agents when i
   assert.match(sessions.find((s) => s.pid === 40).commandLine, /-p \/usage/);
 });
 
+test('T1: a process Claude Code reports as its own is always there, wherever its program is; one nobody knows is marked', () => {
+  const odd = (ProcessId) => ({ ...proc(ProcessId, 1), ExecutablePath: 'D:\\tools\\claude.exe', CommandLine: 'claude' });
+  const processes = [odd(60), odd(61), { ...proc(62, 1, 'renamed.exe', 'renamed'), ExecutablePath: 'D:\\tools\\renamed.exe' }];
+  const agents = [{ pid: 60, sessionId: 's-60', cwd: 'C:\\work' }, { pid: 62, sessionId: 's-62' }];
+  const sessions = buildSessionInventory({ processes, agents, selfPid: 12 });
+  assert.deepEqual(sessions.map((s) => [s.pid, s.recognised, s.commandLine]), [[60, true, 'claude'], [61, false, 'D:\\tools\\claude.exe'], [62, true, 'renamed']]);
+});
+
 test('works from the OS list alone when claude agents is unavailable', () => {
   const sessions = buildSessionInventory({ processes: PROCESSES, agents: [], selfPid: 12 });
   assert.deepEqual(sessions.map((s) => s.pid), [10, 20, 30, 40]);
@@ -55,6 +63,9 @@ test('other accounts are asked only when their folder has session files (no proc
   const asked = [];
   const cli = { run: async (target) => { asked.push(target.envConfigDir); return { code: 0, stdout: '[]', stderr: '' }; } };
   const others = ['busy', 'idle', 'never-used'].map((id) => ({ id, email: `${id}@example.com`, configDir: path.join(root, id) }));
-  await listClaudeCodeSessions(cli, { others });
+  assert.deepEqual((await listClaudeCodeSessions(cli, { others })).unread, []);
   assert.deepEqual(asked, [null, path.join(root, 'busy')]);
+  // T4: a config that does not answer is named, the others still count
+  const half = { run: async (target) => (target.envConfigDir ? { code: 1, stdout: '', stderr: 'boom' } : { code: 0, stdout: '[]', stderr: '' }) };
+  assert.deepEqual((await listClaudeCodeSessions(half, { others })).unread, ['busy']);
 });

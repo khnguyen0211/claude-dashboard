@@ -12,18 +12,32 @@ const norm = (s: string | null | undefined) =>
     .toLowerCase()
     .replace(/\//g, '\\');
 
-/** Pure filter over one process record. */
-export function isClaudeCodeProcess(p: Identity): boolean {
+/** The desktop app: the store package, and the folder its older installer used. */
+const DESKTOP_APP = ['\\windowsapps\\', '\\anthropicclaude\\'];
+/**
+ * Where Claude Code's installers put it (setup docs: native, WinGet `Anthropic.ClaudeCode`, npm) and the VS Code extension. A
+ * program updated while it runs keeps being reported under its first path (measured on Windows 11, 26/12/2026).
+ */
+const KNOWN_PLACES = [
+  'claude-code',
+  '\\.local\\bin\\claude.exe',
+  '\\winget\\packages\\anthropic.claudecode',
+  '\\winget\\links\\claude.exe',
+];
+
+/**
+ * yes = Claude Code; no = something else, the desktop app included; unknown = a `claude` program in no place known here: it is
+ * shown to the owner, never ignored in silence and never closed without being asked for (decision 97).
+ */
+export function claudeCodeProcess(p: Identity): 'yes' | 'no' | 'unknown' {
   const name = String(p.Name || '').toLowerCase();
   const exe = norm(p.ExecutablePath);
   const cmd = norm(p.CommandLine);
-  if (exe.includes('\\windowsapps\\')) return false; // Claude desktop app (Electron)
-  if (name === 'claude.exe' || name === 'claude') {
-    // npm (@anthropic-ai\claude-code), VS Code extension (anthropic.claude-code-*), native installer
-    return exe.includes('claude-code') || exe.endsWith('\\.local\\bin\\claude.exe') || cmd.includes('claude-code');
-  }
-  if (name === 'node.exe' || name === 'node') return /@anthropic-ai\\claude-code\\cli\.(m?js)/.test(cmd);
-  return false;
+  if (DESKTOP_APP.some((place) => exe.includes(place))) return 'no';
+  if (name === 'claude.exe' || name === 'claude')
+    return KNOWN_PLACES.some((place) => exe.includes(place)) || cmd.includes('claude-code') ? 'yes' : 'unknown';
+  if (name === 'node.exe' || name === 'node') return /@anthropic-ai\\claude-code\\cli\.(m?js)/.test(cmd) ? 'yes' : 'no';
+  return 'no';
 }
 
 /** The Claude in Chrome bridge (`claude --chrome-native-host`): Chrome starts it again on demand. */

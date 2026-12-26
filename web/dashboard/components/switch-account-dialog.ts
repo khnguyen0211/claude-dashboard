@@ -1,6 +1,7 @@
 // <switch-account-dialog>: "Use this account" shows every Claude Code process the switch will close
 // (owner's decision: a switch closes all of them), then switches with exactly that confirmed list.
-// If a new session appeared meanwhile the server answers 409 with the fresh list: shown again.
+// If a new session appeared meanwhile the server answers 409 with the fresh list: shown again. A program called like Claude Code
+// that is not recognised is listed apart with its place; it is closed only when the owner ticks it (decision 97).
 import { html, nothing, type TemplateResult } from 'lit';
 import { ApiError, type ApiClient } from '../../shared/api-client.ts';
 import type { AccountView, ClaudeSession } from '../../shared/api-types.ts';
@@ -16,6 +17,33 @@ export interface SwitchDialogDeps {
   readonly onDone: () => void;
   /** What the page adds under the title (the two accounts side by side). */
   readonly note?: (to: AccountView) => TemplateResult | typeof nothing;
+}
+
+/** What is not recognised: where it is, and whether to close it too. */
+function strangerList(
+  strangers: readonly ClaudeSession[],
+  ticked: ReadonlySet<number>,
+  tick: (pid: number, on: boolean) => void,
+): TemplateResult {
+  return html`<p class="sw-summary" id="sw-strangers-note">
+      ${tr(
+        'Not recognised as Claude Code. Tick what is: left open, it would go on with the old account.',
+        'Không nhận ra là Claude Code. Tích vào cái nào đúng là Claude Code: để mở, nó sẽ chạy tiếp bằng account cũ.',
+      )}
+    </p>
+    <div id="sw-strangers">
+      ${strangers.map(
+        (s) =>
+          html`<label class="check-row"
+            ><input
+              type="checkbox"
+              data-pid=${s.pid}
+              .checked=${ticked.has(s.pid)}
+              @change=${(e: Event) => tick(s.pid, (e.target as HTMLInputElement).checked)}
+            /><span>${tr('Close it too', 'Đóng cùng')} <code>${s.commandLine}</code></span></label
+          >`,
+      )}
+    </div>`;
 }
 
 function sessionList(sessions: readonly ClaudeSession[]): TemplateResult {
@@ -39,6 +67,8 @@ export class SwitchAccountDialog extends WiredElement<SwitchDialogDeps> {
   #sessions: ClaudeSession[] | null = null;
   #status: DialogStatus = { text: '' };
   #busy = false;
+  /** Pids of programs that are not recognised and that the owner wants closed. */
+  #ticked: ReadonlySet<number> = new Set();
 
   isOpen(): boolean {
     return Boolean(this.querySelector('dialog')?.open);
@@ -47,11 +77,12 @@ export class SwitchAccountDialog extends WiredElement<SwitchDialogDeps> {
   async open(account: AccountView): Promise<void> {
     this.#account = account;
     this.#sessions = null;
+    this.#ticked = new Set();
     this.#status = { text: '' };
     this.#busy = true;
     await this.#show();
     try {
-      this.#sessions = (await this.deps.api.switchPreview(account.id)).sessions;
+      this.#sessions = [...(await this.deps.api.switchPreview(account.id)).sessions];
       this.#busy = false;
     } catch (err) {
       this.#status = { text: errorMessage(err), kind: 'error' };
@@ -65,6 +96,14 @@ export class SwitchAccountDialog extends WiredElement<SwitchDialogDeps> {
     this.querySelector('dialog')?.showModal();
   }
 
+  #tick(pid: number, on: boolean): void {
+    const ticked = new Set(this.#ticked);
+    if (on) ticked.add(pid);
+    else ticked.delete(pid);
+    this.#ticked = ticked;
+    this.requestUpdate();
+  }
+
   async #confirm(): Promise<void> {
     const account = this.#account;
     if (!account || !this.#sessions) return;
@@ -72,9 +111,12 @@ export class SwitchAccountDialog extends WiredElement<SwitchDialogDeps> {
     this.#status = { text: tr('Switching…', 'Đang chuyển…') };
     this.requestUpdate();
     try {
+      const closes = (s: ClaudeSession) => s.recognised || this.#ticked.has(s.pid);
+      const pids = (list: readonly ClaudeSession[]) => list.map((s) => s.pid);
       const r = await this.deps.api.switchTo(
         account.id,
-        this.#sessions.map((s) => s.pid),
+        pids(this.#sessions.filter(closes)),
+        pids(this.#sessions.filter((s) => !closes(s))),
       );
       this.querySelector('dialog')?.close();
       this.deps.toast(
@@ -95,7 +137,8 @@ export class SwitchAccountDialog extends WiredElement<SwitchDialogDeps> {
 
   protected override render(): TemplateResult | typeof nothing {
     if (!this.wired) return nothing;
-    const sessions = this.#sessions;
+    const sessions = this.#sessions?.filter((s) => s.recognised) ?? null;
+    const strangers = this.#sessions?.filter((s) => !s.recognised) ?? [];
     const summary = !sessions
       ? tr('Checking which Claude Code sessions are running…', 'Đang kiểm tra session Claude Code đang chạy…')
       : sessions.length
@@ -113,6 +156,7 @@ export class SwitchAccountDialog extends WiredElement<SwitchDialogDeps> {
       ${this.#account ? (this.deps.note?.(this.#account) ?? nothing) : nothing}
       <p class="sw-summary" id="sw-summary">${summary}</p>
       <div id="sw-sessions">${sessions ? sessionList(sessions) : nothing}</div>
+      ${strangers.length ? strangerList(strangers, this.#ticked, (pid, on) => this.#tick(pid, on)) : nothing}
       ${dialogStatus('sw-status', this.#status)}
       <div class="modal-actions">
         <button class="btn" type="button" id="sw-cancel" @click=${() => this.querySelector('dialog')?.close()}>

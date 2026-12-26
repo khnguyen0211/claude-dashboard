@@ -3,21 +3,21 @@
 Thứ tự chung: **19-A → 18 → 19-B**. Mỗi bước xong khi `npm run check:fast` xanh, test UI liên quan xanh, mốc chỉ khác ở mục được phép.
 
 ## Bước 0: Chụp hiện trạng
-- [ ] 0.1 `api-contract.test.js`: mọi route × trạng thái account / project
-- [ ] 0.2 `effect-order.test.js`: switch, mở, đăng xuất, xoá
-- [ ] 0.3 `request-budget.ui.js` + bộ ảnh mốc
-- [ ] 0.4 Chạy bộ Claude thật trước khi sửa, lưu kết quả
+- [x] 0.1 `api-contract.test.js`: mọi route × trạng thái account / project
+- [x] 0.2 `effect-order.test.js`: switch, mở, đăng xuất, xoá
+- [x] 0.3 `request-budget.ui.js` + bộ ảnh mốc
+- [x] 0.4 Chạy bộ Claude thật trước khi sửa, lưu kết quả
 - Xong khi: chạy hai lần cho kết quả giống hệt nhau
 
 ## Bước 1: An toàn token
-- [ ] 1.1 T1 nhận diện tiến trình; nhóm "Không nhận ra" (server, popup, CLI)
-- [ ] 1.2 T2 quét lại sau khi đóng
-- [ ] 1.3 T3, T9 khoá máy
-- [ ] 1.4 T4 "không biết" khác "không có"
-- [ ] 1.5 T5, T6 xoá account
-- [ ] 1.6 T7 mở terminal
-- [ ] 1.7 T8 `fsync`
-- [ ] 1.8 Đăng xuất account đang dùng: hỏi kèm số session
+- [x] 1.1 T1 nhận diện tiến trình; nhóm "Không nhận ra" (server, popup, CLI)
+- [x] 1.2 T2 quét lại sau khi đóng
+- [x] 1.3 T3, T9 khoá máy
+- [x] 1.4 T4 "không biết" khác "không có"
+- [x] 1.5 T5, T6 xoá account
+- [x] 1.6 T7 mở terminal
+- [x] 1.7 T8 `fsync`
+- [x] 1.8 Đăng xuất account đang dùng: hỏi kèm số session
 
 ## Bước 2: Lỗi chức năng
 - [ ] 2.1 B1 popup · 2.2 B2 trang chủ mất kết nối · 2.3 B3 hết phiên
@@ -46,4 +46,7 @@ Thứ tự chung: **19-A → 18 → 19-B**. Mỗi bước xong khi `npm run chec
 - [ ] 5.5 Danh sách bấm tay cho chủ dự án
 
 ## Nhật ký "khác dự kiến"
-(ghi khi làm)
+- **B13, lỗi mới (bước 0.4)**: test Claude thật đỏ ngay trên code cũ. Từ 2.1.358 `compact_boundary.logicalParentUuid` trỏ tới một dòng không bao giờ được ghi, nên mọi lượt trước `/compact` biến mất và không rẽ nhánh được. Trên máy chủ dự án: 9 / 300 conversation bị ẩn 50 lượt. Đã sửa, thêm fixture 2.1.358.
+- **1.3**: không dùng mốc "30 phút là chết" như thiết kế đầu (máy ngủ giữa lúc switch sẽ thành hai chủ khoá); hỏi giờ bắt đầu của tiến trình thay vào.
+- **1.5**: `claude auth logout` chạy sau khi nhả khoá, trên kho đã đổi tên: `ClaudeCliRunner` không cho chạy lệnh cần token khi khoá đang giữ.
+- **Chưa sửa, cần chủ dự án quyết**: `claude-switch switch` sang account **đã mất đăng nhập** đóng hết session rồi mới báo không switch được. Web không cho bấm nên chỉ gặp ở CLI. Ngoài danh sách đóng nên chỉ ghi lại.

@@ -81,10 +81,10 @@ Menu trái có 4 trang; bấm menu chỉ đổi nội dung, khung đứng yên. 
 #### Accounts (`/manage/accounts/`)
 
 Danh sách bên trái (**Đang dùng / Sẵn sàng / Mất kết nối / Sai account**); bên phải là account đã chọn: hạn mức, biểu đồ 7 ngày (mỗi chấm là một lần đọc `/usage` thật), kho token (nút copy).
-- **⇄ Dùng account này**: popup liệt kê **mọi tiến trình Claude Code** sẽ bị đóng → **Đóng hết & chuyển**. Có session mới trong lúc xem thì server từ chối (409) và hiện danh sách mới. Không cần Windows Hello.
+- **⇄ Dùng account này**: popup liệt kê **mọi tiến trình Claude Code** sẽ bị đóng → **Đóng hết & chuyển**. Có session mới trong lúc xem **hoặc trong lúc đang đóng** thì server từ chối (409) và hiện danh sách mới. Chương trình tên `claude` nằm ở chỗ lạ được liệt kê riêng kèm đường dẫn, chỉ bị đóng khi bạn tích **Đóng cùng**. Không cần Windows Hello.
 - **⚡ Bắt đầu phiên**: gửi `Hi` bằng `claude -p` (Haiku, không tool/MCP, không tạo transcript, chạy trong thư mục temp) để phiên usage 5 giờ của account bắt đầu ngay. Chỉ ghi lại giờ bấm; **không** suy ra giờ reset.
 - **Kết nối lại** (mất kết nối / sai account): phải đăng nhập đúng account cũ (cùng `accountUuid`); chọn nhầm thì kho token được khôi phục nguyên trạng.
-- **Đăng xuất**; **Xoá** (bắt buộc Windows Hello, gắn với `delete:<id>`; tuỳ chọn xoá luôn kho token).
+- **Đăng xuất** (account đang dùng mà còn session chạy: hỏi kèm số session rồi mới làm); **Xoá** (bắt buộc Windows Hello, gắn với `delete:<id>`; tuỳ chọn xoá luôn kho token).
 - **+ Kết nối** → đăng nhập Claude → kiểm tra Tên/Email/Gói → **Lưu**. Account trùng bị chặn.
 
 #### Usage (`/manage/usage/`)
@@ -102,7 +102,7 @@ Conversation của mọi project trong một bảng, mở Claude Code đúng th�
 - **Chọn account cho từng terminal**: mở project (**+ Mới**, **Tiếp tục**, **Bản sao**, **Rẽ nhánh**, Ctrl K) thì popup hỏi account, kèm % Phiên / Tuần lần đọc gần nhất và số conversation đang chạy. Account đang dùng cho cả máy được chọn sẵn (**Enter** là mở như cũ). Account khác chạy **song song** trong terminal riêng: project A dùng account A, project B dùng account B, mỗi bên một hạn mức. Chỉ có một account dùng được thì không hỏi.
   - Conversation, memory, skills, plugins, `CLAUDE.md`, settings, MCP dùng chung với `~/.claude`. Đổi settings bằng `/config` trong terminal đó thì lần mở sau bị ghi đè theo `~/.claude`. MCP cần đăng nhập thì mỗi account đăng nhập một lần.
   - Mở conversation của account khác: Claude Code tự hỏi, chọn **Copy to … and continue** để làm tiếp trong một bản sao. Prompt đầu gửi lại toàn bộ (cache không theo sang).
-  - Account đang có terminal chạy thì không đăng xuất / xoá được. Switch account của máy vẫn đóng mọi terminal, danh sách ghi rõ account.
+  - Account đang có terminal chạy (hoặc Claude Code đang chạy mà không đọc được là của ai) thì không đăng xuất / xoá được. Switch account của máy vẫn đóng mọi terminal, danh sách ghi rõ account.
 - **Nút Cài đặt** (icon thanh trượt trên thanh): Claude Code mở bằng PowerShell hoặc Windows Terminal (tab mới).
 - **Bấm tên project** → trang của project (cùng menu và thanh trên). Cột trái: tên project, nút **+ Mới** (conversation mới, ở mọi tab) và 3 tab **Conversations · Source · Harness**; tab nằm trong địa chỉ trang (Back / F5 giữ tab).
   - **Conversations** (mặc định): các conversation Claude Code đang giữ cho thư mục này và thư mục con, **giống `/resume` của Claude Code** (bỏ session `claude -p` / Agent SDK / mở đầu bằng `/loop`; tiêu đề = tên đã đặt > tiêu đề Claude Code tự đặt > prompt đầu). Nhóm Hôm nay / Hôm qua / Tuần này / Cũ hơn; mỗi dòng: giờ · số lượt · nhánh git · thư mục con, "Đang chạy", ★, nhãn VS Code. Ô tìm không cần dấu; nút ★ / ● lọc; gõ **`ẩn:`** để xem conversation đã ẩn. Khung phải: ★ và **Ẩn** (chỉ là dữ liệu của dashboard, không đụng transcript). Project lồng nhau: conversation thuộc project sâu nhất. Lần đầu dashboard đọc transcript ở nền ("Đang đọc conversation (12/63)…").

@@ -72,6 +72,16 @@ test('switch --yes closes the listed sessions, then moves the tokens', () => {
   assert.deepEqual(readJson(sandbox.live.credentialsFile), creds('uuid-b'));
 });
 
+test('T1: a claude in an unknown place: --yes leaves it open and names it; the others are closed', () => {
+  sandbox.seed([A, B]);
+  const stranger = { ...claudeProcess, ProcessId: 5151, ExecutablePath: 'D:\\tools\\claude.exe' };
+  const { code, out, terminated } = cli(['switch', 'pnk.b', '--yes'], { processes: [claudeProcess, stranger] });
+  assert.equal(code, 0, out);
+  assert.match(out, /Not recognised as Claude Code[^\n]*\n {2}- pid 5151 {2}D:\\tools\\claude\.exe/);
+  assert.deepEqual(terminated, [{ pid: 4242, tree: true }]);
+  assert.deepEqual(readJson(sandbox.live.credentialsFile), creds('uuid-b'));
+});
+
 test('ambiguous or unknown account -> exit 1, ASCII message listing the accounts', () => {
   sandbox.seed([A, B]);
   const ambiguous = cli(['switch', 'pnk']);

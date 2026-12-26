@@ -34,6 +34,12 @@ export interface ErrorParams {
   ACCOUNT_NOT_CONNECTED: None;
   /** Its token is in use by terminals of its own (plans/16): logging out or removing it would cut them off. */
   ACCOUNT_IN_USE: { count: number };
+  /** What runs with it could not be read: not known is not "nothing" (rule 13). */
+  SESSIONS_UNKNOWN: None;
+  /** Signing out the machine's account while sessions run needs the owner's yes to exactly this many (decision 96). */
+  ACTIVE_SESSIONS_RUNNING: { count: number };
+  /** A program works in its token folder: it cannot be removed now, and nothing was. */
+  VAULT_IN_USE: { dir: string };
   /** Its config folder could not be made to share the owner's setup (a file in it is in use). */
   ACCOUNT_WORKSPACE_NOT_READY: { dir: string };
   ACCOUNT_QUERY_AMBIGUOUS: { query: string; known: string };

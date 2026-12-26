@@ -29,7 +29,7 @@ export interface AccountSessionDeps {
   readonly terminal: Pick<TerminalLauncher, 'openLogin'>;
   readonly events: EventPublisher;
   /** Refuses to log out an account whose own terminals are running (plans/16). */
-  readonly running: Pick<RunningAccounts, 'assertIdle'>;
+  readonly running: Pick<RunningAccounts, 'assertIdle' | 'onMachineAccount'>;
   /** A terminal starts a token-using claude: not while a switch holds the lock (rule 1). */
   readonly lock: Pick<MachineLockPort, 'holder'>;
 }
@@ -62,11 +62,17 @@ export class AccountSessionActions {
     this.#deps.logins.cancel(accountId);
   }
 
-  /** `claude auth logout` in the account's config; resolves with the CLI's message. */
-  async logout(accountId: string): Promise<string> {
+  /**
+   * `claude auth logout` in the account's config; resolves with the CLI's message. The machine's account with sessions running:
+   * ACTIVE_SESSIONS_RUNNING until the owner said yes to that number (`confirmedSessions`, decision 96).
+   */
+  async logout(accountId: string, { confirmedSessions = 0 }: { confirmedSessions?: number } = {}): Promise<string> {
     const entry = this.#deps.reader.entry(accountId);
     assertAllowed(entry.state, 'logout');
-    await this.#deps.running.assertIdle(accountId);
+    if (entry.state === 'active') {
+      const count = await this.#deps.running.onMachineAccount();
+      if (count > confirmedSessions) throw new DomainError('ACTIVE_SESSIONS_RUNNING', { count }, { details: { count } });
+    } else await this.#deps.running.assertIdle(accountId);
     const message = await this.#deps.cli.logout(entry.location);
     this.#deps.events.publish({ type: 'AccountLoggedOut', accountId });
     return message;

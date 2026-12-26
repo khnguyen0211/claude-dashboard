@@ -13,17 +13,19 @@ const sandbox = new Sandbox().activate();
 const { startTestServer, fakeSessionManager, claudeProcess } = await import('../support/test-server.js');
 const opened = [];
 const openedFiles = [];
+const sessionManager = fakeSessionManager();
 let app;
 let browser;
 let base;
 let ids;
 
 before(async () => {
-  app = await startTestServer({ sessionManager: fakeSessionManager([claudeProcess(4100)]), opened, openedFiles });
+  app = await startTestServer({ sessionManager, opened, openedFiles });
   base = `http://localhost:${app.port}`;
   browser = await launchBrowser();
 });
 beforeEach(async () => {
+  Object.assign(sessionManager, { processes: [claudeProcess(4100)], terminated: [] });
   ids = await seedDay(app, sandbox, [ACCOUNTS.active, ACCOUNTS.ready, ACCOUNTS.disconnected]);
 });
 after(async () => {
@@ -58,6 +60,44 @@ test('overview: "Dùng" lists what closes, switches the whole machine, and the m
     await ui.page.locator('.cur[data-account="b"]').waitFor();
     await ui.page.locator('tr[data-account="a"] .btn-switch').waitFor();
     assert.equal(readJson(sandbox.live.stateFile).oauthAccount.accountUuid, 'uuid-b');
+  }));
+
+test('T1: a claude in an unknown place is listed apart, with its place, and closed only when ticked (decision 97)', async () => {
+  const stranger = { ...claudeProcess(5151), ExecutablePath: 'D:\\tools\\a-folder-with-a-rather-long-name\\another-one\\claude.exe' };
+  for (const [name, ticks, closed] of [['kept', false, [4100]], ['ticked', true, [4100, 5151]]]) {
+    Object.assign(sessionManager, { processes: [claudeProcess(4100), stranger], terminated: [] });
+    await seedDay(app, sandbox, [ACCOUNTS.active, ACCOUNTS.ready]);
+    await on('/manage/', `stranger-${name}`, async (ui) => {
+      await ui.page.locator('tr[data-account="b"] .btn-switch').click();
+      const box = ui.page.locator('#sw-strangers input[data-pid="5151"]');
+      await box.waitFor();
+      assert.equal(await ui.page.locator('#sw-sessions li').count(), 1, 'only what is known to be Claude Code is in the list to close');
+      assert.equal(await box.isChecked(), false, 'never closed by itself');
+      for (const width of [1366, 390]) {
+        await ui.page.setViewportSize({ width, height: 844 });
+        await ui.check(`switch-stranger-${name}-${width}`);
+      }
+      if (ticks) await box.check();
+      await ui.page.locator('#sw-confirm').click();
+      await toast(ui, `Đã chuyển sang ${ACCOUNTS.ready.email}`);
+    });
+    assert.deepEqual(sessionManager.terminated.map((s) => s.pid).sort(), closed);
+  }
+});
+
+test('LOGOUT: the account in use with sessions running: how many, then the owner says yes or no (decision 96)', () =>
+  on('/manage/accounts/', 'logout-active', async (ui) => {
+    const asked = [];
+    let last = false;
+    ui.page.on('dialog', (d) => (asked.push(d.message()), asked.length % 2 === 0 && !last ? d.dismiss() : d.accept()));
+    await ui.page.locator('.sets[data-account="a"] [data-act="logout"]').click();
+    await ui.page.waitForFunction(() => !document.querySelector('[data-act="logout"][disabled]'));
+    assert.match(asked[1], /Đang có 1 session Claude Code[\s\S]*Vẫn đăng xuất\?/);
+    await ui.page.locator('.sets[data-account="a"] .stt.is-active').waitFor(); // said no: still in use
+    last = true;
+    await ui.page.locator('.sets[data-account="a"] [data-act="logout"]').click();
+    await toast(ui, 'Đã đăng xuất');
+    ui.errors.length = 0; // the 409 that carries the question
   }));
 
 test('"Cần chú ý" lists the full week, the lost token and the missing folder, each leading to where it is fixed', () =>
