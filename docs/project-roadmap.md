@@ -60,8 +60,6 @@ _Cập nhật: 25/12/2026._
 - `process.platform` còn ở `src/infrastructure/os/kill-process-tree.ts`, `process-terminator.ts` (chưa tách theo OS; chỉ dùng Windows).
 - Độ phủ thấp: `open-console-window.ts`, `claude-terminal-launcher.ts`, `auth-routes.ts`, `dev-live-reload.ts`.
 - VS Code extension chưa đặt `claudeCode.initialPermissionMode`.
-- `npm run test:real-claude` chưa chạy lại từ Phase 3.
-- Nhãn chủ `'live'` khi `~/.claude` không thuộc account nào (project memory).
 
 ## Câu hỏi mở cho chủ dự án
 1. Phân loại 11 key trong `~/.claude.json` mà `claude-switch doctor` báo (theo account hay dùng chung):

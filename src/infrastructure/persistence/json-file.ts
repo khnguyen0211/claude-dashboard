@@ -89,12 +89,3 @@ export interface WriteJsonOptions {
 export function writeJsonAtomic(file: string, data: unknown, { trailingNewline = true }: WriteJsonOptions = {}): void {
   writeFileAtomic(file, JSON.stringify(data, null, 2) + (trailingNewline ? '\n' : ''));
 }
-
-/** Modification time in ms, 0 when the file is missing (cheap change detection for caches). */
-export function fileMtimeMs(file: string): number {
-  try {
-    return fs.statSync(file).mtimeMs;
-  } catch {
-    return 0;
-  }
-}

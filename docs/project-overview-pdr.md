@@ -27,7 +27,6 @@ refresh, copy sai là mất account; mỗi lần đổi phải đăng nhập l�
 | Cổng passkey | Windows Hello mở khoá trang quản lý; thao tác nhạy cảm xác thực lại |
 | Trang Accounts `/manage/` | Account đang dùng (vòng đo hạn mức, đếm ngược reset), token usage, account khác (switch, bắt đầu phiên, kết nối lại) |
 | CLI `claude-switch` | Switch từ terminal, cùng logic với trang web |
-| Memory dùng chung theo dự án | Mọi account dùng chung `<dự án>/.claude/memory`. Chỉ còn API, không còn màn hình (quyết định 79) |
 
 ## Không làm (non-goals)
 - Không chạy trên server / cloud, không cho người khác truy cập, không đồng bộ giữa các máy.

@@ -1,5 +1,5 @@
 // A fresh Windows Hello assertion made for exactly one sensitive action on one target
-// ("delete:<accountId>", "memory-enable:<projectId>"…). Use cases that need it ask for it
+// ("delete:<accountId>", "add-passkey:owner"…). Use cases that need it ask for it
 // themselves, so the rule cannot be forgotten by a new entry point (HTTP, CLI…).
 
 export interface StepUpVerifier {

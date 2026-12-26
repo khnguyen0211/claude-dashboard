@@ -1,6 +1,5 @@
 // <settings-dialog>: the "Settings" popup of every managed page (top bar key #settings): which terminal opens Claude Code
 // (decision 39: a PowerShell window, the default, or a new tab in Windows Terminal), saved at once (POST /api/settings).
-// The appearance has its own top bar key, "Appearance" (web/shared/appearance-menu.ts, decision 63).
 import { html, nothing, type TemplateResult } from 'lit';
 import type { ApiClient } from '../../shared/api-client.ts';
 import type { TerminalApp } from '../../shared/api-types.ts';

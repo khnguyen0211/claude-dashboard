@@ -13,7 +13,6 @@ import { MIGRATIONS } from '../../../src/infrastructure/persistence/sqlite/migra
 import { SqliteAccountRepository } from '../../../src/infrastructure/persistence/sqlite/sqlite-account-repository.ts';
 import { SqliteActivationRepository } from '../../../src/infrastructure/persistence/sqlite/sqlite-activation-repository.ts';
 import { SqliteDatabase } from '../../../src/infrastructure/persistence/sqlite/sqlite-database.ts';
-import { SqliteMemoryShareRegistry } from '../../../src/infrastructure/persistence/sqlite/sqlite-memory-share-registry.ts';
 
 function setup(t: { after: (fn: () => void) => void }) {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'cad-import-'));
@@ -51,11 +50,10 @@ test('imports every file in one go, reads it back, renames the files', (t) => {
   const s = setup(t);
   fs.writeFileSync(s.files.accountsFile, ACCOUNTS);
   s.write('session-activations.json', ACTIVATIONS);
-  s.write('shared-memory-projects.json', JSON.stringify(['C:\\work\\p']));
   s.write('audit.jsonl', AUDIT);
 
   const report = s.run();
-  assert.equal(report.imported.length, 4);
+  assert.equal(report.imported.length, 3);
   assert.deepEqual([report.skipped, report.notRenamed], [[], []]);
 
   const accounts = new SqliteAccountRepository(s.db, () => s.layout).findAll();
@@ -76,7 +74,6 @@ test('imports every file in one go, reads it back, renames the files', (t) => {
     rateLimitTier: null,
   });
   assert.equal(new SqliteActivationRepository(s.db).get('b')?.reply, 'Hi');
-  assert.deepEqual(new SqliteMemoryShareRegistry(s.db).list(), ['C:\\work\\p']);
   assert.deepEqual(s.db.all('SELECT at, pid, type, account_id FROM audit_events'), [
     { at: '2026-10-17T09:00:00.000Z', pid: 42, type: 'AccountSwitched', account_id: 'b' },
   ]);
@@ -92,12 +89,12 @@ test('imports every file in one go, reads it back, renames the files', (t) => {
 test('a table that already holds data is never merged into; its file is left untouched', (t) => {
   const s = setup(t);
   fs.writeFileSync(s.files.accountsFile, ACCOUNTS);
-  s.write('shared-memory-projects.json', JSON.stringify(['C:\\work\\p']));
+  s.write('audit.jsonl', AUDIT);
   s.db.run("INSERT INTO accounts (id, vault_dir, position) VALUES ('z', '~/.claude-z', 1)");
 
   const report = s.run();
   assert.deepEqual(report.skipped, [s.files.accountsFile]);
-  assert.deepEqual(report.imported, [path.join(s.dataDir, 'shared-memory-projects.json')]);
+  assert.deepEqual(report.imported, [path.join(s.dataDir, 'audit.jsonl')]);
   assert.equal(fs.readFileSync(s.files.accountsFile, 'utf8'), ACCOUNTS);
   assert.deepEqual(
     new SqliteAccountRepository(s.db, () => s.layout).findAll().map((a) => a.id),
@@ -108,11 +105,11 @@ test('a table that already holds data is never merged into; its file is left unt
 test('a broken accounts.json stops everything: nothing written, no file renamed', (t) => {
   const s = setup(t);
   fs.writeFileSync(s.files.accountsFile, '[{"id": "a",');
-  s.write('shared-memory-projects.json', JSON.stringify(['C:\\work\\p']));
+  s.write('audit.jsonl', AUDIT);
   assert.throws(() => s.run(), { code: 'APP_DATA_FILE_INVALID', params: { file: s.files.accountsFile } });
   assert.equal(fs.readFileSync(s.files.accountsFile, 'utf8'), '[{"id": "a",');
-  assert.equal(fs.existsSync(path.join(s.dataDir, 'shared-memory-projects.json')), true);
-  assert.deepEqual(s.db.all('SELECT * FROM memory_shares'), []);
+  assert.equal(fs.existsSync(path.join(s.dataDir, 'audit.jsonl')), true);
+  assert.deepEqual(s.db.all('SELECT * FROM audit_events'), []);
 });
 
 test('a malformed accounts.json (not a list, unsafe id) is APP_DATA_FILE_INVALID too, file untouched', (t) => {

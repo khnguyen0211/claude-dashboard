@@ -8,7 +8,6 @@ export type DomainEvent =
   | { readonly type: 'AccountRemoved'; readonly accountId: string; readonly deletedVault: boolean }
   /** Also published when the run failed: Claude may still have started the window. */
   | { readonly type: 'UsageWindowStarted'; readonly accountId: string; readonly succeeded: boolean }
-  | { readonly type: 'ProjectMemoryChanged'; readonly projectRoot: string; readonly enabled: boolean }
   | { readonly type: 'ProjectAdded'; readonly projectId: string; readonly path: string }
   | { readonly type: 'ProjectUpdated'; readonly projectId: string }
   | { readonly type: 'ProjectRemoved'; readonly projectId: string }

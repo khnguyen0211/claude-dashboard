@@ -5,19 +5,17 @@
 import { Layer, Program, useTriangle } from '../../scene/gl-parts.ts';
 import { seaDrift } from '../../scene/sea-drift.ts';
 import { fit, isSoftware, screenScale, type Size } from '../../scene/shader-canvas.ts';
-import type { Theme } from '../../shared/appearance-modes.ts';
 import type { Stand } from './stands.ts';
 import { WatchFrame } from './watch-frame.ts';
 import { LAY_SHADER, WATCH_SHADER } from './watch-shader.ts';
 import { horizonOf, watchUniforms, type Room, type WatchMoment } from './watch-uniforms.ts';
+import { pageTheme } from '../../shared/page-theme.ts';
 
 const [WHOLE, STILL, WATER] = [0, 1, 2];
 const WATER_UNIT = 0;
 const FRAME_MS = 30;
 const LATE_MS = 45;
 const LATE_FRAMES = 9;
-
-const themeNow = (): Theme => (document.documentElement.dataset['theme'] === 'dark' ? 'dark' : 'light');
 
 interface Parts {
   readonly gl: WebGLRenderingContext;
@@ -115,7 +113,7 @@ export class WatchStage {
 
   #moment(frame: WatchFrame): WatchMoment {
     const [w, h] = frame.box;
-    return { stand: frame.stand, aspect: w / h, room: frame.room, theme: themeNow(), look: frame.look };
+    return { stand: frame.stand, aspect: w / h, room: frame.room, theme: pageTheme(), look: frame.look };
   }
 
   #uniforms(frame: WatchFrame) {

@@ -5,7 +5,6 @@
 // turn. Otherwise only the water moves (sea-loop.ts). In an element marked data-scene-ink it says whether the sky behind the
 // text is bright or dark (sky-ink.ts). Until the graphics card is ready: first-picture.ts.
 import { currentScenery, SCENERY_ATTRIBUTE } from '../scenery/current.ts';
-import type { Theme } from '../shared/appearance-modes.ts';
 import { firstPicture, keepPicture } from './first-picture.ts';
 import { LIGHTHOUSE_SHADER } from './lighthouse-shader.ts';
 import { SceneTimeline, glide } from './scene-timeline.ts';
@@ -15,6 +14,7 @@ import { seaDrift } from './sea-drift.ts';
 import { SeaLoop } from './sea-loop.ts';
 import { ShaderCanvas, type Uniforms } from './shader-canvas.ts';
 import { readInk } from './sky-ink.ts';
+import { pageTheme } from '../shared/page-theme.ts';
 
 const LIGHT_MS = 3600;
 const DOUSE_MS = 1600;
@@ -22,7 +22,6 @@ const BEAT_MS = 5200;
 const HOUR_MS = 900;
 const WEAR_MS = 1800;
 
-const themeNow = (): Theme => (document.documentElement.dataset['theme'] === 'dark' ? 'dark' : 'light');
 const hourNow = (d = new Date()): number => d.getHours() + d.getMinutes() / 60;
 
 export class LighthouseScene extends HTMLElement {
@@ -142,7 +141,7 @@ export class LighthouseScene extends HTMLElement {
 
   #moment(): SceneMoment {
     const aspect = this.clientWidth / (this.clientHeight || 1);
-    return { view: this.#view, aspect, theme: themeNow(), look: this.#look(), values: this.#time.values };
+    return { view: this.#view, aspect, theme: pageTheme(), look: this.#look(), values: this.#time.values };
   }
 
   /** The water goes on from where it was: a hidden tab or a pause never makes it jump. */

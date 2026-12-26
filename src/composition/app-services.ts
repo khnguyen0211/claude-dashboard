@@ -11,7 +11,6 @@ import { StartUsageWindow } from '../application/accounts/start-usage-window.ts'
 import { RecoverPendingSwitch } from '../application/accounts/switch/recover-pending-switch.ts';
 import { SwitchAccount } from '../application/accounts/switch/switch-account.ts';
 import { InProcessEventBus } from '../application/events/in-process-event-bus.ts';
-import { ProjectMemory } from '../application/memory/project-memory.ts';
 import { windowsFileOpener } from '../infrastructure/os/open-in-apps.ts';
 import { ManageSettings } from '../application/settings/manage-settings.ts';
 import type { ClaudeSessionManager } from '../application/ports/claude-session-manager.ts';
@@ -35,7 +34,6 @@ import { FsVaultStorage } from '../infrastructure/claude-code/fs-vault-storage.t
 import { SharedSessionList } from '../infrastructure/claude-code/shared-session-list.ts';
 import { FsLegacyConfigMerge } from '../infrastructure/claude-code/legacy-config-merge.ts';
 import { FsProjectFolders } from '../infrastructure/claude-code/fs-project-folders.ts';
-import { FsProjectMemoryFiles } from '../infrastructure/claude-code/project-memory-files.ts';
 import { TranscriptUsageReader } from '../infrastructure/claude-code/transcript-usage-reader.ts';
 import { UsageLimitsReader } from '../infrastructure/claude-code/usage-limits-reader.ts';
 import { VaultIdentityGuard } from '../infrastructure/claude-code/vault-identity-guard.ts';
@@ -49,7 +47,6 @@ import { SqliteAuditLog } from '../infrastructure/persistence/sqlite/sqlite-audi
 import { SqliteDatabase } from '../infrastructure/persistence/sqlite/sqlite-database.ts';
 import { SqliteLaunchLog } from '../infrastructure/persistence/sqlite/sqlite-launch-log.ts';
 import { SqliteProjectRepository } from '../infrastructure/persistence/sqlite/sqlite-project-repository.ts';
-import { SqliteMemoryShareRegistry } from '../infrastructure/persistence/sqlite/sqlite-memory-share-registry.ts';
 import { SqliteUsageLimitHistory } from '../infrastructure/persistence/sqlite/sqlite-usage-limit-history.ts';
 import type { AppPaths } from '../infrastructure/system/app-paths.ts';
 import { composeConversationServices } from './conversation-services.ts';
@@ -107,7 +104,6 @@ export function composeAppServices({
   const reader = new AccountReader({ accounts, configs, activations });
   const claudeSessions = sessionManager ?? defaultClaudeSessionManager(process.env, cli, () => otherAccountConfigs(reader));
   const shownSessions = new SharedSessionList(claudeSessions);
-  const owner = () => reader.configOwner();
   const legacy = new FsLegacyConfigMerge({ live: () => configs.live() });
   const vault = new FileTokenVault({ live: () => configs.live() });
   const journal = new JsonOperationJournal(file('operations'));
@@ -160,13 +156,6 @@ export function composeAppServices({
       events,
     }),
     recoverSwitch: new RecoverPendingSwitch({ configs, vault, journal, lock }),
-    projectMemory: new ProjectMemory({
-      files: new FsProjectMemoryFiles(currentLayout),
-      registry: new SqliteMemoryShareRegistry(db),
-      owner,
-      stepUp,
-      events,
-    }),
     compatibility: new CompatibilityProbe({
       cli,
       locations: vaultLocations,

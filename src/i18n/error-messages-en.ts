@@ -51,7 +51,9 @@ export const ERROR_MESSAGES_EN: MessageTable = {
   APP_DB_UNAVAILABLE: ({ file, problem }) =>
     problem === 'newer-schema'
       ? `The database ${file} was made by a newer dashboard. Update the dashboard's code (git pull), then start it again.`
-      : `Could not open the dashboard's database (${file}). Nothing was overwritten; see the server log, restore the file and start again.`,
+      : problem === 'no-backup'
+        ? `The database ${file} has to be upgraded, but no copy of it could be made first (disk full, or a program has its folder open?). Nothing was changed; fix that and start again.`
+        : `Could not open the dashboard's database (${file}). Nothing was overwritten; see the server log, restore the file and start again.`,
   APP_DB_IMPORT_FAILED: ({ file }) =>
     `Moving ${file} into the database did not match when checked, so it was undone and the file is unchanged. See the server log.`,
   SETTING_INVALID: ({ key }) => `The value of the setting "${key}" is not valid.`,
@@ -121,8 +123,6 @@ export const ERROR_MESSAGES_EN: MessageTable = {
   PROJECT_DIR_NOT_FOUND: ({ dir }) => `The folder does not exist: ${dir}`,
   PROJECT_DIR_IS_DRIVE_ROOT: () => 'Not a whole drive: choose the folder of the work itself.',
   PROJECT_DIR_IS_HOME: () => 'Not the home folder, nor a folder that contains it: choose the folder of the work itself.',
-  SETTINGS_FILE_INVALID: ({ file }) => `The file is not valid JSON, it was not changed so that no data is lost: ${file}`,
-  PROJECT_MEMORY_NOT_ENABLED: () => 'This project does not share its memory yet.',
   PROJECT_NOT_FOUND: () => 'This project does not exist (it may have been removed from the list).',
   PROJECT_ALREADY_ADDED: ({ name }) => `This folder is already in the list: "${name}".`,
   PROJECT_NAME_INVALID: () => 'The name needs 1 to 60 characters.',

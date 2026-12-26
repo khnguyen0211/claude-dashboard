@@ -28,7 +28,6 @@
 | Last-known limits (dimmed) | `GET /api/accounts/limits/latest` | ❌ Không — đọc cache SQLite |
 | Panel Token Usage (active account) | `GET /api/accounts/:id/usage` | ✅ Đọc `~/.claude/projects/**/*.jsonl` |
 | Nút ↻ Làm mới | Gọi lại `/limits?fresh=1` + `/usage` | ✅ (gọi lại 2 API trên) |
-| Danh sách Memory Shares (Projects panel) | `GET /api/memory-shares` | ✅ Đọc folder `~/.claude/projects/` |
 | Nút Switch tài khoản (preview) | `GET /api/accounts/:id/switch-preview` | ❌ Không — list process OS |
 | Nút Switch tài khoản (execute) | `POST /api/accounts/:id/switch` | ✅ Kill Claude processes; move token files |
 | Nút Bắt đầu phiên (Activate) | `POST /api/accounts/:id/activate` | ✅ Chạy `claude -p "Hi"` (Haiku) |
@@ -86,13 +85,6 @@
 | Danh sách files Claude đọc | `GET /api/projects/:id/tree?dir=` (root, trả về `claude` field) | ✅ Đọc `.claude/settings.local.json` để biết context |
 | File viewer (same as Source) | `GET /api/projects/:id/file?path=` | ❌ Không |
 
-#### Memory Sharing (modal từ Dashboard, áp dụng cho project cụ thể)
-
-| Component | API | Phụ thuộc Claude? |
-|---|---|---|
-| Xem trạng thái memory share | `POST /api/memory-shares/status` | ❌ Không — đọc file `.claude/settings.local.json` |
-| Bật memory share | `POST /api/memory-shares/enable` | ✅ Ghi `autoMemoryDirectory` vào `settings.local.json` → Claude đọc |
-| Tắt memory share | `POST /api/memory-shares/disable` | ✅ Xoá `autoMemoryDirectory` khỏi `settings.local.json` |
 
 ---
 
@@ -123,9 +115,9 @@
 - Return `{ ok: true }`
 
 #### `POST /api/auth/step-up/options`
-- Tạo WebAuthn challenge gắn với `action + accountId` (dùng cho delete / memory enable/disable)
+- Tạo WebAuthn challenge gắn với `action + accountId` (dùng cho delete / add-passkey)
 - Challenge được embed vào response, browser dùng để ký
-- Không verify ở đây — verify xảy ra ở endpoint mục tiêu (delete / memory)
+- Không verify ở đây — verify xảy ra ở endpoint mục tiêu (delete / add-passkey)
 
 ---
 
@@ -389,46 +381,6 @@
 
 ---
 
-### MEMORY SHARE APIs
-
-#### `GET /api/memory-shares`
-- `ProjectMemory.listKnown()`:
-  - **Step 1**: `registry.list()` → lấy các folders đã bật từ SQLite registry
-  - **Step 2**: `files.launchedFolders()` → lấy folders từ Claude's `~/.claude/projects/` (từng mở)
-  - **Step 3**: Deduplicate theo `status.id` (canonical path key)
-  - **Step 4**: Mỗi folder: đọc `.claude/settings.local.json` → `autoMemoryDirectory` field
-  - **Step 5**: Split thành `enabled[]` + `suggestions[]`
-- Return `KnownProjects { enabled: ProjectMemoryStatus[]; suggestions: string[] }`
-
-#### `POST /api/memory-shares/status`
-- Nhận `{ path }` → `files.locate(path)` → normalize path
-- Đọc `<root>/.claude/settings.local.json`
-- Kiểm tra `autoMemoryDirectory` field
-- Return `ProjectMemoryStatus { enabled, root, id, ... }`
-
-#### `POST /api/memory-shares/enable`
-- **Step 1**: Nhận `{ path, assertion }`
-- **Step 2**: `files.locate(path)` → normalize
-- **Step 3**: `files.status(root, owner)` → lấy `id` cho step-up
-- **Step 4**: `stepUp.verify(assertion, "memory-enable:<id>")` → Windows Hello
-- **Step 5**: `files.enable(root, owner)`:
-  - Tạo `<root>/.claude/settings.local.json` nếu chưa có
-  - Set `autoMemoryDirectory` = shared memory folder path
-- **Step 6**: `registry.add(root)` → lưu vào SQLite registry
-- **Step 7**: Publish `ProjectMemoryChanged` event
-- Return `ProjectMemoryEnabled { enabled: true, root, ... }`
-
-#### `POST /api/memory-shares/disable`
-- **Step 1**: Nhận `{ path, assertion }`
-- **Step 2**: `files.status()` → kiểm tra đang enabled (từ chối trước khi hỏi Windows Hello)
-- **Step 3**: `stepUp.verify(assertion, "memory-disable:<id>")` → Windows Hello
-- **Step 4**: `files.disable(root)` → xoá `autoMemoryDirectory` khỏi `settings.local.json`
-- **Step 5**: `registry.remove(root)` → xoá khỏi SQLite registry
-- **Step 6**: Publish `ProjectMemoryChanged` event
-- Return `ProjectMemoryStatus { enabled: false, ... }`
-
----
-
 ## PHẦN C — Summary Map (Claude Dependency)
 
 ```
@@ -448,12 +400,8 @@ PHỤ THUỘC TRỰC TIẾP VÀO CLAUDE CLI (spawn process):
   /api/projects/:id/conversations → transcript .jsonl index (SQLite + file read)
   /api/projects/:id/conversations/:sid → transcript .jsonl file read
   /api/projects/:id/tree (root)   → .claude/settings.local.json (project context)
-  /api/memory-shares              → ~/.claude/projects/ + .claude/settings.local.json
-  /api/memory-shares/status       → .claude/settings.local.json
 
 WRITE SANG FILES CỦA CLAUDE:
-  /api/memory-shares/enable       → ghi autoMemoryDirectory vào .claude/settings.local.json
-  /api/memory-shares/disable      → xoá autoMemoryDirectory khỏi .claude/settings.local.json
   /api/accounts/:id/switch        → move token files ~/.claude.json (journaled saga)
 
 HOÀN TOÀN KHÔNG PHỤ THUỘC CLAUDE:

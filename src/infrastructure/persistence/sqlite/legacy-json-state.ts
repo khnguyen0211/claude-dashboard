@@ -1,5 +1,5 @@
 // Read-only parsers of the JSON files app.db replaces (accounts.json, session-activations.json,
-// shared-memory-projects.json, audit.jsonl), used only by the one-time import. Same rules as the old
+// audit.jsonl), used only by the one-time import. Same rules as the old
 // stores: a broken accounts.json is APP_DATA_FILE_INVALID (never "no accounts"); the other three were
 // best effort and stay so (unreadable parts are skipped).
 import fs from 'node:fs';
@@ -50,12 +50,6 @@ export function readLegacyActivations(file: string): Map<string, Activation> {
   const data = readJsonOrNull(file);
   const entries = data && typeof data === 'object' && !Array.isArray(data) ? Object.entries(data) : [];
   return new Map(entries.filter((e): e is [string, Activation] => isActivation(e[1])));
-}
-
-/** Project roots of shared-memory-projects.json. */
-export function readLegacyMemoryShares(file: string): string[] {
-  const roots = readJsonOrNull(file);
-  return Array.isArray(roots) ? roots.filter((r): r is string => typeof r === 'string') : [];
 }
 
 export interface LegacyAuditLine {

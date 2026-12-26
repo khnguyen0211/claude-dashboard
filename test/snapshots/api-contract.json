@@ -428,14 +428,6 @@
   }
  },
  "GET /api/auth/status (locked)": "200 open",
- "GET /api/memory-shares": {
-  "status": 200,
-  "body": {
-   "enabled": [],
-   "suggestions": []
-  }
- },
- "GET /api/memory-shares (locked)": "401",
  "GET /api/projects": {
   "status": 200,
   "body": [
@@ -807,12 +799,6 @@
  "POST /api/folders/open {\"path\":\"<home>\",\"mode\":\"new\"}": "400 PROJECT_DIR_IS_HOME",
  "POST /api/folders/open {\"path\":\"<dir>\",\"mode\":\"x\"}": "400 INVALID_REQUEST",
  "POST /api/folders/open (locked)": "401",
- "POST /api/memory-shares/disable {\"path\":\"<dir>\"}": "400 PROJECT_DIR_NOT_FOUND",
- "POST /api/memory-shares/disable (locked)": "401",
- "POST /api/memory-shares/enable {\"path\":\"<dir>\"}": "400 PROJECT_DIR_NOT_FOUND",
- "POST /api/memory-shares/enable (locked)": "401",
- "POST /api/memory-shares/status {\"path\":\"<dir>\"}": "400 PROJECT_DIR_NOT_FOUND",
- "POST /api/memory-shares/status (locked)": "401",
  "POST /api/projects {\"path\":\"<dir>\"}": "400 PROJECT_DIR_NOT_FOUND",
  "POST /api/projects {\"path\":\"relative\"}": "400 PROJECT_PATH_NOT_ABSOLUTE",
  "POST /api/projects {}": "400 INVALID_REQUEST",

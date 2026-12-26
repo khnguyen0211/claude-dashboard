@@ -11,12 +11,11 @@ import type { Activation } from '../../../application/ports/activation-repositor
 import type { Account } from '../../../domain/account/account.ts';
 import { DomainError } from '../../../domain/shared/domain-error.ts';
 import type { VaultPaths } from '../vault-paths.ts';
-import { readLegacyAccounts, readLegacyActivations, readLegacyAuditLines, readLegacyMemoryShares } from './legacy-json-state.ts';
+import { readLegacyAccounts, readLegacyActivations, readLegacyAuditLines } from './legacy-json-state.ts';
 import { SqliteAccountRepository } from './sqlite-account-repository.ts';
 import { SqliteActivationRepository } from './sqlite-activation-repository.ts';
 import { auditAccountOf } from './sqlite-audit-log.ts';
 import type { SqliteDatabase } from './sqlite-database.ts';
-import { SqliteMemoryShareRegistry } from './sqlite-memory-share-registry.ts';
 
 export interface JsonStateFiles {
   readonly accountsFile: string;
@@ -52,10 +51,9 @@ export function importJsonState(db: SqliteDatabase, files: JsonStateFiles, paths
   const sources = {
     accounts: files.accountsFile,
     activations: path.join(files.dataDir, 'session-activations.json'),
-    memory: path.join(files.dataDir, 'shared-memory-projects.json'),
     audit: path.join(files.dataDir, 'audit.jsonl'),
   };
-  const tables = { accounts: 'accounts', activations: 'activations', memory: 'memory_shares', audit: 'audit_events' } as const;
+  const tables = { accounts: 'accounts', activations: 'activations', audit: 'audit_events' } as const;
   const present = (Object.keys(sources) as Array<keyof typeof sources>).filter((k) => fs.existsSync(sources[k]));
   const todo = present.filter((k) => isEmpty(db, tables[k]));
   const skipped = present.filter((k) => !todo.includes(k)).map((k) => sources[k]);
@@ -79,10 +77,6 @@ export function importJsonState(db: SqliteDatabase, files: JsonStateFiles, paths
       const legacy = [...readLegacyActivations(sources.activations)].filter(([id]) => known.has(id)); // removed accounts: dropped
       for (const [id, activation] of legacy) repo.record(id, activation);
       if (!legacy.every(([id, a]) => activationFacts(repo.get(id)) === activationFacts(a))) throw mismatch('activations');
-    }
-    if (todo.includes('memory')) {
-      const registry = new SqliteMemoryShareRegistry(db);
-      for (const root of readLegacyMemoryShares(sources.memory)) registry.add(root);
     }
     if (todo.includes('audit')) {
       const lines = readLegacyAuditLines(sources.audit);

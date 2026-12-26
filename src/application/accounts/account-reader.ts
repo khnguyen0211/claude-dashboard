@@ -9,7 +9,7 @@ import type { AccountRepository } from '../ports/account-repository.ts';
 import type { Activation, ActivationRepository } from '../ports/activation-repository.ts';
 import type { ClaudeConfigLocation } from '../ports/claude-config-location.ts';
 import type { ClaudeConfigs, ConfigReport } from '../ports/claude-configs.ts';
-import type { ConfigOwner } from '../ports/project-memory.ts';
+import type { ConfigOwner } from '../ports/config-owner.ts';
 
 export interface AccountEntry {
   readonly account: Account;

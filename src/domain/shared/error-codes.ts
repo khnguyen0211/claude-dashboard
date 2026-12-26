@@ -16,7 +16,7 @@ export interface ErrorParams {
   // The dashboard's own data files
   APP_DATA_FILE_INVALID: { file: string };
   /** app.db cannot be opened, is corrupt, or was written by a newer version of the dashboard. */
-  APP_DB_UNAVAILABLE: { file: string; problem: 'cannot-open' | 'newer-schema' };
+  APP_DB_UNAVAILABLE: { file: string; problem: 'cannot-open' | 'newer-schema' | 'no-backup' };
   /** The one-time JSON → app.db import read back something else than the file: nothing was kept. */
   APP_DB_IMPORT_FAILED: { file: string };
   SETTING_INVALID: { key: string };
@@ -80,13 +80,11 @@ export interface ErrorParams {
   CLAUDE_TIMEOUT: { seconds: number };
   CLAUDE_FAILED: { detail: string };
 
-  // Project-shared memory
+  // Folders a project or a terminal can be opened in
   PROJECT_PATH_NOT_ABSOLUTE: None;
   PROJECT_DIR_NOT_FOUND: { dir: string };
   PROJECT_DIR_IS_DRIVE_ROOT: None;
   PROJECT_DIR_IS_HOME: None;
-  SETTINGS_FILE_INVALID: { file: string };
-  PROJECT_MEMORY_NOT_ENABLED: None;
 
   // Projects (shortcuts to project folders, plan 04 Phase 1)
   PROJECT_NOT_FOUND: None;

@@ -58,7 +58,9 @@ export const ERROR_MESSAGES_VI: MessageTable = {
   APP_DB_UNAVAILABLE: ({ file, problem }) =>
     problem === 'newer-schema'
       ? `Cơ sở dữ liệu ${file} do phiên bản dashboard mới hơn tạo. Cập nhật code dashboard (git pull) rồi chạy lại.`
-      : `Không mở được cơ sở dữ liệu của dashboard (${file}). Không có gì bị ghi đè; xem log server, khôi phục file rồi chạy lại.`,
+      : problem === 'no-backup'
+        ? `Cơ sở dữ liệu ${file} cần nâng cấp nhưng không tạo được bản sao lưu trước đó (hết ổ đĩa, hoặc có chương trình đang giữ thư mục?). Chưa có gì thay đổi; xử lý xong rồi chạy lại.`
+        : `Không mở được cơ sở dữ liệu của dashboard (${file}). Không có gì bị ghi đè; xem log server, khôi phục file rồi chạy lại.`,
   APP_DB_IMPORT_FAILED: ({ file }) =>
     `Chuyển ${file} vào cơ sở dữ liệu không khớp khi kiểm tra lại nên đã huỷ, file vẫn giữ nguyên. Xem log server.`,
   SETTING_INVALID: ({ key }) => `Giá trị cài đặt "${key}" không hợp lệ.`,
@@ -126,8 +128,6 @@ export const ERROR_MESSAGES_VI: MessageTable = {
   PROJECT_DIR_NOT_FOUND: ({ dir }) => `Thư mục không tồn tại: ${dir}`,
   PROJECT_DIR_IS_DRIVE_ROOT: () => 'Không dùng cả ổ đĩa: hãy chọn đúng thư mục làm việc.',
   PROJECT_DIR_IS_HOME: () => 'Không dùng thư mục home hay thư mục chứa nó: hãy chọn đúng thư mục làm việc.',
-  SETTINGS_FILE_INVALID: ({ file }) => `File không phải JSON hợp lệ, không sửa để tránh mất dữ liệu: ${file}`,
-  PROJECT_MEMORY_NOT_ENABLED: () => 'Dự án này chưa bật memory dùng chung.',
   PROJECT_NOT_FOUND: () => 'Project không tồn tại (có thể đã bị bỏ khỏi danh sách).',
   PROJECT_ALREADY_ADDED: ({ name }) => `Thư mục này đã có trong danh sách: "${name}".`,
   PROJECT_NAME_INVALID: () => 'Tên cần từ 1 đến 60 ký tự.',

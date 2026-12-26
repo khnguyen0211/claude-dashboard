@@ -8,7 +8,7 @@ import type { AccountWorkspaces } from '../ports/account-workspaces.ts';
 import type { ClaudeConfigLocation } from '../ports/claude-config-location.ts';
 import type { LegacyConfigMerge } from '../ports/legacy-config-merge.ts';
 import type { MachineLockPort } from '../ports/machine-lock.ts';
-import type { ConfigOwner } from '../ports/project-memory.ts';
+import type { ConfigOwner } from '../ports/config-owner.ts';
 import type { TerminalTarget } from '../ports/terminal-launcher.ts';
 
 export interface LaunchAccount {

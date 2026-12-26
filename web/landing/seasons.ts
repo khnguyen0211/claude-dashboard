@@ -8,17 +8,16 @@ import { applySceneryChoice } from '../shared/appearance.ts';
 import type { WatchFrame } from './scene/watch-frame.ts';
 import { REST } from './scene/stands.ts';
 import { SeasonWeather } from './season-weather.ts';
+import { isDarkPage } from '../shared/page-theme.ts';
 
 const TURN_MS = 4200;
-
-const isDark = (): boolean => document.documentElement.dataset['theme'] === 'dark';
 
 /** Returns what to do when light / dark changes: the air has another one for each. */
 export function startSeasons(keys: HTMLElement, frame: WatchFrame): () => void {
   const weather = new SeasonWeather(frame.host);
   let worn = currentScenery();
 
-  const air = (): void => weather.show(worn?.air[isDark() ? 'dark' : 'light'] ?? null);
+  const air = (): void => weather.show(worn?.air[isDarkPage() ? 'dark' : 'light'] ?? null);
   const show = (): void => {
     render(
       [...SEASONS, ...FESTIVALS].map(

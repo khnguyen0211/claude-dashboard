@@ -45,7 +45,7 @@ function conversation(sid: string, cwdKey: string, at: string, prompt: string): 
 
 test('migration v3 adds the two tables once; launches_by_session (v2) is not recreated', (t) => {
   const db = openDb(t);
-  assert.equal(db.schemaVersion, 6); // v6: season setting renamed (plans/13)
+  assert.equal(db.schemaVersion, MIGRATIONS.length);
   const tables = db.all<{ name: string }>(
     `SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'conversation%' ORDER BY name`,
   );

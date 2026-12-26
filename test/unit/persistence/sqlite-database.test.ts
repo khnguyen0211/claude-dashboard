@@ -104,7 +104,6 @@ test('the app schema applies on an empty file and its partial unique index ignor
     'conversation_marks',
     'conversations',
     'launches',
-    'memory_shares',
     'projects',
     'turn_branches',
     'usage_limit_readings',
@@ -137,4 +136,39 @@ test('B11: the server and the CLI open the file at the same moment, new or just 
   SqliteDatabase.open(old, MIGRATIONS.slice(0, 3)).close();
   const [created, upgraded] = await Promise.all([openTogether(tempDb(t), 6), openTogether(old, 6)]);
   assert.deepEqual([created, upgraded], [Array(6).fill(0), Array(6).fill(0)]);
+  const copies = fs.readdirSync(path.dirname(old)).filter((n) => n.includes('.before-') || n.endsWith('.copy'));
+  assert.deepEqual(copies, [`app.db.before-v${MIGRATIONS.length}`], 'one copy, however many upgraded at once');
+  const copy = SqliteDatabase.open(path.join(path.dirname(old), copies[0] as string), MIGRATIONS.slice(0, 3));
+  assert.equal(copy.schemaVersion, 3, 'the copy is the old one');
+  copy.close();
+});
+
+test('MEM: the upgrade that drops a table first copies the file next to it, with everything in it', (t) => {
+  const file = tempDb(t);
+  const old = SqliteDatabase.open(file, MIGRATIONS.slice(0, 6));
+  assert.equal(fs.existsSync(`${file}.before-v6`), false, 'a new file has nothing to copy');
+  old.run("INSERT INTO memory_shares (path_key, path, enabled_at) VALUES ('c:/p', 'C:/p', 'x')");
+  old.run("INSERT INTO accounts (id, vault_dir, position) VALUES ('a', '~/.claude-a', 1)");
+  old.close();
+
+  const db = SqliteDatabase.open(file, MIGRATIONS);
+  assert.deepEqual(db.all('SELECT id FROM accounts'), [{ id: 'a' }]);
+  assert.equal(db.get("SELECT 1 AS x FROM sqlite_master WHERE name = 'memory_shares'"), undefined);
+  db.close();
+  const copy = SqliteDatabase.open(`${file}.before-v7`, MIGRATIONS.slice(0, 6));
+  assert.deepEqual([copy.schemaVersion, copy.all('SELECT path FROM memory_shares')], [6, [{ path: 'C:/p' }]]);
+  copy.close();
+  SqliteDatabase.open(file, MIGRATIONS).close();
+  assert.deepEqual(fs.readdirSync(path.dirname(file)).sort(), ['app.db', 'app.db.before-v7'], 'nothing else left, no second copy');
+});
+
+test('MEM: the copy cannot be made: no upgrade, the file stays as it was', (t) => {
+  const file = tempDb(t);
+  SqliteDatabase.open(file, MIGRATIONS.slice(0, 6)).close();
+  fs.mkdirSync(`${file}.before-v7`); // its name is taken by a folder
+  fs.writeFileSync(path.join(`${file}.before-v7`, 'x'), '');
+  assert.throws(() => SqliteDatabase.open(file, MIGRATIONS), { code: 'APP_DB_UNAVAILABLE', params: { file, problem: 'no-backup' } });
+  const db = SqliteDatabase.open(file, MIGRATIONS.slice(0, 6));
+  assert.equal(db.schemaVersion, 6);
+  db.close();
 });

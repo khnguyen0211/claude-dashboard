@@ -3,6 +3,7 @@
 // open it; WAL lets both use the file at once, busy_timeout makes a writer wait instead of failing.
 // node:sqlite is experimental in Node 24: its one-time warning is silenced here only (every other warning
 // still prints), so the `claude-switch` output stays clean without a flag on every `node` call.
+// A file that already holds data is copied next to it (<file>.before-v<N>) before its schema changes; no copy = no upgrade.
 // A file that cannot be opened, is corrupt, or has a newer schema is APP_DB_UNAVAILABLE: never replaced.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,6 +54,15 @@ function whenFree(run: () => void): void {
       if (((err as { errcode?: number }).errcode ?? 0) % 256 !== SQLITE_BUSY || Date.now() > end) throw err;
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, BUSY_RETRY_MS);
     }
+  }
+}
+
+/** Fails only when there is no copy at the end: the other process may just have put the same one there. */
+function placeCopy(made: string, kept: string): void {
+  try {
+    fs.renameSync(made, kept);
+  } catch (err) {
+    if (!fs.statSync(kept, { throwIfNoEntry: false })?.isFile()) throw err;
   }
 }
 
@@ -142,6 +152,28 @@ export class SqliteDatabase {
     return result;
   }
 
+  /**
+   * The database as it is now, whole (what is still in the WAL included), next to it. The server and the CLI may both be about to
+   * upgrade: each makes a file of its own first, and one that turns out to hold the new schema already is thrown away, so the copy
+   * always is the old one.
+   */
+  #backUp(from: number, to: number): void {
+    if (this.file === ':memory:') return;
+    const [made, kept] = [`${this.file}.${process.pid}.copy`, `${this.file}.before-v${to}`];
+    try {
+      fs.rmSync(made, { force: true });
+      whenFree(() => void this.#db.prepare('VACUUM INTO ?').run(made));
+      const copy = new (loadSqlite().DatabaseSync)(made, { readOnly: true });
+      const version = Number(copy.prepare('PRAGMA user_version').get()?.['user_version']);
+      copy.close();
+      if (version === from) placeCopy(made, kept);
+    } catch (err) {
+      throw new DomainError('APP_DB_UNAVAILABLE', { file: this.file, problem: 'no-backup' }, { cause: err });
+    } finally {
+      fs.rmSync(made, { force: true });
+    }
+  }
+
   #migrate(migrations: readonly Migration[]): void {
     const steps = [...migrations].sort((a, b) => a.version - b.version);
     steps.forEach((step, i) => {
@@ -149,6 +181,7 @@ export class SqliteDatabase {
     });
     const current = this.schemaVersion;
     if (current > steps.length) throw new DomainError('APP_DB_UNAVAILABLE', { file: this.file, problem: 'newer-schema' });
+    if (current > 0 && current < steps.length) this.#backUp(current, steps.length);
     for (const step of steps.slice(current)) {
       this.transaction(() => {
         // The other process (server or CLI) may have run it while this one waited for the write lock

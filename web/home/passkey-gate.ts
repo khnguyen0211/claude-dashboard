@@ -1,6 +1,6 @@
-// The passkey gate of the home page: an app tile opens its protected page; without a session it asks Windows Hello first, or
-// registers the first passkey with the setup code the server printed in its console. A page may host it (GateHost, the home page of "Lighthouse", plan 12): it shows the waiting itself and
-// decides what happens once unlocked; the dialog then only opens for what needs words (an error, the setup code).
+// The passkey gate of the home page: without a session it asks Windows Hello, or registers the first passkey with the setup code
+// the server printed in its console. The page (GateHost) shows the waiting itself and decides what happens once unlocked; the
+// dialog only opens for what needs words (an error, the setup code, a server that does not answer).
 import type { ApiClient } from '../shared/api-client.ts';
 import { webauthn } from '../shared/webauthn-browser.ts';
 import { tr } from '../shared/i18n.ts';
@@ -27,13 +27,13 @@ export interface GateHost {
 
 export class PasskeyGate {
   readonly #api: ApiClient;
-  readonly #host: GateHost | null;
+  readonly #host: GateHost;
   readonly #dialog = $<HTMLDialogElement>('gate');
   #mode: GateMode = 'auth';
   #busy = false;
   #target = '/manage/';
 
-  constructor(api: ApiClient, host: GateHost | null = null) {
+  constructor(api: ApiClient, host: GateHost) {
     this.#api = api;
     this.#host = host;
     $('gate-go').addEventListener('click', () => void this.#go());
@@ -51,12 +51,6 @@ export class PasskeyGate {
     return this.open(this.#target);
   }
 
-  /** Shows on the tile whether the session is open. */
-  async showLockState(): Promise<void> {
-    const status = await this.#api.authStatus().catch(() => null);
-    if (status) this.#setLockPill(status.authenticated);
-  }
-
   /** A tile was clicked: go straight there with a session, else through Windows Hello. */
   async open(target: string): Promise<void> {
     this.#target = target;
@@ -69,9 +63,9 @@ export class PasskeyGate {
       this.#show('unreachable');
       return this.#status(status, 'error');
     }
-    if (status.authenticated) return this.#host ? this.#host.unlocked(target) : location.assign(target);
+    if (status.authenticated) return this.#host.unlocked(target);
     const ready = await platformAuthenticatorReady();
-    if (this.#host && ready && status.registered) return this.#authenticateInHost(this.#host);
+    if (ready && status.registered) return this.#authenticateInHost();
     this.#show(status.registered ? 'auth' : 'register');
     if (!ready) {
       return this.#status(
@@ -109,13 +103,6 @@ export class PasskeyGate {
     document.querySelector('.gate-icon')?.classList.toggle('busy', on);
   }
 
-  /** Every app tile shows whether the managed pages are unlocked. */
-  #setLockPill(unlocked: boolean): void {
-    for (const pill of document.querySelectorAll('.lock-pill')) pill.classList.toggle('open', unlocked);
-    for (const text of document.querySelectorAll('.lock-text'))
-      text.textContent = unlocked ? tr('Unlocked', 'Đã mở khóa') : tr('Locked', 'Đã khóa');
-  }
-
   #friendlyError(err: unknown): string {
     const name = err instanceof Error ? err.name : '';
     if (name === 'NotAllowedError')
@@ -130,8 +117,9 @@ export class PasskeyGate {
   }
 
   /** The host shows that Windows Hello is waiting; only a failure opens the dialog, with its reason and "try again". */
-  async #authenticateInHost(host: GateHost): Promise<void> {
+  async #authenticateInHost(): Promise<void> {
     if (this.#busy) return;
+    const host = this.#host;
     this.#mode = 'auth';
     host.asking(true);
     const problem = await this.#login();
@@ -143,9 +131,7 @@ export class PasskeyGate {
 
   #unlocked(): void {
     this.#status(tr('Verified, opening…', 'Đã xác thực — đang mở…'), 'ok');
-    this.#setLockPill(true);
     setTimeout(() => {
-      if (!this.#host) return location.assign(this.#target);
       this.#dialog.close();
       this.#host.unlocked(this.#target);
     }, OPEN_DELAY_MS);

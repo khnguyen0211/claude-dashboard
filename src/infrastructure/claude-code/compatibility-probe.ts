@@ -18,8 +18,11 @@ import { readJsonOrNull } from '../persistence/json-file.ts';
 import type { ClaudeCliRunner } from './claude-cli-runner.ts';
 import { checkTranscriptFormat } from './conversations/transcript-structure-probe.ts';
 
-/** Newest Claude Code version the token-moving switch was verified against (10/10/2026). */
-export const VERIFIED_UP_TO = '2.1.295';
+/**
+ * Newest Claude Code version the real tests passed with (26/12/2026: npm run test:real-claude). The format of the token files is not
+ * taken from this: the probe looks at the files themselves every time.
+ */
+export const VERIFIED_UP_TO = '2.1.358';
 
 const VERSION_RE = /^(\d+)\.(\d+)\.(\d+)/;
 

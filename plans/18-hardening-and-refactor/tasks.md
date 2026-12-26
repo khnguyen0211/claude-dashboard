@@ -26,17 +26,17 @@ Thứ tự chung: **19-A → 18 → 19-B**. Mỗi bước xong khi `npm run chec
 - [x] 2.8 B9 passkey · 2.9 B10 dấu kho · 2.10 B11 nâng cấp DB · 2.11 B12 chữ
 
 ## Bước 3: Gom về một cách
-- [ ] 3.1 C1, C2, C5 mở terminal
-- [ ] 3.2 C3 trang project một app
-- [ ] 3.3 C4 một nguồn "đang chạy"
-- [ ] 3.4 C7 từ vựng về ACL
-- [ ] 3.5 C6, C8 gom helper
-- [ ] 3.6 C9 luật phân tầng `web/`, đổi tên thư mục
+- [x] 3.1 C1, C2, C5 mở terminal
+- [x] 3.2 C3 trang project một app
+- [x] 3.3 C4 một nguồn "đang chạy"
+- [x] 3.4 C7 từ vựng về ACL
+- [x] 3.5 C6, C8 gom helper
+- [x] 3.6 C9 luật phân tầng `web/`, đổi tên thư mục
 
 ## Bước 4: Gỡ và dọn
-- [ ] 4.1 Gỡ API memory · 4.2 migration + sao lưu
-- [ ] 4.3 Code chết, ghi chú sai, tài liệu mâu thuẫn, `VERIFIED_UP_TO`
-- [ ] 4.4 `/api/projects` không chặn server · 4.5 cảnh rơi nhẹ hơn
+- [x] 4.1 Gỡ API memory · 4.2 migration + sao lưu
+- [x] 4.3 Code chết, ghi chú sai, tài liệu mâu thuẫn, `VERIFIED_UP_TO`
+- [x] 4.4 `/api/projects` không chặn server · 4.5 cảnh rơi nhẹ hơn
 
 ## Bước 5: Kiểm e2e
 - [ ] 5.1 `test/e2e/`: hành trình đầy đủ, CLI và server là hai tiến trình, tắt cứng từng bước
@@ -55,3 +55,12 @@ Thứ tự chung: **19-A → 18 → 19-B**. Mỗi bước xong khi `npm run chec
 - **2.5 (B5)**: so trên 422 transcript thật: bộ đọc mới không thiếu phản hồi nào của bộ cũ (37.610 so với 37.609).
 - **2.9 (B10)**: nguyên nhân là kho kiểu cũ chưa có file dấu nhưng **không có gì để gộp**; sau khi nối thư mục dùng chung vào thì trông như có. Giờ ghi dấu trước khi nối; kho có dữ liệu thật vẫn phải chờ switch gộp.
 - **2.6, 2.7**: test của `web/` có dùng DOM viết bằng `.test.js` (tsc ở gốc không có kiểu DOM).
+
+- **T9, lỗi do chính bước 1 tạo ra, bắt được bằng test chạy đua**: gỡ khoá chết có thể gỡ nhầm khoá sống vừa thay chỗ; 6 tiến trình dưới tải: 3 lần hai bên cùng giữ trong 1.317 lượt. Đã sửa (một bên gỡ mỗi lúc, chỉ gỡ đúng thứ vừa đọc): 0 lần trong 1.273 lượt.
+- **3.1**: trong lúc popup đang hỏi, nút của conversation ở trang project mờ đi như các bảng khác (trước đây không). Ngoài ra không ảnh nào đổi: so 617 ảnh ở chế độ "đứng yên" (`CAD_UI_STILL=1`), khác còn lại là đếm ngược, cuộn mượt, cảnh vẽ chưa kịp.
+- **3.4**: API cây thư mục thêm trường `settingsFiles` (tên thật các file settings) để web không phải biết tên của Claude Code. Chỉ thêm, không đổi trường cũ.
+- **3.6**: `web/dashboard` → `accounts`, `web/admin` → `manage`, `web/admin/scene` → `scene`, `web/project-detail` → `project`. Plan và handoff cũ giữ tên của ngày đó.
+- **4.2**: lần viết đầu, bản sao lưu có thể bị tiến trình thứ hai chép đè bằng bản **đã** nâng cấp. Test "hai tiến trình mở cùng lúc" bắt được; giờ kiểm phiên bản của bản chép trước khi đặt tên.
+- **4.2, trên máy chủ dự án**: `npm run dev` của chủ dự án đang chạy trên dữ liệu thật nên tự nạp code đang viết và đã nâng `app.db` lên v7 lúc 14:37. Đã kiểm chỉ đọc: `integrity_check` ok, số dòng mọi bảng khớp bản sao lưu v6; `memory_shares` vốn rỗng.
+- **4.3**: không gỡ token / model trong index conversation và `brief` của dòng tool: đang được lưu, không gây sai; gỡ thì phải đổi bảng thêm lần nữa.
+- **4.5**: đo trên Edge headless, màn hình 144 Hz: cảnh tuyết ở trang Projects để yên bận 31,7% → 12,3% luồng chính (tắt cảnh: 5,3%). Nguyên nhân chính: vẽ 144 lần mỗi giây. Đo lại: `node test/perf/scenery.perf.js`.

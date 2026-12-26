@@ -27,6 +27,8 @@ module.exports = {
     { name: 'application-only-domain', severity: 'error', from: { path: '^src/application/' }, to: { path: '^src/(infrastructure|interfaces)/' } },
     { name: 'application-no-io', severity: 'error', from: { path: '^src/(application|domain)/' }, to: { dependencyTypes: ['core'], path: IO_MODULES } },
     { name: 'interfaces-no-adapters', severity: 'error', from: { path: '^src/interfaces/' }, to: { path: '^src/infrastructure/' } },
+    // The SDK runs in a process of its own (plans/09 §3.2): nothing else may load it
+    { name: 'agent-sdk-only-in-worker', severity: 'error', from: { pathNot: '^src/infrastructure/claude-code/turn-branching/sdk-turn-branch-worker' }, to: { path: 'claude-agent-sdk' } },
     { name: 'infrastructure-not-interfaces', severity: 'error', from: { path: '^src/infrastructure/' }, to: { path: '^src/(interfaces|composition)' } },
     { name: 'io-only-in-infrastructure', severity: 'error', from: { path: '^src/', pathNot: '^src/(infrastructure|composition-root)' }, to: { dependencyTypes: ['core'], path: IO_MODULES } },
     // Browser code never runs server code; web/ may import API shapes from src/ type-only (erased by esbuild)

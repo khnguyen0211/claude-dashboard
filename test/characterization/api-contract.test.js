@@ -70,9 +70,6 @@ const BODIES = (dir) => ({
   'POST /api/accounts/:id/delete': [{ deleteDir: true }, { deleteDir: true, assertion: { ok: true } }],
   'POST /api/accounts/:id/login/code': [{ code: 'abc' }],
   'POST /api/auth/step-up/options': [{ action: 'delete', accountId: 'ready' }, { action: 'nope', accountId: 'x' }],
-  'POST /api/memory-shares/status': [{ path: dir }],
-  'POST /api/memory-shares/enable': [{ path: dir }],
-  'POST /api/memory-shares/disable': [{ path: dir }],
   'POST /api/projects/:id/conversations/:sid/mark': [{ starred: true }, { hidden: 'x' }],
 });
 const QUERIES = { 'GET /api/projects/:id/file': ['?path=CLAUDE.md', '?path=.env'], 'GET /api/projects/:id/tree': ['', '?dir=nope'] };

@@ -13,7 +13,6 @@ import { redirect, sendJson } from './http-response.ts';
 import { injectLiveReload, type DevLiveReload } from './dev-live-reload.ts';
 import { applyAppearance, withAskedLook, type Appearance } from './appearance-html.ts';
 import { registerAccountRoutes, type AccountRouteDeps } from './controllers/account-routes.ts';
-import { registerProjectMemoryRoutes, type ProjectMemoryRouteDeps } from './controllers/project-memory-routes.ts';
 import { registerAuthRoutes, type AuthRouteDeps } from './controllers/auth-routes.ts';
 import { registerConversationRoutes, type ConversationRouteDeps } from './controllers/conversation-routes.ts';
 import { registerProjectRoutes, type ProjectRouteDeps } from './controllers/project-routes.ts';
@@ -45,18 +44,16 @@ export interface RequestHandlerOptions {
   readonly projects: ProjectRouteDeps;
   readonly conversations: ConversationRouteDeps;
   readonly accounts: AccountRouteDeps;
-  readonly projectMemory: ProjectMemoryRouteDeps;
   /** Dev mode (`npm run dev`): live reload script in pages + /__dev/events. */
   readonly devReload?: DevLiveReload;
 }
 
 export type RequestHandler = (req: IncomingMessage, res: ServerResponse) => Promise<void>;
 
-function buildRouter({ authRoutes, accounts, projectMemory, system, settings, projects, conversations }: RequestHandlerOptions): Router {
+function buildRouter({ authRoutes, accounts, system, settings, projects, conversations }: RequestHandlerOptions): Router {
   const router = new Router();
   registerAuthRoutes(router, authRoutes);
   registerAccountRoutes(router, accounts);
-  registerProjectMemoryRoutes(router, projectMemory);
   registerSystemRoutes(router, system);
   registerSettingsRoutes(router, settings);
   registerProjectRoutes(router, projects);

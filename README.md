@@ -148,15 +148,7 @@ Luôn mở Claude với `--dangerously-skip-permissions`. Phần lõi là `scrip
 
 ### Memory dùng chung theo dự án
 
-> Từ 25/12/2026 **không còn màn hình** để bật / tắt trên web (quyết định 79). Dự án đã bật vẫn chạy như cũ; API `/api/memory-shares/*` còn nguyên. Tắt bằng tay: xoá `autoMemoryDirectory` trong `<dự án>/.claude/settings.local.json`.
-
-Mặc định auto memory của Claude Code nằm trong thư mục config của **từng account** (`<configDir>/projects/<dự án>/memory`), nên đổi account là mất memory. Bật tính năng này cho một dự án thì mọi account dùng chung `<dự án>/.claude/memory`.
-
-- Cơ chế: ghi setting chính thức `autoMemoryDirectory` vào `<dự án>/.claude/settings.local.json` (giữ nguyên các setting khác). Claude Code tự đọc file này, nên áp dụng cho **cmd, PowerShell, Git Bash, VS Code…** và mọi account.
-- Khi bật: gộp memory riêng cũ của các account vào thư mục chung. File trùng tên mà khác nội dung được giữ cả hai (`*.from-<account>.md`). Memory riêng cũ vẫn giữ làm bản dự phòng.
-- Git repo: thêm `.claude/memory/` và `.claude/settings.local.json` vào `.git/info/exclude`, nên không commit nhầm thông tin cá nhân.
-- **Tắt**: chỉ xoá `autoMemoryDirectory`. File memory vẫn còn trong dự án.
-- ⚠️ Mỗi account phải **trust** thư mục dự án một lần (Claude Code hỏi khi mở lần đầu) thì setting mới có hiệu lực.
+Dashboard không còn quản lý việc này (quyết định 98). Dự án đã bật trước đây vẫn chạy như cũ: Claude Code tự đọc setting `autoMemoryDirectory` trong `<dự án>/.claude/settings.local.json`. Muốn tắt thì xoá khoá đó; file memory vẫn còn trong `<dự án>/.claude/memory`.
 
 ### Cache guard: cảnh báo trước khi gửi prompt vào session đã nguội
 
@@ -208,8 +200,9 @@ Hạn mức **chỉ** lấy từ `/usage`, không bao giờ suy ra từ log (log
 
 Trạng thái của dashboard nằm **ngoài thư mục code** (không đồng bộ lên OneDrive cùng code), gọi tắt là `<data>`: Windows `%LOCALAPPDATA%\claude-account-dashboard`, macOS `~/Library/Application Support/claude-account-dashboard`, Linux `$XDG_STATE_HOME/claude-account-dashboard`. Server in đường dẫn này lúc khởi động. Bản cũ để ở `<app>/data/` + `<app>/accounts.json`: lần chạy đầu (server hoặc `claude-switch`) tự chuyển sang, kiểm tra từng byte rồi mới xoá bản cũ; file trùng tên mà khác nội dung thì giữ cả hai và in cảnh báo.
 
-- `<data>/app.db` (SQLite, kèm `app.db-wal`, `app.db-shm`): danh sách account (snapshot hồ sơ, ngày kết nối), lần "Bắt đầu phiên" gần nhất, lịch sử số `/usage` (30 ngày, chỉ khi số đổi), nhật ký thao tác nhạy cảm (switch, kết nối, đăng xuất, xoá, bật/tắt memory dự án; không có token), các dự án bật memory dùng chung, cài đặt (`/api/settings`), project + lịch sử mở terminal, **index conversation** (cache của transcript Claude Code, dựng lại được; lưu đoạn ≤ 300 ký tự của prompt đầu và cuối để tìm, quyết định 47) và **★ / ẩn** của từng conversation (xoá theo khi Claude Code xoá transcript, quyết định 49). Server và `claude-switch` dùng chung file này. File hỏng hoặc do bản dashboard mới hơn tạo → báo lỗi, không bao giờ tạo file mới đè lên.
-- Chuyển từ JSON (một lần, tự động lúc server hoặc `claude-switch` khởi động): `accounts.json`, `session-activations.json`, `shared-memory-projects.json`, `audit.jsonl` được chép vào `app.db`, kiểm tra lại từng bản ghi, rồi **đổi tên** thành `*.imported-into-app-db.*` (không xoá; xoá tay khi yên tâm). `accounts.json` hỏng → dừng khởi động, không ghi gì. Bảng đã có dữ liệu thì không gộp, chỉ in cảnh báo.
+- `<data>/app.db` (SQLite, kèm `app.db-wal`, `app.db-shm`): danh sách account (snapshot hồ sơ, ngày kết nối), lần "Bắt đầu phiên" gần nhất, lịch sử số `/usage` (30 ngày, chỉ khi số đổi), nhật ký thao tác nhạy cảm (switch, kết nối, đăng xuất, xoá; không có token), cài đặt (`/api/settings`), project + lịch sử mở terminal, **index conversation** (cache của transcript Claude Code, dựng lại được; lưu đoạn ≤ 300 ký tự của prompt đầu và cuối để tìm, quyết định 47) và **★ / ẩn** của từng conversation (xoá theo khi Claude Code xoá transcript, quyết định 49). Server và `claude-switch` dùng chung file này. File hỏng hoặc do bản dashboard mới hơn tạo → báo lỗi, không bao giờ tạo file mới đè lên.
+- Chuyển từ JSON (một lần, tự động lúc server hoặc `claude-switch` khởi động): `accounts.json`, `session-activations.json`, `audit.jsonl` được chép vào `app.db`, kiểm tra lại từng bản ghi, rồi **đổi tên** thành `*.imported-into-app-db.*` (không xoá; xoá tay khi yên tâm). `accounts.json` hỏng → dừng khởi động, không ghi gì. Bảng đã có dữ liệu thì không gộp, chỉ in cảnh báo.
+- `<data>/app.db.before-v<N>`: bản sao nguyên vẹn của `app.db` ngay trước khi nâng cấp cấu trúc lên bản N (không tạo được thì không nâng cấp). Xoá tay khi yên tâm.
 - `<data>/account-switch.lock`: chỉ tồn tại trong lúc switch (pid + mục đích). Tiến trình giữ khoá đã chết thì khoá tự bị thu hồi.
 - `<data>/operations/`: journal của switch đang chạy (mỗi lần một file, chỉ fingerprint + đường dẫn). Bình thường rỗng; còn file nghĩa là có lần switch bị tắt ngang mà chưa khôi phục tự động được.
 - `CAD_DATA_DIR` / `CAD_ACCOUNTS_FILE`: đổi chỗ lưu `<data>` (gồm `app.db`) / chỗ tìm `accounts.json` cũ để chuyển vào DB (test, bản copy `PORT=4399`); khi đặt thì không chuyển thư mục cũ trong `<app>/`.

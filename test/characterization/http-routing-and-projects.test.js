@@ -1,10 +1,10 @@
 // Characterization (Phase 1, plan 02 §6.3): request guard, session gating, canonical host
-// redirect, error mapping, /api/projects (shared memory).
+// redirect, error mapping, what was removed.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { Sandbox, readJson } from '../support/sandbox.js';
+import { Sandbox } from '../support/sandbox.js';
 
 const sandbox = new Sandbox().activate();
 const { startTestServer } = await import('../support/test-server.js');
@@ -27,7 +27,7 @@ test('session gating: protected APIs 401, /manage redirects home, public pages s
   sandbox.seed([A]);
   app.auth.authenticated = false;
   try {
-    for (const p of ['/api/accounts', '/api/memory-shares']) assert.equal((await app.get(p)).status, 401, p);
+    for (const p of ['/api/accounts', '/api/projects']) assert.equal((await app.get(p)).status, 401, p);
     const manage = await app.get('/manage/');
     assert.deepEqual([manage.status, manage.headers.location], [302, '/']);
     const auth = await app.get('/api/auth/status');
@@ -61,24 +61,19 @@ test('errors: expected failures -> mapped status + Vietnamese message + code; ma
   assert.deepEqual([notJson.status, notJson.body.code], [400, 'INVALID_JSON']);
 });
 
-test('projects: status, enable/disable with a step-up per project, listed once enabled', async () => {
+// Decision 98: the dashboard no longer manages Claude Code's shared memory; a project that has it keeps it
+test('memory shares are gone: 404, and the setting of a project that shares its memory is not touched', async () => {
   sandbox.seed([A]);
-  const project = path.join(sandbox.root, 'proj');
-  fs.mkdirSync(project, { recursive: true });
-  const status = (await app.post('/api/memory-shares/status', { path: project })).body;
-  assert.deepEqual([status.root, status.enabled, status.isGitRepo, status.accounts.map((a) => a.id)], [project, false, false, ['a']]);
-
-  assert.equal((await app.post('/api/memory-shares/enable', { path: project })).status, 403, 'needs a step-up');
-  const enabled = (await app.post('/api/memory-shares/enable', { path: project, assertion: { ok: true } })).body;
-  assert.equal(enabled.enabled, true);
-  assert.equal(app.auth.stepUps.at(-1), `memory-enable:${status.id}`);
-  assert.equal(readJson(path.join(project, '.claude', 'settings.local.json')).autoMemoryDirectory, `${project.replace(/\\/g, '/')}/.claude/memory`);
-  assert.deepEqual((await app.get('/api/memory-shares')).body.enabled.map((p) => p.root), [project]);
-
-  const disabled = (await app.post('/api/memory-shares/disable', { path: project, assertion: { ok: true } })).body;
-  assert.equal(disabled.enabled, false);
-  assert.equal(fs.existsSync(path.join(project, '.claude', 'settings.local.json')), false, 'removed when it held only our key');
-  assert.match((await app.post('/api/memory-shares/status', { path: sandbox.home })).body.error, /home/);
+  const settings = path.join(sandbox.root, 'proj', '.claude', 'settings.local.json');
+  const text = JSON.stringify({ autoMemoryDirectory: 'C:/proj/.claude/memory', other: 1 });
+  fs.mkdirSync(path.dirname(settings), { recursive: true });
+  fs.writeFileSync(settings, text);
+  const dir = path.join(sandbox.root, 'proj');
+  assert.equal((await app.get('/api/memory-shares')).status, 404);
+  for (const action of ['status', 'enable', 'disable']) assert.equal((await app.post(`/api/memory-shares/${action}`, { path: dir, assertion: { ok: true } })).status, 404, action);
+  await app.post('/api/projects', { path: dir });
+  await app.post('/api/folders/open', { path: dir, mode: 'new' });
+  assert.equal(fs.readFileSync(settings, 'utf8'), text);
 });
 
 test('the old handbook is gone: no API, no page (removed 10/10/2026, to be redone)', async () => {

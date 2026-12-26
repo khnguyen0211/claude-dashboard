@@ -2,7 +2,7 @@
 // machine's account (plans/16), so logging it out or removing it must not pull the token away under a running session.
 import { DomainError } from '../../domain/shared/domain-error.ts';
 import { CHROME_BRIDGE, type ClaudeSessionManager } from '../ports/claude-session-manager.ts';
-import type { ConfigOwner } from '../ports/project-memory.ts';
+import type { ConfigOwner } from '../ports/config-owner.ts';
 
 export interface RunningAccountsDeps {
   /** The machine itself: what signing out and removing decide on. */

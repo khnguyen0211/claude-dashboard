@@ -27,8 +27,6 @@ export interface PageFrameOptions {
   readonly settled: () => void;
 }
 
-export type PageFrame = ReturnType<typeof createPageFrame>;
-
 export function createPageFrame({ page, picked = null, settled }: PageFrameOptions) {
   const api = new ApiClient({ onUnauthorized: leaveLocked });
   const lastKnown = new LastKnownFiguresCache();

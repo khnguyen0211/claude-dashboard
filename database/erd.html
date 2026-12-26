@@ -125,11 +125,11 @@ svg.links path.dim { opacity: .12; }
 
 <script type="application/json" id="schema">
 {
-  "version": 6,
+  "version": 7,
   "columns": [
     { "tables": ["accounts", "launches", "conversations"] },
     { "tables": ["activations", "projects", "conversation_marks", "turn_branches"] },
-    { "tables": ["usage_limit_readings", "audit_events", "app_settings", "memory_shares"] }
+    { "tables": ["usage_limit_readings", "audit_events", "app_settings"] }
   ],
   "tables": [
     { "name": "accounts", "since": 1, "purpose": "Account Claude Code đã kết nối với dashboard (và account nháp của popup Kết nối).", "columns": [
@@ -175,11 +175,6 @@ svg.links path.dim { opacity: .12; }
       { "name": "key", "type": "TEXT", "key": "PK", "required": true, "desc": "Tên cài đặt, vd terminal." },
       { "name": "value", "type": "TEXT JSON", "required": true, "desc": "Giá trị, vd \"powershell\" / \"windows-terminal\"." },
       { "name": "updated_at", "type": "TEXT ISO", "required": true, "desc": "Lần đổi cuối." }
-    ]},
-    { "name": "memory_shares", "since": 1, "purpose": "Dự án đã bật \"Memory dùng chung\" từ dashboard (để vẫn liệt kê cả thư mục Claude Code chưa từng mở).", "columns": [
-      { "name": "path_key", "type": "TEXT", "key": "PK", "required": true, "desc": "Đường dẫn chuẩn hoá kiểu Windows (chữ thường, dấu /): hai cách viết một thư mục = một dòng." },
-      { "name": "path", "type": "TEXT", "required": true, "desc": "Đường dẫn như lúc bật." },
-      { "name": "enabled_at", "type": "TEXT ISO", "desc": "Lúc bật." }
     ]},
     { "name": "projects", "since": 2, "purpose": "Shortcut dự án (Phase 1): tên gợi nhớ + thư mục để mở Claude Code nhanh.", "columns": [
       { "name": "id", "type": "TEXT", "key": "PK", "required": true, "desc": "\"p-\" + 8 ký tự ngẫu nhiên; không sinh từ tên." },

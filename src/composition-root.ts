@@ -81,7 +81,6 @@ export function composeServer({
     auth,
     authRoutes: { passkeys, sessions },
     accounts: app,
-    projectMemory: app,
     system: app,
     settings: app,
     projects: app,

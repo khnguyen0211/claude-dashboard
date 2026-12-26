@@ -144,8 +144,6 @@ export class ApiClient {
   settings = () => this.request<Settings>('/api/settings');
   updateSettings = (changes: Partial<Settings>) => this.request<Settings>('/api/settings', changes);
 
-  // Project-shared memory
-
   // Passkey gate of the home page (public routes)
   authStatus = () => this.request<{ registered: boolean; authenticated: boolean }>('/api/auth/status');
   loginOptions = () => this.request<unknown>('/api/auth/login/options', {});

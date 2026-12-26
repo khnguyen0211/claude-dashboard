@@ -7,7 +7,6 @@ import os from 'node:os';
 import path from 'node:path';
 import type { AccountRepository } from '../../../src/application/ports/account-repository.ts';
 import type { ActivationRepository } from '../../../src/application/ports/activation-repository.ts';
-import type { ProjectRegistry } from '../../../src/application/ports/project-memory.ts';
 import { Account } from '../../../src/domain/account/account.ts';
 import { ClaudeConfigLayout } from '../../../src/infrastructure/claude-code/claude-config-layout.ts';
 import { MIGRATIONS } from '../../../src/infrastructure/persistence/sqlite/migrations.ts';
@@ -16,7 +15,6 @@ import { SqliteActivationRepository } from '../../../src/infrastructure/persiste
 import { SqliteAppSettings } from '../../../src/infrastructure/persistence/sqlite/sqlite-app-settings.ts';
 import { SqliteAuditLog } from '../../../src/infrastructure/persistence/sqlite/sqlite-audit-log.ts';
 import { SqliteDatabase } from '../../../src/infrastructure/persistence/sqlite/sqlite-database.ts';
-import { SqliteMemoryShareRegistry } from '../../../src/infrastructure/persistence/sqlite/sqlite-memory-share-registry.ts';
 import { SqliteLaunchLog } from '../../../src/infrastructure/persistence/sqlite/sqlite-launch-log.ts';
 import { SqliteProjectRepository } from '../../../src/infrastructure/persistence/sqlite/sqlite-project-repository.ts';
 import { Project } from '../../../src/domain/project/project.ts';
@@ -53,7 +51,6 @@ const STORES = {
   sqlite: (s: ReturnType<typeof sandbox>) => ({
     accounts: () => new SqliteAccountRepository(s.db(), () => s.layout),
     activations: () => new SqliteActivationRepository(s.db()),
-    registry: () => new SqliteMemoryShareRegistry(s.db()),
   }),
 };
 
@@ -108,19 +105,6 @@ for (const [kind, stores] of Object.entries(STORES)) {
     assert.equal(repo.get('b'), null);
     assert.equal(repo.get('c')?.reply, 'Hey');
   });
-
-  test(`[${kind}] memory-share registry: order kept, no duplicates, remove ignores case and separators`, (t) => {
-    const s = sandbox(t);
-    const repo: ProjectRegistry = stores(s).registry();
-    const a = path.join(s.home, 'work', 'a');
-    const b = path.join(s.home, 'work', 'b');
-    repo.add(a);
-    repo.add(b);
-    repo.add(a);
-    assert.deepEqual(repo.list(), [a, b]);
-    repo.remove(a.toUpperCase().replace(/\\/g, '/'));
-    assert.deepEqual(repo.list(), [b]);
-  });
 }
 
 test('[sqlite] a fresh install starts with no account (no legacy "a" slot)', (t) => {
@@ -161,7 +145,7 @@ test('[sqlite] audit log: one row per event with the account it is about; a fail
   const audit = new SqliteAuditLog(s.db(), () => new Date('2026-10-18T06:00:00.000Z'));
   audit.record({ type: 'AccountSwitched', from: 'a', to: 'b', stoppedSessions: 2 });
   audit.record({ type: 'AccountRemoved', accountId: 'c', deletedVault: true });
-  audit.record({ type: 'ProjectMemoryChanged', projectRoot: 'C:\\work\\x', enabled: true });
+  audit.record({ type: 'ProjectRemoved', projectId: 'p-1' });
   const rows = s
     .db()
     .all<{ type: string; account_id: string | null; payload: string; at: string }>('SELECT * FROM audit_events ORDER BY id');
@@ -170,7 +154,7 @@ test('[sqlite] audit log: one row per event with the account it is about; a fail
     [
       ['AccountSwitched', 'b'],
       ['AccountRemoved', 'c'],
-      ['ProjectMemoryChanged', null],
+      ['ProjectRemoved', null],
     ],
   );
   assert.deepEqual(JSON.parse(rows[0]!.payload), { type: 'AccountSwitched', from: 'a', to: 'b', stoppedSessions: 2 });

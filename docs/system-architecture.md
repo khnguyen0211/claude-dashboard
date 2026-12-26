@@ -7,7 +7,7 @@ thị ứng dụng. Bản đồ file: `docs/codebase-summary.md`. Lý do các l�
 ```
 interfaces      HTTP controllers (src/interfaces/http), CLI claude-switch (src/interfaces/cli)
      │ gọi
-application     use case (src/application/accounts, memory), saga runner, event bus ── chỉ phụ thuộc ──► ports (interfaces TS)
+application     use case (src/application/accounts, projects, conversations), saga runner, event bus ── chỉ phụ thuộc ──► ports (interfaces TS)
      │ dùng                                                                                              ▲ implement
 domain          Account, AccountState, AccountPolicy, DomainError, usage summary — thuần, không I/O           │
 infrastructure  adapter: Claude Code ACL, JSON repositories, OS process, file lock, passkey, static files ─┘
@@ -94,10 +94,11 @@ Không chỗ nào đoán "conversation mới nhất" (quyết định 53): chưa
 ## 5. Dữ liệu
 - Trạng thái của app ở `%LOCALAPPDATA%\claude-account-dashboard` (ngoài OneDrive). Danh sách chi tiết: `README.md`
   § "Dữ liệu trên máy". File hỏng → lỗi rõ ràng, không bao giờ coi là rỗng.
-- **SQLite `app.db`** (plan 04 Phase 0): account, activation, lịch sử `/usage`, audit, cài đặt, memory dùng chung,
+- **SQLite `app.db`** (plan 04 Phase 0): account, activation, lịch sử `/usage`, audit, cài đặt,
   project, lịch sử mở (v2), index conversation (cache của transcript) + ★/ẩn (v3; xoá theo transcript, quyết định 49). `node:sqlite` (không thêm thư viện), chỉ được import trong
   `src/infrastructure/persistence/sqlite/sqlite-database.ts` (depcruise). WAL: server + CLI cùng mở; schema theo
   `PRAGMA user_version` (`migrations.ts`: chỉ thêm bước, không sửa bước cũ); schema mới hơn code → `APP_DB_UNAVAILABLE`.
+  Trước khi nâng cấp một file đã có dữ liệu: chép nguyên file sang `app.db.before-v<N>`; không chép được thì không nâng cấp.
   Port không đổi: mỗi bảng một adapter `Sqlite*` thay cho adapter JSON cũ (test hợp đồng chung đã chạy trên cả hai).
 - **Cố ý vẫn là file**: journal switch (`operations/`), khoá switch, `passkeys.json`: phục hồi token và cổng đăng nhập
   phải chạy được cả khi DB không mở được (quyết định #35). Ghi file đều atomic.
@@ -133,8 +134,11 @@ Không chỗ nào đoán "conversation mới nhất" (quyết định 53): chưa
   giữ component đã mở; quyết định 76), một cho trang project (`project-page.ts` bọc `web/project/wire-project-detail.ts`). Lệnh + popup account nối ở
   `web/accounts/account-actions-wiring.ts`, dùng chung với trang chủ. `tab-memory.ts` giữ danh sách trong `sessionStorage` khi sang document khác
   (xoá khi khoá / hết phiên) để không nháy khung trống.
-- **Memory dùng chung** còn use case, API `/api/memory-shares/*` và test, **không còn màn hình** (quyết định 79).
-- **Chọn account khi mở** (`web/launching/launch-dialog.ts`, luật thuần `web/launching/launch-view.ts`): mọi chỗ mở terminal của project gọi `pick()` trước rồi mới gọi API.
+- **Tầng của `web/`** (depcruise kiểm): `shared` < `scenery` < `scene` < `accounts`, `projects` < `launching` < `project` < `manage` < `home`, `landing`. Khung mọi trang quản lý (một ApiClient, một bộ store, menu, thanh trên, popup): `web/manage/page-frame.ts`.
+- **Chọn account khi mở** (`web/launching/launch-dialog.ts`, luật thuần `web/launching/launch-view.ts`): mọi trang mở terminal qua một chỗ, `web/launching/launching.ts`: chọn account → gọi API → conversation đang chạy thì hỏi ngay tại trang (`<running-dialog>`), giữ account đã chọn.
+  Server: project và thư mục bất kỳ đi chung một chuỗi bước, `src/application/projects/terminal-opening.ts`.
+- **"Đang chạy"**: mọi trang dùng chung một lần đọc giữ 5 giây (`shared-session-list.ts`), bỏ ngay sau khi mở terminal hoặc switch. Switch, đăng xuất, xoá luôn hỏi thẳng máy.
+- **File nào của project được agent đọc**: dữ liệu trong ACL (`project-setup-files.json`); web chỉ dùng câu trả lời của server.
 - Lịch sử hạn mức: `GET /api/accounts/:id/limits/history` = `UsageLimitHistory.since` 7 ngày (chỉ đọc app.db, không gọi Claude).
 
 ## 7. Kiểm chứng

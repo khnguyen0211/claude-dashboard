@@ -1,7 +1,7 @@
 -- Schema of app.db (Claude Account Dashboard). GENERATED from the migrations: do not edit, run `npm run db:erd`.
 -- Source: src/infrastructure/persistence/sqlite/migrations.ts · Diagram: database/erd.html
 -- Live file: %LOCALAPPDATA%\claude-account-dashboard\app.db (never in the repo; tokens are never stored).
--- Schema version: 6 (PRAGMA user_version)
+-- Schema version: 7 (PRAGMA user_version)
 
 -- ===== v1: accounts and app state =====
 CREATE TABLE accounts (
@@ -153,3 +153,6 @@ CREATE INDEX turn_branches_by_branch ON turn_branches(branch_session_id);
 
 -- ===== v6: season setting renamed to scenery =====
 UPDATE app_settings SET key = 'scenery' WHERE key = 'season';
+
+-- ===== v7: memory shares removed =====
+DROP TABLE memory_shares;

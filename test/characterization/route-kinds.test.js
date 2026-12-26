@@ -30,8 +30,6 @@ const PLAIN = {
   'POST /api/projects/:id/open': 'opens VS Code or Explorer, not Claude Code',
   'POST /api/projects/inspect': 'looks at a folder', 'POST /api/projects/pick-folder': 'the folder dialog',
   'POST /api/settings': 'only app.db',
-  'POST /api/memory-shares/status': 'looks at a folder',
-  'POST /api/memory-shares/enable': 'the settings of a project', 'POST /api/memory-shares/disable': 'the settings of a project',
 };
 /** The account each one is asked for ("b" waits in its vault, "out" has no token) and a body it would accept. */
 const GUARDED = {

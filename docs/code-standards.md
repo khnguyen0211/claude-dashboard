@@ -82,5 +82,5 @@ Thêm:
 
 ## 7. Git
 Conventional Commits tiếng Anh (`feat(ui): …`, `fix(switch): …`, `refactor(…)`), nêu lý do khi đổi hành vi
-hoặc đổi test characterization. Commit chỉ khi chủ dự án yêu cầu. Thay đổi trong thư mục `.claude/` không
+hoặc đổi test characterization. Agent tự commit phần đã xong và đã kiểm, không bao giờ push (quyết định 78). Thay đổi trong thư mục `.claude/` không
 dùng type `chore` hay `docs` (quy ước của chủ dự án).

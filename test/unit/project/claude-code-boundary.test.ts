@@ -58,7 +58,6 @@ export const CLAUDE_CODE_VOCABULARY = [
 
 /** Reviewed exceptions: [file, word, why]. Each one is a deliberate choice, never a way to get green. */
 const EXCEPTIONS: ReadonlyArray<readonly [string, string, string]> = [
-  ['web/accounts/components/project-memory-dialog.ts', 'autoMemoryDirectory', 'tells the owner which documented setting is written'],
   ['web/accounts/components/switch-account-dialog.ts', '--continue', 'tells the owner the documented command that reopens a conversation'],
 ];
 
@@ -92,6 +91,13 @@ test('Claude Code vocabulary appears in code only in the anti-corruption layer (
     );
   });
   assert.deepEqual(leaks, []);
+});
+
+test('an exception that is no longer needed is taken out', () => {
+  const idle = EXCEPTIONS.filter(
+    ([file, word]) => !fs.existsSync(path.join(ROOT, file)) || !fs.readFileSync(path.join(ROOT, file), 'utf8').includes(word),
+  );
+  assert.deepEqual(idle, []);
 });
 
 test('the guard is red on a leak, and comments / SQL notes do not count', () => {

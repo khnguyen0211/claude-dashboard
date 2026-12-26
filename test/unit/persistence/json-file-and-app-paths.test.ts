@@ -5,7 +5,6 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   InvalidJsonFileError,
-  fileMtimeMs,
   readJsonIfExists,
   readJsonOrNull,
   writeFileAtomic,
@@ -51,8 +50,6 @@ test('atomic writes: folders created, content replaced, no temp file left, trail
     writeFileAtomic(file, Buffer.from([0, 1, 2]));
     assert.deepEqual([...fs.readFileSync(file)], [0, 1, 2]);
     assert.deepEqual(fs.readdirSync(path.dirname(file)), ['state.json']);
-    assert.ok(fileMtimeMs(file) > 0);
-    assert.equal(fileMtimeMs(path.join(dir, 'missing')), 0);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

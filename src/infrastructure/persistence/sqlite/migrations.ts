@@ -166,6 +166,9 @@ CREATE INDEX turn_branches_by_branch ON turn_branches(branch_session_id);
 // The seasons became one kind of scenery beside the festivals (plan 13): the owner's choice moves to the new name.
 const V6_SCENERY_SETTING = `UPDATE app_settings SET key = 'scenery' WHERE key = 'season';`;
 
+// Memory shared by project is no longer managed here (decision 98): Claude Code's own setting stays in the projects that have it.
+const V7_NO_MEMORY_SHARES = `DROP TABLE memory_shares;`;
+
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: 'accounts and app state', sql: V1_ACCOUNTS_AND_APP_STATE },
   { version: 2, name: 'projects and launches', sql: V2_PROJECTS },
@@ -173,4 +176,5 @@ export const MIGRATIONS: readonly Migration[] = [
   { version: 4, name: 'conversation reader version and origin', sql: V4_CONVERSATION_READER },
   { version: 5, name: 'turn branches', sql: V5_TURN_BRANCHES },
   { version: 6, name: 'season setting renamed to scenery', sql: V6_SCENERY_SETTING },
+  { version: 7, name: 'memory shares removed', sql: V7_NO_MEMORY_SHARES },
 ];

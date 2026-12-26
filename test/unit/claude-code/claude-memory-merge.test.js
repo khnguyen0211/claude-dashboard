@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { findProjectRoot, assertUsableProjectDir } from '../../../src/infrastructure/claude-code/project-memory-files.ts';
+import { assertUsableProjectDir } from '../../../src/infrastructure/system/usable-project-dir.ts';
 import { projectSlug as claudeProjectSlug, projectDirsFor } from '../../../src/infrastructure/claude-code/claude-project-dirs.ts';
 
 const accountProjectDir = (configDir, root) => projectDirsFor(path.join(configDir, 'projects'), root)[0] ?? null;
-import { mergeMemoryDirs, countMemoryFiles } from '../../../src/infrastructure/claude-code/claude-memory-merge.ts';
+import { mergeMemoryDirs } from '../../../src/infrastructure/claude-code/claude-memory-merge.ts';
 import { homeDir } from '../../../src/infrastructure/system/home-dir.ts';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'pm-'));
@@ -18,19 +18,6 @@ const write = (dir, name, text) => {
 
 test('slug matches the folder names Claude Code uses under projects/', () => {
   assert.equal(claudeProjectSlug('C:\\Users\\owner\\OneDrive\\Desktop\\Hiptech\\claude-custom'), 'C--Users-owner-OneDrive-Desktop-Hiptech-claude-custom');
-});
-
-test('project root is the enclosing git repo, otherwise the folder itself', () => {
-  const root = tmp();
-  try {
-    fs.mkdirSync(path.join(root, 'repo', '.git'), { recursive: true });
-    fs.mkdirSync(path.join(root, 'repo', 'src', 'deep'), { recursive: true });
-    assert.deepEqual(findProjectRoot(path.join(root, 'repo', 'src', 'deep')), { root: path.join(root, 'repo'), isGitRepo: true });
-    fs.mkdirSync(path.join(root, 'plain'));
-    assert.equal(findProjectRoot(path.join(root, 'plain')).isGitRepo, false);
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
 });
 
 test('finds an account project dir case-insensitively', () => {
@@ -76,7 +63,7 @@ test('merges account memories without losing anything', () => {
     const index = fs.readFileSync(path.join(target, 'MEMORY.md'), 'utf8');
     assert.equal(index.match(/\(user-phone\.md\)/g).length, 1); // no duplicate index lines
     assert.match(index, /user-phone\.from-acc-2\.md/);
-    assert.equal(countMemoryFiles(target), 3);
+    assert.equal(fs.readdirSync(target).length, 4);
 
     // Re-running is idempotent
     const again = mergeMemoryDirs([{ dir: a, label: 'a' }, { dir: b, label: 'acc-2' }], target);

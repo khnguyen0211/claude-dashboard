@@ -68,12 +68,3 @@ export function mergeMemoryDirs(sources: readonly MemorySource[], targetDir: str
   }
   return summary;
 }
-
-/** Number of memory files (the index excluded) in a folder. */
-export function countMemoryFiles(dir: string): number {
-  try {
-    return fs.readdirSync(dir).filter((n) => n.endsWith('.md') && n !== INDEX).length;
-  } catch {
-    return 0;
-  }
-}
